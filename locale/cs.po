@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ProtoDevGames <noreply+280@revolutionarygamesstudio.com>\n"
 "Language-Team: Czech <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/cs/>\n"
@@ -644,9 +644,6 @@ msgstr "Stiskněte [thrive:input]g_toggle_binding[/thrive:input] pro zapnutí sp
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Svázat osy k sobě"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5350,10 +5347,6 @@ msgstr "Zobrazit více info"
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
-#, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "Taktéž zapíná"
-
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5371,10 +5364,6 @@ msgstr "Kamenné nástroje"
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "Taktéž zapíná"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Taktéž zapíná"
 
 msgid "MORPHOLOGY_COCCUS"
@@ -11428,6 +11417,14 @@ msgstr "Přiblížit"
 
 msgid "ZOOM_OUT"
 msgstr "Oddálit"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "Taktéž zapíná"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "Taktéž zapíná"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Uhličitan vápenatý"

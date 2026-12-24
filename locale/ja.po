@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: mousleep <willowisp0919@gmail.com>\n"
 "Language-Team: Japanese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ja/>\n"
@@ -684,9 +684,6 @@ msgstr "[thrive:input]g_toggle_binding[/thrive:input] を押して結合モー�
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "軸をまとめて結合"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -4933,9 +4930,6 @@ msgstr ""
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr ""
-
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -4949,9 +4943,6 @@ msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr ""
 
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr ""
-
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr ""
 
 msgid "MORPHOLOGY_COCCUS"

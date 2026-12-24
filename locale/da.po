@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -671,9 +671,6 @@ msgstr "Tryk på [thrive:input]g_toggle_binding[/thrive:input] for at slå bindi
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Bind akser sammen"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5273,10 +5270,6 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "Dampkræft"
 
 #, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "Dampkræft"
-
-#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Dampkræft"
 
@@ -5294,10 +5287,6 @@ msgstr "Dampkræft"
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "Dampkræft"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Dampkræft"
 
 #, fuzzy
@@ -10967,6 +10956,14 @@ msgstr "Zoom ind"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom ud"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "Dampkræft"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "Dampkræft"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Calciumcarbonat"

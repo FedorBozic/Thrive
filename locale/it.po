@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Checo09 <noreply+291@revolutionarygamesstudio.com>\n"
 "Language-Team: Italian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/it/>\n"
@@ -664,9 +664,6 @@ msgstr "Premi [thrive:input]g_toggle_binding[/thrive:input] per attivare la moda
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Associa insieme gli assi"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5545,10 +5542,6 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "potenza Vapore"
 
 #, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "potenza Vapore"
-
-#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "potenza Vapore"
 
@@ -5566,10 +5559,6 @@ msgstr "potenza Vapore"
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "potenza Vapore"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "potenza Vapore"
 
 #, fuzzy
@@ -11826,6 +11815,14 @@ msgstr "Zoom avanti"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom indietro"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "potenza Vapore"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "potenza Vapore"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Carbonato di calcio"

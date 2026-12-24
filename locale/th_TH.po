@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: monkey <monkeygorun@gmail.com>\n"
 "Language-Team: Thai <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/th/>\n"
@@ -682,9 +682,6 @@ msgstr "กด [thrive:input]g_toggle_binding[/thrive:input] เพื่อส�
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "ผูกแกนเข้าด้วยกัน"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5535,10 +5532,6 @@ msgstr ""
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
-#, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "ยังเปลี่ยน"
-
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5556,10 +5549,6 @@ msgstr "ยังเปลี่ยน"
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "ยังเปลี่ยน"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "ยังเปลี่ยน"
 
 msgid "MORPHOLOGY_COCCUS"
@@ -11574,6 +11563,14 @@ msgstr "ซูมเข้า"
 
 msgid "ZOOM_OUT"
 msgstr "ซูมออก"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "ยังเปลี่ยน"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "ยังเปลี่ยน"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "แคลเซียมคาร์บอเนต"

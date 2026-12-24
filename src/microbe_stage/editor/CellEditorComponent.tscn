@@ -846,20 +846,6 @@ Columns = 3
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="CellSize" type="HSlider" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 22)
-mouse_filter = 1
-theme_override_icons/tick = ExtResource("12_7fujv")
-theme_override_styles/grabber_area = SubResource("37")
-theme_override_styles/grabber_area_highlight = SubResource("36")
-min_value = -65.0
-max_value = 700.0
-step = 5.0
-scrollable = false
-tick_count = 5
-ticks_on_borders = true
-
 [node name="InteriorRow" type="HBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
 layout_mode = 2
 theme_override_constants/separation = 5

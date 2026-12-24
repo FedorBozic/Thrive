@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Finnish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fi/>\n"
@@ -669,9 +669,6 @@ msgstr "Vaihda liittymismoodia painamall [thrive:input]g_toggle_binding[/thrive:
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Liitä akselit yhteen"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5661,10 +5658,6 @@ msgstr "Näytä Lisää Tietoa"
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
-#, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "Myös muuntaa"
-
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5682,10 +5675,6 @@ msgstr "Myös muuntaa"
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "Myös muuntaa"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Myös muuntaa"
 
 msgid "MORPHOLOGY_COCCUS"
@@ -12051,6 +12040,14 @@ msgstr "Zoomaa sisään"
 
 msgid "ZOOM_OUT"
 msgstr "Zoomaa ulospäin"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "Myös muuntaa"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "Myös muuntaa"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Kalsiumkarbonaatti"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -648,9 +648,6 @@ msgstr "Press [thrive:input]g_toggle_binding[/thrive:input] to toggle binding mo
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Bind axes together"
-
-msgid "BIOCHEMISTRY"
-msgstr "Biochemistry"
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr "Develop"
@@ -5111,9 +5108,6 @@ msgstr "Press [thrive:input]help[/thrive:input] to view more info in the Thriveo
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "Amplitude"
 
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "Morphology & Membrane"
-
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Angularity"
 
@@ -5128,9 +5122,6 @@ msgstr "Arm width"
 
 msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr "Band thickness"
-
-msgid "MORPHOLOGY_CHOOSE_FORM"
-msgstr "Change form"
 
 msgid "MORPHOLOGY_COCCUS"
 msgstr "Coccus"
@@ -8183,7 +8174,7 @@ msgstr ""
 "\n"
 "Open [b]Add New[/b] and press [b]+[/b] or [b]Develop[/b] beside a system. Use its slider to set how much protein the cell invests. The limit rises more slowly each generation as investment grows. Press [b]×[/b] to remove it.\n"
 "\n"
-"Check [b]Biochemistry[/b] for systems you can acquire from other clades in this patch. If your clade discovers a new system, use [b]Develop[/b] this turn or another clade will get it."
+"You can acquire systems from other clades in this patch through [b]Add New[/b]. If your clade discovers a new system, use [b]Develop[/b] this turn or another clade will get it."
 
 msgid "TUTORIAL_MICROBE_EDITOR_COMPOUND_BALANCES"
 msgstr ""
@@ -10519,7 +10510,7 @@ msgstr ""
 "\n"
 "[b]Membrane[/b]\n"
 "\n"
-"Open [b]Morphology & Membrane[/b] to choose a [b]Normal[/b] or [b]Double[/b] membrane. A double membrane increases health and toxin resistance at the cost of movement speed and resource absorption. Use the slider to trade speed for durability by increasing rigidity.\n"
+"Select the [b]Membrane[/b] heading to choose a [b]Normal[/b] or [b]Double[/b] membrane. A double membrane increases health and toxin resistance at the cost of movement speed and resource absorption. Lower fluidity to trade speed for durability. In bacteria, the left arc sets cell volume and the right arc sets fluidity. Select the center icon to choose a shape and adjust its dimensions.\n"
 "Your cell starts out translucent and pale blue. Its organelles and pigments blend to give it colour. In bacteria, increasing expression gives that system a stronger tint and makes the cytoplasm cloudier as it fills up.\n"
 "\n"
 "[b]Behavior[/b]\n"
@@ -11689,6 +11680,15 @@ msgstr "Zoom in"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom out"
+
+#~ msgid "BIOCHEMISTRY"
+#~ msgstr "Biochemistry"
+
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "Morphology & Membrane"
+
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "Change form"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Calcium Carbonate"

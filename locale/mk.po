@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kristijan Miracevski <mircevskihristijan30@gmail.com>\n"
 "Language-Team: Macedonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/mk/>\n"
@@ -675,9 +675,6 @@ msgstr "Притиснете [thrive:input]g_toggle_binding[/thrive:input] за 
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Сврзиги кординатите"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5137,9 +5134,6 @@ msgstr ""
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr ""
-
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5153,9 +5147,6 @@ msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr ""
 
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr ""
-
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr ""
 
 msgid "MORPHOLOGY_COCCUS"

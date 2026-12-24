@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: zynskeywolf <istvanszabo314@protonmail.com>\n"
 "Language-Team: Hungarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/hu/>\n"
@@ -667,9 +667,6 @@ msgstr "Nyomd meg a [thrive:input]g_toggle_binding[/thrive:input] billentyűt a 
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Tengelyek összekötése"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5594,10 +5591,6 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "Gőzenergia"
 
 #, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "Gőzenergia"
-
-#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Gőzenergia"
 
@@ -5615,10 +5608,6 @@ msgstr "Gőzenergia"
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "Gőzenergia"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Gőzenergia"
 
 #, fuzzy
@@ -11870,6 +11859,14 @@ msgstr "Közelítés"
 
 msgid "ZOOM_OUT"
 msgstr "Távolodás"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "Gőzenergia"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "Gőzenergia"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Kálcium-karbonát"

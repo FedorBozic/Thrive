@@ -146,6 +146,58 @@ public class MicrobeEditorTests
     }
 
     [TestCase]
+    public void MembraneCardSeparatesVolumeAndFluidityFromFormSettings()
+    {
+        var rigidity = new HSlider { MinValue = -10, MaxValue = 10 };
+        var card = new MembraneCard();
+        var form = new BacterialFormSelector();
+        int volumeChange = 0;
+        try
+        {
+            card.Details.AddChild(form);
+            form.Initialize(_ => { }, _ => { }, _ => (0, true));
+            card.Initialize(rigidity, form, (change, _) => volumeChange = change);
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
+            var rod = default(MorphologySettings).ChangeForm(BacterialForm.Rod);
+            form.Refresh(rod, rod, false);
+
+            var volume = (OrganelleDial)card.FindChild("CellVolume", true, false);
+            var fluidity = (OrganelleDial)card.FindChild("Fluidity", true, false);
+            var visible = card.FindChildren("*", "Range", true, false).OfType<OrganelleDial>()
+                .Where(d => d.IsVisibleInTree()).ToArray();
+            AssertThat(visible).ContainsExactly(volume, fluidity);
+            AssertThat(volume.TooltipText).IsEqual(Localization.Translate("STRUCTURE_VOLUME"));
+            AssertThat(fluidity.TooltipText).IsEqual(Localization.Translate("STRUCTURE_FLUIDITY"));
+            AssertThat(card.Heading.Text).IsEqual(Localization.Translate("MEMBRANE"));
+            AssertThat(card.Heading.Icon == null).IsTrue();
+            AssertThat(volume.Value).IsEqual(100.0);
+            volume.Value = 115;
+            AssertThat(volumeChange).IsEqual(15);
+            fluidity.Value = 3;
+            AssertThat(rigidity.Value).IsEqual(-3.0);
+            card.SetVolume(-65);
+            card.SetRigidity(4);
+            AssertThat(volume.Value).IsEqual(35.0);
+            AssertThat(fluidity.Value).IsEqual(-4.0);
+            AssertThat(volumeChange).IsEqual(15);
+            AssertThat(rigidity.Value).IsEqual(-3.0);
+
+            form.Hide();
+            AssertThat(volume.IsVisibleInTree()).IsFalse();
+            AssertThat(fluidity.CustomMinimumSize.X).IsEqual(OrganelleDial.Diameter);
+            form.Show();
+            AssertThat(volume.IsVisibleInTree()).IsTrue();
+            AssertThat(fluidity.CustomMinimumSize.X).IsEqual(OrganelleDial.Diameter / 2);
+        }
+        finally
+        {
+            card.Details.Free();
+            card.Free();
+            rigidity.Free();
+        }
+    }
+
+    [TestCase]
     public void FormTreeUsesInheritedNeighboursAndCurrentPrices()
     {
         var selector = new BacterialFormSelector();
@@ -153,7 +205,7 @@ public class MicrobeEditorTests
         var current = original;
         try
         {
-            selector.Initialize(new HSlider(), Apply, _ => { }, next => (15, next.Form != BacterialForm.Rod));
+            selector.Initialize(Apply, _ => { }, next => (15, next.Form != BacterialForm.Rod));
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(selector);
             Apply(original);
             var tree = selector.BuildTree();
@@ -161,7 +213,6 @@ public class MicrobeEditorTests
             foreach (Control button in tree.GetNode("Graph").GetChildren())
                 AssertThat(tree.GetRect().Encloses(button.GetRect())).IsTrue();
 
-            tree.Close();
             AssertThat(Choice(BacterialForm.Coccus).Selected).IsTrue();
             AssertThat(Choice(BacterialForm.Rod).Disabled).IsTrue();
             AssertThat(Choice(BacterialForm.Disc).Disabled).IsFalse();
@@ -171,14 +222,17 @@ public class MicrobeEditorTests
             AssertThat(current == original).IsTrue();
             Press(BacterialForm.Pear);
             AssertThat(current.Form).IsEqual(BacterialForm.Pear);
-            selector.BuildTree();
+            AssertThat(tree.IsVisibleInTree()).IsTrue();
+            AssertThat(Choice(BacterialForm.Pear).Selected).IsTrue();
+            AssertThat(Choice(BacterialForm.Coccus).Disabled).IsFalse();
             Press(BacterialForm.Disc);
             AssertThat(current.Form).IsEqual(BacterialForm.Disc);
-            selector.BuildTree();
+            AssertThat(Choice(BacterialForm.Triangle).Disabled).IsTrue();
             Press(BacterialForm.Triangle);
             AssertThat(current.Form).IsEqual(BacterialForm.Disc);
             Press(BacterialForm.Coccus);
             AssertThat(current == original).IsTrue();
+            tree.Close();
 
             original = original.ChangeForm(BacterialForm.Disc) with { Flattening = 65 };
             Apply(original);
@@ -218,7 +272,7 @@ public class MicrobeEditorTests
         int commits = 0;
         try
         {
-            selector.Initialize(new HSlider(), next =>
+            selector.Initialize(next =>
             {
                 ++commits;
                 current = next;
@@ -248,14 +302,13 @@ public class MicrobeEditorTests
                     _ => 2,
                 };
                 AssertThat(dials.Count(d => d.Visible)).IsEqual(count);
-                Control focus = (Control)selector.FindChild("Shape", true, false);
-                foreach (var dial in dials.Where(d => d.Visible))
+                for (int i = 0; i < count; ++i)
                 {
-                    AssertThat(focus.GetNode(focus.FocusNeighborBottom) == dial).IsTrue();
-                    focus = dial;
+                    AssertThat(tree.GetNode("Inspector").IsAncestorOf(dials[i])).IsTrue();
+                    if (i + 1 < count)
+                        AssertThat(dials[i].GetNode(dials[i].FocusNeighborBottom) == dials[i + 1]).IsTrue();
                 }
 
-                AssertThat(focus.GetNode(focus.FocusNeighborBottom) is HSlider).IsTrue();
                 AssertThat(toggle.Visible).IsEqual(form is BacterialForm.Mobius or BacterialForm.Helix);
                 if (toggle.Visible)
                 {
@@ -295,7 +348,7 @@ public class MicrobeEditorTests
         var current = original;
         try
         {
-            selector.Initialize(new HSlider(), next =>
+            selector.Initialize(next =>
             {
                 current = next;
                 selector.Refresh(original, current, false);
@@ -347,7 +400,7 @@ public class MicrobeEditorTests
         var final = rod;
         try
         {
-            selector.Initialize(new HSlider(), next =>
+            selector.Initialize(next =>
             {
                 ++commits;
                 final = next;
@@ -940,37 +993,41 @@ public class MicrobeEditorTests
     public void DevelopIsOfferedOnlyForEligibleMissingSystems(string name)
     {
         var definition = SimulationParameters.Instance.GetOrganelleType(name);
-        var page = new BiochemistryEditor();
+        var button = new Button();
         var selection = new MicrobePartSelection { Undiscovered = true, MPCost = definition.MPCost };
         try
         {
-            int presses = 0;
-            page.Initialize([(definition, selection)], _ => ++presses, () => { });
-            page.Refresh([], false);
-            AssertThat(page.GetDevelopment(definition).Available).IsFalse();
+            Update();
+            AssertThat(button.Visible).IsFalse();
             selection.Undiscovered = false;
             selection.DiscoveryOffered = true;
-            page.Refresh([], false);
-            AssertThat(page.GetDevelopment(definition).Action.Contains(Localization.Translate("DISCOVERY_DEVELOP_NOW")))
-                .IsTrue();
-            AssertThat(page.GetDevelopment(definition).Available).IsTrue();
+            Update();
+            AssertThat(button.Text.Contains(Localization.Translate("DISCOVERY_DEVELOP_NOW"))).IsTrue();
+            AssertThat(button.Visible).IsTrue();
             var cost = Localization.Translate("MP_COST").FormatSafe(selection.MPCost);
-            AssertThat(page.GetDevelopment(definition).Action.Contains(cost)).IsTrue();
-            AssertThat(presses).IsEqual(0);
-            page.FindChild(name, true, false).EmitSignal(BaseButton.SignalName.Pressed);
-            AssertThat(presses).IsEqual(1);
-            var system = new OrganelleTemplate(definition, default, 0);
-            page.Refresh([system], false);
-            AssertThat(page.GetDevelopment(definition).Available).IsFalse();
-            page.Refresh([system], true);
-            AssertThat(page.GetDevelopment(definition).Available).IsFalse();
-            page.Refresh([], false);
-            AssertThat(page.GetDevelopment(definition).Available).IsTrue();
+            AssertThat(button.Text.Contains(cost)).IsTrue();
+            selection.Locked = true;
+            Update();
+            AssertThat(button.Disabled).IsTrue();
+            selection.Locked = false;
+            Update(active: true);
+            AssertThat(button.Visible).IsFalse();
+            Update(active: true, unlimited: true);
+            AssertThat(button.Visible).IsFalse();
+            Update(unlimited: true);
+            AssertThat(button.Visible).IsTrue();
+            AssertThat(button.Disabled).IsFalse();
+            AssertThat(button.Text.Contains(cost)).IsFalse();
         }
         finally
         {
-            page.Free();
+            button.Free();
             selection.Free();
+        }
+
+        void Update(bool active = false, bool unlimited = false)
+        {
+            BacterialSystemsPanel.UpdateAcquisition(button, definition, selection, active, unlimited, false);
         }
     }
 

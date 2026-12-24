@@ -129,7 +129,6 @@ public partial class CellEditorComponent :
     private Label interiorValue = null!;
     private Label surfaceValue = null!;
     private Label enzymeValue = null!;
-    private Slider sizeSlider = null!;
 
     [Export]
     private ColorRect membraneColour = null!;
@@ -537,7 +536,8 @@ public partial class CellEditorComponent :
                 morphologyPanel, () => ShowPartsPalette(true),
                 endosymbiosisButton.Visible ? OnEndosymbiosisButtonPressed : null,
                 undiscoveredOrganellesScene, undiscoveredOrganellesTooltipScene);
-            systemsPanel.Membrane.Initialize(rigiditySlider, membraneTypeSelection, morphologyPanel, formSelector);
+            systemsPanel.Membrane.Initialize(rigiditySlider, formSelector, ChangeVolume);
+            systemsPanel.Membrane.InitializeDetails(membraneTypeSelection, morphologyPanel);
             appearanceTabButton.Hide();
             var back = new Button { Name = "BackToStructure", Text = "BACK" };
             var parts = partsSelectionContainer.GetParent<Control>();
@@ -1915,13 +1915,11 @@ public partial class CellEditorComponent :
         interiorValue = morphologyPanel.GetNode<Label>("InteriorRow/Value");
         surfaceValue = morphologyPanel.GetNode<Label>("SurfaceRow/Value");
         enzymeValue = morphologyPanel.GetNode<Label>("EnzymesRow/Value");
-        sizeSlider = morphologyPanel.GetNode<Slider>("CellSize");
         formSelector = new BacterialFormSelector();
         morphologyPanel.AddChild(formSelector);
-        morphologyPanel.RemoveChild(sizeSlider);
-        formSelector.Initialize(sizeSlider, CommitMorphology, PreviewMorphology, GetFormPrice, FormConflict);
+        formSelector.Initialize(CommitMorphology, PreviewMorphology, GetFormPrice, FormConflict);
 
-        var sliders = new[] { sizeSlider, growthSlider, transportSlider, organicSlider, hydrolaseSlider };
+        var sliders = new[] { growthSlider, transportSlider, organicSlider, hydrolaseSlider };
 
         foreach (var slider in sliders)
         {
@@ -1951,6 +1949,19 @@ public partial class CellEditorComponent :
     {
         var cost = Editor.WhatWouldActionsCost([new MorphologyActionData(morphology, requested)]);
         return (cost, Editor.CheckEnoughMPForAction(cost, false));
+    }
+
+    private void ChangeVolume(int change, bool preview)
+    {
+        var requested = morphology with { VolumeChange = change };
+        if (preview)
+        {
+            PreviewMorphology(requested);
+        }
+        else
+        {
+            CommitMorphology(requested);
+        }
     }
 
     private void PreviewMorphology(MorphologySettings requested)
@@ -2065,7 +2076,6 @@ public partial class CellEditorComponent :
     {
         var shape = morphology with
         {
-            VolumeChange = (int)sizeSlider.Value,
             GrowthChange = (int)growthSlider.Value,
             TransportChange = (int)transportSlider.Value,
             OrganicShare = (int)organicSlider.Value,
@@ -2152,7 +2162,7 @@ public partial class CellEditorComponent :
         transportValue.Text = $"{value.TransportShare}%  ×{budget.UptakeFactor:F2}";
         metabolismValue.Text = $"{value.MetabolismShare}%  ×{budget.MetabolismFactor:F2}";
 
-        sizeSlider.SetValueNoSignal(value.VolumeChange);
+        systemsPanel?.Membrane.SetVolume(value.VolumeChange);
         if (!HasNucleus)
             organismStatisticsPanel.UpdateSize(MathF.Round(value.RelativeVolume, 2));
 
@@ -2488,8 +2498,7 @@ public partial class CellEditorComponent :
             energyBalanceInfo);
 
         organismStatisticsPanel.UpdateEnergyBalance(energyBalanceInfo);
-        systemsPanel?.Membrane.UpdateReadings(membrane, energyBalanceInfo.Osmoregulation,
-            CalculateHitpoints());
+        systemsPanel?.Membrane.UpdateReadings(energyBalanceInfo.Osmoregulation, CalculateHitpoints());
 
         if (Visible)
         {
@@ -2839,7 +2848,7 @@ public partial class CellEditorComponent :
         float hitpoints = CalculateHitpoints();
         organismStatisticsPanel.UpdateHitpoints(hitpoints);
         if (energyBalanceInfo != null)
-            systemsPanel?.Membrane.UpdateReadings(Membrane, energyBalanceInfo.Osmoregulation, hitpoints);
+            systemsPanel?.Membrane.UpdateReadings(energyBalanceInfo.Osmoregulation, hitpoints);
 
         // Osmoregulation efficiency may play a role in the suggestion, so queue a new one
         suggestionDirty = true;

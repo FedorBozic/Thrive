@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kelvin2500 <georgkostov6@gmail.com>\n"
 "Language-Team: Bulgarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/bg/>\n"
@@ -671,9 +671,6 @@ msgstr "Свързването е възможно само с индивиди 
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Свързване на осите"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5538,10 +5535,6 @@ msgstr "Свойства"
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
-#, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "Също така, превръща"
-
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5559,10 +5552,6 @@ msgstr "Също така, превръща"
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "Също така, превръща"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Също така, превръща"
 
 msgid "MORPHOLOGY_COCCUS"
@@ -11745,6 +11734,14 @@ msgstr "Приближаване"
 
 msgid "ZOOM_OUT"
 msgstr "Отдалечаване"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "Също така, превръща"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "Също така, превръща"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Калциево-карбонатна"

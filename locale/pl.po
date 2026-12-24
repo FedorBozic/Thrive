@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Maksymilian Adamski <gyhat.yt@gmail.com>\n"
 "Language-Team: Polish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pl/>\n"
@@ -669,9 +669,6 @@ msgstr "Naciśnij [thrive:input]g_toggle_binding[/thrive:input] aby przełączy�
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Złącz osie ze sobą"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5248,10 +5245,6 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "Zasilanie Parowe"
 
 #, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Zasilanie Parowe"
 
@@ -5269,10 +5262,6 @@ msgstr "Zasilanie Parowe"
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "Zasilanie Parowe"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Zasilanie Parowe"
 
 #, fuzzy
@@ -11550,6 +11539,14 @@ msgstr "Przybliż"
 
 msgid "ZOOM_OUT"
 msgstr "Oddal"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "Zasilanie Parowe"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "Zasilanie Parowe"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Węglanowo-Wapienna"

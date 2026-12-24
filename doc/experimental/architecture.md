@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | Definitions | `simulation_parameters/microbe_stage/`, `SimulationParameters` | Compound calibration, storage profiles, reaction ratios, systems, modifiers |
 | Species | `MicrobeSpecies`, `BacterialGeometry`, `BacterialPhysiology`, `BacterialExpression` | Heritable shape, effective expression, biological costs and capacities |
-| Editor | `CellEditorComponent`, `BacterialSystemsPanel`, `BiochemistryEditor` | Candidate phenotype, inherited limits and predicted costs |
+| Editor | `CellEditorComponent`, `BacterialSystemsPanel`, `MembraneCard` | Candidate phenotype, inherited limits and predicted costs |
 | Auto-Evo | `src/auto-evo/steps/` and `src/auto-evo/simulation/` | Fitness, accepted food shares, population changes, sustainable support |
 | World | `GameWorld`, `PatchMap`, `Patch`, `HabitatWater`, `MarineChemistry` | Confirmed densities, temporary gameplay effects, chemistry, reservoirs and history |
 | Local stage | `PatchManager`, `SpawnSystem`, `Spawners`, `CompoundCloudSystem` | Samples of resident groups and water, currents, obstacles and local uptake |

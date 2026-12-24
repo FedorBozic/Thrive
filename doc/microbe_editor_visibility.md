@@ -14,11 +14,11 @@ Checked items have a destination in the new layout. Open items need a follow-up 
 - [x] **Installed systems** — select the organelle icon to preview available upgrades for
   the selected copy. **Apply** confirms the change. Select the reaction to inspect it. Hover a dial for
   level and cost, or focus it and use the arrow keys. Use the copy selector for repeated systems.
-  The red × removes the selected copy. It stays hidden for the bacterial cytoplasm
-  anchor and the last remaining system.
+  The red × removes the selected copy and stays hidden for the last remaining system.
+  The cytoplasm anchor remains in the cell without a card.
 - [x] **Uninstalled systems** — **Add New** lists direct additions with their costs and
   **Develop** for eligible systems. One purchase supplies full activity immediately.
-- [x] **Pathway requirements** — open **Biochemistry** to see the gated systems,
+- [x] **Pathway requirements** — open **Add New** to see the gated systems,
   including those with unmet requirements. Each checklist uses the
   conditions from the registry. A checked box marks a met condition. The palette
   and grouped tooltips show the same checklist, including alternative routes.
@@ -37,13 +37,13 @@ Checked items have a destination in the new layout. Open items need a follow-up 
 
 ## What remains accessible
 
-- [x] **Morphology & Membrane** keeps the shape icon, arc controls, reset and volume bar
-  visible for bacteria. Select the icon to see neighbouring forms and their MP costs.
-  Volume uses 100% as the reference. Hex cells use their layout for size.
-- [x] **Membrane details** start collapsed. Expand the header for membrane types, fluidity,
-  organic transport and particle hydrolysis. White marks on osmoregulation and health show
-  the values on entry. Fluidity reverses the rigidity scale. The separate Membrane tab
-  is hidden in the microbe editor.
+- [x] **Membrane** has the same footprint as other cards. Cell volume and fluidity flank
+  the bacterial shape icon. Select the icon to see neighbouring forms, their MP costs
+  and the current form's settings. Volume uses 100% as the reference. Hex cells use
+  their layout for size. Fluidity reverses the rigidity scale.
+- [x] **Membrane details** open from the card heading and include membrane
+  choices, organic transport and particle hydrolysis. White marks on osmoregulation and
+  health show the values on entry.
 - [x] **Behaviour, growth order and tolerance** retain their existing availability rules.
   Mutation points, the cell preview, statistics, undo, redo and hex symmetry stay
   outside the card grid.

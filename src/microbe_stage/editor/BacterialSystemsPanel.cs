@@ -17,14 +17,14 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private static readonly Color OrganicTransportColour = new("c69aff");
 
     private readonly List<SystemRow> rows = new();
+    private readonly List<OrganelleCard> placedCards = new();
 
 #pragma warning disable CA2213 // Children are owned and freed by the panel.
-    private readonly BiochemistryEditor chemistry = new();
+    private readonly ScrollContainer membraneDetails = new() { Name = "MembraneDetails" };
     private readonly ScrollContainer scroll = new() { Name = "Scroll" };
     private readonly ScrollContainer catalogue = new() { Name = "Catalogue" };
     private readonly ScrollContainer budget = new() { Name = "Budget" };
     private readonly GridContainer systemsGrid = new() { Name = "Systems", Columns = 2, UseParentMaterial = true };
-    private readonly GridContainer organelles = new() { Name = "Organelles", Columns = 2, UseParentMaterial = true };
     private readonly GridContainer discoveryGrid = new()
     {
         Name = "Discoveries",
@@ -32,7 +32,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
         UseParentMaterial = true,
     };
     private readonly Button allocation = new();
-    private readonly Button explore = new() { Text = "BIOCHEMISTRY" };
     private readonly Button addNew = new() { Name = "AddNew" };
     private readonly VBoxContainer gatedSystems = new();
     private readonly Label help = new();
@@ -49,6 +48,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private double scrollPosition;
     private double scrollVelocity;
     private bool settingScroll;
+    private bool lawk;
 
 #pragma warning disable CA2213 // Owned by the list
     public MembraneCard Membrane { get; } = new();
@@ -112,16 +112,16 @@ public partial class BacterialSystemsPanel : VBoxContainer
         list.LayoutDirection = LayoutDirectionEnum.ApplicationLocale;
         list.UseParentMaterial = true;
         list.AddThemeConstantOverride("separation", PanelGap);
-        foreach (var grid in new[] { systemsGrid, organelles, discoveryGrid })
+        foreach (var grid in new[] { systemsGrid, discoveryGrid })
         {
             grid.AddThemeConstantOverride("h_separation", 8);
             grid.AddThemeConstantOverride("v_separation", 8);
         }
 
-        organelles.Hide();
-        AddPanel(list, "MembranePanel", Membrane);
+        systemsGrid.AddChild(Membrane);
         list.AddChild(systemsGrid);
-        list.AddChild(organelles);
+        AddPage(membraneDetails).AddChild(Membrane.Details);
+        Membrane.Heading.Pressed += () => ShowPage(membraneDetails);
         var choices = AddPage(catalogue);
         catalogue.UseParentMaterial = true;
         choices.UseParentMaterial = true;
@@ -133,7 +133,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
         help.AddThemeFontSizeOverride("font_size", 13);
         shares.AddChild(help);
         allocation.Pressed += () => ShowPage(budget);
-        explore.Pressed += () => ShowPage(chemistry);
         addNew.Pressed += () =>
         {
             if (HexMode)
@@ -158,14 +157,10 @@ public partial class BacterialSystemsPanel : VBoxContainer
         explanation.AddThemeFontSizeOverride("font_size", 14);
         shares.AddChild(explanation);
 
-        var definitions = selections.Keys.Where(d => !d.RequiresNucleus && d.EditorButtonGroup is not
-                (OrganelleDefinition.OrganelleGroup.Multicellular or OrganelleDefinition.OrganelleGroup.Macroscopic))
-            .OrderBy(d => d.EditorButtonGroup).ToList();
-        AddChild(chemistry);
-        chemistry.Initialize(definitions.Where(d => d.RequiresDevelopment).Select(d => (d, selections[d])),
-            add, () => ShowPage(scroll));
-        var pathways = new Button { Text = "BIOCHEMISTRY" };
-        pathways.Pressed += () => ShowPage(chemistry);
+        var definitions = selections.Keys.Where(d => d.InternalName != "cytoplasm" && !d.RequiresNucleus &&
+                d.EditorButtonGroup is not (OrganelleDefinition.OrganelleGroup.Multicellular or
+                    OrganelleDefinition.OrganelleGroup.Macroscopic))
+            .OrderBy(d => d.EditorButtonGroup);
 
         // Keep the ordering stable when expression changes.
         foreach (var definition in definitions)
@@ -211,7 +206,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
             rows.Add(entry);
         }
 
-        choices.AddChild(pathways);
         undiscovered = lockedButton.Instantiate<UndiscoveredOrganellesButton>();
         undiscovered.Visible = false;
         choices.AddChild(undiscovered);
@@ -230,14 +224,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
         addNew.CustomMinimumSize = new Vector2(0, 40);
         addNew.Text = "+   " + Localization.Translate("STRUCTURE_ADD_NEW");
         addNew.Alignment = HorizontalAlignment.Left;
-        var tools = new HBoxContainer { Name = "Tools" };
-        management = AddPanel(list, "Management", tools);
-        foreach (var button in new[] { allocation, explore })
-        {
-            button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            button.AddThemeFontSizeOverride("font_size", 13);
-            tools.AddChild(button);
-        }
+        management = AddPanel(list, "Management", allocation);
+        allocation.AddThemeFontSizeOverride("font_size", 14);
 
         choices.AddChild(discoveryGrid);
         ShowPage(scroll);
@@ -245,10 +233,9 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
     public void UpdateUnlocks(WorldAndPlayerDataSource source)
     {
-        var lawk = source.World.WorldSettings.LAWK;
+        lawk = source.World.WorldSettings.LAWK;
         var discoveries = source.World.UnlockProgress.Discoveries;
         OrganelleDiscoverySelection? selection = null;
-        chemistry.UpdateUnlocks(lawk);
         var text = new LocalizedStringBuilder();
         text.Append(new LocalizedString("ORGANELLE_DEVELOPMENT_HELP"));
         int count = 0;
@@ -293,13 +280,10 @@ public partial class BacterialSystemsPanel : VBoxContainer
         if (HexMode)
         {
             HexMode = false;
-            organelles.Hide();
-            systemsGrid.Show();
+            ClearPlacedCards();
             management.Show();
             ShowPage(scroll);
         }
-
-        chemistry.Refresh(systems, unlimited);
 
         int offers = rows.Count(r => r.Selection.DiscoveryOffered && !r.Selection.Undiscovered);
         addNew.Text = offers > 0 ? Localization.Translate("DISCOVERY_ADD_NEW").FormatSafe(offers) :
@@ -330,22 +314,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
             }
 
             row.Container.Visible = active;
-            if (definition.RequiresDevelopment)
-            {
-                var development = chemistry.GetDevelopment(definition);
-                row.Plus.Visible = !active && development.Available;
-                row.Plus.Disabled = selection.Locked;
-                row.Plus.Text = definition.NameWithoutSpecialCharacters + "\n" + development.Action;
-            }
-            else
-            {
-                row.Plus.Visible = !active && selection.Visible && !selection.Undiscovered;
-                row.Plus.Disabled = selection.Locked;
-                row.Plus.Text = "+   " + definition.NameWithoutSpecialCharacters + (unlimited ? string.Empty :
-                    "   " + Localization.Translate("MP_COST").FormatSafe(selection.MPCost));
-            }
-
-            row.Container.Remove.Visible = systems.Count > 1 && definition.InternalName != "cytoplasm";
+            UpdateAcquisition(row.Plus, definition, selection, active, unlimited, lawk);
+            row.Container.Remove.Visible = systems.Count > 1;
             row.Container.Copies.Visible = items.Count > 1;
             if (!active)
                 continue;
@@ -371,24 +341,28 @@ public partial class BacterialSystemsPanel : VBoxContainer
         {
             HexMode = true;
             Capacity.Hide();
-            organelles.Show();
             management.Hide();
-            systemsGrid.Hide();
+            foreach (var row in rows)
+                row.Container.Hide();
 
             ShowPage(scroll);
         }
 
-        organelles.FreeChildren();
+        ClearPlacedCards();
         foreach (var group in placed.GroupBy(o => o.Definition))
         {
             var definition = group.Key;
+            if (definition.InternalName == "cytoplasm")
+                continue;
+
             var card = new OrganelleCard();
             var copies = group.ToList();
             var selected = copies[0];
             card.Initialize(definition, () => inspect(selected), icon => modify(selected, icon), null,
                 (slider, level, preview) => change(selected, slider, level, preview), () => actions(selected),
                 bacterial: selected.BacterialGeometry != null);
-            organelles.AddChild(card);
+            systemsGrid.AddChild(card);
+            placedCards.Add(card);
             card.Title.TooltipText = definition.Description;
             card.ShowCopy(selected);
             card.Copies.Visible = copies.Count > 1;
@@ -412,6 +386,25 @@ public partial class BacterialSystemsPanel : VBoxContainer
             UpdateBudget(requested: requested);
     }
 
+    internal static void UpdateAcquisition(Button button, OrganelleDefinition definition,
+        MicrobePartSelection selection, bool active, bool unlimited, bool lawk)
+    {
+        button.Visible = !active && !selection.Undiscovered &&
+            (definition.RequiresDevelopment ? !lawk || definition.LAWK : selection.Visible);
+        button.Disabled = selection.Locked;
+        var cost = unlimited ? string.Empty : "   " + Localization.Translate("MP_COST").FormatSafe(selection.MPCost);
+        if (definition.RequiresDevelopment)
+        {
+            var action = selection.DiscoveryOffered ? Localization.Translate("DISCOVERY_DEVELOP_NOW") :
+                Localization.Translate("BIOCHEMISTRY_DIVERSIFY");
+            button.Text = definition.NameWithoutSpecialCharacters + "\n" + action + cost;
+        }
+        else
+        {
+            button.Text = "+   " + definition.NameWithoutSpecialCharacters + cost;
+        }
+    }
+
     private static PanelContainer AddPanel(Container parent, string name, Control content)
     {
         var panel = new PanelContainer { Name = name, UseParentMaterial = true };
@@ -426,6 +419,14 @@ public partial class BacterialSystemsPanel : VBoxContainer
         parent.AddChild(panel);
         panel.AddChild(content);
         return panel;
+    }
+
+    private void ClearPlacedCards()
+    {
+        foreach (var card in placedCards)
+            card.DetachAndQueueFree();
+
+        placedCards.Clear();
     }
 
     private void OnStackInput(InputEvent input)

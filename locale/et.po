@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Anelle Lisetter Viktoria Rodin <lisete.rodin@gmail.com>\n"
 "Language-Team: Estonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/et/>\n"
@@ -707,9 +707,6 @@ msgid "BINDING_AGENT_PROCESSES_DESCRIPTION"
 msgstr "Köitmisrežiimi sisse- ja väljalülitamiseks vajutage nuppu [thrive:input]g_lüliti_siduv[/thrive:input]. Sidumisrežiimis saate oma kolooniaga kinnitada teisi oma liigi rakke, liikudes nendesse. Kolooniast lahkumiseks vajutage [thrive:input]g_lahti_siduma_kõik[/thrive:input]."
 
 msgid "BIND_AXES_SENSITIVITY"
-msgstr ""
-
-msgid "BIOCHEMISTRY"
 msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
@@ -5700,10 +5697,6 @@ msgstr "Näita rohkem teavet"
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
-#, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "osmoregulatsioon"
-
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5718,10 +5711,6 @@ msgstr ""
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "osmoregulatsioon"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "osmoregulatsioon"
 
 msgid "MORPHOLOGY_COCCUS"
@@ -12116,6 +12105,14 @@ msgstr "Suurenda"
 
 msgid "ZOOM_OUT"
 msgstr "Suumi välja"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "osmoregulatsioon"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "osmoregulatsioon"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "kaltsiumkarbonaat"

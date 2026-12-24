@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2025-09-24 02:53+0000\n"
 "Last-Translator: Emanuel Gossain <thisisfor33@gmail.com>\n"
 "Language-Team: Croatian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/hr/>\n"
@@ -660,9 +660,6 @@ msgid "BINDING_AGENT_PROCESSES_DESCRIPTION"
 msgstr ""
 
 msgid "BIND_AXES_SENSITIVITY"
-msgstr ""
-
-msgid "BIOCHEMISTRY"
 msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
@@ -5198,9 +5195,6 @@ msgstr ""
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr ""
-
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5214,9 +5208,6 @@ msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr ""
 
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr ""
-
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr ""
 
 msgid "MORPHOLOGY_COCCUS"

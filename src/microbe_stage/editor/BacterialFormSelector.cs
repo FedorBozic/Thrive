@@ -1,24 +1,28 @@
 ﻿using System;
-using System.Globalization;
 using System.Linq;
 using Godot;
 
 /// <summary>
-///   The always visible part of the bacterial membrane card. A drag previews a single setting
-///   and commits once on release. Changing form never changes the inherited root of the tree.
+///   Opens the inherited form tree from the membrane icon. Form-specific dials live in the tree,
+///   preview a single setting during a drag and commit once on release.
 /// </summary>
-public partial class BacterialFormSelector : VBoxContainer
+public partial class BacterialFormSelector : Control
 {
-    private const float WheelSize = 112;
+    private const float WheelSize = 144;
 
 #pragma warning disable CA2213 // Child controls
     private readonly UpgradeIconButton icon = new() { Name = "Shape" };
     private readonly UpgradeTree tree = new() { Name = "Upgrades" };
     private readonly CheckButton leftHanded = new() { Name = "LeftHanded" };
-    private readonly Button name = new() { Name = "FormName", Flat = true };
-    private readonly Label volumeValue = new();
+    private readonly Label title = new() { TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis };
+    private readonly UpgradeIconButton glyph = new()
+    {
+        Selected = true,
+        Disabled = true,
+        MouseFilter = MouseFilterEnum.Ignore,
+    };
+
     private readonly Setting[] settings = new Setting[3];
-    private Slider volumeBar = null!;
 #pragma warning restore CA2213
 
     private Action<MorphologySettings> commit = null!;
@@ -30,7 +34,7 @@ public partial class BacterialFormSelector : VBoxContainer
     private bool refreshing;
     private int visibleDials = -1;
 
-    public void Initialize(Slider volume, Action<MorphologySettings> apply, Action<MorphologySettings> preview,
+    public void Initialize(Action<MorphologySettings> apply, Action<MorphologySettings> preview,
         Func<MorphologySettings, (double Cost, bool Affordable)> getPrice,
         Func<BacterialForm, string?>? blockedBy = null)
     {
@@ -38,44 +42,42 @@ public partial class BacterialFormSelector : VBoxContainer
         commit = apply;
         price = getPrice;
         conflict = blockedBy;
-        var upper = new HBoxContainer();
+        MouseFilter = MouseFilterEnum.Ignore;
+        SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        CustomMinimumSize = Vector2.One * 58;
+        AddChild(icon);
+        icon.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        icon.AddChild(tree);
+        icon.Pressed += OpenTree;
+        tree.Closed += () => icon.GrabFocus();
+        icon.TooltipText = Localization.Translate("BACTERIAL_MORPHOLOGY");
+
+        var inspector = new PanelContainer { Name = "Inspector", MouseFilter = MouseFilterEnum.Stop };
+        inspector.AddThemeStyleboxOverride("panel", new StyleBoxFlat
+        {
+            BgColor = new Color("0d283b"),
+            ContentMarginLeft = 16,
+            ContentMarginRight = 16,
+            ContentMarginTop = 12,
+            ContentMarginBottom = 12,
+        });
+        tree.AttachInspector(inspector, 260);
+        tree.SetInspectorHeight(300);
+        var controls = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        inspector.AddChild(controls);
+        title.HorizontalAlignment = HorizontalAlignment.Center;
+        title.AddThemeFontSizeOverride("font_size", 18);
+        title.AddThemeColorOverride("font_color", new Color("a4e2ff"));
+        controls.AddChild(title);
         var wheel = new Control
         {
             Name = "Wheel",
             CustomMinimumSize = Vector2.One * WheelSize,
-            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
         };
-        AddChild(upper);
-        upper.AddChild(wheel);
-        wheel.AddChild(icon);
-        icon.AddChild(tree);
-        icon.Pressed += OpenTree;
-        tree.Closed += () => icon.GrabFocus();
-        icon.TooltipText = Localization.Translate("MORPHOLOGY_CHOOSE_FORM");
-
-        var controls = new VBoxContainer
-        {
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            SizeFlagsVertical = SizeFlags.ShrinkCenter,
-        };
-        upper.AddChild(controls);
-        var title = new HBoxContainer();
-        controls.AddChild(title);
-        title.AddChild(name);
-        name.Alignment = HorizontalAlignment.Left;
-        name.AddThemeFontSizeOverride("font_size", 17);
-        name.AddThemeColorOverride("font_color", new Color("a4e2ff"));
-        name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-        name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        name.MouseDefaultCursorShape = CursorShape.PointingHand;
-        name.Pressed += OpenTree;
-        var reset = new Button { Name = "Reset", Text = "RESET" };
-        reset.AddThemeFontSizeOverride("font_size", 13);
-        title.AddChild(reset);
-        reset.Pressed += () => commit(current.RestoreForm(default(MorphologySettings).ChangeForm(current.Form)) with
-        {
-            VolumeChange = 0,
-        });
+        controls.AddChild(wheel);
+        wheel.AddChild(glyph);
 
         Color[] colours = [new("61dcfa"), new("c395ff"), new("63ebbb")];
         for (int i = 0; i < settings.Length; ++i)
@@ -122,32 +124,6 @@ public partial class BacterialFormSelector : VBoxContainer
         leftHanded.AddThemeFontSizeOverride("font_size", 13);
         leftHanded.Toggled += enabled => commit(current with { LeftHanded = enabled });
         controls.AddChild(leftHanded);
-        var change = new Button
-        {
-            Name = "Choose",
-            Text = Localization.Translate("MORPHOLOGY_CHOOSE_FORM"),
-            MouseDefaultCursorShape = CursorShape.PointingHand,
-        };
-        controls.AddChild(change);
-        change.AddThemeFontSizeOverride("font_size", 14);
-        change.Pressed += OpenTree;
-
-        var lower = new HBoxContainer();
-        AddChild(lower);
-        volumeBar = volume;
-        volume.CustomMinimumSize = new Vector2(WheelSize, 24);
-        volume.TooltipText = Localization.Translate("STRUCTURE_VOLUME");
-        lower.AddChild(volume);
-        var volumeLabel = new Label
-        {
-            Text = volume.TooltipText,
-            SizeFlagsHorizontal = SizeFlags.ExpandFill,
-            TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
-        };
-        lower.AddChild(volumeLabel);
-        lower.AddChild(volumeValue);
-        volumeLabel.AddThemeFontSizeOverride("font_size", 14);
-        volumeValue.AddThemeFontSizeOverride("font_size", 14);
     }
 
     public void Refresh(MorphologySettings original, MorphologySettings value, bool freeBuild)
@@ -155,13 +131,11 @@ public partial class BacterialFormSelector : VBoxContainer
         inherited = original;
         unrestricted = freeBuild;
         if (value.Form != current.Form || icon.Icon == null)
-            icon.Icon = BacterialFormIcon.For(value.Form);
+            glyph.Icon = icon.Icon = BacterialFormIcon.For(value.Form);
 
         current = value;
-        name.Text = Title(value.Form);
-        name.TooltipText = name.Text;
-        icon.AccessibilityName = name.Text + " " + icon.TooltipText;
-        volumeValue.Text = value.RelativeVolume.ToString("P0", CultureInfo.CurrentCulture);
+        title.Text = Title(value.Form);
+        icon.AccessibilityName = title.Text + " " + icon.TooltipText;
         bool mobius = value.Form == BacterialForm.Mobius;
         leftHanded.Text = mobius ? Localization.Translate("MORPHOLOGY_LEFT_TWIST") :
             Localization.Translate("MORPHOLOGY_LEFT_HANDED");
@@ -262,6 +236,8 @@ public partial class BacterialFormSelector : VBoxContainer
             ArrangeDials(count);
 
         refreshing = false;
+        if (!settings.Any(setting => setting.Dial.Dragging))
+            tree.RefreshOptions();
 
         void Add(string title, int amount, Func<MorphologySettings, int, MorphologySettings> change,
             int min = MorphologySettings.MinimumShaping, int max = 100, int step = 5, string unit = "%",
@@ -323,11 +299,10 @@ public partial class BacterialFormSelector : VBoxContainer
     private void ArrangeDials(int count)
     {
         visibleDials = count;
-        icon.Size = Vector2.One * (count == 0 ? WheelSize - 16 : WheelSize - 42);
-        icon.Position = (Vector2.One * WheelSize - icon.Size) / 2;
+        glyph.Size = Vector2.One * (count == 0 ? WheelSize - 16 : WheelSize - 42);
+        glyph.Position = (Vector2.One * WheelSize - glyph.Size) / 2;
 
         // The sectors overlap, so directional focus cannot infer the order from their rectangles.
-        Control previous = icon;
         for (int i = 0; i < settings.Length; ++i)
         {
             var setting = settings[i];
@@ -338,13 +313,9 @@ public partial class BacterialFormSelector : VBoxContainer
                 continue;
 
             dial.SetSector(i, count);
-            previous.FocusNeighborBottom = previous.GetPathTo(dial);
-            dial.FocusNeighborTop = dial.GetPathTo(previous);
-            previous = dial;
+            dial.FocusNeighborTop = i > 0 ? dial.GetPathTo(settings[i - 1].Dial) : new NodePath();
+            dial.FocusNeighborBottom = i + 1 < count ? dial.GetPathTo(settings[i + 1].Dial) : new NodePath();
         }
-
-        previous.FocusNeighborBottom = previous.GetPathTo(volumeBar);
-        volumeBar.FocusNeighborTop = volumeBar.GetPathTo(previous);
     }
 
     private void OpenTree()

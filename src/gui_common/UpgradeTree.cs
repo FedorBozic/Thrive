@@ -41,18 +41,21 @@ public partial class UpgradeTree : TopLevelContainer
     private Vector2? origin;
     private float dividerY;
     private float inspectorHeight = 620;
+    private float? inspectorWidth;
+    private Action? refreshOptions;
 
     public override bool CloseWhenOtherModalOpens => inspector == null;
 
     public int ConnectionCount => links.Count;
 
     /// <summary>
-    ///   With an inspector, selecting a node previews it. The inspector owns confirmation.
+    ///   With an inspector, selecting a node keeps the tree open for further edits or confirmation.
     ///   Without one, selecting an option closes the tree immediately.
     /// </summary>
-    public void AttachInspector(Control panel)
+    public void AttachInspector(Control panel, float? width = null)
     {
         inspector = panel;
+        inspectorWidth = width;
         AddChild(panel);
     }
 
@@ -100,6 +103,15 @@ public partial class UpgradeTree : TopLevelContainer
         OpenModal();
     }
 
+    /// <summary>
+    ///   Reprice an open tree without replacing buttons in the middle of a press or losing keyboard focus.
+    /// </summary>
+    public void RefreshOptions()
+    {
+        if (IsVisibleInTree())
+            refreshOptions?.Invoke();
+    }
+
     public void Populate<T>(string title, string description, T root, IReadOnlyList<T> choices,
         Func<T, T, bool> connects, Func<T, Option> describe, Action<T> choose)
         where T : notnull
@@ -139,24 +151,19 @@ public partial class UpgradeTree : TopLevelContainer
         }
 
         AddToLayout(first);
+        refreshOptions = () =>
+        {
+            ClearRequirements();
+            foreach (var (key, branch) in nodes)
+                ApplyOption(branch.Button, describe(key));
+
+            Layout();
+        };
 
         Branch Add(T key, Branch? parent)
         {
             var option = describe(key);
-            var button = new UpgradeIconButton
-            {
-                Name = key.ToString() ?? option.Title,
-                Icon = option.Icon,
-                Disabled = !option.Enabled || (option.Selected && inspector == null),
-                Selected = option.Selected,
-                TooltipText = option.Tooltip ?? option.Title,
-                AccessibilityName = option.Title + " " + option.Caption,
-            };
-
-            // Disabled choices pass motion to the graph's modal, which also handles their captions.
-            if (button.Disabled)
-                button.MouseFilter = MouseFilterEnum.Ignore;
-
+            var button = new UpgradeIconButton { Name = key.ToString() ?? option.Title };
             button.Pressed += () =>
             {
                 if (button.Disabled || button.Selected)
@@ -183,11 +190,8 @@ public partial class UpgradeTree : TopLevelContainer
                 choose(key);
             };
 
+            ApplyOption(button, option);
             graph.AddChild(button);
-            var colour = TitleColour(button);
-            AddLabel(button, option.Title, colour);
-            if (!string.IsNullOrEmpty(option.Caption))
-                AddLabel(button, option.Caption, option.Enabled ? new Color("81d2ff") : colour);
 
             var branch = new Branch(button, parent);
             nodes.Add(key, branch);
@@ -260,8 +264,16 @@ public partial class UpgradeTree : TopLevelContainer
             button.Disabled ? new Color("91a9b8") : new Color("e0f5ff");
     }
 
-    private static void AddLabel(Control button, string text, Color colour)
+    private static void SetLabel(Control button, int index, string text, Color colour)
     {
+        if (index < button.GetChildCount())
+        {
+            var existing = button.GetChild<Label>(index);
+            existing.Text = text;
+            existing.AddThemeColorOverride("font_color", colour);
+            return;
+        }
+
         var label = new Label
         {
             Text = text,
@@ -294,6 +306,30 @@ public partial class UpgradeTree : TopLevelContainer
         var siblings = upper.Parent!.Children;
         siblings.Remove(lower);
         siblings.Insert(siblings.IndexOf(upper) + 1, lower);
+    }
+
+    private void ApplyOption(UpgradeIconButton button, Option option)
+    {
+        button.Icon = option.Icon;
+        button.Disabled = !option.Enabled || (option.Selected && inspector == null);
+        button.Selected = option.Selected;
+        button.TooltipText = option.Tooltip ?? option.Title;
+        button.AccessibilityName = option.Title + " " + option.Caption;
+
+        // Disabled choices pass motion to the graph's modal, which also handles their captions.
+        button.MouseFilter = button.Disabled ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
+        button.FocusMode = button.Disabled ? FocusModeEnum.None : FocusModeEnum.All;
+        button.MouseDefaultCursorShape = button.Disabled ? CursorShape.Arrow : CursorShape.PointingHand;
+        var colour = TitleColour(button);
+        SetLabel(button, 0, option.Title, colour);
+        if (!string.IsNullOrEmpty(option.Caption))
+        {
+            SetLabel(button, 1, option.Caption, option.Enabled ? new Color("81d2ff") : colour);
+        }
+        else if (button.GetChildCount() > 1)
+        {
+            button.GetChild(1).Free();
+        }
     }
 
     private void ClearRequirements()
@@ -358,7 +394,8 @@ public partial class UpgradeTree : TopLevelContainer
         float right = Size.X - Math.Max(96, Size.X * 0.06f);
         if (inspector != null)
         {
-            inspector.Size = new Vector2(Math.Clamp(Size.X * 0.32f, 458, 550), Math.Min(height - 24, inspectorHeight));
+            float width = inspectorWidth ?? Math.Clamp(Size.X * 0.32f, 458, 550);
+            inspector.Size = new Vector2(width, Math.Min(height - 24, inspectorHeight));
             inspector.Position = new Vector2(Size.X - margin - inspector.Size.X,
                 top + (height - inspector.Size.Y) / 2).Round();
             right = inspector.Position.X - Math.Min(rowHeight < 95 ? 245 : 185, Size.X * 0.2f);

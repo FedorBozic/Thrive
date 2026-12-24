@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: William <William.berger@outlook.be>\n"
 "Language-Team: Dutch (Belgium) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/nl_BE/>\n"
@@ -674,9 +674,6 @@ msgstr "Druk op [thrive:input]g_toggle_binding[/thrive:input] om verbindingsmodu
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Bind assen bij elkaar"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5554,10 +5551,6 @@ msgstr "Druk op [thrive:input]help[/thrive:input] om meer info op de Thriveopedi
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
-#, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "Ook bochten"
-
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5575,10 +5568,6 @@ msgstr "Ook bochten"
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "Ook bochten"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Ook bochten"
 
 msgid "MORPHOLOGY_COCCUS"
@@ -11773,6 +11762,14 @@ msgstr "Inzoomen"
 
 msgid "ZOOM_OUT"
 msgstr "Uitzoomen"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "Ook bochten"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "Ook bochten"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Calciumcarbonaat"

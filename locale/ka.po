@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: NorwayFun <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ka/>\n"
@@ -672,9 +672,6 @@ msgstr "დააჭირეთ [thrive:input]g_toggle_binding[/thrive:input]-�
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "ღერძების ერთმანეთზე გადაბმა"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5069,10 +5066,6 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "ორთქლის ტექნოლოგიები"
 
@@ -5090,10 +5083,6 @@ msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "ორთქლის ტექნოლოგიები"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "ორთქლის ტექნოლოგიები"
 
 #, fuzzy
@@ -10380,6 +10369,14 @@ msgstr "გადიდება"
 
 msgid "ZOOM_OUT"
 msgstr "დაპატარავება"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "ორთქლის ტექნოლოგიები"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "ორთქლის ტექნოლოგიები"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "კალციუმის კარბონატი"

@@ -34,10 +34,11 @@ public partial class OrganelleDial : Godot.Range
     public float Highlight => MathUtils.SmoothStep(progress);
 
     public Color Colour { get; init; }
+    public string ValueSuffix { get; init; } = string.Empty;
 
     private bool Hovered { get; set; }
     private float Target => Hovered || Dragging || HasFocus(true) ? 1 : 0;
-    private bool Split => sectorCount == 0 && GetParent().GetChildCount() == 2;
+    private bool Split { get; set; }
     private bool Left => Split && GetIndex() == 0;
     private Vector2 Centre => sectorCount > 0 ? Size / 2 :
         new Vector2(Split && !Left ? 0 : Diameter / 2, Diameter / 2);
@@ -48,7 +49,7 @@ public partial class OrganelleDial : Godot.Range
     {
         SetProcess(false);
         if (sectorCount == 0)
-            CustomMinimumSize = new Vector2(Split ? Diameter / 2 : Diameter, Diameter);
+            SetSplit(GetParent().GetChildCount() == 2);
 
         FocusMode = FocusModeEnum.All;
         MouseDefaultCursorShape = CursorShape.PointingHand;
@@ -92,6 +93,13 @@ public partial class OrganelleDial : Godot.Range
     {
         if (Dragging && (what == NotificationWMWindowFocusOut || what == NotificationApplicationFocusOut))
             FinishDrag();
+    }
+
+    public void SetSplit(bool split)
+    {
+        Split = split;
+        CustomMinimumSize = new Vector2(split ? Diameter / 2 : Diameter, Diameter);
+        QueueRedraw();
     }
 
     /// <summary>
@@ -152,8 +160,9 @@ public partial class OrganelleDial : Godot.Range
         if (sectorCount == 0)
         {
             var origin = new Vector2(Left ? -16 : Size.X - 5, Size.Y - 5);
-            DrawString(digits, origin, Value.ToString("0", CultureInfo.CurrentCulture),
-                HorizontalAlignment.Center, 22, 13, colour.Lightened(0.2f + 0.3f * highlight));
+            DrawString(digits, origin, Value.ToString("0", CultureInfo.CurrentCulture) + ValueSuffix,
+                HorizontalAlignment.Center, ValueSuffix.Length == 0 ? 22 : 36, 13,
+                colour.Lightened(0.2f + 0.3f * highlight));
         }
 
         if (HasFocus(true))

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: doomlightning <tamirt500@gmail.com>\n"
 "Language-Team: Hebrew <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/he/>\n"
@@ -667,9 +667,6 @@ msgstr "לחץ על [thrive:input]g_toggle_binding[/thrive:input] על מנת ל
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "קשר צירים יחד"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5542,10 +5539,6 @@ msgstr "הראה עוד מידע"
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
-#, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "גם הפך ל"
-
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
@@ -5563,10 +5556,6 @@ msgstr "גם הפך ל"
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "גם הפך ל"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "גם הפך ל"
 
 msgid "MORPHOLOGY_COCCUS"
@@ -11764,6 +11753,14 @@ msgstr "להתמקד"
 
 msgid "ZOOM_OUT"
 msgstr "זום החוצה"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "גם הפך ל"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "גם הפך ל"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "סידן פחמתי"

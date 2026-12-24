@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Capivaresco <deepohsix@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_BR/>\n"
@@ -679,9 +679,6 @@ msgstr "Aperte [thrive:input]g_toggle_binding[/thrive:input] para ativar o modo 
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Unir eixos"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5309,10 +5306,6 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "Energia a Vapor"
 
 #, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "Energia a Vapor"
-
-#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Energia a Vapor"
 
@@ -5330,10 +5323,6 @@ msgstr "Energia a Vapor"
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "Energia a Vapor"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Energia a Vapor"
 
 #, fuzzy
@@ -11350,6 +11339,14 @@ msgstr "Aumentar o zoom"
 
 msgid "ZOOM_OUT"
 msgstr "Diminuir o zoom"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "Energia a Vapor"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "Energia a Vapor"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Carbonato de Cálcio"

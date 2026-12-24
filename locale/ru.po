@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 11:55+0100\n"
+"POT-Creation-Date: 2026-12-24 15:39+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ILIA RIABOV <ilyarya131@gmail.com>\n"
 "Language-Team: Russian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ru/>\n"
@@ -668,9 +668,6 @@ msgstr "Нажмите [thrive:input]g_toggle_binding[/thrive:input] чтобы 
 
 msgid "BIND_AXES_SENSITIVITY"
 msgstr "Общее значение для осей"
-
-msgid "BIOCHEMISTRY"
-msgstr ""
 
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -5235,10 +5232,6 @@ msgid "MORPHOLOGY_AMPLITUDE"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
-msgid "MORPHOLOGY_AND_MEMBRANE"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr "Энергия на основе пара"
 
@@ -5256,10 +5249,6 @@ msgstr "Энергия на основе пара"
 
 #, fuzzy
 msgid "MORPHOLOGY_BAND_THICKNESS"
-msgstr "Энергия на основе пара"
-
-#, fuzzy
-msgid "MORPHOLOGY_CHOOSE_FORM"
 msgstr "Энергия на основе пара"
 
 #, fuzzy
@@ -11864,6 +11853,14 @@ msgstr "Увеличить масштаб"
 
 msgid "ZOOM_OUT"
 msgstr "Уменьшить масштаб"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_AND_MEMBRANE"
+#~ msgstr "Энергия на основе пара"
+
+#, fuzzy
+#~ msgid "MORPHOLOGY_CHOOSE_FORM"
+#~ msgstr "Энергия на основе пара"
 
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Карбонат кальция"

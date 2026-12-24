@@ -2,7 +2,7 @@
 
 The live HUD uses curved instrument surfaces, a status cluster, cursor inspection, chemical and
 species reports, compound flows, process factors and a detailed inspector. The editor has a grid of
-system cards, membrane controls, protein allocation, and a Biochemistry page. The nucleated structure
+system cards, membrane controls, protein allocation and an **Add New** page. The nucleated structure
 palette is reserved for later-stage prototypes.
 
 The live cell preview follows the [selected patch's lighting](environmental_graphics.md#wireframe-mode).
@@ -10,7 +10,7 @@ At zero maximum sunlight the membrane, organelles and background use Wireframe M
 a lit patch restores ordinary rendering, including when previewing nighttime. Placement guides,
 editing controls and gallery thumbnails retain their usual materials.
 
-Unlock checklists in **Biochemistry**, the grouped palette and selection tooltips share
+Unlock checklists in **Add New**, the grouped palette and selection tooltips share
 the [same requirements](metabolism.md#patch-requirements). A checked box means that
 condition holds for the inherited cell in the current destination. Conditions on one
 route must all hold. Routes separated by “or” provide alternatives. A separate box shows
@@ -28,12 +28,15 @@ See [organelle acquisition](cellular_biology.md#organelle-acquisition).
 
 ## System cards
 
-The bacterial **Morphology & Membrane** card sits above the two-column grid.
-The shape and independent volume bar remain visible when the membrane details are collapsed.
-The icon opens a tree rooted in the inherited form. Choose a neighbour or return to the
-inherited form. Prices show the net change in MP, including refunds. The entire tree stays
-visible, with later branches dimmed. Freebuild allows every form. Escape or clicking the background
-closes it without an edit.
+**Membrane** is the first card in the two-column grid. In bacteria, the left arc sets
+cell volume relative to 100% and the right arc sets fluidity. Hover either arc to see its name.
+The heading opens the type choices, osmoregulation and health readings, organic transport and particle
+hydrolysis. Cytoplasm stays in the cell without occupying a card.
+
+The central icon opens a tree rooted in the inherited form. Choose a neighbour or return
+to the inherited form. The tree stays open for adjusting the selected form's dimensions.
+Prices show the net change in MP, including refunds. Later branches remain dimmed.
+Freebuild allows every form. Closing the tree keeps edits in the editor's undo history.
 
 [UpgradeTree](../../../src/gui_common/UpgradeTree.cs) takes a set of choices, a transition
 predicate, a description for each choice and a selection callback. It shows each reachable
@@ -194,7 +197,7 @@ layouts. Check controller navigation and long translations in a full session.
   and unused capacity retain their own colours. Hover cards and capacity segments in both directions.
   The cytoplasm anchor stays in place. Verify MP costs, limits and undo after changing volume.
 - [BacterialFormSelector](../../../src/microbe_stage/editor/BacterialFormSelector.cs) shows
-  up to three colour-matched arcs around the [form](cellular_biology.md#bacterial-forms).
+  up to three colour-matched arcs in the [form](cellular_biology.md#bacterial-forms) tree.
   Each arc uses the same drag and keyboard controls as the organelle dials. A coccus has no
   shape controls. Check that selecting a disc from a coccus leaves triangle and square locked this
   visit, even after undo. A simple rod unlocks horseshoe, wave and filament. A horseshoe
@@ -207,8 +210,7 @@ layouts. Check controller navigation and long translations in a full session.
   Check the reverse transitions too. The ring radius carries over to
   a Möbius strip, which adds thickness and a twist toggle. Check undo and redo
   after reversing the twist. The default camera backs out to fit long tubes, branches and loops.
-  Manual zoom and pan take priority. Reset returns the chosen form to its
-  default dimensions and volume.
+  Manual zoom and pan take priority.
 
 ## Integration follow-up
 
