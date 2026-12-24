@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Argakyan <andrinmueller@hotmail.ch>\n"
 "Language-Team: Alemannic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/gsw/>\n"
@@ -2548,6 +2548,23 @@ msgstr "Editor aktiviere"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "GUI-Liechteffekt aktiviere"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Generation:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Generation:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+msgid "ENCRUSTATION_RELEASED"
+msgstr ""
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr "Endosymbiose-Prozess vollständig, schlüüs en ab im Editor"
@@ -8039,6 +8056,16 @@ msgstr "Debug-Fenster"
 
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr ""
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr "Generatione"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr ""
+"Eruptionserignis\n"
+"Erschafft zuesätzliches Schwefelwasserstoff und Kohlestoffdioxid"
 
 msgid "TOGGLE_ENGULF"
 msgstr ""

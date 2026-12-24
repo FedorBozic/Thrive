@@ -51,6 +51,12 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     private Color instrumentAccent;
 
     [Export]
+    private ActionButton encrustationHotkey = null!;
+
+    [Export]
+    private ProgressBar encrustationProgress = null!;
+
+    [Export]
     private ActionButton bindingModeHotkey = null!;
 
     [Export]
@@ -115,6 +121,9 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
     [Signal]
     public delegate void OnSiderophoreButtonPressedEventHandler();
+
+    [Signal]
+    public delegate void OnToggleEncrustationButtonPressedEventHandler();
 
     [Signal]
     public delegate void OnToggleBindingButtonPressedEventHandler();
@@ -888,6 +897,12 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
         siderophoreHotkey.Visible = showSiderophore;
 
+        var attachment = stage.WorldSimulation.Encrustation;
+        encrustationHotkey.Visible = player.Get<MicrobePhysicsExtraData>().PilusCount > 0;
+        encrustationHotkey.ButtonPressed = attachment.Active;
+        encrustationProgress.Visible = attachment.Active && attachment.Progress < 1;
+        encrustationProgress.Value = attachment.Progress;
+
         bindingModeHotkey.Visible = organelles.CanBind(ref species);
 
         // Not a forced unbinding, so we pass false to prevent the player from disbanding their multicellular body
@@ -1304,6 +1319,11 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     private void OnFireToxinPressed()
     {
         EmitSignal(SignalName.OnFireToxinButtonPressed);
+    }
+
+    private void OnEncrustationPressed()
+    {
+        EmitSignal(SignalName.OnToggleEncrustationButtonPressed);
     }
 
     private void OnBindingModePressed()

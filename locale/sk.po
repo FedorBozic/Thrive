@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-04 14:52+0000\n"
 "Last-Translator: Mr.Pukilar <doskodler@gmail.com>\n"
 "Language-Team: Slovak <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sk/>\n"
@@ -2405,6 +2405,23 @@ msgstr "Zapni editor"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Povoliť svetelné efekty GUI"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Generácia:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Generácia:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+msgid "ENCRUSTATION_RELEASED"
+msgstr ""
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr ""
@@ -8314,6 +8331,14 @@ msgstr "Prepnúť debugovací panel"
 
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Prepnúť debugovací panel"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr "Prepnúť pohlcovanie"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr "Prepnúť pohlcovanie"
 
 msgid "TOGGLE_ENGULF"
 msgstr "Prepnúť pohlcovanie"

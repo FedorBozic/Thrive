@@ -20,6 +20,14 @@ public static class VentGeology
 
     public static bool IsSolid(Vector3 position)
     {
+        return HeightAt(position) >= SwimmingLevel;
+    }
+
+    /// <summary>
+    ///   Sample the same two triangles as faultHeight in VentRelief.gdshaderinc.
+    /// </summary>
+    public static float HeightAt(Vector3 position)
+    {
         var p = new Vector2(position.X, position.Z) / Spacing;
         var cell = (Vector2I)p.Floor();
         var f = p - cell;
@@ -35,7 +43,7 @@ public static class VentGeology
             height = a * (1 - f.Y) + Sample(cell.X, cell.Y + 1) * (f.Y - f.X) + d * f.X;
         }
 
-        return height >= SwimmingLevel;
+        return height;
     }
 
     // The local mesh repeats, but the rift and parallel fault blocks cross many tiles. Work along

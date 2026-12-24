@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2025-05-25 15:00+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -2231,6 +2231,22 @@ msgid "ENABLE_EDITOR"
 msgstr ""
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
+msgstr ""
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "3D redakteurder"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+msgid "ENCRUSTATION_RELEASED"
 msgstr ""
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
@@ -7582,6 +7598,14 @@ msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tie
 
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr ""
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
 
 msgid "TOGGLE_ENGULF"
 msgstr ""

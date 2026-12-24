@@ -6,6 +6,7 @@ The experimental branch aims to make hypotheses testable while preserving playab
 | Assumption | Interpretation and limitation |
 | --- | --- |
 | Reference bacterium | The one-micrometre diameter sphere has a volume of π/6 fL. At 70% water this is about 0.367 fL. Shape, area and relative volume then vary by phenotype. |
+| [Pilus encrustation](systems/cellular_biology.md#pilus-encrustation) | The two-second setup and 90% damage reduction are gameplay choices. Halving osmoregulation represents reduced effort to stay suspended. This proxy makes no claim that attachment halves osmotic gradients or ion transport. |
 | [Bacterial forms](systems/cellular_biology.md#bacterial-forms) | Pears and plates use convex outlines, ellipsoid-like sections and an approximate surface area at fixed volume. The family transitions, control ranges and MP prices are gameplay assumptions. |
 | [Curved rods](systems/cellular_biology.md#curved-rods) | Horseshoes, waves and open spirals are rigid planar capsules with circular sections. Bending preserves volume. An equivalent straight capsule gives the membrane area. These forms omit active undulation and flow between turns. |
 | [Flexible filaments and helices](systems/cellular_biology.md#flexible-filaments-and-helices) | Filament strokes consume ATP and require protein investment. A calibrated thrust bonus approximates propulsion. Helices have circular sections along a rigid 3D path. Overlapping capsules approximate the strand and preserve clade mass. Bodies still move in the stage plane. |

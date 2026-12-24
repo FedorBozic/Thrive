@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Finnish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fi/>\n"
@@ -2619,6 +2619,24 @@ msgstr "Avaa editorin lukitus"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Käytä käyttöliittymän valoefektejä"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Sukupolvi:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Sukupolvi:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_RELEASED"
+msgstr ". Voi vapauttaa"
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr ""
@@ -8875,6 +8893,14 @@ msgstr "Aloita/lopeta nieleminen"
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Aloita/lopeta nieleminen"
 
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr "Aloita/lopeta nieleminen"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr "Aloita/lopeta nieleminen"
+
 msgid "TOGGLE_ENGULF"
 msgstr "Aloita/lopeta nieleminen"
 
@@ -12878,9 +12904,6 @@ msgstr "Zoomaa ulospäin"
 
 #~ msgid "OXYTOXY"
 #~ msgstr "Happimyrkky"
-
-#~ msgid "DOT_CAN_RELEASE"
-#~ msgstr ". Voi vapauttaa"
 
 #~ msgid "TOXINS_BY_PRESSING_E"
 #~ msgstr "myrkkyä painamalla E:tä. Nopeus skaalautuu"

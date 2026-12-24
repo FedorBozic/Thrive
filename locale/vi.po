@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: nam123depchai <amnickw@gmail.com>\n"
 "Language-Team: Vietnamese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/vi/>\n"
@@ -2441,6 +2441,23 @@ msgid "ENABLE_EDITOR"
 msgstr ""
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
+msgstr ""
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Xoay:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Xoay:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+msgid "ENCRUSTATION_RELEASED"
 msgstr ""
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
@@ -7868,6 +7885,13 @@ msgstr ""
 
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr ""
+
+msgid "TOGGLE_ENCRUSTATION"
+msgstr ""
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr "Vào trình chỉnh sửa và thay đổi loài của bạn"
 
 msgid "TOGGLE_ENGULF"
 msgstr ""

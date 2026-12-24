@@ -1212,6 +1212,10 @@ public static class Constants
     /// </summary>
     public const float BINDING_ATP_COST_PER_SECOND = 2.0f;
 
+    public const float ENCRUSTATION_SETUP_SECONDS = 2.0f;
+    public const float ENCRUSTED_DAMAGE_MULTIPLIER = 0.1f;
+    public const float ENCRUSTED_OSMOREGULATION_MULTIPLIER = 0.5f;
+
     public const float PILUS_PHYSICS_SIZE = 4.6f;
 
     /// <summary>

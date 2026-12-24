@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: zynskeywolf <istvanszabo314@protonmail.com>\n"
 "Language-Team: Hungarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/hu/>\n"
@@ -2575,6 +2575,23 @@ msgstr "Szerkesztő engedélyezése"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "GUI fényeffektjeinek engedélyezése"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Generáció:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Generáció:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+msgid "ENCRUSTATION_RELEASED"
+msgstr ""
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr ""
@@ -8773,6 +8790,14 @@ msgstr "Debug panel be/ki"
 
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Debug panel be/ki"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr "Elnyelés be/ki"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr "Elnyelés be/ki"
 
 msgid "TOGGLE_ENGULF"
 msgstr "Elnyelés be/ki"

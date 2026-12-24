@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: NorwayFun <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ka/>\n"
@@ -2422,6 +2422,23 @@ msgstr "რედაქტორის ჩართვა"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "ინტერფეისის განათების ეფექტების ჩართვა"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "თაობა:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "თაობა:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+msgid "ENCRUSTATION_RELEASED"
+msgstr ""
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr "ენდოსიმბიოზის პროცესი უკვე დასრულდა. დაასრულეთ ის რედაქტორში"
@@ -7942,6 +7959,18 @@ msgstr "გამართვის კონსოლის გადართ�
 
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "გამართვის პანელის გადართვა"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr ""
+"გადართეთ შთანთქმის რეჟიმი, რომ სხვადასხვა ნაგლეჯები\n"
+" და პატარა ორგანიზმები შთანთქათ მათი ატფ-ის გაცვლისთვის, სანამ აქტიურია"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr ""
+"გადართეთ შთანთქმის რეჟიმი, რომ სხვადასხვა ნაგლეჯები\n"
+" და პატარა ორგანიზმები შთანთქათ მათი ატფ-ის გაცვლისთვის, სანამ აქტიურია"
 
 msgid "TOGGLE_ENGULF"
 msgstr "შთანთქმის რეჟიმის გადართვა"

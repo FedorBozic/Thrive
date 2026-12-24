@@ -265,6 +265,21 @@ public partial class PlayerMicrobeInput : NodeWithInput
         }
     }
 
+    [RunOnKeyDown("g_toggle_encrustation")]
+    public void ToggleEncrustation()
+    {
+        if (!stage.HasAlivePlayer)
+            return;
+
+        if (stage.Player.Get<MicrobePhysicsExtraData>().PilusCount == 0)
+        {
+            stage.HUD.HUDMessages.ShowMessage(Localization.Translate("ENCRUSTATION_NEEDS_PILI"));
+            return;
+        }
+
+        stage.WorldSimulation.Encrustation.Toggle(stage.Player);
+    }
+
     [RunOnKeyDown("g_toggle_binding")]
     public void ToggleBinding()
     {

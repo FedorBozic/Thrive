@@ -34,6 +34,9 @@ public struct Health : IArchivableComponent
 
     public bool Invulnerable;
 
+    // Transient protection belongs to a live attachment and ends when the cell leaves its substrate.
+    public bool IsEncrusted;
+
     /// <summary>
     ///   Simple flag to check if this entity has died. A stage-specific death system will set this flag when
     ///   an entity runs out of health (or some other condition is fulfilled for death)
@@ -125,7 +128,7 @@ public static class HealthHelpers
     }
 
     /// <summary>
-    ///   A general damage dealing method that doesn't apply any damage reductions or anything like that
+    ///   Applies incoming damage after any source-specific adjustments, including to encrusted cells.
     /// </summary>
     /// <param name="health">The health structure to cause damage to</param>
     /// <param name="entity">Entity that is being damaged (needed only when mod callbacks are registered)</param>
@@ -158,6 +161,9 @@ public static class HealthHelpers
         // Can't damage dead things (or deal no damage)
         if (health.Dead || damage == 0)
             return;
+
+        if (health.IsEncrusted)
+            damage *= Constants.ENCRUSTED_DAMAGE_MULTIPLIER;
 
         var previousHealth = health.CurrentHealth;
 

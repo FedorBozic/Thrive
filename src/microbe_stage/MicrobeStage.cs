@@ -1204,6 +1204,9 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
     public override void OnReturnFromEditor()
     {
+        // Edits can change both the body and its attachment sites, even in the same patch.
+        WorldSimulation.Encrustation.Clear();
+
         // If switched on, always reset the whole patch, including the player
         if (GameWorld.WorldSettings.AlwaysResetEnvironment)
         {

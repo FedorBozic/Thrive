@@ -273,7 +273,7 @@ in later stages. The tables below give the distinguishing comparison for each.
 | `bioluminescentVacuole` | Bioluminescent Vacuole | Open | Open | Traits | Consumes ATP and oxygen to make luciferase. Test whether a large oxygen bonus alone drives retention. |
 | `oxytoxyProteins` | Toxisome | Open | Shared | Toxin, ATP | Bacterial toxin production. Compare all five payloads at equal expression after G1. |
 | `oxytoxy` | Toxin Vacuole | Open | Check | Toxin | Toxin production and storage. Test whether different effects justify the identical oxygenated recipes. |
-| `pilus` | Pili | Open | Open | Traits | Surface fibres make passive contact. The injectisome upgrade is gone. Assess encrustation separately when available. |
+| `pilus` | Pili | Open | Open | Traits | Pili enable [encrustation](experimental/systems/cellular_biology.md#pilus-encrustation). Compare protection and maintenance savings against lost mobility. |
 | `flagellum` | Flagellum | Open | Open | Motion | Sustained propulsion. Compare with cilia across currents, including ATP use and prey encounters. |
 | `cilia` | Cilia | Open | Check | Toxin, Motion | Turning and pulling prey. Isolate the pulling upgrade from ordinary turning and translation. |
 | `signalingAgent` | Signaling Agent | Open | Open | Sensing | Communication. Compare predator and prey signalling benefits with the value of individual detection. |

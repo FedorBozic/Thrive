@@ -668,8 +668,7 @@ of one system equally. Protein investment and expression count the system once.
 **Contact after `e8f1ef9e6`.** Pili on bacteria and nucleated cells make physical contact
 without dealing damage. A collision with a fibre alone cannot trigger engulfment or a toxin
 hit. Nucleated cells retain individual attachments. The injectisome upgrade has been removed.
-AI and Auto-Evo no longer treat pili as weapons or defences. Encrustation and possible slow
-movement remain open.
+AI and Auto-Evo no longer treat pili as weapons or defences. Slow movement remains open.
 
 Godot 4.8 captures in `reports/lab/pilus-distribution/` hold the bowed profile constant
 (seed 101, recipient 3, time 250000000). Rods (−42, 15, 5) and spheres show front, rear,
@@ -697,6 +696,32 @@ at maximum counts on 20 forms. At 0.35×, 1× and 8× volume the respective spre
 inclination settings were 0%/+45°, 50%/0° and 100%/−45°. In 2,520 layouts no resting
 pilus axis crossed the membrane, and 17 samples per shaft cleared the motor and coil
 envelope. Bending during motion and projection from every view were outside that sweep.
+
+### Pilus encrustation
+
+**After `5069e204f`.** Press **R** or use the pilus button to anchor the player for two
+simulation seconds. Press again to cancel or detach. Swimming stops immediately. Once
+the progress bar fills, each attached cell takes 10% of incoming HP damage and pays
+50% of its usual osmoregulation ATP. Both effects end on release. Neither depends on
+fibre count. The reductions apply in the live stage only.
+
+[Attachment](../../../src/microbe_stage/PilusAttachment.cs) requires a solid bed at the
+player's position. Vents use the shared triangular height samples. The fissure lip at a
+normalised fault height of −0.13 bounds the usable shelf. Seafloor, tide pools, coasts,
+estuaries and caves currently have continuous beds. Open water and ice shelves do not.
+
+Streamed vent walls, terrain rocks and floating chunks within reach take precedence
+over settling on the bed. A chunk carries its passenger as it moves and turns. Losing
+the support, entering engulfment, changing patches or changing colony membership breaks
+the attachment. Colonies use one anchor. The bed animation moves only the graphics and
+leaves a translucent membrane over the live target at swimming height. The reference
+shelf lies ten world units below the plane. Only the large-scale fault relief adjusts
+this depth.
+
+[Godot tests](../../../test/microbe_stage.tests/EncrustationTests.cs) exercise the two
+support types, interruption, HP and ATP costs. The Godot 4.8 vent capture in
+`reports/lab/encrustation/` follows the player from swimming to settlement and release
+with both pili and flagella. Balance and autonomous attachment remain open.
 
 ### Inherited rhodopsin patches
 

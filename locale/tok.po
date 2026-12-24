@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2023-02-06 07:13+0000\n"
 "Last-Translator: jan-sopi <jansopi303@genocide.fun>\n"
 "Language-Team: Toki Pona <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tok/>\n"
@@ -2312,6 +2312,22 @@ msgid "ENABLE_EDITOR"
 msgstr ""
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
+msgstr ""
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "PALI PI WAWA SIKE LI LILI!"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+msgid "ENCRUSTATION_RELEASED"
 msgstr ""
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
@@ -8043,6 +8059,14 @@ msgstr "kama lon tenpo pi kama sona. open la sina jo e sona mute."
 
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr ""
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr "kama lon tenpo pi kama sona. open la sina jo e sona mute."
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr "kama lon tenpo pi kama sona. open la sina jo e sona mute."
 
 msgid "TOGGLE_ENGULF"
 msgstr ""

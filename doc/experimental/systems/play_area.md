@@ -7,6 +7,10 @@
 
 ## What should remain true
 
+- [Encrustation](cellular_biology.md#pilus-encrustation) samples the vent bed and wall
+  contours in world coordinates. An attached player still samples local water, collides
+  and takes damage at the swimming plane, even when drawn on the bed.
+
 - Gameplay uses Wireframe Mode throughout patches with zero maximum sunlight. Q can
   toggle chemical view in lit patches, even when current sunlight falls to zero at night.
   The display mode has no effect on temperature, resident density or cloud contents.

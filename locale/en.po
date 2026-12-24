@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -2456,6 +2456,21 @@ msgstr "Enable the editor"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Enable GUI light effects"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr "Grow pili to attach to surfaces."
+
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "There is no ground here. Find a solid bed away from open water and fissures."
+
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Attached to the bed. The outline shows where other cells can still reach you."
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr "Attached to a surface. Toggle encrustation again to release."
+
+msgid "ENCRUSTATION_RELEASED"
+msgstr "Pili released. You can swim again."
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr "Endosymbiosis process already complete, finish it in the editor"
@@ -5827,7 +5842,7 @@ msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr "Pili are short, thin fibres on the surface of a cell. A bacterium can grow a tuft at one pole, form tufts at both poles or spread pili around its surface."
 
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
-msgstr "Pili make physical contact with other cells without damaging them."
+msgstr "Press [thrive:input]g_toggle_encrustation[/thrive:input] to attach to a surface in a habitat with ground. Attached cells take less damage and spend less ATP on osmoregulation."
 
 msgid "ORGANELLE_PLURAL"
 msgstr "{0} organelles"
@@ -7957,6 +7972,12 @@ msgstr "Toggle debug console"
 
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Toggle debug panel"
+
+msgid "TOGGLE_ENCRUSTATION"
+msgstr "Toggle Encrustation"
+
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr "Attach with pili over 2 seconds. Once attached, take 90% less damage and spend 50% less ATP on osmoregulation. Press again to cancel or detach."
 
 msgid "TOGGLE_ENGULF"
 msgstr "Toggle engulf mode"
@@ -11049,7 +11070,10 @@ msgid "WIKI_PAGE_VACUOLE"
 msgstr "Vacuole"
 
 msgid "WIKI_PERFORATOR_PILUS_EFFECTS"
-msgstr "A pilus can touch another cell without injuring it. Engulfment requires contact with the cell body. A toxin projectile that touches only a pilus does no damage."
+msgstr ""
+"Press [thrive:input]g_toggle_encrustation[/thrive:input] to begin [b]encrustation[/b]. Your cell stops swimming and attaches to a nearby wall or floating chunk. If neither is within reach, it settles on the bed below. The translucent outline marks where it can still be attacked. Press again to cancel or detach.\n"
+"\n"
+"After 2 seconds, your cell takes 90% less damage and spends 50% less ATP on osmoregulation. Detached cells immediately lose both benefits. Touching another cell with a pilus deals no damage."
 
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr "[b]Pili[/b] are short fibres that extend from the cell surface. A single fibre is called a [b]pilus[/b]."
@@ -11078,7 +11102,7 @@ msgstr ""
 "Many types of pili exist, but they are not all evolutionarily related and in many cases have resulted from convergent evolution. A single organism may have the ability to express several types of pili and those that are present on the surface are constantly being changed and replaced."
 
 msgid "WIKI_PERFORATOR_PILUS_STRATEGY"
-msgstr "Use a polar tuft to concentrate pili at one end of a bacterium. Choose a peritrichous arrangement to spread them around the cell."
+msgstr "Use encrustation to conserve ATP or shelter from attacks. You need ground beneath you, so avoid open water and the deep fissures around vents. An attached cell moves with a floating chunk and detaches if the chunk disappears."
 
 msgid "WIKI_PERFORATOR_PILUS_UPGRADES"
 msgstr "No upgrades."
@@ -12537,9 +12561,6 @@ msgstr "Zoom out"
 
 #~ msgid "INTO"
 #~ msgstr "into"
-
-#~ msgid "DOT_CAN_RELEASE"
-#~ msgstr ". Can release"
 
 #~ msgid "TOXINS_BY_PRESSING_E"
 #~ msgstr "toxins by pressing E. Rate scales with"

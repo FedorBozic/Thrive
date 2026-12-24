@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Maksymilian Adamski <gyhat.yt@gmail.com>\n"
 "Language-Team: Polish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pl/>\n"
@@ -2497,6 +2497,24 @@ msgstr "Włącz edytor"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Włącz efekty świetlne GUI"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Pokolenie:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Pokolenie:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_RELEASED"
+msgstr ". Może wypuścić"
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr "Proces endosymbiozy już skończony, ukończ go w edytorze"
@@ -8201,6 +8219,18 @@ msgstr "Włącz konsolę debugowania"
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Włącz panel debugowania"
 
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr ""
+"Włącz fagocytozę aby wchłonąć fragmenty \n"
+" lub małe organizmy kosztem większej konsumpcji ATP"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr ""
+"Włącz fagocytozę aby wchłonąć fragmenty \n"
+" lub małe organizmy kosztem większej konsumpcji ATP"
+
 msgid "TOGGLE_ENGULF"
 msgstr "Przełączenie fagocytozy"
 
@@ -12495,9 +12525,6 @@ msgstr "Oddal"
 
 #~ msgid "OXYTOXY"
 #~ msgstr "OxyToksy"
-
-#~ msgid "DOT_CAN_RELEASE"
-#~ msgstr ". Może wypuścić"
 
 #~ msgid "TOXINS_BY_PRESSING_E"
 #~ msgstr "toksyny naciskając E. Tempo skaluje się z"

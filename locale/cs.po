@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ProtoDevGames <noreply+280@revolutionarygamesstudio.com>\n"
 "Language-Team: Czech <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/cs/>\n"
@@ -2459,6 +2459,24 @@ msgstr "Zapnout editor"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Povolit světelné efekty rozhraní"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Generace:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Generace:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_RELEASED"
+msgstr ". Může uvolnit"
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr "Proces endosymbiózy je již hotový, dokončete jej v editoru"
@@ -8449,6 +8467,14 @@ msgstr "Přepnutí debugovacího panelu"
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Přepnutí debugovacího panelu"
 
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr "Přepnout pohlcování"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr "Přepnout pohlcování"
+
 msgid "TOGGLE_ENGULF"
 msgstr "Přepnout pohlcování"
 
@@ -12286,9 +12312,6 @@ msgstr "Oddálit"
 
 #~ msgid "OXYTOXY"
 #~ msgstr "OxyToxyn"
-
-#~ msgid "DOT_CAN_RELEASE"
-#~ msgstr ". Může uvolnit"
 
 #~ msgid "TOXINS_BY_PRESSING_E"
 #~ msgstr "střílení toxinů klávesou E. Míra se zvětšuje s"

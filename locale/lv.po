@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-02-18 15:13+0000\n"
 "Last-Translator: Deleted User <noreply+90@weblate.org>\n"
 "Language-Team: Latvian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lv/>\n"
@@ -2639,6 +2639,23 @@ msgstr "Ieslēgt redaktoru"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Ieslēgt GUI gaismas efektus"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Ģenerācija:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Ģenerācija:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+msgid "ENCRUSTATION_RELEASED"
+msgstr ""
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr ""
@@ -8757,6 +8774,14 @@ msgstr "Pārslēgt absorbēšanas režīmu"
 
 #, fuzzy
 msgid "TOGGLE_DEBUG_PANEL"
+msgstr "Pārslēgt absorbēšanas režīmu"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr "Pārslēgt absorbēšanas režīmu"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
 msgstr "Pārslēgt absorbēšanas režīmu"
 
 msgid "TOGGLE_ENGULF"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: syl <syl@gresille.org>\n"
 "Language-Team: French <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fr/>\n"
@@ -2550,6 +2550,24 @@ msgstr "Activer l'éditeur"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Activer les effets lumineux dans l'interface utilisateur"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Génération :"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Génération :"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_RELEASED"
+msgstr ". Peut relâcher"
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr "Le processus d'endosymbiose est terminé, finalisez-le dans l'éditeur"
@@ -8525,6 +8543,18 @@ msgstr "Activer/désactiver le panneau de débogage"
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Activer/désactiver le panneau de débogage"
 
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr ""
+"Activez le mode ingestion pour ingérer des fragments\n"
+"ou de petits organismes au prix d'une plus grande consommation d'ATP pendant ce temps"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr ""
+"Activez le mode ingestion pour ingérer des fragments\n"
+"ou de petits organismes au prix d'une plus grande consommation d'ATP pendant ce temps"
+
 msgid "TOGGLE_ENGULF"
 msgstr "Activer/désactiver le mode ingestion"
 
@@ -13181,9 +13211,6 @@ msgstr "Dézoomer"
 
 #~ msgid "OXYTOXY"
 #~ msgstr "OxyToxy"
-
-#~ msgid "DOT_CAN_RELEASE"
-#~ msgstr ". Peut relâcher"
 
 #~ msgid "TOXINS_BY_PRESSING_E"
 #~ msgstr "toxines en pressant E. Taux variant avec"

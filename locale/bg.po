@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kelvin2500 <georgkostov6@gmail.com>\n"
 "Language-Team: Bulgarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/bg/>\n"
@@ -2596,6 +2596,24 @@ msgstr "Активиране на редактора"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Светлинни ефекти"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Поколение:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Поколение:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_RELEASED"
+msgstr ". Освобождава"
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr ""
@@ -8640,6 +8658,14 @@ msgstr "Превключване на отстраняването на греш
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Превключване на отстраняването на грешки"
 
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr "Поглъщане"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr "Поглъщане"
+
 msgid "TOGGLE_ENGULF"
 msgstr "Поглъщане"
 
@@ -12703,9 +12729,6 @@ msgstr "Отдалечаване"
 
 #~ msgid "OXYTOXY"
 #~ msgstr "Окситокси"
-
-#~ msgid "DOT_CAN_RELEASE"
-#~ msgstr ". Освобождава"
 
 #~ msgid "TOXINS_BY_PRESSING_E"
 #~ msgstr "токсини с натискане на „Е“. Количеството зависи от"

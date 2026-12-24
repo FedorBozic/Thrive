@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Checo09 <noreply+291@revolutionarygamesstudio.com>\n"
 "Language-Team: Italian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/it/>\n"
@@ -2542,6 +2542,24 @@ msgstr "Editor istantaneo"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Abilita gli effetti di luce della GUI"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Generazione:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Generazione:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_RELEASED"
+msgstr ". Può rilasciare"
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr "Processo di endosimbiosi già finito, finiscilo nell'editor"
@@ -8755,6 +8773,14 @@ msgstr "Mostra/nascondi pannello di debug"
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Mostra/nascondi pannello di debug"
 
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr "Attiva/disattiva fagocitosi"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr "Attiva/disattiva fagocitosi"
+
 msgid "TOGGLE_ENGULF"
 msgstr "Attiva/disattiva fagocitosi"
 
@@ -12766,9 +12792,6 @@ msgstr "Zoom indietro"
 
 #~ msgid "OXYTOXY"
 #~ msgstr "OssiTossina"
-
-#~ msgid "DOT_CAN_RELEASE"
-#~ msgstr ". Può rilasciare"
 
 #~ msgid "TOXINS_BY_PRESSING_E"
 #~ msgstr "tossine premendo E. Il tasso aumenta con"

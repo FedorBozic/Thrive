@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: punctdan <yunusemredilek@hotmail.com>\n"
 "Language-Team: Turkish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tr/>\n"
@@ -2484,6 +2484,24 @@ msgstr "Editörü aç"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Arayüz ışık efektlerini etkinleştir"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Kuşak:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Kuşak:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_RELEASED"
+msgstr ". Salabilir"
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr "Endosimbiyoz işlemi zaten tamamlandı, bu işlemi editörde bitirin"
@@ -8108,6 +8126,18 @@ msgstr "Hata ayıklama konsolunu aç"
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Hata ayıklama panelini aç"
 
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr ""
+"Etkinken, daha fazla ATP kullanılması karşılığında\n"
+"çeşitli parçaların yanı sıra daha küçük organizmaları yutmak için yutma moduna geç"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr ""
+"Etkinken, daha fazla ATP kullanılması karşılığında\n"
+"çeşitli parçaların yanı sıra daha küçük organizmaları yutmak için yutma moduna geç"
+
 msgid "TOGGLE_ENGULF"
 msgstr "Yutma moduna geç"
 
@@ -12878,10 +12908,6 @@ msgstr "Uzaklaştır"
 
 #~ msgid "OXYTOXY"
 #~ msgstr "OksiToksi"
-
-#, fuzzy
-#~ msgid "DOT_CAN_RELEASE"
-#~ msgstr ". Salabilir"
 
 #~ msgid "TOXINS_BY_PRESSING_E"
 #~ msgstr "toksinler E tuşuna basarak. Oran ile doğru orantılı"

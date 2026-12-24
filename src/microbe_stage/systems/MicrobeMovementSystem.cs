@@ -120,9 +120,9 @@ public partial class MicrobeMovementSystem : BaseSystem<World, float>
 
         // Skip dead microbes being allowed to move, this is now needed as the death system keeps the physics body
         // alive so velocity still moves microbes for a bit even after death
-        if (health.Dead)
+        if (health.Dead || health.IsEncrusted)
         {
-            // Disable control to make sure that the dead microbes don't maintain rotation or anything like that
+            // An anchored or dead microbe must not steer, swim or pay for propulsion.
             physicalWorld.DisableMicrobeBodyControl(physics.Body!);
             return;
         }

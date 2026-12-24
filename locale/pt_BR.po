@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Capivaresco <deepohsix@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_BR/>\n"
@@ -2534,6 +2534,24 @@ msgstr "Habilitar o editor"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Habilitar efeitos de luz na interface"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Geração:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Geração:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_RELEASED"
+msgstr ". Pode liberar"
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr "O processo de endossimbiose está completo, termine-o no editor"
@@ -8324,6 +8342,18 @@ msgstr "Exibir painel de depuração"
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Exibir painel de depuração"
 
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr ""
+"Ative a fagocitose para fagocitar pedaços diversos\n"
+" e organismos menores em troca de um maior uso de ATP enquanto está ativo"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr ""
+"Ative a fagocitose para fagocitar pedaços diversos\n"
+" e organismos menores em troca de um maior uso de ATP enquanto está ativo"
+
 msgid "TOGGLE_ENGULF"
 msgstr "Ativar/desativar fagocitose"
 
@@ -12322,9 +12352,6 @@ msgstr "Diminuir o zoom"
 
 #~ msgid "OXYTOXY"
 #~ msgstr "Oxitoxina"
-
-#~ msgid "DOT_CAN_RELEASE"
-#~ msgstr ". Pode liberar"
 
 #~ msgid "TOXINS_BY_PRESSING_E"
 #~ msgstr "pressionar a tecla E. Produção aumenta com"

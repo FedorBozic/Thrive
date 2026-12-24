@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: \"Georgi Georgiev (RacerBG)\" <g.georgiev.shumen@gmail.com>\n"
 "Language-Team: Swedish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sv/>\n"
@@ -2672,6 +2672,24 @@ msgstr "Aktivera Cellredigeraren"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Aktivera GUI ljus effecter"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "generation:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "generation:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_RELEASED"
+msgstr ". Kan släppa"
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr ""
@@ -8842,6 +8860,14 @@ msgstr "Växla debug-panel på och av"
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Växla debug-panel på och av"
 
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr "Växla uppslukarläge av och på"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr "Växla uppslukarläge av och på"
+
 msgid "TOGGLE_ENGULF"
 msgstr "Växla uppslukarläge av och på"
 
@@ -12537,9 +12563,6 @@ msgstr "Zooma ut"
 
 #~ msgid "OXYTOXY"
 #~ msgstr "Oxytoxy"
-
-#~ msgid "DOT_CAN_RELEASE"
-#~ msgstr ". Kan släppa"
 
 #~ msgid "TOXINS_BY_PRESSING_E"
 #~ msgstr "gift genom att trycka på E. Hastighet skalar med"

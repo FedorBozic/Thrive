@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kristijan Miracevski <mircevskihristijan30@gmail.com>\n"
 "Language-Team: Macedonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/mk/>\n"
@@ -2323,6 +2323,22 @@ msgid "ENABLE_EDITOR"
 msgstr ""
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
+msgstr ""
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "3Д Едитор"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+msgid "ENCRUSTATION_RELEASED"
 msgstr ""
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
@@ -8064,6 +8080,14 @@ msgstr "Префрлете се на фазата на будење. Доста�
 
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr ""
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr "Префрлете се на фазата на будење. Достапно откако ќе имате доволно мозочна моќ (тип на ткиво со аксони)."
 
 msgid "TOGGLE_ENGULF"
 msgstr ""

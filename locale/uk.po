@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -2501,6 +2501,23 @@ msgstr "Увімкнути редактор"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Увімкнути світлові ефекти GUI"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Генерація:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Генерація:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+msgid "ENCRUSTATION_RELEASED"
+msgstr ""
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr "Процес ендосимбіозу вже завершено, здійсніть його в редакторі"
@@ -8210,6 +8227,18 @@ msgstr "Ввімкнути панель налагоджування"
 
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Ввімкнути панель налагоджування"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr ""
+"Перемкнути режим поглинання для поглинання різних фрагментів\n"
+"та менших організмів в обмін на більше використання АТФ, поки є активним"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr ""
+"Перемкнути режим поглинання для поглинання різних фрагментів\n"
+"та менших організмів в обмін на більше використання АТФ, поки є активним"
 
 msgid "TOGGLE_ENGULF"
 msgstr "Перемкнути поглинання"

@@ -116,6 +116,7 @@ mouse_filter = 2
 [connection signal="OnSiderophoreButtonPressed" from="MicrobeHUD" to="PlayerMicrobeInput" method="EmitSiderophore"]
 [connection signal="OnSprintButtonPressed" from="MicrobeHUD" to="PlayerMicrobeInput" method="ToggleSprint"]
 [connection signal="OnToggleBindingButtonPressed" from="MicrobeHUD" to="PlayerMicrobeInput" method="ToggleBinding"]
+[connection signal="OnToggleEncrustationButtonPressed" from="MicrobeHUD" to="PlayerMicrobeInput" method="ToggleEncrustation"]
 [connection signal="OnToggleEngulfButtonPressed" from="MicrobeHUD" to="PlayerMicrobeInput" method="ToggleEngulf"]
 [connection signal="OnUnbindAllButtonPressed" from="MicrobeHUD" to="PlayerMicrobeInput" method="UnbindAll"]
 [connection signal="OnSpeciesFossilised" from="MicrobeHUD/FossilisationDialog" to="MicrobeHUD" method="UpdateFossilisationButtonStates"]

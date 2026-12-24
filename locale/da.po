@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-23 23:09+0100\n"
+"POT-Creation-Date: 2026-12-23 23:40+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -2527,6 +2527,23 @@ msgstr "Aktivér editoren"
 
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr "Aktivér GUI lyseffekter"
+
+msgid "ENCRUSTATION_NEEDS_PILI"
+msgstr ""
+
+#, fuzzy
+msgid "ENCRUSTATION_NO_GROUND"
+msgstr "Generation:"
+
+#, fuzzy
+msgid "ENCRUSTATION_ON_BED"
+msgstr "Generation:"
+
+msgid "ENCRUSTATION_ON_OBJECT"
+msgstr ""
+
+msgid "ENCRUSTATION_RELEASED"
+msgstr ""
 
 msgid "ENDOSYMBIONT_ENGULFED_ALREADY_DONE"
 msgstr "Endosymbiose-procesen er allerede fuldendt, færdiggør den i editoren"
@@ -8267,6 +8284,18 @@ msgstr "Slå debug konsol til/fra"
 
 msgid "TOGGLE_DEBUG_PANEL"
 msgstr "Slå debug panel til/fra"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION"
+msgstr ""
+"Slå opslugningstilstand til/fra for at opsluge diverse klumper,\n"
+"samt mindre organismer, i bytte for en forhøjet brug af ATP mens det er aktivt"
+
+#, fuzzy
+msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
+msgstr ""
+"Slå opslugningstilstand til/fra for at opsluge diverse klumper,\n"
+"samt mindre organismer, i bytte for en forhøjet brug af ATP mens det er aktivt"
 
 msgid "TOGGLE_ENGULF"
 msgstr "Slå opslugningstilstand til/fra"

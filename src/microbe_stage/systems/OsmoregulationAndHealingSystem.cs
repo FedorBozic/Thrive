@@ -81,7 +81,7 @@ public partial class OsmoregulationAndHealingSystem : BaseSystem<World, float>
 
         TakeOsmoregulationEnergyCost(entity, ref cellProperties, ref organelleContainer,
             ref microbeEnvironmentalEffects, compounds,
-            speciesMember.Species.PlayerSpecies, delta);
+            speciesMember.Species.PlayerSpecies, health.IsEncrusted, delta);
 
         HandleOsmoregulationDamage(entity, ref status, ref health, ref cellProperties, compounds, delta);
 
@@ -123,7 +123,7 @@ public partial class OsmoregulationAndHealingSystem : BaseSystem<World, float>
 
     private void TakeOsmoregulationEnergyCost(in Entity entity, ref CellProperties cellProperties,
         ref OrganelleContainer organelles, ref MicrobeEnvironmentalEffects environmentalEffects, CompoundBag compounds,
-        bool playerSpecies, float delta)
+        bool playerSpecies, bool encrusted, float delta)
     {
         var osmoregulationCost = organelles.Maintenance * cellProperties.MembraneType.OsmoregulationFactor *
             Constants.ATP_COST_FOR_OSMOREGULATION * delta;
@@ -166,6 +166,9 @@ public partial class OsmoregulationAndHealingSystem : BaseSystem<World, float>
         }
 
         osmoregulationCost *= environmentalMultiplier;
+
+        if (encrusted)
+            osmoregulationCost *= Constants.ENCRUSTED_OSMOREGULATION_MULTIPLIER;
 
         // Only player species benefits from lowered osmoregulation
         if (playerSpecies)

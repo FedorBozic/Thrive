@@ -41,6 +41,7 @@
 [ext_resource type="Texture2D" uid="uid://mqpv4yc0m4r5" path="res://assets/textures/gui/bevel/HealthBar.png" id="67"]
 [ext_resource type="Texture2D" uid="uid://buv5vjrf4hx0h" path="res://assets/textures/gui/bevel/parts/SignalingAgentIcon.png" id="68"]
 [ext_resource type="Texture2D" uid="uid://bqyawyqghdnxp" path="res://assets/textures/gui/bevel/unbind.png" id="70"]
+[ext_resource type="Texture2D" path="res://assets/textures/gui/bevel/parts/PilusIcon.png" id="pilus"]
 [ext_resource type="Texture2D" uid="uid://cbxkq166e7veg" path="res://assets/textures/gui/bevel/parts/BindingAgentIcon.png" id="72"]
 
 [ext_resource type="Shader" path="res://shaders/CockpitPerspective.gdshader" id="yaw_shader"]
@@ -316,7 +317,10 @@ bg_color = Color(0.09, 0.18, 0.24, 0.85)
 [sub_resource type="StyleBoxFlat" id="43"]
 bg_color = Color(0.035, 0.06, 0.08, 0.5)
 
-[node name="MicrobeHUD" type="Control" unique_id=1404145423 node_paths=PackedStringArray("bindingModeHotkey", "unbindAllHotkey", "siderophoreHotkey", "germinateSporeHotkey", "multicellularButton", "multicellularConfirmPopup", "previousSaveLoadAdvicePopup", "macroscopicButton", "heatAccumulationBar", "mouseHoverPanel", "environmentPanel", "compoundsPanel", "editorButton", "engulfHotkey", "ejectEngulfedHotkey", "signalingAgentsHotkey", "atpBar", "healthBar", "hintText", "packControlRadial", "bottomLeftBar", "processPanel", "sprintHotkey", "strainBar", "damageScreenEffect", "hotBar", "fireToxinHotkey", "pausePrompt", "pauseInfo", "hudMessages")]
+[sub_resource type="StyleBoxFlat" id="attachment_fill"]
+bg_color = Color(0.31, 0.95, 0.87, 1)
+
+[node name="MicrobeHUD" type="Control" unique_id=1404145423 node_paths=PackedStringArray("encrustationHotkey", "encrustationProgress", "bindingModeHotkey", "unbindAllHotkey", "siderophoreHotkey", "germinateSporeHotkey", "multicellularButton", "multicellularConfirmPopup", "previousSaveLoadAdvicePopup", "macroscopicButton", "heatAccumulationBar", "mouseHoverPanel", "environmentPanel", "compoundsPanel", "editorButton", "engulfHotkey", "ejectEngulfedHotkey", "signalingAgentsHotkey", "atpBar", "healthBar", "hintText", "packControlRadial", "bottomLeftBar", "processPanel", "sprintHotkey", "strainBar", "damageScreenEffect", "hotBar", "fireToxinHotkey", "pausePrompt", "pauseInfo", "hudMessages")]
 process_mode = 3
 process_priority = 4
 layout_mode = 3
@@ -331,6 +335,8 @@ mouse_filter = 2
 theme = ExtResource("5")
 script = ExtResource("13")
 WinBoxScene = ExtResource("53")
+encrustationHotkey = NodePath("ScrollContainer/HotBar/EncrustationSlot/Encrustation")
+encrustationProgress = NodePath("ScrollContainer/HotBar/EncrustationSlot/Encrustation/Progress")
 bindingModeHotkey = NodePath("ScrollContainer/HotBar/BindingModeSlot/BindingMode")
 unbindAllHotkey = NodePath("ScrollContainer/HotBar/UnbindAllSlot/UnbindAll")
 siderophoreHotkey = NodePath("ScrollContainer/HotBar/SiderophoreSlot/Siderophore")
@@ -773,6 +779,35 @@ theme_override_styles/hover = SubResource("46")
 ActionIcon = ExtResource("10")
 ActionName = "g_fire_toxin"
 
+[node name="EncrustationSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+
+[node name="Encrustation" parent="ScrollContainer/HotBar/EncrustationSlot" instance=ExtResource("65")]
+visible = false
+layout_mode = 2
+tooltip_text = "TOGGLE_ENCRUSTATION_TOOLTIP"
+theme_override_styles/normal = SubResource("46")
+theme_override_styles/pressed = SubResource("1")
+theme_override_styles/hover = SubResource("46")
+toggle_mode = true
+ActionIcon = ExtResource("pilus")
+ActionName = "g_toggle_encrustation"
+
+[node name="Progress" type="ProgressBar" parent="ScrollContainer/HotBar/EncrustationSlot/Encrustation"]
+visible = false
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -5.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("46")
+theme_override_styles/fill = SubResource("attachment_fill")
+max_value = 1.0
+step = 0.01
+show_percentage = false
+
 [node name="BindingModeSlot" type="MarginContainer" parent="ScrollContainer/HotBar"]
 layout_mode = 2
 size_flags_vertical = 8
@@ -995,6 +1030,7 @@ autowrap_mode = 3
 [connection signal="pressed" from="ScrollContainer/HotBar/EngulfmentSlot/Engulfment" to="." method="OnEngulfmentPressed"]
 [connection signal="pressed" from="ScrollContainer/HotBar/EjectEngulfedSlot/EjectEngulfed" to="." method="OnEjectEngulfedPressed"]
 [connection signal="pressed" from="ScrollContainer/HotBar/FireToxinSlot/FireToxin" to="." method="OnFireToxinPressed"]
+[connection signal="pressed" from="ScrollContainer/HotBar/EncrustationSlot/Encrustation" to="." method="OnEncrustationPressed"]
 [connection signal="pressed" from="ScrollContainer/HotBar/BindingModeSlot/BindingMode" to="." method="OnBindingModePressed"]
 [connection signal="pressed" from="ScrollContainer/HotBar/UnbindAllSlot/UnbindAll" to="." method="OnUnbindAllPressed"]
 [connection signal="pressed" from="ScrollContainer/HotBar/SprintSlot/Sprint" to="." method="OnSprintPressed"]

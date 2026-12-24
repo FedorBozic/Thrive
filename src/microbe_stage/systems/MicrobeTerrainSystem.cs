@@ -88,6 +88,8 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.MicrobeTerrainSystem;
     public bool CanBeReferencedInArchive => true;
 
+    internal Patch? CurrentPatch { get; private set; }
+
     public static Vector2I PositionToTerrainCell(Vector3 position)
     {
         return new Vector2I((int)Math.Floor(position.X * Constants.TERRAIN_GRID_SIZE_INV),
@@ -139,6 +141,7 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
 
     public void SetPatch(Patch currentPatch)
     {
+        CurrentPatch = currentPatch;
         bool vents = currentPatch.BiomeType == BiomeType.Vents;
         enteringVents |= vents && !InVents;
         InVents = vents;
