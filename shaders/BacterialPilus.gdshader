@@ -11,6 +11,8 @@ uniform vec4 tint : source_color = vec4(1.0, 0.675, 0.35, 1.0);
 uniform float shaftLength = 1.6;
 // Family, signed bend, fibre radius and rib pitch in model units.
 uniform vec4 pilusProfile = vec4(0.0, 0.9, 0.046, 0.23);
+// World position of the pad and blend from the inherited free shaft.
+instance uniform vec4 pilusGrip = vec4(0.0);
 
 varying vec3 pigment;
 varying float along;
@@ -27,6 +29,10 @@ void vertex() {
     // Remap the 76 intervals of the shared cylinder along local -Z.
     int ring = int(round((1.0 - VERTEX.y) * 38.0));
     vec2 radial = vec2(VERTEX.x, -VERTEX.z);
+    vec3 motion = vec3(0.0);
+    if (wigglyNess > 0.0) {
+        motion = attachmentDisplacement(NODE_POSITION_WORLD, mat3(MODEL_MATRIX));
+    }
     ribs = 0.0;
     if (ring < 12) {
         vec2 p = socket[ring];
@@ -70,9 +76,43 @@ void vertex() {
         // fibre with a blunt contact surface along its final tangent.
         tangent = normalize(tangent);
         vec3 axis = vec3(tangent.x, 0.0, -tangent.y);
-        vec3 normal = vec3(radial.x * tangent.y, radial.y, radial.x * tangent.x);
         VERTEX = vec3(centre.x, 0.0, -centre.y);
-        along = 0.30 + shaftLength * t;
+        float padLength = 0.30;
+        float lengthAlong = shaftLength;
+        if (pilusGrip.w > 0.0) {
+            // Cancel membrane wobble at the tip only. Even a bending filament can change the
+            // socket transform between simulation ticks while its contact stays on the rock.
+            vec3 tip = inverse(mat3(MODEL_MATRIX)) * (pilusGrip.xyz - NODE_POSITION_WORLD) - motion;
+            vec3 start = vec3(0.0, 0.0, -0.30);
+            vec3 span = tip - start;
+            float reach = max(0.001, length(span));
+            vec3 down = -normalize(cellY.xyz);
+            vec3 endAxis = normalize(span / reach + 0.55 * down);
+            float cap = min(0.30, reach * 0.35);
+            vec3 end = tip - cap * endAxis;
+
+            // Cubic through the collar and pad with an outward initial tangent. The shaft
+            // straightens under load and keeps a little of its inherited bend when slack.
+            vec3 a = start + vec3(0.0, 0.0, -min(0.85, 0.36 * reach));
+            vec3 b = end - endAxis * (0.28 * reach);
+            float slack = 1.0 - smoothstep(shaftLength, shaftLength * 1.8, reach);
+            float s = 1.0 - t;
+            vec3 curve = s * s * (s * start + 3.0 * t * a) + t * t * (3.0 * s * b + t * end);
+            vec3 derivative = s * s * (a - start) + 2.0 * s * t * (b - a) + t * t * (end - b);
+            // Both the bend and its derivative vanish at the pad so the cap ends exactly at tip.
+            curve.x += slack * bend * 3.0 * t * t * s * s;
+            derivative.x += slack * bend * 2.0 * t * s * (s - t);
+            VERTEX = mix(VERTEX, curve, pilusGrip.w);
+            axis = normalize(mix(axis, normalize(derivative), pilusGrip.w));
+            padLength = mix(padLength, cap, pilusGrip.w);
+            lengthAlong = mix(shaftLength, reach - cap, pilusGrip.w);
+        }
+
+        // Rotate the radial frame from -Z onto the tangent without twisting the tube.
+        vec3 normal = vec3(radial, 0.0);
+        vec3 bisector = axis + vec3(0.0, 0.0, -1.0);
+        normal -= bisector * (2.0 * dot(normal, bisector) / max(0.000001, dot(bisector, bisector)));
+        along = 0.30 + lengthAlong * t;
         pigment = mix(0.77 * tint.rgb, mix(tint.rgb, vec3(1.0), 0.26), t);
         if (ring <= 68) {
             VERTEX += normal * radius;
@@ -81,7 +121,7 @@ void vertex() {
         } else {
             float neck = acos(1.0 / pad);
             float angle = mix(-neck, PI * 0.5, float(ring - 68) / 8.0);
-            float height = 0.30 / (1.0 + sin(neck));
+            float height = padLength / (1.0 + sin(neck));
             float offset = height * (sin(angle) + sin(neck));
             VERTEX += axis * offset + normal * (radius * pad * cos(angle));
             NORMAL = normalize(normal * (height * cos(angle)) + axis * (radius * pad * sin(angle)));
@@ -90,9 +130,7 @@ void vertex() {
         }
     }
 
-    if (wigglyNess > 0.0) {
-        VERTEX += attachmentDisplacement(NODE_POSITION_WORLD, mat3(MODEL_MATRIX));
-    }
+    VERTEX += motion;
 }
 
 void fragment() {

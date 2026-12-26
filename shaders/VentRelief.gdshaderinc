@@ -57,8 +57,12 @@ vec4 projectBed(vec3 point, mat4 projection) {
     // a depth interval behind the player and in front of the flat backdrop
     // even when rendering directly without the blur viewport.
     vec4 clip = projection * vec4(point, 1.0);
-    float depth = clamp((point.z + bedDistance + 17.0) / 54.0, 0.0, 1.0);
-    vec4 proxy = projection * vec4(0.0, 0.0, -bedDistance + 0.5 + 11.0 * depth, 1.0);
+    float level = point.z + bedDistance;
+    float depth = clamp((level + 17.0) / 54.0, 0.0, 1.0);
+    // Never push a submerged shelf through a live cell standing on it. Keep a narrow
+    // depth range ahead of the backdrop for the bottoms of deep fissures.
+    float proxyLevel = clamp(level - 0.08, 0.5 + 2.0 * depth, 0.5 + 11.0 * depth);
+    vec4 proxy = projection * vec4(0.0, 0.0, -bedDistance + proxyLevel, 1.0);
     clip.z = clip.w * proxy.z / proxy.w;
     return clip;
 }

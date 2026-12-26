@@ -58,7 +58,7 @@ public class EncrustationTests
         AssertThat(attachment.Progress).IsEqual(1.0f);
         AssertThat(player.Get<Health>().IsEncrusted).IsTrue();
         AssertThat(session.MeasureMaintenance()).IsEqualApprox(swimmingCost * 0.5f, 0.00001f);
-        AssertThat(graphics.Position.Y).IsEqualApprox(-attachment.BedDepth, 0.001f);
+        AssertThat(Underside(player).Y).IsEqualApprox(-attachment.BedDepth, 0.001f);
         AssertThat(player.Get<WorldPosition>().Position.Y).IsEqualApprox(0.0f, 0.001f);
         AssertThat(player.Get<Physics>().IsBodyEffectivelyEnabled()).IsTrue();
         var ghost = session.VisibleGhost;
@@ -105,10 +105,14 @@ public class EncrustationTests
         AssertThat(normal.Y).IsLess(0.8f);
         float angle = Vector3.Up.AngleTo(normal);
         AssertThat(Vector3.Up.AngleTo(graphics.Basis.Y)).IsEqualApprox(angle * 0.5f, 0.001f);
-        AssertThat(graphics.Position.Y).IsEqualApprox(-attachment.BedDepth * 0.5f, 0.001f);
+        var halfway = graphics.Position.Lerp(Underside(player), 0.5f);
+        AssertThat(halfway.Y).IsEqualApprox(-attachment.BedDepth * 0.5f, 0.001f);
         session.Step(25);
         AssertThat(graphics.Basis.Y.Normalized().DistanceTo(normal)).IsLess(0.001f);
         AssertThat(graphics.Scale.DistanceTo(scale)).IsLess(0.001f);
+        var pad = Grip(Fibre(player));
+        AssertThat(pad.W).IsEqual(1.0f);
+        AssertThat(pad.Y).IsEqualApprox(Elevation(new Vector3(pad.X, 0, pad.Z)), 0.001f);
 
         player.Get<CompoundStorage>().Compounds.Compounds[Compound.ATP] = 5;
         player.Get<MicrobeControl>().MovementDirection = Vector3.Forward;
@@ -117,7 +121,7 @@ public class EncrustationTests
         var moved = NormalAt(world.Position);
         AssertThat(moved.DistanceTo(normal)).IsGreater(0.1f);
         AssertThat(graphics.Basis.Y.Normalized().DistanceTo(moved)).IsLess(0.001f);
-        AssertThat(graphics.Position.Y).IsEqualApprox(Elevation(world.Position), 0.001f);
+        AssertThat(Underside(player).Y).IsEqualApprox(Elevation(world.Position), 0.001f);
         AssertThat(world.Position.Y).IsEqualApprox(0.0f, 0.001f);
         AssertThat((world.Rotation * Vector3.Up).DistanceTo(Vector3.Up)).IsLess(0.001f);
         var ghost = session.VisibleGhost!;
@@ -143,6 +147,228 @@ public class EncrustationTests
     }
 
     [TestCase]
+    public void IndividualPiliPlantPullAndReachAgainWithoutSlidingAtRest()
+    {
+        using var session = new Session(locomotion: 2, layout: new PilusUpgrades(PilusArrangement.Peritrichous, 6));
+        var player = session.Player;
+        var attachment = session.Simulation.Encrustation;
+        session.MovePlayer(Vector3.Zero);
+        var first = Fibre(player);
+        var second = Fibre(player, 1);
+        var bounds = first.CustomAabb;
+        attachment.Toggle(player);
+        session.Step(33);
+        AssertThat(Grip(first).W).IsGreater(0.0f).IsLess(1.0f);
+        AssertThat(Grip(second).W).IsLess(Grip(first).W);
+        attachment.Toggle(player);
+        session.Step();
+        AssertThat(Grip(first)).IsEqual(Vector4.Zero);
+        AssertThat(first.CustomAabb).IsEqual(bounds);
+
+        attachment.Toggle(player);
+        session.Step(45);
+        var start = Grip(first);
+        var neighbour = Grip(second);
+        AssertThat(start.W).IsEqual(1.0f);
+        AssertThat(start.Y).IsEqual(-attachment.BedDepth);
+        AssertThat(neighbour.Y).IsEqual(start.Y);
+        var tip = new Vector3(start.X, start.Y, start.Z);
+        var span = tip - first.GlobalPosition;
+        player.Get<CompoundStorage>().Compounds.Compounds[Compound.ATP] = 5;
+        player.Get<MicrobeControl>().MovementDirection = span.Slide(Vector3.Up).Normalized();
+        session.Step();
+        AssertThat(Grip(first)).IsEqual(start);
+        AssertThat(first.GlobalPosition.DistanceTo(tip)).IsLess(span.Length());
+
+        // One fibre lifts while another still holds its original point.
+        session.Step(4);
+        AssertThat(Grip(first).Y).IsGreater(start.Y);
+        AssertThat(Grip(second)).IsEqual(neighbour);
+        session.Step(3);
+        var next = Grip(first);
+        AssertThat(next.Y).IsEqual(start.Y);
+        AssertThat(next).IsNotEqual(start);
+        AssertThat((new Vector3(next.X, next.Y, next.Z) - tip).Dot(span)).IsGreater(0.0f);
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Zero;
+        session.Step(25);
+        AssertThat(Grip(first)).IsEqual(next);
+
+        // Movement input alone cannot make a stalled crawler step in place.
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Forward;
+        for (int i = 0; i < 10; ++i)
+        {
+            player.Get<CompoundStorage>().Compounds.Compounds[Compound.ATP] = 0;
+            session.Step();
+            AssertThat(attachment.LastCrawlDistance).IsEqual(0.0f);
+            AssertThat(Grip(first)).IsEqual(next);
+        }
+
+        attachment.Toggle(player);
+        session.Step();
+        AssertThat(Grip(first)).IsEqual(Vector4.Zero);
+        AssertThat(Grip(second)).IsEqual(Vector4.Zero);
+    }
+
+    [TestCase]
+    public void LonePilusMustPlantAheadAndShortenBeforeTheBodyCanMove()
+    {
+        using var session = new Session(locomotion: 2);
+        var player = session.Player;
+        var attachment = session.Simulation.Encrustation;
+        var body = player.Get<Physics>().Body!;
+        var world = session.Simulation.PhysicalWorld;
+        session.MovePlayer(Vector3.Zero);
+        attachment.Toggle(player);
+        session.Step(45);
+        var first = Fibre(player);
+        var original = Grip(first);
+        var start = player.Get<WorldPosition>().Position;
+        var bag = player.Get<CompoundStorage>().Compounds;
+
+        // Ask the cell to back up. The single front grip cannot push it backwards.
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Back;
+        for (int i = 0; i < 4; ++i)
+        {
+            bag.Compounds[Compound.ATP] = 5;
+            session.Step();
+            AssertThat(attachment.LastCrawlDistance).IsEqual(0.0f);
+            AssertThat(player.Get<WorldPosition>().Position).IsEqual(start);
+            AssertThat(world.ReadBodyPosition(body).Position.DistanceTo(start)).IsLess(0.01f);
+        }
+
+        var planted = Grip(first);
+        AssertThat(planted.Y).IsEqual(-attachment.BedDepth);
+        AssertThat(planted.Z).IsGreater(original.Z);
+        var contact = new Vector3(planted.X, planted.Y, planted.Z);
+        float span = first.GlobalPosition.DistanceTo(contact);
+        float firstStep = 0;
+        for (int i = 0; i < 4; ++i)
+        {
+            session.Step();
+            AssertThat(Grip(first)).IsEqual(planted);
+            float next = first.GlobalPosition.DistanceTo(contact);
+            AssertThat(next).IsLess(span);
+            span = next;
+            if (i == 0)
+            {
+                firstStep = attachment.LastCrawlDistance;
+            }
+            else if (i == 1)
+            {
+                AssertThat(attachment.LastCrawlDistance).IsGreater(firstStep);
+            }
+        }
+
+        var after = player.Get<WorldPosition>().Position;
+        AssertThat(after.Z - start.Z).IsEqualApprox(0.96f, 0.001f);
+        AssertThat(world.ReadBodyPosition(body).Position.DistanceTo(after)).IsLess(0.01f);
+        session.Step(4);
+        AssertThat(player.Get<WorldPosition>().Position).IsEqual(after);
+        AssertThat(Grip(first).Z).IsGreater(planted.Z);
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Forward;
+        session.Step();
+        AssertThat(player.Get<WorldPosition>().Position).IsEqual(after);
+        AssertThat(Grip(first).Y).IsGreater(planted.Y);
+        session.Step(5);
+        AssertThat(world.ReadBodyPosition(body).Position.Z).IsLess(after.Z);
+    }
+
+    [TestCase]
+    public void FastCrawlKeepsSomeTipsPlantedWhileOthersReturn()
+    {
+        using var session = new Session(locomotion: 5, layout: new PilusUpgrades(PilusArrangement.Peritrichous, 6));
+        var player = session.Player;
+        session.MovePlayer(Vector3.Zero);
+        session.Simulation.Encrustation.Toggle(player);
+        session.Step(45);
+        var previous = new Vector4[6];
+        for (int i = 0; i < previous.Length; ++i)
+            previous[i] = Grip(Fibre(player, i));
+
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Right;
+
+        // Allow the first, possibly short, pull to use the tips planted on descent.
+        float afterFirstPull = 0;
+        int pauses = 0;
+        for (int step = 0; step < 24; ++step)
+        {
+            player.Get<CompoundStorage>().Compounds.Compounds[Compound.ATP] = 5;
+            session.Step();
+            int planted = 0;
+            for (int i = 0; i < previous.Length; ++i)
+            {
+                var current = Grip(Fibre(player, i));
+                if (previous[i] == current && current.Y == -session.Simulation.Encrustation.BedDepth)
+                    ++planted;
+
+                previous[i] = current;
+            }
+
+            AssertThat(planted).IsGreater(0);
+            if (step == 3)
+                afterFirstPull = player.Get<WorldPosition>().Position.X;
+            if (session.Simulation.Encrustation.LastCrawlDistance == 0)
+                ++pauses;
+        }
+
+        AssertThat(pauses).IsEqual(12);
+        AssertThat(player.Get<WorldPosition>().Position.X - afterFirstPull).IsEqualApprox(6.0f, 0.001f);
+    }
+
+    [TestCase]
+    public void FullStrokesAreIndependentOfTimeStepFibreCountAndColonySize()
+    {
+        AssertThat(Travel(0.05f, 40, false)).IsEqualApprox(4.8f, 0.001f);
+        AssertThat(Travel(0.08f, 25, true)).IsEqualApprox(4.8f, 0.001f);
+
+        static float Travel(float delta, int steps, bool colonial)
+        {
+            using var session = new Session(locomotion: 2,
+                layout: colonial ? new PilusUpgrades(PilusArrangement.Peritrichous, 6) : null);
+            var player = session.Player;
+            if (colonial)
+            {
+                player.Get<MicrobeSpeciesMember>().Species.ColonySize = 3;
+                player.Add(new DelayedMicrobeColony(2, false));
+                session.Step(8);
+                AssertThat(player.Get<MicrobeColony>().ColonyMembers.Length).IsEqual(3);
+            }
+
+            var attachment = session.Simulation.Encrustation;
+            session.MovePlayer(Vector3.Zero);
+            attachment.Toggle(player);
+            session.Step(45);
+            player.Get<MicrobeControl>().MovementDirection = Vector3.Forward;
+            player.Get<CompoundStorage>().Compounds.Compounds[Compound.ATP] = 5;
+
+            // Take up the initial grip, then run the motor without any display updates.
+            // The 80 ms case crosses a phase boundary in the middle of a single tick.
+            attachment.Update(session.Simulation, 0.2f);
+            attachment.Update(session.Simulation, 0.2f);
+            var body = player.Get<Physics>().Body!;
+            var world = session.Simulation.PhysicalWorld;
+            var before = world.ReadBodyPosition(body).Position;
+            for (int i = 0; i < steps; ++i)
+                attachment.Update(session.Simulation, delta);
+
+            return before.Z - world.ReadBodyPosition(body).Position.Z;
+        }
+    }
+
+    [TestCase]
+    public void IndividuallyPlacedPilusOnANucleatedCellAlsoGripsTheBed()
+    {
+        using var session = new Session(nucleus: true);
+        var player = session.Player;
+        var mesh = (MeshInstance3D)player.Get<OrganelleContainer>().Organelles![1].OrganelleGraphics!;
+        session.Simulation.Encrustation.Toggle(player);
+        session.Step(45);
+        AssertThat(Grip(mesh).W).IsEqual(1.0f);
+        AssertThat(Grip(mesh).Y).IsEqual(-session.Simulation.Encrustation.BedDepth);
+        AssertThat(mesh.GetInstanceShaderParameter("pilusLength").AsSingle()).IsEqual(mesh.Mesh.GetAabb().End.Y);
+    }
+
+    [TestCase]
     public void VentReliefFollowsTheVisibleBedWithoutMovingTheAnchorOnZoom()
     {
         using var session = new Session();
@@ -163,6 +389,8 @@ public class EncrustationTests
             session.Step(45);
             var graphics = session.Player.Get<SpatialInstance>().GraphicalInstance!;
             var near = graphics.Transform;
+            var fibre = Fibre(session.Player);
+            var pad = Grip(fibre);
             float depth = simulation.Encrustation.BedDepth;
             AssertThat(Math.Abs(near.Origin.Y + depth)).IsGreater(0.1f);
 
@@ -170,6 +398,12 @@ public class EncrustationTests
             session.Step();
             AssertThat(Math.Abs(near.Origin.Y - graphics.Position.Y)).IsGreater(0.1f);
             AssertThat(near.Basis.Y.AngleTo(graphics.Basis.Y)).IsGreater(0.001f);
+            var zoomed = Grip(fibre);
+            AssertThat(zoomed.X).IsEqual(pad.X);
+            AssertThat(zoomed.Z).IsEqual(pad.Z);
+            var contact = new Vector3(pad.X, 0, pad.Z);
+            AssertThat(PilusAttachment.TryGetVentDepth(contact, bed.HeightOffset(contact), out float floor)).IsTrue();
+            AssertThat(zoomed.Y).IsEqualApprox(-floor, 0.001f);
             AssertThat(simulation.Encrustation.BedDepth).IsEqual(depth);
             AssertThat(session.Player.Get<WorldPosition>().Position.DistanceTo(point)).IsLess(0.001f);
         }
@@ -206,6 +440,7 @@ public class EncrustationTests
             AssertThat(offset.Length()).IsEqualApprox(flat.Length(), 0.001f);
             AssertThat(offset.Dot(normal)).IsEqualApprox(0.0f, 0.001f);
             AssertThat(graphics.Basis.Y.Normalized().DistanceTo(normal)).IsLess(0.001f);
+            AssertThat(Grip(Fibre(member)).W).IsEqual(1.0f);
         }
     }
 
@@ -290,24 +525,38 @@ public class EncrustationTests
         var world = session.Simulation.PhysicalWorld;
         var bag = player.Get<CompoundStorage>().Compounds;
         bag.Compounds[Compound.ATP] = 0;
-        player.Get<MicrobeControl>().MovementDirection = Vector3.Right;
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Back;
         attachment.Update(session.Simulation, 0.25f);
         AssertThat(world.ReadBodyPosition(body).Position.Length()).IsLess(0.01f);
 
         bag.Compounds[Compound.ATP] = 5;
-        attachment.Update(session.Simulation, 0.25f);
+        attachment.Update(session.Simulation, 0.2f);
+        AssertThat(attachment.LastCrawlDistance).IsEqual(0.0f);
+        AssertThat(bag.GetCompoundAmount(Compound.ATP)).IsEqual(5.0f);
+        attachment.Update(session.Simulation, 0.2f);
         var position = world.ReadBodyPosition(body).Position;
-        AssertThat(position.X).IsEqualApprox(0.6f, 0.001f);
+        AssertThat(position.Z).IsEqualApprox(0.96f, 0.001f);
         float cost = 5 - bag.GetCompoundAmount(Compound.ATP);
         float swimming = player.Get<OrganelleContainer>().SwimmingCost() * Constants.BASE_MOVEMENT_ATP_COST;
-        AssertThat(cost).IsGreater(0.0f).IsLess(swimming * 0.25f);
+        AssertThat(cost).IsEqualApprox(swimming * PilusStrength.CrawlCostFraction(2) * 0.4f, 0.00001f);
+        AssertThat(cost).IsGreater(0.0f);
+
+        // A partial ATP budget cuts the contraction short and cannot carry over as free motion.
+        attachment.Update(session.Simulation, 0.2f);
+        bag.Compounds[Compound.ATP] = swimming * PilusStrength.CrawlCostFraction(2) * 0.1f;
+        attachment.Update(session.Simulation, 0.2f);
+        AssertThat(attachment.LastCrawlDistance).IsEqualApprox(0.24f, 0.001f);
+        AssertThat(bag.GetCompoundAmount(Compound.ATP)).IsEqualApprox(0.0f, 0.00001f);
+        attachment.Update(session.Simulation, 0.2f);
+        AssertThat(attachment.LastCrawlDistance).IsEqualApprox(0.0f, 0.00001f);
         AssertThat(player.Get<Health>().IsEncrusted).IsTrue();
     }
 
     [TestCase]
     public void CrawlingStopsAtAFissureAndCanReverseWithoutDetaching()
     {
-        using var session = new Session(adhesion: 2, locomotion: 5);
+        using var session = new Session(adhesion: 2, locomotion: 5,
+            layout: new PilusUpgrades(PilusArrangement.Peritrichous, 6));
         var player = session.Player;
         var attachment = session.Simulation.Encrustation;
         session.SetPatch("aavolcanic_vent", BiomeType.Vents);
@@ -329,9 +578,23 @@ public class EncrustationTests
         AssertThat(PilusAttachment.TryGetBedDepth(BiomeType.Vents, stopped + Vector3.Left, out float left)).IsTrue();
         var normal = player.Get<SpatialInstance>().GraphicalInstance!.Basis.Y;
         AssertThat(normal.X / normal.Y).IsEqualApprox(attachment.BedDepth - left, 0.001f);
+        int planted = 0;
+        for (int i = 0; i < 6; ++i)
+        {
+            var pad = Grip(Fibre(player, i));
+            if (pad.W == 0)
+                continue;
+
+            var point = new Vector3(pad.X, 0, pad.Z);
+            AssertThat(PilusAttachment.TryGetBedDepth(BiomeType.Vents, point, out float depth)).IsTrue();
+            AssertThat(pad.Y).IsEqualApprox(-depth, 0.001f);
+            ++planted;
+        }
+
+        AssertThat(planted).IsGreater(0);
 
         player.Get<MicrobeControl>().MovementDirection = Vector3.Left;
-        session.Step(4);
+        session.Step(6);
         AssertThat(player.Get<WorldPosition>().Position.X).IsLess(stopped.X - 0.3f);
         AssertThat(player.Get<Health>().IsEncrusted).IsTrue();
     }
@@ -445,6 +708,7 @@ public class EncrustationTests
         AssertThat(session.Player.Get<Health>().HasPilusAnchor).IsFalse();
         session.Step(38);
         AssertThat(cell.Get<Health>().EncrustationLevel).IsEqual(3);
+        AssertThat(Grip(Fibre(cell)).W).IsEqual(1.0f);
         AssertThat(session.VisibleGhost != null).IsTrue();
 
         // Give the forager enough ATP to keep moving through several decisions.
@@ -534,6 +798,24 @@ public class EncrustationTests
         AssertThat(session.Simulation.AIAttachments.Count).IsEqual(0);
     }
 
+    private static Vector3 Underside(Entity cell)
+    {
+        var graphics = cell.Get<SpatialInstance>().GraphicalInstance!;
+        var bottom = cell.Get<CellProperties>().CreatedMembrane!.Mesh.GetAabb().Position.Y;
+        return graphics.Position + graphics.Basis.Y * bottom;
+    }
+
+    private static MeshInstance3D Fibre(Entity cell, int index = 0)
+    {
+        var pili = (BacterialPilus)cell.Get<OrganelleContainer>().Organelles![1].OrganelleGraphics!;
+        return pili.Attachments[index];
+    }
+
+    private static Vector4 Grip(MeshInstance3D fibre)
+    {
+        return fibre.GetInstanceShaderParameter("pilusGrip").AsVector4();
+    }
+
     private static Vector3 ShelfEdge()
     {
         var edge = Fissure();
@@ -564,7 +846,8 @@ public class EncrustationTests
         private readonly GameProperties game;
         private readonly DummyMicrobeSpawnEnvironment environment = new("seafloor");
 
-        public Session(bool hasPili = true, int adhesion = 5, int locomotion = 0, bool flagellum = false)
+        public Session(bool hasPili = true, int adhesion = 5, int locomotion = 0, bool flagellum = false,
+            PilusUpgrades? layout = null, bool nucleus = false)
         {
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(root);
             var clouds = new CompoundCloudSystem();
@@ -589,8 +872,15 @@ public class EncrustationTests
 
             if (hasPili)
             {
+                if (nucleus)
+                {
+                    var definition = SimulationParameters.Instance.GetOrganelleType("nucleus");
+                    species.Organelles.Add(new OrganelleTemplate(definition, new Hex(0, 5), 0));
+                }
+
                 var pili = species.Organelles[1];
                 var settings = pili.ModifiableUpgrades = new OrganelleUpgrades();
+                settings.CustomUpgradeData = layout;
                 settings.SetSlider(pili.Definition.Sliders[PilusStrength.AdhesionId], adhesion);
                 settings.SetSlider(pili.Definition.Sliders[PilusStrength.LocomotionId], locomotion);
                 species.OnEdited();

@@ -18,6 +18,8 @@ uniform vec4 growColor : source_color = vec4(0.1, 0.1, 0.1, 1.0);
 uniform vec3 pigmentReflection = vec3(0.0);
 uniform vec4 tint : source_color = vec4(1, 1, 1, 1);
 uniform bool appendage = false;
+instance uniform vec4 pilusGrip = vec4(0.0);
+instance uniform float pilusLength = 0.0;
 
 uniform float jiggleAmount = 0.0005f;
 global uniform float microbeFluorescence;
@@ -64,6 +66,21 @@ void vertex(){
     );
 
     VERTEX = (rotation * vec4(VERTEX, 1.0f)).xyz;
+    if (appendage && pilusGrip.w > 0.0) {
+        // Individually placed pili on nucleated cells run along +Y. Swing the shaft from
+        // its root and retract along that axis, retaining the width of the authored mesh.
+        vec3 tip = inverse(mat3(MODEL_MATRIX)) * (pilusGrip.xyz - NODE_POSITION_WORLD);
+        vec3 end = mix(vec3(0.0, pilusLength, 0.0), tip, pilusGrip.w);
+        vec3 axis = end / max(length(end), 0.000001);
+        vec3 bisector = axis + vec3(0.0, 1.0, 0.0);
+        bisector = dot(bisector, bisector) < 0.000001 ? vec3(1.0, 0.0, 0.0) : normalize(bisector);
+        vec3 radial = vec3(mix(VERTEX.x, localPosition.x, pilusGrip.w), 0.0,
+            mix(VERTEX.z, localPosition.z, pilusGrip.w));
+        vec3 axial = localPosition.y < 0.0 ? axis * localPosition.y : end * (localPosition.y / pilusLength);
+        VERTEX = radial - 2.0 * dot(radial, bisector) * bisector + axial;
+        NORMAL.y = -NORMAL.y;
+        NORMAL -= 2.0 * dot(NORMAL, bisector) * bisector;
+    }
     if (interior != 0) {
         NORMAL = mat3(rotation) * NORMAL;
     }

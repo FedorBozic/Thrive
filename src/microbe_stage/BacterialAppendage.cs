@@ -4,7 +4,7 @@ using Godot;
 
 /// <summary>
 ///   A single system instantiates one mesh per surface site. The material belongs to this cell.
-///   Only the attachment frame and membrane motion differ between sites.
+///   Attachment frames, membrane motion and pilus contacts are specific to each site.
 /// </summary>
 public abstract partial class BacterialAppendage : Node3D
 {

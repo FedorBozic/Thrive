@@ -6219,7 +6219,7 @@ msgid "PILUS_LOCOMOTIVE_STRENGTH"
 msgstr "Locomotive strength"
 
 msgid "PILUS_LOCOMOTIVE_STRENGTH_HELP"
-msgstr "While attached, crawl at {0} units/s for {1} of the base swimming ATP cost per second. Higher levels use mostly membrane space and some protein. Pili cannot propel you in open water."
+msgstr "While attached, sustained crawling averages {0} units/s for {1} of the base swimming ATP cost per second. On the bed, pili pull in short bursts. Higher levels use mostly membrane space and some protein. Pili cannot propel you in open water."
 
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr "Pin this page to keep it around instead of it becoming deleted when moving to another page"
@@ -11061,7 +11061,7 @@ msgid "WIKI_PERFORATOR_PILUS_EFFECTS"
 msgstr ""
 "Press [thrive:input]g_toggle_encrustation[/thrive:input] to begin [b]encrustation[/b]. Your cell stops swimming and attaches to a nearby wall or floating chunk. If neither is within reach, it settles on the bed below. The translucent outline marks where it can still be attacked. Press again to cancel or detach.\n"
 "\n"
-"After 2 seconds, adhesive strength reduces damage by 50–90% and ATP spent on osmoregulation by 10–50%. With locomotive strength, use the movement controls to crawl. Detaching ends these benefits."
+"After 2 seconds, adhesive strength reduces damage by 50–90% and ATP spent on osmoregulation by 10–50%. With locomotive strength, hold a movement control to crawl. On the bed, pili grip the ground ahead and shorten to pull the cell along. The cell pauses between pulls while the tips reach for new grips. Detaching ends these benefits."
 
 msgid "WIKI_PERFORATOR_PILUS_INTRO"
 msgstr "[b]Pili[/b] are short fibres that extend from the cell surface. A single fibre is called a [b]pilus[/b]."

@@ -13,6 +13,7 @@ internal sealed class PilusAttachment
 {
     private readonly PhysicsRayWithUserData[] hits = new PhysicsRayWithUserData[32];
     private readonly EncrustationDisplay display = new();
+    private readonly PilusTraction traction = new();
 
     private Entity requested = Entity.Null;
     private Entity owner = Entity.Null;
@@ -182,7 +183,8 @@ internal sealed class PilusAttachment
             return;
         }
 
-        display.Update(parent, owner, members, anchor, Progress);
+        display.Update(parent, owner, members, Progress);
+        traction.Draw(display, Progress);
     }
 
     public void Clear()
@@ -192,6 +194,7 @@ internal sealed class PilusAttachment
             return;
 
         SetProtection(false);
+        traction.Clear();
         display.Clear();
         owner = Entity.Null;
         support = Entity.Null;
@@ -259,6 +262,12 @@ internal sealed class PilusAttachment
         {
             Clear();
             return;
+        }
+
+        if (BedDepth > 0)
+        {
+            traction.EnsureLayout(owner, members, rotation, anchor, patch!.BiomeType, terrain.Walls.Pool,
+                PilusStrength.CrawlSpeed(strength.Locomotion));
         }
 
         ref var control = ref owner.Get<MicrobeControl>();
@@ -420,25 +429,81 @@ internal sealed class PilusAttachment
         var direction = rotation * input;
         direction.Y = 0;
         float length = direction.Length();
+        float speed = PilusStrength.CrawlSpeed(strength.Locomotion);
         if (length < MathUtils.EPSILON)
         {
+            traction.Hold(delta);
             blockedTime = 0;
             return;
         }
 
         direction /= length;
         var compounds = owner.Get<CompoundStorage>().Compounds;
-        float speed = PilusStrength.CrawlSpeed(strength.Locomotion);
         float costPerDistance = PilusStrength.CrawlCostFraction(strength.Locomotion) *
             Constants.BASE_MOVEMENT_ATP_COST * owner.Get<OrganelleContainer>().SwimmingCost() *
             EnergyCostMultiplier / speed;
-        float distance = speed * delta * Math.Min(1, length);
-        if (costPerDistance > 0)
-            distance = Math.Min(distance, compounds.GetCompoundAmount(Compound.ATP) / costPerDistance);
+        float budget = costPerDistance > 0 ? compounds.GetCompoundAmount(Compound.ATP) / costPerDistance :
+            float.PositiveInfinity;
+        if (budget <= MathUtils.EPSILON)
+        {
+            traction.Hold(delta);
+            blockedTime = 0;
+            return;
+        }
 
+        // Walls and particles have no bed sockets. They keep their tangential movement and
+        // the passive transport from FollowSupport does not consume any of this budget.
+        speed *= Math.Min(1, length);
+        bool blocked = false;
+        if (BedDepth <= 0)
+        {
+            LastCrawlDistance = Sweep(simulation, direction, Math.Min(speed * delta, budget), out blocked);
+        }
+        else
+        {
+            float time = delta;
+            while (time > MathUtils.EPSILON)
+            {
+                float pull = traction.Retract(anchor, direction, speed, ref time, patch!.BiomeType,
+                    simulation.MicrobeTerrainSystem.Walls.Pool);
+                if (pull <= MathUtils.EPSILON)
+                    continue;
+
+                float moved = Sweep(simulation, traction.PullDirection, Math.Min(pull, budget), out blocked);
+                LastCrawlDistance += moved;
+                budget -= moved;
+                if (blocked || budget <= MathUtils.EPSILON)
+                {
+                    traction.Hold(0);
+                    break;
+                }
+            }
+        }
+
+        // A normal return is not a failed movement attempt. Preserve the obstruction timer
+        // until a successful pull, so the AI can still abandon an impassable edge.
+        if (LastCrawlDistance > 0)
+        {
+            blockedTime = 0;
+        }
+        else if (blocked || traction.MissingGrip)
+        {
+            blockedTime += delta;
+        }
+
+        if (LastCrawlDistance > 0 && costPerDistance > 0)
+            compounds.TakeCompound(Compound.ATP, LastCrawlDistance * costPerDistance, "MOVEMENT", true);
+    }
+
+    private float Sweep(MicrobeWorldSimulation simulation, Vector3 direction, float distance, out bool blocked)
+    {
         // Sweep in short increments so a long step cannot skip over a gap in the shelf.
         float moved = 0;
-        while (distance > MathUtils.EPSILON)
+
+        // Ignore the rounding remainder of an exact multiple of the sweep step. At large
+        // coordinates it cannot change the anchor and would look like a collision.
+        const float minimumStep = 0.00001f;
+        while (distance > minimumStep)
         {
             float step = Math.Min(distance, 0.2f);
             var previous = anchor;
@@ -449,10 +514,8 @@ internal sealed class PilusAttachment
             distance -= step;
         }
 
-        LastCrawlDistance = moved;
-        blockedTime = moved == 0 && distance > MathUtils.EPSILON ? blockedTime + delta : 0;
-        if (moved > 0 && costPerDistance > 0)
-            compounds.TakeCompound(Compound.ATP, moved * costPerDistance, "MOVEMENT", true);
+        blocked = distance > minimumStep;
+        return moved;
     }
 
     private bool TryCrawlStep(MicrobeWorldSimulation simulation, Vector3 step)
@@ -523,7 +586,7 @@ internal sealed class PilusAttachment
 
         foreach (var member in members)
         {
-            if (member.IsAliveAndHas<Health>())
+            if (member != owner && member.IsAliveAndHas<Health>())
                 member.Get<Health>().EncrustationLevel = level;
         }
     }

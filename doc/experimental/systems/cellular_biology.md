@@ -754,7 +754,7 @@ bipolar, lateral, peritrichous and equatorial patterns with 5, 5, 8, 8, 10 and 1
 respectively at 70% spread. The editor sequence changes four front pili to ten peritrichous
 pili at 65% spread and +20° inclination, then undoes, redoes and reopens the edit.
 
-**Pili alongside flagella.** The longest tip reaches 1.65 membrane units, down from 3.3.
+**Pili alongside flagella.** At rest the longest tip reaches 1.65 membrane units, down from 3.3.
 The default flagellum reaches 4.2 units. Pilus radii span 0.040–0.052 model units, down
 from 0.072–0.096. Narrower collars, shorter bends and rounded ends retain the four
 inherited profiles. Contact cylinders now run from collar to tip, with a 40% smaller
@@ -791,9 +791,11 @@ each increasing by ten percentage points per level. Colonies use the strongest a
 system, breaking ties by locomotion. Protection applies once per member and ends on
 release. Fibre abundance and placement do not multiply either bonus.
 
-Use the movement controls to crawl once attached. Level 0 holds position. Each
-locomotive level adds 1.2 world units per second and 0.1 times the ordinary base
-swimming ATP rate at full input. Insufficient ATP limits distance. Crawling follows
+Use the movement controls to crawl once attached. Level 0 holds position. On the bed,
+the cell takes [short pulls](play_area.md#pilus-ground-alignment) and stops while its
+pili reach ahead. Each locomotive level adds 1.2 world units per second and 0.1 times
+the ordinary base swimming ATP rate averaged over complete strokes at full input.
+The first pull can be shorter. Insufficient ATP limits distance. Crawling follows
 a wall or a moving particle, or tracks the bed relief. Short steps check for solid
 rock and missing ground before moving the anchor. Reaching a fissure stops motion
 without releasing the cell. Detach to swim across.
@@ -810,16 +812,18 @@ estuaries and caves currently have continuous beds. Open water and ice shelves d
 Streamed vent walls, terrain rocks and floating chunks within reach take precedence
 over settling on the bed. A chunk carries its passenger as it moves and turns. Losing
 the support, entering engulfment, changing patches or changing colony membership breaks
-the attachment. Colonies use one anchor. The bed animation moves only the graphics and
-leaves a translucent membrane over the live target at swimming height. The reference
-shelf lies ten world units below the plane. The large-scale fault sets the vent anchor
-depth. The [visible cell](play_area.md#pilus-ground-alignment) also follows the fine
-relief of the rock.
+the attachment. Colonies use one anchor. Retraction moves the live target along the
+swimming plane. A translucent membrane marks it while the cell appears on the bed.
+The reference shelf lies ten world units below the plane. The large-scale fault sets the vent anchor
+depth. The [visible cell and its pilus tips](play_area.md#pilus-ground-alignment) also
+follow the fine relief of the rock. The animated shafts extend and retract during a
+crawl while each contact cylinder keeps its resting length on the swimming plane.
 
 [Godot tests](../../../test/microbe_stage.tests/EncrustationTests.cs) exercise the two
-support types, interruption, HP and ATP costs. In a one-second Godot 4.8 run with
-full forward input, the bare reference cell travelled 0.52 world units. A cell with
-both motors attached to the bed travelled 2.40 at locomotive strength 2. A single
+support types, interruption, HP and ATP costs. Before the change to short pulls, a
+one-second Godot 4.8 run with full forward input measured 0.52 world units for the
+bare reference cell. A cell with both motors attached to the bed travelled 2.40
+at locomotive strength 2. A single
 flagellum in open water covered 14.35. The earlier vent capture in
 `reports/lab/encrustation/` follows the player from swimming to settlement and release
 with both pili and flagella.

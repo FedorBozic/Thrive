@@ -64,8 +64,33 @@ profile alone. Other continuous beds remain level.
 [Godot tests](../../../test/microbe_stage.tests/EncrustationTests.cs) cover descent,
 crawling, release, a fissure lip, vent zoom and a three-cell colony. In a Godot 4.8
 preview with patch seed 1, a rod at tide pool XZ (11, 6) settled at 54° from level.
-Its collision target stayed at Y = 0. Individual pilus tips still follow their resting
-sites. How they should reach and release the rock during a stroke remains open.
+Its collision target stayed at Y = 0.
+
+**Ground strokes after `2350fbe30`.** The underside of the leader's membrane meets the
+bed. Each [adhesive fibre](../../../src/microbe_stage/PilusStroke.cs) reaches down during
+the last part of the descent. Its tip stays on one point of the rock while the socket
+moves with the membrane. Zoom on a vent changes the height of a planted tip at fixed
+XZ. The shelf's depth in the renderer leaves room for the live cell above deeper rock.
+
+[Ground traction](../../../src/microbe_stage/PilusTraction.cs) now drives the live body.
+Before the ECS update, select the planted motile fibre with the most room to shorten
+along the requested heading. Use the resting sockets of every colony member once.
+Shorten the selected fibre's projected span and sweep the shared anchor far enough
+to take up the excess. A lone tip behind its socket must reach ahead before the cell
+can move. Banks and fissures shorten a reach or prevent it entirely. Only the distance
+the sweep accepts costs movement ATP.
+
+Each contraction lasts 0.1–0.2 simulation seconds. The cell pauses for the same time
+while the tips release and reach ahead in staggered order. At full input each complete
+stroke covers up to 1.2 world units. Higher speeds shorten the cycle. The first pull,
+steering, insufficient ATP and obstacles can reduce the distance. Neither presentation
+nor the number of fibres multiplies propulsion. The resting Jolt shapes stay unchanged.
+
+Godot 4.8 captures in `reports/lab/pilus-pulls/` use seed 101 and patch 1 at 20 steps
+per second. At locomotive strength 2, a six-pilus rod in both the pool and the vent
+moved 0.15, 0.33, 0.33 and 0.15 units, then held for four steps with the same input.
+That gives 2.4 units/s over a full cycle. The earlier `reports/lab/pilus-strokes/`
+capture used continuous movement. How the pauses affect AI foraging time remains open.
 
 ## Spawning from a local census
 

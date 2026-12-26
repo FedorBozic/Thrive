@@ -30,7 +30,8 @@ public readonly record struct PilusStrength(int Adhesion, int Locomotion)
         return adhesion / 10.0f;
     }
 
-    // World units per second and fraction of the base swimming ATP rate at full input.
+    // World units per second and fraction of the base swimming ATP rate at full input,
+    // averaged over complete pull and recovery cycles on the bed.
     public static float CrawlSpeed(int locomotion)
     {
         return locomotion * 1.2f;
