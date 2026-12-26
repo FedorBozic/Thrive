@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Capivaresco <deepohsix@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_BR/>\n"
@@ -8995,6 +8995,10 @@ msgstr "NOVIDADE"
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr "Desbloquear Todas as Organelas"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "nível de [thrive:compound type=\"{0}\"][/thrive:compound] na região é maior que {1}"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr "produção de [thrive:compound type=\"atp\"][/thrive:compound] chega a {0}"
 
@@ -9013,6 +9017,14 @@ msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr "{0} micróbios foram digeridos (atualmente {1})"
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "{0} micróbios foram digeridos (atualmente {1})"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "{0} micróbios foram digeridos (atualmente {1})"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr "{0} micróbios foram digeridos (atualmente {1})"
 
@@ -9021,6 +9033,10 @@ msgstr "{0} micróbios foram fagocitados (atualmente {1})"
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr "[thrive:compound type=\"atp\"][/thrive:compound] excedente chega a {0}"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "{0} micróbios foram digeridos (atualmente {1})"
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr "dano recebido de {1} chegou a {0} (atualmente {2})"
@@ -9037,8 +9053,16 @@ msgstr "organismo contém no mínimo {1} {0} há {2} gerações seguidas (atualm
 msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr "se reproduzir no bioma {0}"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "velocidade cai abaixo de {0}"
+
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "velocidade cai abaixo de {0}"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
+msgstr "dano recebido chegou a {0} (atualmente {1})"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
@@ -11674,9 +11698,6 @@ msgstr "Diminuir o zoom"
 
 #~ msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
 #~ msgstr "nível de [thrive:compound type=\"{0}\"][/thrive:compound] na região é menor que {1}"
-
-#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-#~ msgstr "dano recebido chegou a {0} (atualmente {1})"
 
 #~ msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
 #~ msgstr "[b]{0}[/b] desbloqueado quando"

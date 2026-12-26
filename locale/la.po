@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2025-01-21 12:01+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Latin <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/la/>\n"
@@ -8330,6 +8330,10 @@ msgstr ""
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr ""
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "PRODUCTIO DE ATP NIMIS PAULA!"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr ""
 
@@ -8347,6 +8351,14 @@ msgstr ""
 msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr ""
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "PRODUCTIO DE ATP NIMIS PAULA!"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "PRODUCTIO DE ATP NIMIS PAULA!"
+
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr ""
 
@@ -8355,6 +8367,10 @@ msgstr ""
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr ""
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr ""
@@ -8371,8 +8387,16 @@ msgstr ""
 msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr ""
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
+
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr ""
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
+msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -49,7 +49,7 @@ msgstr ""
 msgid "ABSORBERS_COUNT"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:1573
+#: ../simulation_parameters/microbe_stage/biomes.json:1395
 msgid "ABYSSOPELAGIC"
 msgstr ""
 
@@ -59,15 +59,15 @@ msgid "ACCEPT"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/bio_processes.json:308
-#: ../simulation_parameters/microbe_stage/organelles.json:598
+#: ../simulation_parameters/microbe_stage/organelles.json:622
 msgid "ACETOGENESIS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:599
+#: ../simulation_parameters/microbe_stage/organelles.json:623
 msgid "ACETOGENESIS_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:600
+#: ../simulation_parameters/microbe_stage/organelles.json:624
 msgid "ACETOGENESIS_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -140,19 +140,19 @@ msgstr ""
 msgid "ACTIVE_THREAD_COUNT"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:211
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:221
 msgid "ACTIVITY_EXPLANATION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2131
+#: ../simulation_parameters/microbe_stage/organelles.json:2140
 msgid "ACTOMYOSIN"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2132
+#: ../simulation_parameters/microbe_stage/organelles.json:2141
 msgid "ACTOMYOSIN_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2133
+#: ../simulation_parameters/microbe_stage/organelles.json:2142
 msgid "ACTOMYOSIN_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -160,7 +160,7 @@ msgstr ""
 msgid "ADDITIONAL_VALIDATION_FAILED"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:573
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:583
 msgid "ADD_INPUT_BUTTON_TOOLTIP"
 msgstr ""
 
@@ -188,7 +188,7 @@ msgstr ""
 msgid "AGENT_NAME"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:184
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:194
 msgid "AGGRESSION_EXPLANATION"
 msgstr ""
 
@@ -283,7 +283,7 @@ msgstr ""
 msgid "AMOUNT_OF_QUICKSAVE_TO_KEEP"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/ConditionSet.cs:46
+#: ../src/microbe_stage/organelle_unlocks/ConditionSet.cs:86
 msgid "AND_UNLOCK_CONDITION"
 msgstr ""
 
@@ -384,7 +384,7 @@ msgstr ""
 
 #: ../src/gui_common/menus/OptionsMenu.tscn:2049
 #: ../src/gui_common/menus/OptionsMenu.tscn:2058
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:591
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:601
 msgid "ASSUME_HYPERTHREADING_TOOLTIP"
 msgstr ""
 
@@ -406,11 +406,11 @@ msgstr ""
 msgid "ATP_BALANCE"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:459
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:460
 msgid "ATP_BALANCE_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:463
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:464
 msgid "ATP_BALANCE_TOOLTIP_MULTICELLULAR"
 msgstr ""
 
@@ -434,12 +434,12 @@ msgstr ""
 msgid "ATP_BALANCE_WITH_ALL_COMPOUNDS"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:694
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:699
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:826
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:831
 msgid "ATP_PRODUCTION"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:700
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:832
 msgid "ATP_PRODUCTION_TOO_LOW"
 msgstr ""
 
@@ -539,11 +539,11 @@ msgstr ""
 msgid "AUTO_EVO_RESULTS"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1327
+#: ../src/auto-evo/RunResults.cs:1333
 msgid "AUTO_EVO_RESULTS_GLOBAL_TITLE"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1268
+#: ../src/auto-evo/RunResults.cs:1274
 msgid "AUTO_EVO_RESULTS_PATCH_TITLE"
 msgstr ""
 
@@ -559,7 +559,7 @@ msgstr ""
 msgid "AUTO_MOVE_FORWARDS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:958
+#: ../src/gui_common/menus/OptionsMenu.cs:961
 #: ../src/gui_common/menus/OptionsMenu.tscn:560
 msgid "AUTO_RESOLUTION"
 msgstr ""
@@ -641,11 +641,11 @@ msgstr ""
 msgid "BACK_TO_SETTINGS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:291
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:299
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:154
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:163
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
 
@@ -657,24 +657,24 @@ msgstr ""
 msgid "BACTERIAL_METABOLISM"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:54
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:263
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:55
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:264
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:527
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:528
 msgid "BACTERIAL_STORAGE_POOLS"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:509
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:510
 msgid "BACTERIAL_STORAGE_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:292
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:300
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2963
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2967
 msgid "BACTERIAL_SYSTEMS_TAB"
 msgstr ""
 
@@ -682,7 +682,7 @@ msgstr ""
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:521
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:533
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:922
 msgid "BACTERIAL_UPTAKE"
 msgstr ""
@@ -703,13 +703,13 @@ msgstr ""
 msgid "BALANCE_DISPLAY_WHILE_MOVING_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:165
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:267
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:313
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:175
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:277
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:323
 msgid "BASE_MOBILITY"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:421
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:422
 msgid "BASE_MOVEMENT"
 msgstr ""
 
@@ -721,11 +721,11 @@ msgstr ""
 msgid "BASIC_VIEW_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:1353
+#: ../simulation_parameters/microbe_stage/biomes.json:1175
 msgid "BATHYPELAGIC"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1188
+#: ../src/microbe_stage/MicrobeHUD.cs:1189
 #: ../src/microbe_stage/MicrobeHUD.tscn:575
 msgid "BECOME_MACROSCOPIC"
 msgstr ""
@@ -810,38 +810,38 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/biomes.json:113
 #: ../simulation_parameters/microbe_stage/biomes.json:358
 #: ../simulation_parameters/microbe_stage/biomes.json:1052
-#: ../simulation_parameters/microbe_stage/biomes.json:1460
-#: ../simulation_parameters/microbe_stage/biomes.json:1680
-#: ../simulation_parameters/microbe_stage/biomes.json:2207
-#: ../simulation_parameters/microbe_stage/biomes.json:2486
-#: ../simulation_parameters/microbe_stage/biomes.json:3147
-#: ../simulation_parameters/microbe_stage/biomes.json:3729
-#: ../simulation_parameters/microbe_stage/biomes.json:3929
-#: ../simulation_parameters/microbe_stage/biomes.json:4372
-#: ../simulation_parameters/microbe_stage/biomes.json:5746
-#: ../simulation_parameters/microbe_stage/biomes.json:6011
-#: ../simulation_parameters/microbe_stage/biomes.json:6218
+#: ../simulation_parameters/microbe_stage/biomes.json:1282
+#: ../simulation_parameters/microbe_stage/biomes.json:1502
+#: ../simulation_parameters/microbe_stage/biomes.json:2029
+#: ../simulation_parameters/microbe_stage/biomes.json:2308
+#: ../simulation_parameters/microbe_stage/biomes.json:2969
+#: ../simulation_parameters/microbe_stage/biomes.json:3551
+#: ../simulation_parameters/microbe_stage/biomes.json:3751
+#: ../simulation_parameters/microbe_stage/biomes.json:4194
+#: ../simulation_parameters/microbe_stage/biomes.json:5568
+#: ../simulation_parameters/microbe_stage/biomes.json:5833
+#: ../simulation_parameters/microbe_stage/biomes.json:6040
 #: ../src/auto-evo/AutoEvoGlobalCache.cs:88
 msgid "BIG_IRON_CHUNK"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:4955
+#: ../simulation_parameters/microbe_stage/biomes.json:4777
 msgid "BIG_IRON_CHUNK_BANANA"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/biomes.json:482
 #: ../simulation_parameters/microbe_stage/biomes.json:1115
-#: ../simulation_parameters/microbe_stage/biomes.json:1735
-#: ../simulation_parameters/microbe_stage/biomes.json:2549
-#: ../simulation_parameters/microbe_stage/biomes.json:3283
-#: ../simulation_parameters/microbe_stage/biomes.json:4042
-#: ../simulation_parameters/microbe_stage/biomes.json:4512
-#: ../simulation_parameters/microbe_stage/biomes.json:6135
-#: ../simulation_parameters/microbe_stage/biomes.json:6342
+#: ../simulation_parameters/microbe_stage/biomes.json:1557
+#: ../simulation_parameters/microbe_stage/biomes.json:2371
+#: ../simulation_parameters/microbe_stage/biomes.json:3105
+#: ../simulation_parameters/microbe_stage/biomes.json:3864
+#: ../simulation_parameters/microbe_stage/biomes.json:4334
+#: ../simulation_parameters/microbe_stage/biomes.json:5957
+#: ../simulation_parameters/microbe_stage/biomes.json:6164
 msgid "BIG_PHOSPHATE_CHUNK"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:5006
+#: ../simulation_parameters/microbe_stage/biomes.json:4828
 msgid "BIG_PHOSPHATE_CHUNK_BANANA"
 msgstr ""
 
@@ -849,15 +849,15 @@ msgstr ""
 msgid "BILLION_ABBREVIATION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1375
+#: ../simulation_parameters/microbe_stage/organelles.json:1384
 msgid "BINDING_AGENT"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1376
+#: ../simulation_parameters/microbe_stage/organelles.json:1385
 msgid "BINDING_AGENT_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1377
+#: ../simulation_parameters/microbe_stage/organelles.json:1386
 msgid "BINDING_AGENT_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -866,7 +866,7 @@ msgstr ""
 msgid "BIND_AXES_SENSITIVITY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:399
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:411
 #: ../src/microbe_stage/editor/MicrobePartSelection.cs:213
 msgid "BIOCHEMISTRY_DIVERSIFY"
 msgstr ""
@@ -875,15 +875,15 @@ msgstr ""
 msgid "BIOCHEMISTRY_HELP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1725
+#: ../simulation_parameters/microbe_stage/organelles.json:1734
 msgid "BIOLUMINESCENT_VACUOLE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1726
+#: ../simulation_parameters/microbe_stage/organelles.json:1735
 msgid "BIOLUMINESCENT_VACUOLE_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1727
+#: ../simulation_parameters/microbe_stage/organelles.json:1736
 msgid "BIOLUMINESCENT_VACUOLE_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -986,7 +986,7 @@ msgid "CANCEL_ACTION_CAPITAL"
 msgstr ""
 
 #: ../simulation_parameters/common/input_options.json:225
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:99
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:109
 msgid "CANCEL_CURRENT_ACTION"
 msgstr ""
 
@@ -1141,7 +1141,7 @@ msgstr ""
 msgid "CELL_IS_CAVITY_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:265
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:266
 msgid "CELL_LAYOUT_AVERAGE_SPECIALIZATION_TOOLTIP"
 msgstr ""
 
@@ -1154,7 +1154,7 @@ msgstr ""
 msgid "CELL_SIZE"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:253
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:254
 #: ../src/microbe_stage/OrganismStatisticsPanel.tscn:147
 #: ../src/microbe_stage/OrganismStatisticsPanel.tscn:155
 msgid "CELL_SPECIALIZATION_TOOLTIP"
@@ -1199,7 +1199,7 @@ msgstr ""
 msgid "CELL_STAT_SPEED_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:535
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:536
 #: ../src/multicellular_stage/editor/CellTypeTooltip.tscn:136
 msgid "CELL_STAT_STORAGE_TOOLTIP"
 msgstr ""
@@ -1246,7 +1246,7 @@ msgstr ""
 msgid "CHANGE_ORGANISM_MEMBRANE_TYPE_EXPLANATION_NOT_ENOUGH_MP"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:116
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:126
 msgid "CHANGE_THE_SYMMETRY"
 msgstr ""
 
@@ -1301,15 +1301,15 @@ msgstr ""
 msgid "CHEMICAL_EQUATION_SPEED_EXPLANATION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:939
+#: ../simulation_parameters/microbe_stage/organelles.json:960
 msgid "CHEMOPLAST"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:940
+#: ../simulation_parameters/microbe_stage/organelles.json:961
 msgid "CHEMOPLAST_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:941
+#: ../simulation_parameters/microbe_stage/organelles.json:962
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -1317,15 +1317,15 @@ msgstr ""
 msgid "CHEMOSYNTHESIS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:236
+#: ../simulation_parameters/microbe_stage/organelles.json:252
 msgid "CHEMOSYNTHESIZING_PROTEINS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:237
+#: ../simulation_parameters/microbe_stage/organelles.json:253
 msgid "CHEMOSYNTHESIZING_PROTEINS_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:238
+#: ../simulation_parameters/microbe_stage/organelles.json:254
 msgid "CHEMOSYNTHESIZING_PROTEINS_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -1334,15 +1334,15 @@ msgstr ""
 msgid "CHEMO_SYNTHESIS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1476
+#: ../simulation_parameters/microbe_stage/organelles.json:1485
 msgid "CHLOROPLAST"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1477
+#: ../simulation_parameters/microbe_stage/organelles.json:1486
 msgid "CHLOROPLAST_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1478
+#: ../simulation_parameters/microbe_stage/organelles.json:1487
 msgid "CHLOROPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -1354,7 +1354,7 @@ msgstr ""
 msgid "CHROMATIC_ABERRATION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:453
+#: ../simulation_parameters/microbe_stage/organelles.json:477
 msgid "CHROMATOPHORE_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -1367,15 +1367,15 @@ msgstr ""
 msgid "CHUNK_FOOD_SOURCE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1843
+#: ../simulation_parameters/microbe_stage/organelles.json:1852
 msgid "CILIA"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1844
+#: ../simulation_parameters/microbe_stage/organelles.json:1853
 msgid "CILIA_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1845
+#: ../simulation_parameters/microbe_stage/organelles.json:1854
 msgid "CILIA_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -1411,7 +1411,7 @@ msgstr ""
 msgid "CLADE_FORECAST_SUPPORT"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1856
+#: ../src/auto-evo/RunResults.cs:1862
 msgid "CLADE_HOST"
 msgstr ""
 
@@ -1545,8 +1545,8 @@ msgstr ""
 msgid "CLOUD_SIMULATION_MULTIPLIER"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:2370
-#: ../simulation_parameters/microbe_stage/biomes.json:4855
+#: ../simulation_parameters/microbe_stage/biomes.json:2192
+#: ../simulation_parameters/microbe_stage/biomes.json:4677
 msgid "COASTAL"
 msgstr ""
 
@@ -1554,11 +1554,11 @@ msgstr ""
 msgid "COLLISION_SHAPE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:935
+#: ../src/gui_common/tooltip/ToolTipManager.cs:1021
 msgid "COLONY_BASE_ROTATION_INCREASE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:934
+#: ../src/gui_common/tooltip/ToolTipManager.cs:1020
 msgid "COLONY_BASE_SPEED_INCREASE"
 msgstr ""
 
@@ -1566,11 +1566,11 @@ msgstr ""
 msgid "COLONY_GROWTH_ORDER_EXPLANATION"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:937
+#: ../src/gui_common/tooltip/ToolTipManager.cs:1023
 msgid "COLONY_ORGANELLE_ROTATION_INCREASE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:936
+#: ../src/gui_common/tooltip/ToolTipManager.cs:1022
 msgid "COLONY_ORGANELLE_SPEED_INCREASE"
 msgstr ""
 
@@ -1582,52 +1582,52 @@ msgstr ""
 msgid "COLOURBLIND_CORRECTION"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:196
+#: ../src/gui_common/TweakedColourPicker.cs:197
 msgid "COLOUR_PICKER_ADD_PRESET"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:152
+#: ../src/gui_common/TweakedColourPicker.cs:153
 msgid "COLOUR_PICKER_A_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:146
+#: ../src/gui_common/TweakedColourPicker.cs:147
 msgid "COLOUR_PICKER_B_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:145
+#: ../src/gui_common/TweakedColourPicker.cs:146
 msgid "COLOUR_PICKER_G_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:204
+#: ../src/gui_common/TweakedColourPicker.cs:205
 msgid "COLOUR_PICKER_HSV_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:136
+#: ../src/gui_common/TweakedColourPicker.cs:137
 msgid "COLOUR_PICKER_H_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:132
+#: ../src/gui_common/TweakedColourPicker.cs:133
 msgid "COLOUR_PICKER_PICK_COLOUR"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:195
-#: ../src/gui_common/TweakedColourPicker.cs:197
+#: ../src/gui_common/TweakedColourPicker.cs:196
+#: ../src/gui_common/TweakedColourPicker.cs:198
 msgid "COLOUR_PICKER_PRESET_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:205
+#: ../src/gui_common/TweakedColourPicker.cs:206
 msgid "COLOUR_PICKER_RAW_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:144
+#: ../src/gui_common/TweakedColourPicker.cs:145
 msgid "COLOUR_PICKER_R_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:137
+#: ../src/gui_common/TweakedColourPicker.cs:138
 msgid "COLOUR_PICKER_S_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:138
+#: ../src/gui_common/TweakedColourPicker.cs:139
 msgid "COLOUR_PICKER_V_TOOLTIP"
 msgstr ""
 
@@ -1688,11 +1688,11 @@ msgstr ""
 msgid "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CompoundBalanceDisplay.cs:142
+#: ../src/microbe_stage/editor/CompoundBalanceDisplay.cs:146
 msgid "COMPOUND_BALANCE_FILL_TIME"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CompoundBalanceDisplay.cs:136
+#: ../src/microbe_stage/editor/CompoundBalanceDisplay.cs:140
 msgid "COMPOUND_BALANCE_FILL_TIME_TOO_LONG"
 msgstr ""
 
@@ -1833,15 +1833,15 @@ msgstr ""
 msgid "COMPOUND_REPRODUCTION_SOURCE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CompoundStorageStatistics.cs:180
+#: ../src/microbe_stage/editor/CompoundStorageStatistics.cs:186
 msgid "COMPOUND_STORAGE_AMOUNT_DOES_NOT_LAST_NIGHT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CompoundStorageStatistics.cs:105
+#: ../src/microbe_stage/editor/CompoundStorageStatistics.cs:110
 msgid "COMPOUND_STORAGE_NOT_ENOUGH_GENERATED_DURING_DAY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CompoundStorageStatistics.cs:86
+#: ../src/microbe_stage/editor/CompoundStorageStatistics.cs:91
 msgid "COMPOUND_STORAGE_NOT_ENOUGH_SPACE"
 msgstr ""
 
@@ -2265,7 +2265,7 @@ msgstr ""
 msgid "CREATED_ON_PLATFORM"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:134
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:144
 msgid "CREATE_A_NEW_MICROBE"
 msgstr ""
 
@@ -2400,13 +2400,13 @@ msgstr ""
 msgid "CUSTOM_USERNAME"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1524
-#: ../src/microbe_stage/editor/CapacityRings.cs:61
+#: ../simulation_parameters/microbe_stage/organelles.json:1533
+#: ../src/microbe_stage/editor/CapacityRings.cs:57
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:856
 msgid "CYTOPLASM"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1525
+#: ../simulation_parameters/microbe_stage/organelles.json:1534
 msgid "CYTOPLASM_DESCRIPTION"
 msgstr ""
 
@@ -2415,7 +2415,7 @@ msgstr ""
 msgid "CYTOPLASM_GLYCOLYSIS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1526
+#: ../simulation_parameters/microbe_stage/organelles.json:1535
 msgid "CYTOPLASM_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -2424,7 +2424,7 @@ msgstr ""
 msgid "CYTOTOXIN_SYNTHESIS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2067
+#: ../simulation_parameters/microbe_stage/organelles.json:2076
 msgid "DAMAGE_SOURCE_RADIATION"
 msgstr ""
 
@@ -2494,7 +2494,7 @@ msgstr ""
 msgid "DECREASE_ITEM_SIZE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:1698
+#: ../src/gui_common/menus/OptionsMenu.cs:1701
 msgid "DEFAULT_AUDIO_OUTPUT_DEVICE"
 msgstr ""
 
@@ -2656,7 +2656,7 @@ msgstr ""
 msgid "DIFFICULTY_PRESET_VERY_EASY"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:929
+#: ../src/gui_common/tooltip/ToolTipManager.cs:1015
 msgid "DIGESTION_EFFICIENCY"
 msgstr ""
 
@@ -2664,7 +2664,7 @@ msgstr ""
 msgid "DIGESTION_EFFICIENCY_COLON"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:928
+#: ../src/gui_common/tooltip/ToolTipManager.cs:1014
 msgid "DIGESTION_SPEED"
 msgstr ""
 
@@ -2673,7 +2673,7 @@ msgstr ""
 msgid "DIGESTION_SPEED_COLON"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:569
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:570
 #: ../src/multicellular_stage/editor/CellTypeTooltip.cs:131
 msgid "DIGESTION_SPEED_VALUE"
 msgstr ""
@@ -2728,35 +2728,35 @@ msgstr ""
 msgid "DISCORD_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:289
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:297
 msgid "DISCOVERY_ADD_NEW"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:82
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:81
 msgid "DISCOVERY_CHANCE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:398
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:410
 msgid "DISCOVERY_DEVELOP_NOW"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:75
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:74
 msgid "DISCOVERY_OTHER_CLADE"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:195
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:194
 msgid "DISCOVERY_PLAYER_OFFER"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:72
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:71
 msgid "DISCOVERY_RESERVED"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:69
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:68
 msgid "DISCOVERY_THIS_TURN"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:206
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:205
 msgid "DISCOVERY_WILD_ACQUIRED"
 msgstr ""
 
@@ -2800,19 +2800,19 @@ msgstr ""
 msgid "DISPLAY_BACKGROUND_PARTICLES"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:978
+#: ../src/gui_common/menus/OptionsMenu.cs:981
 msgid "DISPLAY_DRIVER_DIRECT3D"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:981
+#: ../src/gui_common/menus/OptionsMenu.cs:984
 msgid "DISPLAY_DRIVER_METAL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:975
+#: ../src/gui_common/menus/OptionsMenu.cs:978
 msgid "DISPLAY_DRIVER_OPENGL"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:972
+#: ../src/gui_common/menus/OptionsMenu.cs:975
 msgid "DISPLAY_DRIVER_VULKAN"
 msgstr ""
 
@@ -2838,7 +2838,7 @@ msgstr ""
 msgid "DISSOLVED_ORGANIC_MATTER"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1853
+#: ../src/auto-evo/RunResults.cs:1859
 #: ../src/microbe_stage/editor/FoodChainResource.cs:60
 msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
 msgstr ""
@@ -2858,7 +2858,7 @@ msgid "DOT_DOT_DOT"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/membranes.json:20
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:299
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:309
 msgid "DOUBLE"
 msgstr ""
 
@@ -2866,7 +2866,7 @@ msgstr ""
 msgid "DOUBLE_CLICK_TO_VIEW_IN_FULLSCREEN"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:300
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:310
 msgid "DOUBLE_MEMBRANE_DESCRIPTION"
 msgstr ""
 
@@ -3094,7 +3094,7 @@ msgstr ""
 msgid "ENABLE_GUI_LIGHT_EFFECTS"
 msgstr ""
 
-#: ../src/microbe_stage/PilusAttachment.cs:112
+#: ../src/microbe_stage/PilusAttachment.cs:129
 msgid "ENCRUSTATION_NEEDS_ADHESION"
 msgstr ""
 
@@ -3102,19 +3102,19 @@ msgstr ""
 msgid "ENCRUSTATION_NEEDS_PILI"
 msgstr ""
 
-#: ../src/microbe_stage/PilusAttachment.cs:118
+#: ../src/microbe_stage/PilusAttachment.cs:135
 msgid "ENCRUSTATION_NO_GROUND"
 msgstr ""
 
-#: ../src/microbe_stage/PilusAttachment.cs:297
+#: ../src/microbe_stage/PilusAttachment.cs:325
 msgid "ENCRUSTATION_ON_BED"
 msgstr ""
 
-#: ../src/microbe_stage/PilusAttachment.cs:297
+#: ../src/microbe_stage/PilusAttachment.cs:325
 msgid "ENCRUSTATION_ON_OBJECT"
 msgstr ""
 
-#: ../src/microbe_stage/PilusAttachment.cs:102
+#: ../src/microbe_stage/PilusAttachment.cs:119
 msgid "ENCRUSTATION_RELEASED"
 msgstr ""
 
@@ -3183,15 +3183,15 @@ msgstr ""
 msgid "ENDOSYMBIOSIS_TITLE"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:370
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:371
 msgid "ENERGY_BALANCE_REQUIRED_COMPOUND_LINE"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:432
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:433
 msgid "ENERGY_BALANCE_TOOLTIP_CONSUMPTION"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:359
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:360
 msgid "ENERGY_BALANCE_TOOLTIP_PRODUCTION"
 msgstr ""
 
@@ -3332,7 +3332,7 @@ msgstr ""
 msgid "ESCAPE_ENGULFING"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:3813
+#: ../simulation_parameters/microbe_stage/biomes.json:3635
 msgid "ESTUARY"
 msgstr ""
 
@@ -3514,7 +3514,7 @@ msgstr ""
 msgid "FEARFUL"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:202
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:212
 msgid "FEAR_EXPLANATION"
 msgstr ""
 
@@ -3546,15 +3546,15 @@ msgstr ""
 msgid "FEED_ITEM_TRUNCATED_NOTICE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1974
+#: ../simulation_parameters/microbe_stage/organelles.json:1983
 msgid "FERROPLAST"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1975
+#: ../simulation_parameters/microbe_stage/organelles.json:1984
 msgid "FERROPLAST_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1976
+#: ../simulation_parameters/microbe_stage/organelles.json:1985
 msgid "FERROPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -3572,7 +3572,7 @@ msgstr ""
 msgid "FINISHED_DOT"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:104
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:114
 msgid "FINISH_EDITING_AND_RETURN_TO_ENVIRONMENT"
 msgstr ""
 
@@ -3692,11 +3692,11 @@ msgstr ""
 msgid "FLAGELLA_TWO_TUFTS_HINT"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1087
+#: ../simulation_parameters/microbe_stage/organelles.json:1108
 msgid "FLAGELLUM"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1088
+#: ../simulation_parameters/microbe_stage/organelles.json:1109
 msgid "FLAGELLUM_DESCRIPTION"
 msgstr ""
 
@@ -3705,7 +3705,7 @@ msgstr ""
 msgid "FLAGELLUM_LENGTH_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1089
+#: ../simulation_parameters/microbe_stage/organelles.json:1110
 msgid "FLAGELLUM_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -3717,7 +3717,7 @@ msgstr ""
 msgid "FLEET_UNITS"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1857
+#: ../src/auto-evo/RunResults.cs:1863
 #: ../src/microbe_stage/editor/FoodChainResource.cs:46
 #: ../src/microbe_stage/MicrobeHUD.cs:191
 msgid "FLOATING_CHUNKS_COLON"
@@ -3726,15 +3726,15 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/biomes.json:58
 #: ../simulation_parameters/microbe_stage/biomes.json:303
 #: ../simulation_parameters/microbe_stage/biomes.json:997
-#: ../simulation_parameters/microbe_stage/biomes.json:1405
-#: ../simulation_parameters/microbe_stage/biomes.json:1625
-#: ../simulation_parameters/microbe_stage/biomes.json:2152
-#: ../simulation_parameters/microbe_stage/biomes.json:2431
-#: ../simulation_parameters/microbe_stage/biomes.json:3092
-#: ../simulation_parameters/microbe_stage/biomes.json:3546
-#: ../simulation_parameters/microbe_stage/biomes.json:3874
-#: ../simulation_parameters/microbe_stage/biomes.json:4317
-#: ../simulation_parameters/microbe_stage/biomes.json:4908
+#: ../simulation_parameters/microbe_stage/biomes.json:1227
+#: ../simulation_parameters/microbe_stage/biomes.json:1447
+#: ../simulation_parameters/microbe_stage/biomes.json:1974
+#: ../simulation_parameters/microbe_stage/biomes.json:2253
+#: ../simulation_parameters/microbe_stage/biomes.json:2914
+#: ../simulation_parameters/microbe_stage/biomes.json:3368
+#: ../simulation_parameters/microbe_stage/biomes.json:3696
+#: ../simulation_parameters/microbe_stage/biomes.json:4139
+#: ../simulation_parameters/microbe_stage/biomes.json:4730
 msgid "FLOATING_HAZARD"
 msgstr ""
 
@@ -3830,7 +3830,7 @@ msgstr ""
 msgid "FOCUSED"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:220
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:230
 msgid "FOCUS_EXPLANATION"
 msgstr ""
 
@@ -3953,7 +3953,7 @@ msgstr ""
 msgid "FRAME_DURATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:264
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:265
 #: ../src/microbe_stage/editor/MutationPointsBar.cs:38
 msgid "FREEBUILDING"
 msgstr ""
@@ -4186,7 +4186,7 @@ msgstr ""
 msgid "GLOBAL_POPULATION_COLON"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1464
+#: ../src/auto-evo/RunResults.cs:1470
 msgid "GLOBAL_TIMELINE_SPECIES_MIGRATED_TO"
 msgstr ""
 
@@ -4222,15 +4222,14 @@ msgstr ""
 
 #: ../simulation_parameters/microbe_stage/biomes.json:141
 #: ../simulation_parameters/microbe_stage/biomes.json:529
-#: ../simulation_parameters/microbe_stage/biomes.json:1142
-#: ../simulation_parameters/microbe_stage/biomes.json:1517
-#: ../simulation_parameters/microbe_stage/biomes.json:1787
-#: ../simulation_parameters/microbe_stage/biomes.json:2314
-#: ../simulation_parameters/microbe_stage/biomes.json:2576
-#: ../simulation_parameters/microbe_stage/biomes.json:3330
-#: ../simulation_parameters/microbe_stage/biomes.json:3757
-#: ../simulation_parameters/microbe_stage/biomes.json:4069
-#: ../simulation_parameters/microbe_stage/biomes.json:4568
+#: ../simulation_parameters/microbe_stage/biomes.json:1339
+#: ../simulation_parameters/microbe_stage/biomes.json:1609
+#: ../simulation_parameters/microbe_stage/biomes.json:2136
+#: ../simulation_parameters/microbe_stage/biomes.json:2398
+#: ../simulation_parameters/microbe_stage/biomes.json:3152
+#: ../simulation_parameters/microbe_stage/biomes.json:3579
+#: ../simulation_parameters/microbe_stage/biomes.json:3891
+#: ../simulation_parameters/microbe_stage/biomes.json:4390
 msgid "GOOGLY_EYE_CELL"
 msgstr ""
 
@@ -4277,7 +4276,7 @@ msgstr ""
 
 #: ../src/gui_common/menus/OptionsMenu.tscn:1392
 #: ../src/gui_common/menus/OptionsMenu.tscn:1399
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:585
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:595
 msgid "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 msgstr ""
 
@@ -4297,9 +4296,9 @@ msgstr ""
 msgid "GUI_VOLUME"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:170
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:277
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:323
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:180
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:287
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:333
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.tscn:135
 #: ../src/microbe_stage/gui/ProcessFactorList.cs:265
 msgid "HEALTH"
@@ -4368,7 +4367,7 @@ msgstr ""
 msgid "HORIZONTAL_COLON"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:62
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:61
 msgid "HORIZONTAL_GENE_TRANSFER_FROM"
 msgstr ""
 
@@ -4382,7 +4381,7 @@ msgstr ""
 msgid "HP_COLON"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:200
+#: ../src/gui_common/TweakedColourPicker.cs:201
 msgid "HSV"
 msgstr ""
 
@@ -4390,27 +4389,27 @@ msgstr ""
 msgid "HUD_MESSAGE_MULTIPLE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:663
+#: ../simulation_parameters/microbe_stage/organelles.json:687
 msgid "HYDROGENASE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:664
+#: ../simulation_parameters/microbe_stage/organelles.json:688
 msgid "HYDROGENASE_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:665
+#: ../simulation_parameters/microbe_stage/organelles.json:689
 msgid "HYDROGENASE_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:733
+#: ../simulation_parameters/microbe_stage/organelles.json:757
 msgid "HYDROGENOSOME"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:734
+#: ../simulation_parameters/microbe_stage/organelles.json:758
 msgid "HYDROGENOSOME_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:735
+#: ../simulation_parameters/microbe_stage/organelles.json:759
 msgid "HYDROGENOSOME_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -4424,27 +4423,27 @@ msgstr ""
 msgid "HYDROGEN_SULFIDE_LEVELS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:3565
-#: ../simulation_parameters/microbe_stage/biomes.json:5847
+#: ../simulation_parameters/microbe_stage/biomes.json:3387
+#: ../simulation_parameters/microbe_stage/biomes.json:5669
 msgid "ICESHARD"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:3495
+#: ../simulation_parameters/microbe_stage/biomes.json:3317
 msgid "ICESHELF"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:3609
-#: ../simulation_parameters/microbe_stage/biomes.json:5891
+#: ../simulation_parameters/microbe_stage/biomes.json:3431
+#: ../simulation_parameters/microbe_stage/biomes.json:5713
 msgid "ICE_CHUNK_BIG"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:3584
-#: ../simulation_parameters/microbe_stage/biomes.json:5866
+#: ../simulation_parameters/microbe_stage/biomes.json:3406
+#: ../simulation_parameters/microbe_stage/biomes.json:5688
 msgid "ICE_CHUNK_SMALL"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:3639
-#: ../simulation_parameters/microbe_stage/biomes.json:5945
+#: ../simulation_parameters/microbe_stage/biomes.json:3461
+#: ../simulation_parameters/microbe_stage/biomes.json:5767
 msgid "ICE_SNOWFLAKE_BIG"
 msgstr ""
 
@@ -4504,7 +4503,7 @@ msgid "INFINITE_COMPOUNDS"
 msgstr ""
 
 #: ../src/microbe_stage/editor/MicrobeEditorCheatMenu.tscn:23
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:332
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:340
 msgid "INFINITE_MP"
 msgstr ""
 
@@ -5366,28 +5365,28 @@ msgstr ""
 msgid "LANGUAGE"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:1750
+#: ../src/gui_common/menus/OptionsMenu.cs:1753
 msgid "LANGUAGE_TRANSLATION_PROGRESS"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:1746
+#: ../src/gui_common/menus/OptionsMenu.cs:1749
 msgid "LANGUAGE_TRANSLATION_PROGRESS_LOW"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:1742
+#: ../src/gui_common/menus/OptionsMenu.cs:1745
 msgid "LANGUAGE_TRANSLATION_PROGRESS_REALLY_LOW"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/biomes.json:436
-#: ../simulation_parameters/microbe_stage/biomes.json:3229
-#: ../simulation_parameters/microbe_stage/biomes.json:4454
-#: ../simulation_parameters/microbe_stage/biomes.json:6089
-#: ../simulation_parameters/microbe_stage/biomes.json:6296
+#: ../simulation_parameters/microbe_stage/biomes.json:3051
+#: ../simulation_parameters/microbe_stage/biomes.json:4276
+#: ../simulation_parameters/microbe_stage/biomes.json:5911
+#: ../simulation_parameters/microbe_stage/biomes.json:6118
 #: ../src/auto-evo/AutoEvoGlobalCache.cs:102
 msgid "LARGE_SULFUR_CHUNK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2248
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2250
 msgid "LAST_ORGANELLE_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
@@ -5814,15 +5813,15 @@ msgstr ""
 msgid "LUCIFERASE_SYNTHESIS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1893
+#: ../simulation_parameters/microbe_stage/organelles.json:1902
 msgid "LYSOSOME"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1894
+#: ../simulation_parameters/microbe_stage/organelles.json:1903
 msgid "LYSOSOME_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1895
+#: ../simulation_parameters/microbe_stage/organelles.json:1904
 msgid "LYSOSOME_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -5914,11 +5913,11 @@ msgstr ""
 msgid "MARCH"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:1488
-#: ../simulation_parameters/microbe_stage/biomes.json:1758
-#: ../simulation_parameters/microbe_stage/biomes.json:2235
-#: ../simulation_parameters/microbe_stage/biomes.json:4539
-#: ../simulation_parameters/microbe_stage/biomes.json:5029
+#: ../simulation_parameters/microbe_stage/biomes.json:1310
+#: ../simulation_parameters/microbe_stage/biomes.json:1580
+#: ../simulation_parameters/microbe_stage/biomes.json:2057
+#: ../simulation_parameters/microbe_stage/biomes.json:4361
+#: ../simulation_parameters/microbe_stage/biomes.json:4851
 msgid "MARINE_SNOW"
 msgstr ""
 
@@ -6007,11 +6006,11 @@ msgid "MEDIASTOP"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/biomes.json:413
-#: ../simulation_parameters/microbe_stage/biomes.json:3202
-#: ../simulation_parameters/microbe_stage/biomes.json:3980
-#: ../simulation_parameters/microbe_stage/biomes.json:4431
-#: ../simulation_parameters/microbe_stage/biomes.json:6066
-#: ../simulation_parameters/microbe_stage/biomes.json:6273
+#: ../simulation_parameters/microbe_stage/biomes.json:3024
+#: ../simulation_parameters/microbe_stage/biomes.json:3802
+#: ../simulation_parameters/microbe_stage/biomes.json:4253
+#: ../simulation_parameters/microbe_stage/biomes.json:5888
+#: ../simulation_parameters/microbe_stage/biomes.json:6095
 #: ../src/auto-evo/AutoEvoGlobalCache.cs:99
 msgid "MEDIUM_SULFUR_CHUNK"
 msgstr ""
@@ -6023,31 +6022,31 @@ msgstr ""
 msgid "MEGA_YEARS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2056
+#: ../simulation_parameters/microbe_stage/organelles.json:2065
 msgid "MELANOSOME"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2057
+#: ../simulation_parameters/microbe_stage/organelles.json:2066
 msgid "MELANOSOME_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2058
+#: ../simulation_parameters/microbe_stage/organelles.json:2067
 msgid "MELANOSOME_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CapacityRings.cs:62
+#: ../src/microbe_stage/editor/CapacityRings.cs:58
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:693
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:869
-#: ../src/microbe_stage/editor/MembraneCard.cs:48
+#: ../src/microbe_stage/editor/MembraneCard.cs:51
 msgid "MEMBRANE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:150
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:160
 msgid "MEMBRANE_RIGIDITY"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:842
-#: ../src/microbe_stage/editor/MembraneCard.cs:49
+#: ../src/microbe_stage/editor/MembraneCard.cs:52
 msgid "MEMBRANE_TYPES"
 msgstr ""
 
@@ -6055,19 +6054,19 @@ msgstr ""
 msgid "MENU"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:2099
+#: ../simulation_parameters/microbe_stage/biomes.json:1921
 msgid "MESOPELAGIC"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:526
+#: ../simulation_parameters/microbe_stage/organelles.json:550
 msgid "METABOLOSOMES"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:527
+#: ../simulation_parameters/microbe_stage/organelles.json:551
 msgid "METABOLOSOMES_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:528
+#: ../simulation_parameters/microbe_stage/organelles.json:552
 msgid "METABOLOSOMES_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -6097,8 +6096,8 @@ msgid "METRICS_CONTENT"
 msgstr ""
 
 #: ../src/engine/DebugOverlays.PerformanceMetrics.cs:168
-#: ../src/gui_common/menus/OptionsMenu.cs:1826
-#: ../src/gui_common/menus/OptionsMenu.cs:2822
+#: ../src/gui_common/menus/OptionsMenu.cs:1829
+#: ../src/gui_common/menus/OptionsMenu.cs:2825
 #: ../src/saving/SaveManagerGUI.cs:117
 msgid "MIB_VALUE"
 msgstr ""
@@ -6384,7 +6383,7 @@ msgstr ""
 msgid "MICROBE_SAMPLE_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeSpecies.cs:752
+#: ../src/microbe_stage/MicrobeSpecies.cs:748
 msgid "MICROBE_SPECIES_DETAIL_TEXT"
 msgstr ""
 
@@ -6501,11 +6500,11 @@ msgstr ""
 msgid "MINIMUM_VERSION"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:821
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:953
 msgid "MINUS_FROM_SPECIALIZATION_VALUE"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:814
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:946
 msgid "MINUS_FROM_SPECIALIZATION_VALUE_INDENTED"
 msgstr ""
 
@@ -6544,19 +6543,19 @@ msgstr ""
 msgid "MISSING_TITLE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1205
+#: ../simulation_parameters/microbe_stage/organelles.json:1214
 msgid "MITOCHONDRION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1206
+#: ../simulation_parameters/microbe_stage/organelles.json:1215
 msgid "MITOCHONDRION_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1207
+#: ../simulation_parameters/microbe_stage/organelles.json:1216
 msgid "MITOCHONDRION_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:582
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:583
 msgid "MIXED_DOT_DOT_DOT"
 msgstr ""
 
@@ -7006,11 +7005,11 @@ msgstr ""
 msgid "MOLECULAR_HYDROGEN"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:917
+#: ../src/gui_common/menus/OptionsMenu.cs:920
 msgid "MONITOR_AUTO"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:921
+#: ../src/gui_common/menus/OptionsMenu.cs:924
 msgid "MONITOR_IDENTIFIER"
 msgstr ""
 
@@ -7022,184 +7021,184 @@ msgstr ""
 msgid "MORE_INFO_PROMPT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:202
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:203
 msgid "MORPHOLOGY_AMPLITUDE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:172
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:173
 msgid "MORPHOLOGY_ANGULARITY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:225
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:226
 msgid "MORPHOLOGY_ARM_COUNT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:221
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:222
 msgid "MORPHOLOGY_ARM_LENGTH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:222
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:223
 msgid "MORPHOLOGY_ARM_WIDTH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:182
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:183
 msgid "MORPHOLOGY_BAND_THICKNESS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:275
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:276
 msgid "MORPHOLOGY_COCCUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:196
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:197
 msgid "MORPHOLOGY_COIL_SPACING"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:292
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:293
 msgid "MORPHOLOGY_CUBE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:154
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:155
 msgid "MORPHOLOGY_CURVATURE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:286
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:287
 msgid "MORPHOLOGY_DENDRITIC"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:278
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:279
 msgid "MORPHOLOGY_DISC"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:150
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:151
 msgid "MORPHOLOGY_ELONGATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:291
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:292
 msgid "MORPHOLOGY_FILAMENT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:212
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:213
 msgid "MORPHOLOGY_FILAMENT_LENGTH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:166
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:167
 msgid "MORPHOLOGY_FLATTENING"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:214
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:215
 msgid "MORPHOLOGY_FLEXIBILITY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:230
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:231
 msgid "MORPHOLOGY_FORK_ANGLE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:290
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:291
 msgid "MORPHOLOGY_HELIX"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:201
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:202
 msgid "MORPHOLOGY_HELIX_RADIUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:287
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:288
 msgid "MORPHOLOGY_HORSESHOE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:141
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:142
 msgid "MORPHOLOGY_LEFT_HANDED"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:140
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:141
 msgid "MORPHOLOGY_LEFT_TWIST"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:294
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:295
 msgid "MORPHOLOGY_MOBIUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:277
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:278
 msgid "MORPHOLOGY_PEAR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:159
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:160
 msgid "MORPHOLOGY_POLAR_ASYMMETRY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:178
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:179
 msgid "MORPHOLOGY_RING_RADIUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:276
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:277
 msgid "MORPHOLOGY_ROD"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:281
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:282
 msgid "MORPHOLOGY_SINGLE_STALK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:289
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:290
 msgid "MORPHOLOGY_SPIRAL"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:280
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:281
 msgid "MORPHOLOGY_SQUARE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:285
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:286
 msgid "MORPHOLOGY_STAR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:188
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:189
 msgid "MORPHOLOGY_SWEEP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:152
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:153
 msgid "MORPHOLOGY_TAPER"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:293
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:294
 msgid "MORPHOLOGY_TORUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:264
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:265
 msgid "MORPHOLOGY_TREE_HINT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:279
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:280
 msgid "MORPHOLOGY_TRIANGLE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:207
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:208
 msgid "MORPHOLOGY_TURNS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:282
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:283
 msgid "MORPHOLOGY_TWIN_STALKS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:284
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:285
 msgid "MORPHOLOGY_T_FORK"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:216
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:527
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:217
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:539
 msgid "MORPHOLOGY_UNDULATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:217
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:218
 msgid "MORPHOLOGY_UNDULATION_HINT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:288
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:289
 msgid "MORPHOLOGY_WAVE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:206
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:207
 msgid "MORPHOLOGY_WAVES"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:283
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:284
 msgid "MORPHOLOGY_Y_FORK"
 msgstr ""
 
@@ -7268,12 +7267,12 @@ msgstr ""
 msgid "MOVE_TO_LAND"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1164
+#: ../src/microbe_stage/MicrobeHUD.cs:1165
 #: ../src/microbe_stage/MicrobeHUD.tscn:574
 msgid "MOVE_TO_MACROSCOPIC_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeHUD.cs:1155
+#: ../src/microbe_stage/MicrobeHUD.cs:1156
 msgid "MOVE_TO_MACROSCOPIC_TOOLTIP_MISSING_REQUIREMENTS"
 msgstr ""
 
@@ -7311,11 +7310,11 @@ msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballPopupMenu.cs:94
 #: ../src/macroscopic_stage/editor/MetaballPopupMenu.cs:116
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:353
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:395
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:356
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:407
 #: ../src/microbe_stage/editor/OrganellePopupMenu.cs:92
 #: ../src/microbe_stage/editor/OrganellePopupMenu.cs:114
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:176
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:177
 #: ../src/multicellular_stage/editor/CellPopupMenu.cs:103
 #: ../src/multicellular_stage/editor/CellPopupMenu.cs:124
 msgid "MP_COST"
@@ -7525,7 +7524,7 @@ msgstr ""
 msgid "NEXT_CAPITAL"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:110
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:120
 msgid "NEXT_EDITOR_TAB"
 msgstr ""
 
@@ -7534,15 +7533,15 @@ msgstr ""
 msgid "NITROGEN"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:173
+#: ../simulation_parameters/microbe_stage/organelles.json:188
 msgid "NITROGENASE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:174
+#: ../simulation_parameters/microbe_stage/organelles.json:189
 msgid "NITROGENASE_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:175
+#: ../simulation_parameters/microbe_stage/organelles.json:190
 msgid "NITROGENASE_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -7552,15 +7551,15 @@ msgstr ""
 msgid "NITROGEN_FIXATION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:802
+#: ../simulation_parameters/microbe_stage/organelles.json:826
 msgid "NITROPLAST"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:803
+#: ../simulation_parameters/microbe_stage/organelles.json:827
 msgid "NITROPLAST_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:804
+#: ../simulation_parameters/microbe_stage/organelles.json:828
 msgid "NITROPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -7643,11 +7642,11 @@ msgid "NONE"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/membranes.json:3
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:253
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:263
 msgid "NORMAL"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:254
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:264
 msgid "NORMAL_MEMBRANE_DESCRIPTION"
 msgstr ""
 
@@ -7717,8 +7716,8 @@ msgstr ""
 msgid "NOT_ADAPTED_TO_CURRENT_PATCH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:356
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:241
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:360
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:249
 #: ../src/multicellular_stage/editor/MulticellularEditor.cs:353
 msgid "NOT_ENOUGH_MUTATION_POINTS"
 msgstr ""
@@ -7810,19 +7809,19 @@ msgstr ""
 msgid "NO_UNBLOCKED_POSITION_FOUND_FOR_MATE_SPAWNED_ANYWAY"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1638
+#: ../simulation_parameters/microbe_stage/organelles.json:1647
 msgid "NUCLEUS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2247
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2249
 msgid "NUCLEUS_DELETE_OPTION_DISABLED_TOOLTIP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1639
+#: ../simulation_parameters/microbe_stage/organelles.json:1648
 msgid "NUCLEUS_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1640
+#: ../simulation_parameters/microbe_stage/organelles.json:1649
 msgid "NUCLEUS_SMALL_DESCRIPTION"
 msgstr ""
 
@@ -7914,7 +7913,7 @@ msgstr ""
 msgid "OPEN_GOD_TOOLS"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:62
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:72
 msgid "OPEN_HELP_SCREEN"
 msgstr ""
 
@@ -7954,7 +7953,7 @@ msgstr ""
 msgid "OPEN_SCREENSHOT_FOLDER"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:56
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:66
 msgid "OPEN_THE_MENU"
 msgstr ""
 
@@ -7966,7 +7965,7 @@ msgstr ""
 msgid "OPERATION_PAUSED_DOT"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:193
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:203
 msgid "OPPORTUNISM_EXPLANATION"
 msgstr ""
 
@@ -7996,15 +7995,15 @@ msgstr ""
 msgid "ORGANELLES_BUTTON"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2200
+#: ../simulation_parameters/microbe_stage/organelles.json:2209
 msgid "ORGANELLE_AXON"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2201
+#: ../simulation_parameters/microbe_stage/organelles.json:2210
 msgid "ORGANELLE_AXON_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2202
+#: ../simulation_parameters/microbe_stage/organelles.json:2211
 msgid "ORGANELLE_AXON_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -8016,7 +8015,7 @@ msgstr ""
 msgid "ORGANELLE_CATEGORY_MULTICELLULAR"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:240
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:248
 #: ../src/microbe_stage/editor/CellEditorComponent.GUI.cs:447
 msgid "ORGANELLE_DEVELOPMENT_HELP"
 msgstr ""
@@ -8025,11 +8024,11 @@ msgstr ""
 msgid "ORGANELLE_GROWTH_ORDER_EXPLANATION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2271
+#: ../simulation_parameters/microbe_stage/organelles.json:2280
 msgid "ORGANELLE_MYOFIBRIL"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2272
+#: ../simulation_parameters/microbe_stage/organelles.json:2281
 msgid "ORGANELLE_MYOFIBRIL_DESCRIPTION"
 msgstr ""
 
@@ -8072,23 +8071,23 @@ msgstr ""
 msgid "ORGANELLE_UNLOCKS_ENABLED_EXPLANATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:143
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:144
 msgid "ORGANELLE_UPGRADE_BRANCH_HINT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:142
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:143
 msgid "ORGANELLE_UPGRADE_HINT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:245
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:253
 msgid "ORGANELLE_UPGRADE_INHERITED"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:238
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:244
 msgid "ORGANELLE_UPGRADE_INSTALLED"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:523
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:535
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:949
 msgid "ORGANIC_TRANSPORTERS"
 msgstr ""
@@ -8105,28 +8104,27 @@ msgstr ""
 msgid "ORGANISM_DENSITY_UNIT"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:293
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:294
 #: ../src/microbe_stage/OrganismStatisticsPanel.tscn:167
 #: ../src/microbe_stage/OrganismStatisticsPanel.tscn:175
 msgid "ORGANISM_SIZE_PENALTY_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:714
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:846
 #: ../src/microbe_stage/OrganismStatisticsPanel.tscn:80
 msgid "ORGANISM_STATISTICS"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:709
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:841
 msgid "ORGANISM_STATISTICS_MICROBE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:211
-#: ../src/microbe_stage/OrganelleDefinition.cs:1079
+#: ../src/microbe_stage/organelle_unlocks/ConditionSet.cs:28
 msgid "OR_UNLOCK_CONDITION"
 msgstr ""
 
 #: ../src/microbe_stage/gui/ProcessFactorList.cs:272
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:415
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:416
 msgid "OSMOREGULATION"
 msgstr ""
 
@@ -8186,26 +8184,26 @@ msgstr ""
 msgid "OXYGEN_INHIBITOR_SYNTHESIS"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:672
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:681
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:682
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:691
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.tscn:429
 msgid "OXYGEN_RESISTANCE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:674
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:684
 msgid "OXYGEN_RESISTANCE_NEEDS_ORGANELLES"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:673
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:683
 msgid "OXYGEN_TOLERANCE_TOOLTIP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:303
+#: ../simulation_parameters/microbe_stage/organelles.json:334
 msgid "OXYTOXISOME_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:331
-#: ../simulation_parameters/microbe_stage/organelles.json:1311
+#: ../simulation_parameters/microbe_stage/organelles.json:355
+#: ../simulation_parameters/microbe_stage/organelles.json:1320
 msgid "OXYTOXY_NT"
 msgstr ""
 
@@ -8272,7 +8270,7 @@ msgstr ""
 msgid "PARTICULATE_ORGANIC_MATTER"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1854
+#: ../src/auto-evo/RunResults.cs:1860
 #: ../src/microbe_stage/editor/FoodChainResource.cs:59
 msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
 msgstr ""
@@ -8301,7 +8299,7 @@ msgstr ""
 msgid "PATCH_MAP"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:623
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:633
 msgid "PATCH_MAP_NAVIGATION_TOOLTIP"
 msgstr ""
 
@@ -8341,80 +8339,80 @@ msgid "PATCH_NOTE_LINK_VISIT_TEXT"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:92
-#: ../simulation_parameters/microbe_stage/organelles.json:501
-#: ../simulation_parameters/microbe_stage/organelles.json:576
-#: ../simulation_parameters/microbe_stage/organelles.json:638
-#: ../simulation_parameters/microbe_stage/organelles.json:708
-#: ../simulation_parameters/microbe_stage/organelles.json:845
-#: ../simulation_parameters/microbe_stage/organelles.json:1180
-#: ../simulation_parameters/microbe_stage/organelles.json:1769
-#: ../simulation_parameters/microbe_stage/organelles.json:1948
-#: ../simulation_parameters/microbe_stage/organelles.json:2027
-#: ../simulation_parameters/microbe_stage/organelles.json:2321
+#: ../simulation_parameters/microbe_stage/organelles.json:525
+#: ../simulation_parameters/microbe_stage/organelles.json:600
+#: ../simulation_parameters/microbe_stage/organelles.json:662
+#: ../simulation_parameters/microbe_stage/organelles.json:732
+#: ../simulation_parameters/microbe_stage/organelles.json:869
+#: ../simulation_parameters/microbe_stage/organelles.json:1189
+#: ../simulation_parameters/microbe_stage/organelles.json:1778
+#: ../simulation_parameters/microbe_stage/organelles.json:1957
+#: ../simulation_parameters/microbe_stage/organelles.json:2036
+#: ../simulation_parameters/microbe_stage/organelles.json:2330
 msgid "PATHWAY_ENERGY_EFFICIENCY"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:93
-#: ../simulation_parameters/microbe_stage/organelles.json:502
-#: ../simulation_parameters/microbe_stage/organelles.json:577
-#: ../simulation_parameters/microbe_stage/organelles.json:639
-#: ../simulation_parameters/microbe_stage/organelles.json:709
-#: ../simulation_parameters/microbe_stage/organelles.json:846
-#: ../simulation_parameters/microbe_stage/organelles.json:1181
-#: ../simulation_parameters/microbe_stage/organelles.json:1770
-#: ../simulation_parameters/microbe_stage/organelles.json:1949
-#: ../simulation_parameters/microbe_stage/organelles.json:2028
-#: ../simulation_parameters/microbe_stage/organelles.json:2322
+#: ../simulation_parameters/microbe_stage/organelles.json:526
+#: ../simulation_parameters/microbe_stage/organelles.json:601
+#: ../simulation_parameters/microbe_stage/organelles.json:663
+#: ../simulation_parameters/microbe_stage/organelles.json:733
+#: ../simulation_parameters/microbe_stage/organelles.json:870
+#: ../simulation_parameters/microbe_stage/organelles.json:1190
+#: ../simulation_parameters/microbe_stage/organelles.json:1779
+#: ../simulation_parameters/microbe_stage/organelles.json:1958
+#: ../simulation_parameters/microbe_stage/organelles.json:2037
+#: ../simulation_parameters/microbe_stage/organelles.json:2331
 msgid "PATHWAY_ENERGY_EFFICIENCY_HELP"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:80
-#: ../simulation_parameters/microbe_stage/organelles.json:149
-#: ../simulation_parameters/microbe_stage/organelles.json:212
-#: ../simulation_parameters/microbe_stage/organelles.json:267
-#: ../simulation_parameters/microbe_stage/organelles.json:422
-#: ../simulation_parameters/microbe_stage/organelles.json:489
-#: ../simulation_parameters/microbe_stage/organelles.json:564
-#: ../simulation_parameters/microbe_stage/organelles.json:626
-#: ../simulation_parameters/microbe_stage/organelles.json:696
-#: ../simulation_parameters/microbe_stage/organelles.json:778
-#: ../simulation_parameters/microbe_stage/organelles.json:833
-#: ../simulation_parameters/microbe_stage/organelles.json:915
-#: ../simulation_parameters/microbe_stage/organelles.json:1168
-#: ../simulation_parameters/microbe_stage/organelles.json:1246
-#: ../simulation_parameters/microbe_stage/organelles.json:1447
-#: ../simulation_parameters/microbe_stage/organelles.json:1694
-#: ../simulation_parameters/microbe_stage/organelles.json:1757
-#: ../simulation_parameters/microbe_stage/organelles.json:1936
-#: ../simulation_parameters/microbe_stage/organelles.json:2015
-#: ../simulation_parameters/microbe_stage/organelles.json:2309
-#: ../simulation_parameters/microbe_stage/organelles.json:2384
-#: ../simulation_parameters/microbe_stage/organelles.json:2446
+#: ../simulation_parameters/microbe_stage/organelles.json:164
+#: ../simulation_parameters/microbe_stage/organelles.json:228
+#: ../simulation_parameters/microbe_stage/organelles.json:298
+#: ../simulation_parameters/microbe_stage/organelles.json:446
+#: ../simulation_parameters/microbe_stage/organelles.json:513
+#: ../simulation_parameters/microbe_stage/organelles.json:588
+#: ../simulation_parameters/microbe_stage/organelles.json:650
+#: ../simulation_parameters/microbe_stage/organelles.json:720
+#: ../simulation_parameters/microbe_stage/organelles.json:802
+#: ../simulation_parameters/microbe_stage/organelles.json:857
+#: ../simulation_parameters/microbe_stage/organelles.json:936
+#: ../simulation_parameters/microbe_stage/organelles.json:1177
+#: ../simulation_parameters/microbe_stage/organelles.json:1255
+#: ../simulation_parameters/microbe_stage/organelles.json:1456
+#: ../simulation_parameters/microbe_stage/organelles.json:1703
+#: ../simulation_parameters/microbe_stage/organelles.json:1766
+#: ../simulation_parameters/microbe_stage/organelles.json:1945
+#: ../simulation_parameters/microbe_stage/organelles.json:2024
+#: ../simulation_parameters/microbe_stage/organelles.json:2318
+#: ../simulation_parameters/microbe_stage/organelles.json:2393
+#: ../simulation_parameters/microbe_stage/organelles.json:2455
 msgid "PATHWAY_EXPRESSION"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/organelles.json:81
-#: ../simulation_parameters/microbe_stage/organelles.json:150
-#: ../simulation_parameters/microbe_stage/organelles.json:213
-#: ../simulation_parameters/microbe_stage/organelles.json:268
-#: ../simulation_parameters/microbe_stage/organelles.json:423
-#: ../simulation_parameters/microbe_stage/organelles.json:490
-#: ../simulation_parameters/microbe_stage/organelles.json:565
-#: ../simulation_parameters/microbe_stage/organelles.json:627
-#: ../simulation_parameters/microbe_stage/organelles.json:697
-#: ../simulation_parameters/microbe_stage/organelles.json:779
-#: ../simulation_parameters/microbe_stage/organelles.json:834
-#: ../simulation_parameters/microbe_stage/organelles.json:916
-#: ../simulation_parameters/microbe_stage/organelles.json:1169
-#: ../simulation_parameters/microbe_stage/organelles.json:1247
-#: ../simulation_parameters/microbe_stage/organelles.json:1448
-#: ../simulation_parameters/microbe_stage/organelles.json:1695
-#: ../simulation_parameters/microbe_stage/organelles.json:1758
-#: ../simulation_parameters/microbe_stage/organelles.json:1937
-#: ../simulation_parameters/microbe_stage/organelles.json:2016
-#: ../simulation_parameters/microbe_stage/organelles.json:2310
-#: ../simulation_parameters/microbe_stage/organelles.json:2385
-#: ../simulation_parameters/microbe_stage/organelles.json:2447
+#: ../simulation_parameters/microbe_stage/organelles.json:165
+#: ../simulation_parameters/microbe_stage/organelles.json:229
+#: ../simulation_parameters/microbe_stage/organelles.json:299
+#: ../simulation_parameters/microbe_stage/organelles.json:447
+#: ../simulation_parameters/microbe_stage/organelles.json:514
+#: ../simulation_parameters/microbe_stage/organelles.json:589
+#: ../simulation_parameters/microbe_stage/organelles.json:651
+#: ../simulation_parameters/microbe_stage/organelles.json:721
+#: ../simulation_parameters/microbe_stage/organelles.json:803
+#: ../simulation_parameters/microbe_stage/organelles.json:858
+#: ../simulation_parameters/microbe_stage/organelles.json:937
+#: ../simulation_parameters/microbe_stage/organelles.json:1178
+#: ../simulation_parameters/microbe_stage/organelles.json:1256
+#: ../simulation_parameters/microbe_stage/organelles.json:1457
+#: ../simulation_parameters/microbe_stage/organelles.json:1704
+#: ../simulation_parameters/microbe_stage/organelles.json:1767
+#: ../simulation_parameters/microbe_stage/organelles.json:1946
+#: ../simulation_parameters/microbe_stage/organelles.json:2025
+#: ../simulation_parameters/microbe_stage/organelles.json:2319
+#: ../simulation_parameters/microbe_stage/organelles.json:2394
+#: ../simulation_parameters/microbe_stage/organelles.json:2456
 msgid "PATHWAY_EXPRESSION_HELP"
 msgstr ""
 
@@ -8471,23 +8469,23 @@ msgstr ""
 msgid "PENDING_ENDOSYMBIOSIS_TITLE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1551
+#: ../simulation_parameters/microbe_stage/organelles.json:1560
 msgid "PEPTIDOGLYCAN_THICKNESS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1552
+#: ../simulation_parameters/microbe_stage/organelles.json:1561
 msgid "PEPTIDOGLYCAN_THICKNESS_HELP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1567
+#: ../simulation_parameters/microbe_stage/organelles.json:1576
 msgid "PEPTIDOGLYCAN_WALL"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1568
+#: ../simulation_parameters/microbe_stage/organelles.json:1577
 msgid "PEPTIDOGLYCAN_WALL_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1569
+#: ../simulation_parameters/microbe_stage/organelles.json:1578
 msgid "PEPTIDOGLYCAN_WALL_EFFECTS"
 msgstr ""
 
@@ -8498,15 +8496,15 @@ msgstr ""
 #: ../src/general/WorldGenerationSettings.cs:479
 #: ../src/general/WorldGenerationSettings.cs:486
 #: ../src/gui_common/CompoundAmount.cs:316
-#: ../src/gui_common/menus/OptionsMenu.cs:1001
-#: ../src/gui_common/menus/OptionsMenu.cs:2179
+#: ../src/gui_common/menus/OptionsMenu.cs:1004
+#: ../src/gui_common/menus/OptionsMenu.cs:2182
 #: ../src/gui_common/menus/PlanetStatistics.cs:113
-#: ../src/gui_common/tooltip/ToolTipManager.cs:816
-#: ../src/gui_common/tooltip/ToolTipManager.cs:825
-#: ../src/gui_common/tooltip/ToolTipManager.cs:834
-#: ../src/gui_common/tooltip/ToolTipManager.cs:843
-#: ../src/gui_common/tooltip/ToolTipManager.cs:886
-#: ../src/gui_common/tooltip/ToolTipManager.cs:900
+#: ../src/gui_common/tooltip/ToolTipManager.cs:902
+#: ../src/gui_common/tooltip/ToolTipManager.cs:911
+#: ../src/gui_common/tooltip/ToolTipManager.cs:920
+#: ../src/gui_common/tooltip/ToolTipManager.cs:929
+#: ../src/gui_common/tooltip/ToolTipManager.cs:972
+#: ../src/gui_common/tooltip/ToolTipManager.cs:986
 #: ../src/microbe_stage/editor/CladePredictionChart.cs:153
 #: ../src/microbe_stage/editor/FoodChainDisplay.cs:123
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:593
@@ -8523,14 +8521,14 @@ msgstr ""
 #: ../src/microbe_stage/gui/CompoundProgressBar.cs:547
 #: ../src/microbe_stage/gui/CompoundProgressBar.cs:641
 #: ../src/microbe_stage/gui/PatchDetailsPanel.cs:384
+#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:78
 #: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:79
-#: ../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs:80
-#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:188
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:288
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:577
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:603
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:728
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:732
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:248
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:289
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:578
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:604
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:860
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:864
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.cs:1876
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.cs:1883
 #: ../src/society_stage/gui/ResearchScreen.cs:34
@@ -8584,12 +8582,12 @@ msgid "PHOSPHATES_LEVELS"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/bio_processes.json:538
-#: ../simulation_parameters/microbe_stage/organelles.json:2467
+#: ../simulation_parameters/microbe_stage/organelles.json:2476
 msgid "PHOTOFERROTROPHY"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2468
-#: ../simulation_parameters/microbe_stage/organelles.json:2469
+#: ../simulation_parameters/microbe_stage/organelles.json:2477
+#: ../simulation_parameters/microbe_stage/organelles.json:2478
 msgid "PHOTOFERROTROPHY_DESCRIPTION"
 msgstr ""
 
@@ -8609,38 +8607,38 @@ msgstr ""
 msgid "PHYSICAL_CONDITIONS"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:282
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:328
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:292
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:338
 msgid "PHYSICAL_RESISTANCE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:380
-#: ../simulation_parameters/microbe_stage/organelles.json:1400
+#: ../simulation_parameters/microbe_stage/organelles.json:404
+#: ../simulation_parameters/microbe_stage/organelles.json:1409
 msgid "PIGMENT_GREEN"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:381
-#: ../simulation_parameters/microbe_stage/organelles.json:1401
+#: ../simulation_parameters/microbe_stage/organelles.json:405
+#: ../simulation_parameters/microbe_stage/organelles.json:1410
 msgid "PIGMENT_GREEN_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:396
-#: ../simulation_parameters/microbe_stage/organelles.json:1415
+#: ../simulation_parameters/microbe_stage/organelles.json:420
+#: ../simulation_parameters/microbe_stage/organelles.json:1424
 msgid "PIGMENT_PURPLE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:397
-#: ../simulation_parameters/microbe_stage/organelles.json:1416
+#: ../simulation_parameters/microbe_stage/organelles.json:421
+#: ../simulation_parameters/microbe_stage/organelles.json:1425
 msgid "PIGMENT_PURPLE_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:386
-#: ../simulation_parameters/microbe_stage/organelles.json:1406
+#: ../simulation_parameters/microbe_stage/organelles.json:410
+#: ../simulation_parameters/microbe_stage/organelles.json:1415
 msgid "PIGMENT_RED"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:387
-#: ../simulation_parameters/microbe_stage/organelles.json:1407
+#: ../simulation_parameters/microbe_stage/organelles.json:411
+#: ../simulation_parameters/microbe_stage/organelles.json:1416
 msgid "PIGMENT_RED_DESCRIPTION"
 msgstr ""
 
@@ -8708,7 +8706,7 @@ msgstr ""
 msgid "PIN_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:2759
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:2762
 msgid "PLACEMENT_BLOCKED_BECAUSE_INCOMPATIBLE_MEMBRANE"
 msgstr ""
 
@@ -8773,8 +8771,8 @@ msgid "PLAYER_NAME_HAS_INVALID_NODE_CHARACTERS"
 msgstr ""
 
 #: ../src/macroscopic_stage/editor/MetaballBodyEditorComponent.cs:1361
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3478
-#: ../src/microbe_stage/editor/CellEditorComponent.cs:3484
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3483
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3489
 #: ../src/multicellular_stage/editor/CellBodyPlanEditorComponent.cs:2953
 msgid "PLAYER_NAME_REQUIREMENTS"
 msgstr ""
@@ -8825,19 +8823,19 @@ msgstr ""
 msgid "PLAY_WITH_CURRENT_SETTING"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:819
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:951
 msgid "PLUS_FROM_BASE_VALUE"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:812
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:944
 msgid "PLUS_FROM_BASE_VALUE_INDENTED"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:822
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:954
 msgid "PLUS_FROM_SPECIALIZATION_VALUE"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:815
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:947
 msgid "PLUS_FROM_SPECIALIZATION_VALUE_INDENTED"
 msgstr ""
 
@@ -8846,11 +8844,11 @@ msgstr ""
 msgid "POPULATION_CAPITAL"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:969
+#: ../src/auto-evo/RunResults.cs:975
 msgid "POPULATION_COLON"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1122
+#: ../src/auto-evo/RunResults.cs:1128
 msgid "POPULATION_IN_PATCHES"
 msgstr ""
 
@@ -8862,7 +8860,7 @@ msgstr ""
 msgid "POSITION_NUMBER"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1855
+#: ../src/auto-evo/RunResults.cs:1861
 #: ../src/auto-evo/selection_pressure/PredationEffectivenessPressure.cs:142
 #: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:254
 #: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:256
@@ -8897,8 +8895,8 @@ msgstr ""
 msgid "PRESET_VERY_LOW"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:654
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:662
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:664
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:672
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.tscn:270
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:197
 msgid "PRESSURE"
@@ -8908,11 +8906,11 @@ msgstr ""
 msgid "PRESSURE_SHORT"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:932
+#: ../src/gui_common/tooltip/ToolTipManager.cs:1018
 msgid "PRESSURE_TOLERANCE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:655
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:665
 msgid "PRESSURE_TOLERANCE_TOOLTIP"
 msgstr ""
 
@@ -8933,7 +8931,7 @@ msgstr ""
 msgid "PREVIEW_IMAGE_IS_TOO_LARGE"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:989
+#: ../src/auto-evo/RunResults.cs:995
 msgid "PREVIOUS_COLON"
 msgstr ""
 
@@ -8997,7 +8995,7 @@ msgstr ""
 msgid "PROCESS_FACTORS"
 msgstr ""
 
-#: ../src/gui_common/ChemicalEquation.cs:256
+#: ../src/gui_common/ChemicalEquation.cs:259
 #: ../src/gui_common/ChemicalEquation.cs:280
 msgid "PROCESS_FACTORS_HELP"
 msgstr ""
@@ -9121,7 +9119,7 @@ msgstr ""
 msgid "PROJECT_MANAGEMENT_TEAM"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CapacityRings.cs:63
+#: ../src/microbe_stage/editor/CapacityRings.cs:59
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:793
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:882
 msgid "PROTEINS"
@@ -9167,13 +9165,13 @@ msgid "RADIATION_LEVELS"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/biomes.json:505
-#: ../simulation_parameters/microbe_stage/biomes.json:3306
-#: ../simulation_parameters/microbe_stage/biomes.json:6158
+#: ../simulation_parameters/microbe_stage/biomes.json:3128
+#: ../simulation_parameters/microbe_stage/biomes.json:5980
 #: ../src/auto-evo/AutoEvoGlobalCache.cs:117
 msgid "RADIOACTIVE_CHUNK"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:5058
+#: ../simulation_parameters/microbe_stage/biomes.json:4880
 msgid "RADIOACTIVE_CHUNK_BANANA"
 msgstr ""
 
@@ -9182,7 +9180,7 @@ msgstr ""
 msgid "RADIOSYNTHESIS"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:139
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:149
 msgid "RANDOMIZE_SPECIES_NAME"
 msgstr ""
 
@@ -9191,7 +9189,7 @@ msgstr ""
 msgid "RANDOM_SEED_TOOLTIP"
 msgstr ""
 
-#: ../src/gui_common/TweakedColourPicker.cs:201
+#: ../src/gui_common/TweakedColourPicker.cs:202
 msgid "RAW"
 msgstr ""
 
@@ -9245,7 +9243,7 @@ msgstr ""
 msgid "REDO"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:128
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:138
 msgid "REDO_THE_LAST_ACTION"
 msgstr ""
 
@@ -9403,8 +9401,8 @@ msgstr ""
 msgid "RESOLUTION"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:272
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:318
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:282
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:328
 msgid "RESOURCE_ABSORBTION_SPEED"
 msgstr ""
 
@@ -9486,12 +9484,12 @@ msgid "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/bio_processes.json:505
-#: ../simulation_parameters/microbe_stage/organelles.json:2339
+#: ../simulation_parameters/microbe_stage/organelles.json:2348
 msgid "RHODOPSIN"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2340
-#: ../simulation_parameters/microbe_stage/organelles.json:2341
+#: ../simulation_parameters/microbe_stage/organelles.json:2349
+#: ../simulation_parameters/microbe_stage/organelles.json:2350
 msgid "RHODOPSIN_DESCRIPTION"
 msgstr ""
 
@@ -9507,7 +9505,7 @@ msgstr ""
 msgid "RIGID"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:151
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:161
 msgid "RIGIDITY_MEMBRANE_DESCRIPTION"
 msgstr ""
 
@@ -9528,7 +9526,7 @@ msgstr ""
 msgid "ROTATION_COLON"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:931
+#: ../src/gui_common/tooltip/ToolTipManager.cs:1017
 msgid "ROTATION_FORCE"
 msgstr ""
 
@@ -9549,27 +9547,27 @@ msgstr ""
 msgid "RUN_ONE_STEP"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1099
+#: ../src/auto-evo/RunResults.cs:1105
 msgid "RUN_RESULT_BY_SENDING_POPULATION"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1830
+#: ../src/auto-evo/RunResults.cs:1836
 msgid "RUN_RESULT_GENE_CODE"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1029
+#: ../src/auto-evo/RunResults.cs:1035
 msgid "RUN_RESULT_NICHE_FILL"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1032
+#: ../src/auto-evo/RunResults.cs:1038
 msgid "RUN_RESULT_SELECTION_PRESSURE_SPLIT"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1015
+#: ../src/auto-evo/RunResults.cs:1021
 msgid "RUN_RESULT_SPLIT_FROM"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1049
+#: ../src/auto-evo/RunResults.cs:1055
 msgid "RUN_RESULT_SPLIT_OFF_TO"
 msgstr ""
 
@@ -9772,7 +9770,7 @@ msgstr ""
 msgid "SEARCH_PLACEHOLDER"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:4259
+#: ../simulation_parameters/microbe_stage/biomes.json:4081
 msgid "SEA_FLOOR"
 msgstr ""
 
@@ -9783,7 +9781,7 @@ msgstr ""
 msgid "SEED_LABEL"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:336
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:337
 #: ../src/microbe_stage/gui/MovementModeSelectionPopup.tscn:74
 #: ../src/microbe_stage/gui/MovementModeSelectionPopup.tscn:112
 msgid "SELECTED"
@@ -9865,7 +9863,7 @@ msgstr ""
 
 #: ../src/gui_common/menus/OptionsMenu.tscn:1806
 #: ../src/gui_common/menus/OptionsMenu.tscn:1815
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:579
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:589
 msgid "SETTING_ONLY_APPLIES_TO_NEW_GAMES"
 msgstr ""
 
@@ -9993,7 +9991,7 @@ msgstr ""
 msgid "SHOW_UNSAVED_PROGRESS_WARNING"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:596
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:606
 msgid "SHOW_UNSAVED_PROGRESS_WARNING_TOOLTIP"
 msgstr ""
 
@@ -10005,7 +10003,7 @@ msgstr ""
 msgid "SIDEROPHORE_ACTION_TOOLTIP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1667
+#: ../simulation_parameters/microbe_stage/organelles.json:1676
 msgid "SIGNALING_AGENT"
 msgstr ""
 
@@ -10013,11 +10011,11 @@ msgstr ""
 msgid "SIGNALING_AGENTS_ACTION_TOOLTIP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1668
+#: ../simulation_parameters/microbe_stage/organelles.json:1677
 msgid "SIGNALING_AGENT_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1669
+#: ../simulation_parameters/microbe_stage/organelles.json:1678
 msgid "SIGNALING_AGENT_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -10090,53 +10088,53 @@ msgstr ""
 #: ../simulation_parameters/microbe_stage/biomes.json:77
 #: ../simulation_parameters/microbe_stage/biomes.json:322
 #: ../simulation_parameters/microbe_stage/biomes.json:1016
-#: ../simulation_parameters/microbe_stage/biomes.json:1424
-#: ../simulation_parameters/microbe_stage/biomes.json:1644
-#: ../simulation_parameters/microbe_stage/biomes.json:2171
-#: ../simulation_parameters/microbe_stage/biomes.json:2450
-#: ../simulation_parameters/microbe_stage/biomes.json:3111
-#: ../simulation_parameters/microbe_stage/biomes.json:3693
-#: ../simulation_parameters/microbe_stage/biomes.json:3893
-#: ../simulation_parameters/microbe_stage/biomes.json:4336
-#: ../simulation_parameters/microbe_stage/biomes.json:5710
-#: ../simulation_parameters/microbe_stage/biomes.json:5975
-#: ../simulation_parameters/microbe_stage/biomes.json:6182
+#: ../simulation_parameters/microbe_stage/biomes.json:1246
+#: ../simulation_parameters/microbe_stage/biomes.json:1466
+#: ../simulation_parameters/microbe_stage/biomes.json:1993
+#: ../simulation_parameters/microbe_stage/biomes.json:2272
+#: ../simulation_parameters/microbe_stage/biomes.json:2933
+#: ../simulation_parameters/microbe_stage/biomes.json:3515
+#: ../simulation_parameters/microbe_stage/biomes.json:3715
+#: ../simulation_parameters/microbe_stage/biomes.json:4158
+#: ../simulation_parameters/microbe_stage/biomes.json:5532
+#: ../simulation_parameters/microbe_stage/biomes.json:5797
+#: ../simulation_parameters/microbe_stage/biomes.json:6004
 #: ../src/auto-evo/AutoEvoGlobalCache.cs:86
 msgid "SMALL_IRON_CHUNK"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:4927
+#: ../simulation_parameters/microbe_stage/biomes.json:4749
 msgid "SMALL_IRON_CHUNK_BANANA"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/biomes.json:459
 #: ../simulation_parameters/microbe_stage/biomes.json:1080
-#: ../simulation_parameters/microbe_stage/biomes.json:1708
-#: ../simulation_parameters/microbe_stage/biomes.json:2514
-#: ../simulation_parameters/microbe_stage/biomes.json:3252
-#: ../simulation_parameters/microbe_stage/biomes.json:4003
-#: ../simulation_parameters/microbe_stage/biomes.json:4477
-#: ../simulation_parameters/microbe_stage/biomes.json:6112
-#: ../simulation_parameters/microbe_stage/biomes.json:6319
+#: ../simulation_parameters/microbe_stage/biomes.json:1530
+#: ../simulation_parameters/microbe_stage/biomes.json:2336
+#: ../simulation_parameters/microbe_stage/biomes.json:3074
+#: ../simulation_parameters/microbe_stage/biomes.json:3825
+#: ../simulation_parameters/microbe_stage/biomes.json:4299
+#: ../simulation_parameters/microbe_stage/biomes.json:5934
+#: ../simulation_parameters/microbe_stage/biomes.json:6141
 msgid "SMALL_PHOSPHATE_CHUNK"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:4979
+#: ../simulation_parameters/microbe_stage/biomes.json:4801
 msgid "SMALL_PHOSPHATE_CHUNK_BANANA"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/biomes.json:386
-#: ../simulation_parameters/microbe_stage/biomes.json:3175
-#: ../simulation_parameters/microbe_stage/biomes.json:3957
-#: ../simulation_parameters/microbe_stage/biomes.json:4400
-#: ../simulation_parameters/microbe_stage/biomes.json:6039
-#: ../simulation_parameters/microbe_stage/biomes.json:6246
+#: ../simulation_parameters/microbe_stage/biomes.json:2997
+#: ../simulation_parameters/microbe_stage/biomes.json:3779
+#: ../simulation_parameters/microbe_stage/biomes.json:4222
+#: ../simulation_parameters/microbe_stage/biomes.json:5861
+#: ../simulation_parameters/microbe_stage/biomes.json:6068
 #: ../src/auto-evo/AutoEvoGlobalCache.cs:96
 msgid "SMALL_SULFUR_CHUNK"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:3669
-#: ../simulation_parameters/microbe_stage/biomes.json:5921
+#: ../simulation_parameters/microbe_stage/biomes.json:3491
+#: ../simulation_parameters/microbe_stage/biomes.json:5743
 msgid "SNOWFLAKE"
 msgstr ""
 
@@ -10262,7 +10260,7 @@ msgstr ""
 msgid "SPECIES_DETAIL_TEXT"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1074
+#: ../src/auto-evo/RunResults.cs:1080
 msgid "SPECIES_HAS_A_MUTATION"
 msgstr ""
 
@@ -10321,7 +10319,7 @@ msgstr ""
 msgid "SPORE_REPRODUCTION_METHOD_EXPLANATION"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1091
+#: ../src/auto-evo/RunResults.cs:1097
 msgid "SPREAD_TO_PATCHES"
 msgstr ""
 
@@ -10338,7 +10336,7 @@ msgstr ""
 msgid "STAGE_MENU_BUTTON_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:537
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:538
 msgid "STANDARD_COLON_VALUE"
 msgstr ""
 
@@ -10465,7 +10463,7 @@ msgstr ""
 msgid "STOP"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:927
+#: ../src/gui_common/tooltip/ToolTipManager.cs:1013
 msgid "STORAGE"
 msgstr ""
 
@@ -10475,7 +10473,7 @@ msgid "STORAGE_COLON"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CompoundStorageStatistics.cs:22
-#: ../src/microbe_stage/editor/CompoundStorageStatistics.cs:185
+#: ../src/microbe_stage/editor/CompoundStorageStatistics.cs:191
 msgid "STORAGE_STATISTICS_SECONDS_OF_COMPOUND"
 msgstr ""
 
@@ -10510,12 +10508,12 @@ msgstr ""
 msgid "STRUCTURE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:371
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:383
 msgid "STRUCTURE_ACTIONS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:225
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:290
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:233
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:298
 msgid "STRUCTURE_ADD_NEW"
 msgstr ""
 
@@ -10527,7 +10525,7 @@ msgstr ""
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MembraneCard.cs:55
+#: ../src/microbe_stage/editor/MembraneCard.cs:58
 msgid "STRUCTURE_FLUIDITY"
 msgstr ""
 
@@ -10544,7 +10542,7 @@ msgstr ""
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MembraneCard.cs:169
+#: ../src/microbe_stage/editor/MembraneCard.cs:172
 msgid "STRUCTURE_OPENING_VALUE"
 msgstr ""
 
@@ -10570,11 +10568,11 @@ msgstr ""
 msgid "STRUCTURE_STEAM_POWERED_FACTORY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CapacityRings.cs:105
+#: ../src/microbe_stage/editor/CapacityRings.cs:101
 msgid "STRUCTURE_UNUSED"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MembraneCard.cs:54
+#: ../src/microbe_stage/editor/MembraneCard.cs:57
 msgid "STRUCTURE_VOLUME"
 msgstr ""
 
@@ -10599,17 +10597,17 @@ msgid "SUICIDE_BUTTON_TOOLTIP"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/bio_processes.json:518
-#: ../simulation_parameters/microbe_stage/organelles.json:2401
+#: ../simulation_parameters/microbe_stage/organelles.json:2410
 msgid "SULFIDE_PHOTOTROPHY"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:2402
-#: ../simulation_parameters/microbe_stage/organelles.json:2403
+#: ../simulation_parameters/microbe_stage/organelles.json:2411
+#: ../simulation_parameters/microbe_stage/organelles.json:2412
 msgid "SULFIDE_PHOTOTROPHY_DESCRIPTION"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/compounds.json:291
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:613
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:623
 #: ../src/microbe_stage/editor/LightConfigurationPanel.tscn:98
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:539
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:223
@@ -10770,9 +10768,9 @@ msgid "TECHNOLOGY_UNLOCKED_NOTICE"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/compounds.json:314
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:608
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:637
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:645
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:618
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:647
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:655
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:465
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.tscn:532
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.tscn:116
@@ -10784,11 +10782,11 @@ msgstr ""
 msgid "TEMPERATURE_SHORT"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:933
+#: ../src/gui_common/tooltip/ToolTipManager.cs:1019
 msgid "TEMPERATURE_TOLERANCE_RANGE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:638
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:648
 msgid "TEMPERATURE_TOLERANCE_TOOLTIP"
 msgstr ""
 
@@ -10817,27 +10815,27 @@ msgstr ""
 msgid "THEORY_TEAM"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1797
+#: ../simulation_parameters/microbe_stage/organelles.json:1806
 msgid "THERMOPLAST"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1798
+#: ../simulation_parameters/microbe_stage/organelles.json:1807
 msgid "THERMOPLAST_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1799
+#: ../simulation_parameters/microbe_stage/organelles.json:1808
 msgid "THERMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:873
+#: ../simulation_parameters/microbe_stage/organelles.json:897
 msgid "THERMOSYNTHASE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:874
+#: ../simulation_parameters/microbe_stage/organelles.json:898
 msgid "THERMOSYNTHASE_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:875
+#: ../simulation_parameters/microbe_stage/organelles.json:899
 msgid "THERMOSYNTHASE_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -10975,15 +10973,15 @@ msgstr ""
 msgid "THRIVIN_ACHIEVEMENT"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.cs:930
+#: ../src/gui_common/tooltip/ToolTipManager.cs:1016
 msgid "THRUST_FORCE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:451
+#: ../simulation_parameters/microbe_stage/organelles.json:475
 msgid "THYLAKOIDS"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:452
+#: ../simulation_parameters/microbe_stage/organelles.json:476
 msgid "THYLAKOIDS_DESCRIPTION"
 msgstr ""
 
@@ -11003,7 +11001,7 @@ msgstr ""
 msgid "TIMELINE_LOCAL_FILTER_TOOLTIP"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1489
+#: ../src/auto-evo/RunResults.cs:1495
 msgid "TIMELINE_NICHE_FILL"
 msgstr ""
 
@@ -11015,7 +11013,7 @@ msgstr ""
 msgid "TIMELINE_PLAYER_MIGRATED_TO"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1496
+#: ../src/auto-evo/RunResults.cs:1502
 msgid "TIMELINE_SELECTION_PRESSURE_SPLIT"
 msgstr ""
 
@@ -11024,11 +11022,11 @@ msgstr ""
 msgid "TIMELINE_SPECIES_BECAME_MULTICELLULAR"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1401
+#: ../src/auto-evo/RunResults.cs:1407
 msgid "TIMELINE_SPECIES_EXTINCT"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1429
+#: ../src/auto-evo/RunResults.cs:1435
 msgid "TIMELINE_SPECIES_EXTINCT_LOCAL"
 msgstr ""
 
@@ -11036,19 +11034,19 @@ msgstr ""
 msgid "TIMELINE_SPECIES_FOLLOWED"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1459
+#: ../src/auto-evo/RunResults.cs:1465
 msgid "TIMELINE_SPECIES_MIGRATED_FROM"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1470
+#: ../src/auto-evo/RunResults.cs:1476
 msgid "TIMELINE_SPECIES_MIGRATED_TO"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1421 ../src/auto-evo/RunResults.cs:1445
+#: ../src/auto-evo/RunResults.cs:1427 ../src/auto-evo/RunResults.cs:1451
 msgid "TIMELINE_SPECIES_POPULATION_DECREASE"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1414 ../src/auto-evo/RunResults.cs:1437
+#: ../src/auto-evo/RunResults.cs:1420 ../src/auto-evo/RunResults.cs:1443
 msgid "TIMELINE_SPECIES_POPULATION_INCREASE"
 msgstr ""
 
@@ -11166,15 +11164,15 @@ msgstr ""
 msgid "TOLERANCES_TOO_LOW_UV_PROTECTION"
 msgstr ""
 
-#: ../src/microbe_stage/MicrobeSpecies.cs:757
+#: ../src/microbe_stage/MicrobeSpecies.cs:753
 #: ../src/multicellular_stage/MulticellularSpecies.cs:1311
 msgid "TOLERANCE_DETAIL_TEXT"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:646
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:663
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:682
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:699
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:656
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:673
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:692
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:709
 msgid "TOLERANCE_FROM_ORGANELLES_TOOLTIP"
 msgstr ""
 
@@ -11204,13 +11202,13 @@ msgstr ""
 msgid "TOTAL_SAVES"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:351
-#: ../simulation_parameters/microbe_stage/organelles.json:1329
+#: ../simulation_parameters/microbe_stage/organelles.json:375
+#: ../simulation_parameters/microbe_stage/organelles.json:1338
 msgid "TOXIN_CHANNEL_INHIBITOR"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:352
-#: ../simulation_parameters/microbe_stage/organelles.json:1330
+#: ../simulation_parameters/microbe_stage/organelles.json:376
+#: ../simulation_parameters/microbe_stage/organelles.json:1339
 #: ../src/microbe_stage/ToxinType.cs:39
 msgid "TOXIN_CHANNEL_INHIBITOR_DESCRIPTION"
 msgstr ""
@@ -11219,13 +11217,13 @@ msgstr ""
 msgid "TOXIN_COMPOUND"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:326
-#: ../simulation_parameters/microbe_stage/organelles.json:1305
+#: ../simulation_parameters/microbe_stage/organelles.json:350
+#: ../simulation_parameters/microbe_stage/organelles.json:1314
 msgid "TOXIN_CYTOTOXIN"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:327
-#: ../simulation_parameters/microbe_stage/organelles.json:1306
+#: ../simulation_parameters/microbe_stage/organelles.json:351
+#: ../simulation_parameters/microbe_stage/organelles.json:1315
 #: ../src/microbe_stage/ToxinType.cs:27
 msgid "TOXIN_CYTOTOXIN_DESCRIPTION"
 msgstr ""
@@ -11234,30 +11232,30 @@ msgstr ""
 msgid "TOXIN_FIRE_RATE_TOXICITY_COLON"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:341
-#: ../simulation_parameters/microbe_stage/organelles.json:1320
+#: ../simulation_parameters/microbe_stage/organelles.json:365
+#: ../simulation_parameters/microbe_stage/organelles.json:1329
 msgid "TOXIN_MACROLIDE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:342
-#: ../simulation_parameters/microbe_stage/organelles.json:1321
+#: ../simulation_parameters/microbe_stage/organelles.json:366
+#: ../simulation_parameters/microbe_stage/organelles.json:1330
 #: ../src/microbe_stage/ToxinType.cs:33
 msgid "TOXIN_MACROLIDE_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:361
-#: ../simulation_parameters/microbe_stage/organelles.json:1338
+#: ../simulation_parameters/microbe_stage/organelles.json:385
+#: ../simulation_parameters/microbe_stage/organelles.json:1347
 msgid "TOXIN_OXYGEN_METABOLISM_INHIBITOR"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:362
-#: ../simulation_parameters/microbe_stage/organelles.json:1339
+#: ../simulation_parameters/microbe_stage/organelles.json:386
+#: ../simulation_parameters/microbe_stage/organelles.json:1348
 #: ../src/microbe_stage/ToxinType.cs:45
 msgid "TOXIN_OXYGEN_METABOLISM_INHIBITOR_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:332
-#: ../simulation_parameters/microbe_stage/organelles.json:1312
+#: ../simulation_parameters/microbe_stage/organelles.json:356
+#: ../simulation_parameters/microbe_stage/organelles.json:1321
 #: ../src/microbe_stage/ToxinType.cs:21
 msgid "TOXIN_OXYTOXY_DESCRIPTION"
 msgstr ""
@@ -11274,8 +11272,8 @@ msgstr ""
 msgid "TOXIN_PROPERTIES_HEADING"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:287
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:333
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:297
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:343
 msgid "TOXIN_RESISTANCE"
 msgstr ""
 
@@ -11290,23 +11288,23 @@ msgstr ""
 msgid "TOXIN_TYPE_CUSTOMIZATION_EXPLANATION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1280
+#: ../simulation_parameters/microbe_stage/organelles.json:1289
 msgid "TOXIN_VACUOLE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1281
+#: ../simulation_parameters/microbe_stage/organelles.json:1290
 msgid "TOXIN_VACUOLE_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1282
+#: ../simulation_parameters/microbe_stage/organelles.json:1291
 msgid "TOXIN_VACUOLE_PROCESSES_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:301
+#: ../simulation_parameters/microbe_stage/organelles.json:332
 msgid "TOXISOME"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:302
+#: ../simulation_parameters/microbe_stage/organelles.json:333
 msgid "TOXISOME_DESCRIPTION"
 msgstr ""
 
@@ -11546,11 +11544,11 @@ msgstr ""
 msgid "UNBIND_HELP_TEXT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:1840
+#: ../src/gui_common/menus/OptionsMenu.cs:1843
 msgid "UNCERTAIN_VERSION_WARNING"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/biomes.json:3034
+#: ../simulation_parameters/microbe_stage/biomes.json:2856
 msgid "UNDERWATERCAVE"
 msgstr ""
 
@@ -11575,7 +11573,7 @@ msgstr ""
 msgid "UNDO"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:122
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:132
 msgid "UNDO_THE_LAST_ACTION"
 msgstr ""
 
@@ -11613,7 +11611,7 @@ msgstr ""
 msgid "UNKNOWN"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:985
+#: ../src/gui_common/menus/OptionsMenu.cs:988
 msgid "UNKNOWN_DISPLAY_DRIVER"
 msgstr ""
 
@@ -11634,7 +11632,7 @@ msgstr ""
 msgid "UNKNOWN_SHORT"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:1855
+#: ../src/gui_common/menus/OptionsMenu.cs:1858
 msgid "UNKNOWN_VERSION"
 msgstr ""
 
@@ -11654,19 +11652,23 @@ msgstr ""
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:48
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:265
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr ""
+
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:49
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:156
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:198
 msgid "UNLOCK_CONDITION_COMPOUND_AT_LEAST"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:160
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:202
 msgid "UNLOCK_CONDITION_COMPOUND_AT_MOST"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:151
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:193
 msgid "UNLOCK_CONDITION_COMPOUND_IS_BETWEEN"
 msgstr ""
 
@@ -11674,7 +11676,15 @@ msgstr ""
 msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:142
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:178
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr ""
+
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:177
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr ""
+
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:184
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr ""
 
@@ -11682,8 +11692,12 @@ msgstr ""
 msgid "UNLOCK_CONDITION_ENGULFED_MICROBES_ABOVE"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:75
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:76
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
+msgstr ""
+
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:170
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
 msgstr ""
 
 #: ../src/microbe_stage/organelle_unlocks/StatisticBasedUnlockCondition.cs:290
@@ -11706,8 +11720,16 @@ msgstr ""
 msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr ""
 
-#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:97
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:278
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr ""
+
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:98
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
+msgstr ""
+
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:291
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
 msgstr ""
 
 #: ../src/gui_common/menus/OptionsMenu.tscn:3519
@@ -11731,35 +11753,35 @@ msgstr ""
 msgid "UPGRADE_CHANGE_FIRST"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1860
+#: ../simulation_parameters/microbe_stage/organelles.json:1869
 msgid "UPGRADE_CILIA_PULL"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1861
+#: ../simulation_parameters/microbe_stage/organelles.json:1870
 msgid "UPGRADE_CILIA_PULL_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1857
+#: ../simulation_parameters/microbe_stage/organelles.json:1866
 #: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeChoice.cs:65
 msgid "UPGRADE_DESCRIPTION_NONE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:198
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:209
 msgid "UPGRADE_EXCLUDES_FORM"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1856
+#: ../simulation_parameters/microbe_stage/organelles.json:1865
 #: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeChoice.cs:65
 #: ../src/microbe_stage/editor/upgrades/VacuoleUpgradeGUI.cs:26
 msgid "UPGRADE_NAME_NONE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:197
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:208
 msgid "UPGRADE_REQUIRES_FORM"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialFormSelector.cs:343
-#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:188
+#: ../src/microbe_stage/editor/BacterialFormSelector.cs:345
+#: ../src/microbe_stage/editor/upgrades/OrganelleUpgradeGUI.cs:196
 msgid "UPGRADE_REQUIRES_PARENT"
 msgstr ""
 
@@ -11839,21 +11861,21 @@ msgstr ""
 msgid "USE_VIRTUAL_WINDOW_SIZE"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:690
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:698
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:700
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:708
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.tscn:572
 msgid "UV_PROTECTION"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:691
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:701
 msgid "UV_TOLERANCE_TOOLTIP"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1137
+#: ../simulation_parameters/microbe_stage/organelles.json:1146
 msgid "VACUOLE"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1138
+#: ../simulation_parameters/microbe_stage/organelles.json:1147
 msgid "VACUOLE_DESCRIPTION"
 msgstr ""
 
@@ -11861,7 +11883,7 @@ msgstr ""
 msgid "VACUOLE_NOT_SPECIALIZED_DESCRIPTION"
 msgstr ""
 
-#: ../simulation_parameters/microbe_stage/organelles.json:1139
+#: ../simulation_parameters/microbe_stage/organelles.json:1148
 msgid "VACUOLE_PROCESSES_DESCRIPTION"
 msgstr ""
 
@@ -11886,8 +11908,8 @@ msgstr ""
 
 #: ../src/gui_common/CompoundAmount.cs:311
 #: ../src/gui_common/menus/PlanetStatistics.cs:114
-#: ../src/gui_common/tooltip/ToolTipManager.cs:857
-#: ../src/gui_common/tooltip/ToolTipManager.cs:872
+#: ../src/gui_common/tooltip/ToolTipManager.cs:943
+#: ../src/gui_common/tooltip/ToolTipManager.cs:958
 #: ../src/microbe_stage/editor/TolerancesEditorSubComponent.cs:810
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.cs:102
 #: ../src/microbe_stage/editor/ToleranceWarningsPanel.cs:110
@@ -11896,7 +11918,7 @@ msgstr ""
 #: ../src/microbe_stage/gui/CompoundProgressBar.cs:551
 #: ../src/microbe_stage/gui/CompoundProgressBar.cs:645
 #: ../src/microbe_stage/gui/PatchDetailsPanel.cs:385
-#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:190
+#: ../src/microbe_stage/organelle_unlocks/WorldBasedUnlockCondition.cs:250
 msgid "VALUE_WITH_UNIT"
 msgstr ""
 
@@ -11930,7 +11952,7 @@ msgstr ""
 msgid "VIDEO_MEMORY"
 msgstr ""
 
-#: ../src/gui_common/menus/OptionsMenu.cs:995
+#: ../src/gui_common/menus/OptionsMenu.cs:998
 #: ../src/gui_common/menus/OptionsMenu.tscn:1207
 msgid "VIDEO_MEMORY_MIB"
 msgstr ""
@@ -11939,12 +11961,12 @@ msgstr ""
 msgid "VIEWER"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:715
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:847
 #: ../src/microbe_stage/OrganismStatisticsPanel.tscn:305
 msgid "VIEW_CELL_PROCESSES"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:710
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:842
 msgid "VIEW_CELL_PROCESSES_MICROBE"
 msgstr ""
 
@@ -11999,8 +12021,8 @@ msgid "VISIT_SUGGESTIONS_SITE"
 msgstr ""
 
 #: ../simulation_parameters/microbe_stage/biomes.json:197
-#: ../simulation_parameters/microbe_stage/biomes.json:5680
-#: ../simulation_parameters/microbe_stage/biomes.json:5813
+#: ../simulation_parameters/microbe_stage/biomes.json:5502
+#: ../simulation_parameters/microbe_stage/biomes.json:5635
 msgid "VOLCANIC_VENT"
 msgstr ""
 
@@ -12028,11 +12050,11 @@ msgstr ""
 msgid "WELCOME_TO_THRIVEOPEDIA"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:1201
+#: ../src/auto-evo/RunResults.cs:1207
 msgid "WENT_EXTINCT_FROM_PLANET"
 msgstr ""
 
-#: ../src/auto-evo/RunResults.cs:985
+#: ../src/auto-evo/RunResults.cs:991
 msgid "WENT_EXTINCT_IN"
 msgstr ""
 
@@ -12052,7 +12074,7 @@ msgstr ""
 msgid "WHEEL_UP"
 msgstr ""
 
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:385
+#: ../src/microbe_stage/OrganismStatisticsPanel.cs:386
 msgid "WHILE_CONSUMING_COLON"
 msgstr ""
 
@@ -14242,7 +14264,7 @@ msgstr ""
 msgid "WIKI_YES"
 msgstr ""
 
-#: ../src/gui_common/tooltip/ToolTipManager.tscn:87
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:97
 msgid "WILL_YOU_THRIVE"
 msgstr ""
 

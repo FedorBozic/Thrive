@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-11-14 12:20+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Catalan <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ca/>\n"
@@ -9445,6 +9445,10 @@ msgstr "Col·locar orgànul"
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr "Múltiples Orgànuls"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "Velocitat de Digestió:"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr ""
 
@@ -9463,6 +9467,14 @@ msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr ""
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "Velocitat de Digestió:"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "Velocitat de Digestió:"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr "Velocitat de Digestió:"
 
@@ -9471,6 +9483,10 @@ msgstr ""
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr ""
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "Velocitat de Digestió:"
 
 #, fuzzy
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
@@ -9489,7 +9505,15 @@ msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr ""
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "Velocitat de Digestió:"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
+msgstr "Velocitat de Digestió:"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
 msgstr "Velocitat de Digestió:"
 
 msgid "UNSAVED_CHANGE_WARNING"
@@ -12082,10 +12106,6 @@ msgstr "Zoom enfora"
 #, fuzzy
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
 #~ msgstr "(comença cada generació amb un núvol de glucosa gratuït proper)"
-
-#, fuzzy
-#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-#~ msgstr "Velocitat de Digestió:"
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"

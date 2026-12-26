@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Anelle Lisetter Viktoria Rodin <lisete.rodin@gmail.com>\n"
 "Language-Team: Estonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/et/>\n"
@@ -9609,6 +9609,10 @@ msgstr "Asetage organell"
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr "Asetage organell"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "Kiirus:"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr ""
 
@@ -9627,6 +9631,14 @@ msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr ""
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "Kiirus:"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "Kiirus:"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr "Kiirus:"
 
@@ -9635,6 +9647,10 @@ msgstr ""
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr ""
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "Kiirus:"
 
 #, fuzzy
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
@@ -9653,7 +9669,15 @@ msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr ""
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "Kiirus:"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
+msgstr "Kiirus:"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
 msgstr "Kiirus:"
 
 msgid "UNSAVED_CHANGE_WARNING"
@@ -12355,10 +12379,6 @@ msgstr "Suumi välja"
 #~ "Keskendunud mikroobid otsivad tükke või saaki suuremate vahemaade tagant\n"
 #~ "ja võib olla tükkide osas palju ambitsioonikam.\n"
 #~ "Reageerivad mikroobid lülituvad varem uutele sihtmärkidele."
-
-#, fuzzy
-#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-#~ msgstr "Kiirus:"
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"

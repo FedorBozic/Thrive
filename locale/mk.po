@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kristijan Miracevski <mircevskihristijan30@gmail.com>\n"
 "Language-Team: Macedonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/mk/>\n"
@@ -8517,6 +8517,10 @@ msgstr ""
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr ""
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "И"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr ""
 
@@ -8534,6 +8538,14 @@ msgstr ""
 msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr ""
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "И"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "И"
+
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr ""
 
@@ -8542,6 +8554,10 @@ msgstr ""
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr ""
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "3Д Едитор"
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr ""
@@ -8558,8 +8574,16 @@ msgstr ""
 msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr ""
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "3Д Едитор"
+
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr ""
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
+msgstr "3Д Едитор"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""

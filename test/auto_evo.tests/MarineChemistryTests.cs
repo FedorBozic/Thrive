@@ -442,7 +442,7 @@ public class MarineChemistryTests
         var patch = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
         var vent = world.Map.CurrentPatch!;
         vent.Biome.ModifyLongTermCondition(Compound.Sunlight, default);
-        var iron = new BiomeCompoundProperties { Density = 0.001f, Amount = 1 };
+        var iron = new BiomeCompoundProperties { Density = 0.2f, Amount = 1 };
         vent.Biome.ModifyLongTermCondition(Compound.Iron, iron);
         patch.Biome.ModifyLongTermCondition(Compound.Iron, default);
         AssertThat(ModifyExistingSpecies.DevelopPhototrophy(cell, vent, 100, true, out _)).IsNull();

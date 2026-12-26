@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: nam123depchai <amnickw@gmail.com>\n"
 "Language-Team: Vietnamese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/vi/>\n"
@@ -8361,6 +8361,10 @@ msgstr ""
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr ""
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "và"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr ""
 
@@ -8385,6 +8389,14 @@ msgstr ""
 msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr ""
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "và"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "và"
+
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr ""
 
@@ -8393,6 +8405,17 @@ msgstr ""
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr ""
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr ""
+"Đây là màn hình cân bằng hợp chất. Nó hiển thị tổng lượng sử dụng và sản xuất hợp chất của tất cả các quá trình tế bào.\n"
+"\n"
+"Đây là công cụ rất quan trọng để kiểm tra hiệu quả của các cơ quan tế bào không sản xuất trực tiếp [thrive:compound type=\"atp\"][/thrive:compound] vì chúng [b]sẽ không xuất hiện[/b] trên thanh cân bằng ATP.\n"
+"\n"
+"Ví dụ, quá trình quang hợp có thể cân bằng bằng màn hình này; cần có đủ lượng glucose do [b]quang hợp[/b] tạo ra để có cân bằng dương cho [thrive:compound type=\"glucose\"][/thrive:compound] nhằm tạo ra một thực vật thành công.\n"
+"\n"
+"Hiểu rằng một số cơ quan tế bào tạo ra [u]sản phẩm trung gian[/u] mà chỉ [i]sau đó[/i] được chuyển đổi thành [thrive:compound type=\"atp\"][/thrive:compound] là khái niệm then chốt trong các đường chuyển hoá nâng cao. Thời gian lưu trữ dưới màn hình này cũng sẽ trở nên quan trọng đối với các tế bào tiên tiến."
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr ""
@@ -8409,8 +8432,30 @@ msgstr ""
 msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr ""
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr ""
+"Đây là màn hình cân bằng hợp chất. Nó hiển thị tổng lượng sử dụng và sản xuất hợp chất của tất cả các quá trình tế bào.\n"
+"\n"
+"Đây là công cụ rất quan trọng để kiểm tra hiệu quả của các cơ quan tế bào không sản xuất trực tiếp [thrive:compound type=\"atp\"][/thrive:compound] vì chúng [b]sẽ không xuất hiện[/b] trên thanh cân bằng ATP.\n"
+"\n"
+"Ví dụ, quá trình quang hợp có thể cân bằng bằng màn hình này; cần có đủ lượng glucose do [b]quang hợp[/b] tạo ra để có cân bằng dương cho [thrive:compound type=\"glucose\"][/thrive:compound] nhằm tạo ra một thực vật thành công.\n"
+"\n"
+"Hiểu rằng một số cơ quan tế bào tạo ra [u]sản phẩm trung gian[/u] mà chỉ [i]sau đó[/i] được chuyển đổi thành [thrive:compound type=\"atp\"][/thrive:compound] là khái niệm then chốt trong các đường chuyển hoá nâng cao. Thời gian lưu trữ dưới màn hình này cũng sẽ trở nên quan trọng đối với các tế bào tiên tiến."
+
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr ""
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
+msgstr ""
+"Đây là màn hình cân bằng hợp chất. Nó hiển thị tổng lượng sử dụng và sản xuất hợp chất của tất cả các quá trình tế bào.\n"
+"\n"
+"Đây là công cụ rất quan trọng để kiểm tra hiệu quả của các cơ quan tế bào không sản xuất trực tiếp [thrive:compound type=\"atp\"][/thrive:compound] vì chúng [b]sẽ không xuất hiện[/b] trên thanh cân bằng ATP.\n"
+"\n"
+"Ví dụ, quá trình quang hợp có thể cân bằng bằng màn hình này; cần có đủ lượng glucose do [b]quang hợp[/b] tạo ra để có cân bằng dương cho [thrive:compound type=\"glucose\"][/thrive:compound] nhằm tạo ra một thực vật thành công.\n"
+"\n"
+"Hiểu rằng một số cơ quan tế bào tạo ra [u]sản phẩm trung gian[/u] mà chỉ [i]sau đó[/i] được chuyển đổi thành [thrive:compound type=\"atp\"][/thrive:compound] là khái niệm then chốt trong các đường chuyển hoá nâng cao. Thời gian lưu trữ dưới màn hình này cũng sẽ trở nên quan trọng đối với các tế bào tiên tiến."
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""

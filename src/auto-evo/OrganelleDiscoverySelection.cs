@@ -44,8 +44,7 @@ internal sealed class OrganelleDiscoverySelection
                 if (!views.TryGetValue(target, out var local))
                     views[target] = local = Partition(world, target, rules);
 
-                foreach (var sample in Occupied(local, cell))
-                    samples.Add(cell.PlayerSpecies ? sample.WithPlayer(world, cell, editorPreview) : sample);
+                samples.AddRange(Occupied(local, cell));
             }
         }
 
@@ -63,18 +62,36 @@ internal sealed class OrganelleDiscoverySelection
     internal int Count => candidates.Count;
 
     // An offer earned in a microbiome must remain usable in the editor while that sample
-    // is still occupied. Keep all player measurements and patch conditions together.
-    public static bool CanUseOffer(WorldAndPlayerDataSource source, OrganelleDefinition definition)
+    // is still occupied. Show one complete qualifying sample in the checklist, or the
+    // first occupied sample if none qualifies. Never combine requirements across samples.
+    public static bool CanUseOffer(WorldAndPlayerDataSource source, OrganelleDefinition definition,
+        LocalizedStringBuilder? checklist = null)
     {
+        if (definition.UnlockConditions == null)
+            return true;
+
         var world = source.World;
-        if (world.PlayerSpecies is not MicrobeSpecies cell || world.AutoEvoGlobalCache.UseMichePopulation ||
-            CladeRules.For(world) is not { } rules)
+        if (world.PlayerSpecies is not MicrobeSpecies cell || definition.DisabledForGameplay)
+            return ConditionSet.EvaluateAlternatives(definition.UnlockConditions, source, checklist);
+
+        var rules = world.AutoEvoGlobalCache.UseMichePopulation ? null : CladeRules.For(world);
+        Sample? first = null;
+        foreach (var sample in Occupied(Partition(world, source.CurrentPatch, rules), cell))
         {
-            return definition.MeetsUnlockConditions(source);
+            first ??= sample;
+            if (!sample.MeetsRequirements(definition))
+                continue;
+
+            if (checklist != null)
+                ConditionSet.EvaluateAlternatives(definition.UnlockConditions, sample, checklist);
+
+            return true;
         }
 
-        return Occupied(Partition(world, source.CurrentPatch, rules), cell)
-            .Any(s => s.WithPlayer(world, cell, source).MeetsRequirements(definition));
+        if (checklist != null && first != null)
+            ConditionSet.EvaluateAlternatives(definition.UnlockConditions, first, checklist);
+
+        return false;
     }
 
     public Eligibility PreviewEligibility(OrganelleDefinition definition)
@@ -102,6 +119,12 @@ internal sealed class OrganelleDiscoverySelection
     public bool FindEligibleClades(OrganelleDefinition definition, bool aiOnly)
     {
         candidates.Clear();
+        if ((world.WorldSettings.LAWK && !definition.LAWK) ||
+            (global.DisableThermosynthesis && definition.InternalName == "thermosynthase"))
+        {
+            return false;
+        }
+
         foreach (var (cell, samples) in residents)
         {
             if (definition.IsIncompatibleWithMembrane(cell.MembraneType))
@@ -116,8 +139,7 @@ internal sealed class OrganelleDiscoverySelection
                     continue;
                 }
             }
-            else if ((!definition.AutoEvoCanPlace && !definition.AutoEvoCanDevelop) ||
-                (global.DisableThermosynthesis && definition.InternalName == "thermosynthase"))
+            else if (!definition.AutoEvoCanPlace && !definition.AutoEvoCanDevelop)
             {
                 continue;
             }
@@ -201,11 +223,33 @@ internal sealed class OrganelleDiscoverySelection
     {
         // Uniform density for new arrivals and saves without local history, as in PrepareHabitats.
         var previous = samples[0].Patch.CurrentSnapshot.HabitatDensities;
-        bool known = samples.Length > 1 && samples.Any(s => previous.GetValueOrDefault((cell.ID, s.Name)) > 0);
+        bool known = HasHistory(cell.ID);
         foreach (var sample in samples)
         {
-            if (!known || previous.GetValueOrDefault((cell.ID, sample.Name)) > 0)
-                yield return sample;
+            if (known && previous.GetValueOrDefault((cell.ID, sample.Name)) <= 0)
+                continue;
+
+            bool competitor = false;
+            foreach (var (other, density) in sample.Patch.SpeciesInPatch)
+            {
+                if (density > 0 && other.ID != cell.ID && other is MicrobeSpecies { Obsolete: false } &&
+                    (previous.GetValueOrDefault((other.ID, sample.Name)) > 0 || !HasHistory(other.ID)))
+                {
+                    competitor = true;
+                    break;
+                }
+            }
+
+            yield return sample with
+            {
+                SharesHabitat = competitor,
+                AmmoniaLimited = sample.Patch.CurrentSnapshot.AmmoniaLimited.Contains((cell.ID, sample.Name)),
+            };
+        }
+
+        bool HasHistory(uint id)
+        {
+            return samples.Length > 1 && samples.Any(s => previous.GetValueOrDefault((id, s.Name)) > 0);
         }
     }
 
@@ -237,20 +281,16 @@ internal sealed class OrganelleDiscoverySelection
         };
     }
 
-    private sealed record Sample(Patch Patch, Patch View, int Index, string? Name, double Area,
-        WorldAndPlayerDataSource? Player = null)
+    internal sealed record Sample(Patch Patch, Patch View, int Index, string? Name, double Area)
+        : IUnlockStateDataSource
     {
-        public Sample WithPlayer(GameWorld world, MicrobeSpecies cell, WorldAndPlayerDataSource? preview)
-        {
-            var source = preview != null && preview.CurrentPatch == View ? preview :
-                WorldAndPlayerDataSource.ForMicrobe(world, View, cell, new());
-            return this with { Player = source };
-        }
+        public bool SharesHabitat { get; init; }
+        public bool AmmoniaLimited { get; init; }
 
         public bool MeetsRequirements(OrganelleDefinition definition)
         {
-            return Player != null ? definition.MeetsUnlockConditions(Player) :
-                definition.MeetsPatchRequirements(View.Biome);
+            return definition.UnlockConditions == null ||
+                ConditionSet.EvaluateAlternatives(definition.UnlockConditions, this);
         }
     }
 

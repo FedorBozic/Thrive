@@ -201,6 +201,17 @@ niche vacancy or a divergence score.
 
 See the [eight-world comparison](../experiments/established_findings.md#migration-and-discovery-comparison).
 
+**Discovery conditions after `c89547cca`.** [All independent origins](metabolism.md#patch-requirements)
+use the same local sample for players and wild clades. Toxisomes require coexistence in
+that sample. Use the usual uniform distribution for new arrivals without a local census.
+Nitrogenase requires N₂ and a binding ammonia share for this clade in the last accepted
+allocation. Use the forecast's local comparison, including ties with phosphate or energy.
+Require positive density after catches. A new arrival without an allocation must wait
+for the next census. Predictions, discovery trials and earlier awards in the same turn
+cannot change this evidence. The miche comparison has no clade budget and cannot establish
+ammonia limitation. A previously acquired system remains transferable. See the
+[18-world comparison](../experiments/established_findings.md#discovery-conditions).
+
 ## Mutation search
 
 [CladeMutationSearch](../../../src/auto-evo/simulation/CladeMutationSearch.cs) uses the initial

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kelvin2500 <georgkostov6@gmail.com>\n"
 "Language-Team: Bulgarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/bg/>\n"
@@ -9342,6 +9342,10 @@ msgstr "Добавяне на органел или друг обект"
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr "Няколко органела"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "Хранителна скорост:"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr ""
 
@@ -9360,6 +9364,14 @@ msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr ""
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "Хранителна скорост:"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "Хранителна скорост:"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr "Хранителна скорост:"
 
@@ -9368,6 +9380,10 @@ msgstr ""
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr ""
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "Хранителна скорост:"
 
 #, fuzzy
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
@@ -9386,7 +9402,15 @@ msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr ""
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "Хранителна скорост:"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
+msgstr "Хранителна скорост:"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
 msgstr "Хранителна скорост:"
 
 msgid "UNSAVED_CHANGE_WARNING"
@@ -12034,10 +12058,6 @@ msgstr "Отдалечаване"
 #, fuzzy
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
 #~ msgstr "(ВНИМАНИЕ: понижава ефективността на фотосинтезата)"
-
-#, fuzzy
-#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-#~ msgstr "Хранителна скорост:"
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"

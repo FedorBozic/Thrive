@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Checo09 <noreply+291@revolutionarygamesstudio.com>\n"
 "Language-Team: Italian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/it/>\n"
@@ -9469,6 +9469,10 @@ msgstr "Posiziona organulo"
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr "Organuli multipli"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "Velocità di digestione:"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr ""
 
@@ -9487,6 +9491,14 @@ msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr ""
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "Velocità di digestione:"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "Velocità di digestione:"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr "Velocità di digestione:"
 
@@ -9495,6 +9507,10 @@ msgstr ""
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr ""
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "Velocità di digestione:"
 
 #, fuzzy
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
@@ -9513,7 +9529,15 @@ msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr ""
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "Velocità di digestione:"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
+msgstr "Velocità di digestione:"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
 msgstr "Velocità di digestione:"
 
 msgid "UNSAVED_CHANGE_WARNING"
@@ -12148,10 +12172,6 @@ msgstr "Zoom indietro"
 #, fuzzy
 #~ msgid "ORGANELLES_WILL_BE_UNLOCKED_NEXT_GENERATION"
 #~ msgstr "(comincia ogni generazione vicino a una nuvola di glucosio)"
-
-#, fuzzy
-#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-#~ msgstr "Velocità di digestione:"
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"

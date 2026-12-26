@@ -962,7 +962,8 @@ the transition, placement, unlocks, symbiosis and tutorials together before enab
 [organelles.json](../../../simulation_parameters/microbe_stage/organelles.json) marks cytoplasm,
 acetogenesis, pili and peptidoglycan with `AvailableFromStart`. Every other enabled system can originate through
 world discovery, even when it has no `UnlockConditions`. Each entry gives one route. All requirements
-within an entry must hold. See [patch requirements](metabolism.md#patch-requirements).
+within an entry must hold in one occupied habitat. The player and wild clades use the same
+[discovery conditions](metabolism.md#patch-requirements).
 
 [World discoveries](../../../src/microbe_stage/organelle_unlocks/OrganelleDiscoveries.cs) track
 eligible time separately for each system. Each completed turn with at least one eligible clade

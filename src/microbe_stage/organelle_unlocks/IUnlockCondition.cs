@@ -68,7 +68,7 @@ public class WorldAndPlayerDataSource : IUnlockStateDataSource
         CurrentStage = currentStage;
     }
 
-    // The world discovery draw and editor must measure the same inherited cell in the same patch.
+    // Player-specific upgrade requirements measure the inherited cell in the editor's destination patch.
     public static WorldAndPlayerDataSource ForMicrobe(GameWorld world, Patch patch, MicrobeSpecies cell,
         Dictionary<OrganelleDefinition, int> specializationMemory)
     {

@@ -1,6 +1,7 @@
 ﻿namespace UnlockConstraints;
 
 using System.Globalization;
+using AutoEvo;
 using Newtonsoft.Json;
 using ThriveScriptsShared;
 
@@ -99,7 +100,7 @@ public class SpeedBelow : WorldBasedUnlockCondition
 }
 
 /// <summary>
-///   The player's current patch has a certain amount of certain compound.
+///   The same local water sample supplies every environmental requirement on a route.
 /// </summary>
 public class PatchCompound : WorldBasedUnlockCondition
 {
@@ -116,13 +117,40 @@ public class PatchCompound : WorldBasedUnlockCondition
     [JsonProperty]
     public bool DissolvedPresent;
 
+    [JsonProperty]
+    public bool AmbientPresent;
+
+    [JsonProperty]
+    public float? MinimumMicromolar;
+
+    [JsonProperty]
+    public bool AllowMineralChunks;
+
     public override bool Satisfied(IUnlockStateDataSource data)
     {
-        return data is WorldAndPlayerDataSource source && Satisfied(source.CurrentPatch.Biome);
+        return data switch
+        {
+            OrganelleDiscoverySelection.Sample sample => Satisfied(sample.View.Biome),
+            WorldAndPlayerDataSource source => Satisfied(source.CurrentPatch.Biome),
+            _ => false,
+        };
     }
 
     public bool Satisfied(IBiomeConditions biome)
     {
+        if (AmbientPresent)
+            return biome.TryGetCompound(Compound, CompoundAmountType.Biome, out var gas) && gas.Ambient > 0;
+
+        if (MinimumMicromolar is { } minimum)
+        {
+            if (AllowMineralChunks && HasMineralSource(biome))
+                return true;
+
+            return biome.TryGetCompound(Compound, CompoundAmountType.Biome, out var cloud) &&
+                cloud.Amount > 0 && cloud.Density > 0 &&
+                (float)(MarineChemistry.DissolvedStock(Compound, cloud) * MarineChemistry.MicromolarPerUnit) >= minimum;
+        }
+
         if (DissolvedPresent)
         {
             return biome.TryGetCompound(Compound, CompoundAmountType.Biome, out var supply) &&
@@ -137,6 +165,20 @@ public class PatchCompound : WorldBasedUnlockCondition
     {
         var compoundDefinition = SimulationParameters.GetCompound(Compound);
         var compoundName = compoundDefinition.InternalName;
+        if (AmbientPresent)
+        {
+            builder.Append(new LocalizedString("UNLOCK_CONDITION_GAS_PRESENT", compoundName));
+            return;
+        }
+
+        if (MinimumMicromolar is { } minimum)
+        {
+            builder.Append(AllowMineralChunks ?
+                new LocalizedString("UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS", compoundName, minimum) :
+                new LocalizedString("UNLOCK_CONDITION_DISSOLVED_MINIMUM", compoundName, minimum));
+            return;
+        }
+
         if (DissolvedPresent)
         {
             builder.Append(new LocalizedString("UNLOCK_CONDITION_DISSOLVED_PRESENT", compoundName));
@@ -169,11 +211,29 @@ public class PatchCompound : WorldBasedUnlockCondition
                 "Compound is not set");
         }
 
-        if (DissolvedPresent == (Min.HasValue || Max.HasValue) || Min > Max ||
+        int modes = (DissolvedPresent ? 1 : 0) + (AmbientPresent ? 1 : 0) + (MinimumMicromolar.HasValue ? 1 : 0) +
+            (Min.HasValue || Max.HasValue ? 1 : 0);
+        if (modes != 1 || Min > Max || (AllowMineralChunks && !MinimumMicromolar.HasValue) ||
+            (MinimumMicromolar is { } minimum && (!float.IsFinite(minimum) || minimum <= 0 ||
+                Compound is not (Compound.Iron or Compound.Hydrogensulfide))) ||
+            (AmbientPresent && Compound is not (Compound.Nitrogen or Compound.Oxygen or Compound.Carbondioxide)) ||
             (Min.HasValue && !float.IsFinite(Min.Value)) || (Max.HasValue && !float.IsFinite(Max.Value)))
         {
             throw new InvalidRegistryDataException(name, GetType().Name,
-                "Specify either DissolvedPresent or a valid Min/Max range");
+                "Specify one valid display range, gas presence, or dissolved mineral requirement");
+        }
+    }
+
+    private bool HasMineralSource(IBiomeConditions biome)
+    {
+        // Match the deposits used by PatchResources. Even cells with a wall can collect their runoff.
+        return Compound == Compound.Iron ? Available("ironSmallChunk") || Available("ironBigChunk") :
+            Available("sulfurSmallChunk") || Available("sulfurMediumChunk") || Available("sulfurLargeChunk");
+
+        bool Available(string name)
+        {
+            return biome.Chunks.TryGetValue(name, out var chunk) && chunk.Density > 0 && !chunk.EasterEgg &&
+                chunk.Compounds != null && chunk.Compounds.TryGetValue(Compound, out var amount) && amount.Amount > 0;
         }
     }
 
@@ -190,5 +250,44 @@ public class PatchCompound : WorldBasedUnlockCondition
                 new LocalizedString("VALUE_WITH_UNIT", amount / 100, definition.Unit ?? string.Empty),
             _ => amount.Value.ToString(CultureInfo.CurrentCulture),
         };
+    }
+}
+
+public class AmmoniaLimited : WorldBasedUnlockCondition
+{
+    public override bool Satisfied(IUnlockStateDataSource data)
+    {
+        return data is OrganelleDiscoverySelection.Sample { AmmoniaLimited: true };
+    }
+
+    public override void GenerateTooltip(LocalizedStringBuilder builder, IUnlockStateDataSource data)
+    {
+        builder.Append(new LocalizedString("UNLOCK_CONDITION_AMMONIA_LIMITED"));
+    }
+}
+
+public class SharedHabitat : WorldBasedUnlockCondition
+{
+    public override bool Satisfied(IUnlockStateDataSource data)
+    {
+        return data is OrganelleDiscoverySelection.Sample { SharesHabitat: true };
+    }
+
+    public override void GenerateTooltip(LocalizedStringBuilder builder, IUnlockStateDataSource data)
+    {
+        builder.Append(new LocalizedString("UNLOCK_CONDITION_SHARED_HABITAT"));
+    }
+}
+
+public class ThermalGradient : WorldBasedUnlockCondition
+{
+    public override bool Satisfied(IUnlockStateDataSource data)
+    {
+        return data is OrganelleDiscoverySelection.Sample sample && HydrothermalFlow.Potential(sample.View) > 0;
+    }
+
+    public override void GenerateTooltip(LocalizedStringBuilder builder, IUnlockStateDataSource data)
+    {
+        builder.Append(new LocalizedString("UNLOCK_CONDITION_THERMAL_GRADIENT", HydrothermalFlow.MinimumTemperature));
     }
 }

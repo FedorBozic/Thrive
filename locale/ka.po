@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: NorwayFun <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ka/>\n"
@@ -8434,6 +8434,10 @@ msgstr "ახალი"
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr "ყველა ორგანელის განბლოკვა"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] ბიომში {1}-ზე მეტია"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr "[thrive:compound type=\"atp\"][/thrive:compound]-ის წარმოება აღწევს {0}"
 
@@ -8452,6 +8456,14 @@ msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr "მონელებულია {0} მიკრობი      (ამჟამად {1})"
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "მონელებულია {0} მიკრობი      (ამჟამად {1})"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "მონელებულია {0} მიკრობი      (ამჟამად {1})"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr "მონელებულია {0} მიკრობი      (ამჟამად {1})"
 
@@ -8460,6 +8472,10 @@ msgstr "შთანთქმულია {0} მიკრობი (ამჟ�
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr "ზედმეტი [thrive:compound type=\"atp\"][/thrive:compound] აღწევს: {0}"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "მონელებულია {0} მიკრობი      (ამჟამად {1})"
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr "{1}-სგან მირებული ზიანი აღწევს {0}-ს. (ამჟამად {2})"
@@ -8476,8 +8492,16 @@ msgstr "ორგანიზმი შეიცავს სულ ცოტა
 msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr "გამრავლება {0} ბიომში"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "სიჩქარე {0}-ზე ნაკლები გახდება"
+
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "სიჩქარე {0}-ზე ნაკლები გახდება"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
+msgstr "მიღებული ზიანი აღწევს მნიშვნელობას {0} (ამჟამად {1})"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
@@ -10665,9 +10689,6 @@ msgstr "დაპატარავება"
 
 #~ msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
 #~ msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] ბიომში {1}-ზე ნაკლებია"
-
-#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-#~ msgstr "მიღებული ზიანი აღწევს მნიშვნელობას {0} (ამჟამად {1})"
 
 #~ msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
 #~ msgstr "[b]{0}[/b] განიბლოკება, როცა"

@@ -1041,12 +1041,12 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
 
     public bool MeetsUnlockConditions(WorldAndPlayerDataSource source)
     {
-        return UnlockConditions == null || ConditionSet.EvaluateAlternatives(UnlockConditions, source);
+        return AutoEvo.OrganelleDiscoverySelection.CanUseOffer(source, this);
     }
 
     /// <summary>
-    ///   Wild species use the same environmental requirements as the editor. Player statistics
-    ///   and player cell measurements do not constrain wild mutations.
+    ///   Biome-only constraints for ordinary mutation proposals with discovery disabled.
+    ///   World discoveries also have a settled census and the neighbouring patches.
     /// </summary>
     public bool MeetsPatchRequirements(IBiomeConditions biome)
     {
@@ -1068,8 +1068,7 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public void GenerateUnlockRequirementsText(LocalizedStringBuilder builder,
         WorldAndPlayerDataSource worldAndPlayerData)
     {
-        if (UnlockConditions != null)
-            ConditionSet.EvaluateAlternatives(UnlockConditions, worldAndPlayerData, builder);
+        AutoEvo.OrganelleDiscoverySelection.CanUseOffer(worldAndPlayerData, this, builder);
     }
 
     public override void ApplyTranslations()

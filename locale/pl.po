@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Maksymilian Adamski <gyhat.yt@gmail.com>\n"
 "Language-Team: Polish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pl/>\n"
@@ -8870,6 +8870,10 @@ msgstr "NOWOŚĆ"
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr "Odblokuj wszystkie organelle"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] w strefie jest większy niż {1}"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr "Produkcja [thrive:compound type=\"atp\"][/thrive:compound] dotrze do {0}"
 
@@ -8888,6 +8892,14 @@ msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr "{0} mikroby są trawione  (aktualnie {1})"
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "{0} mikroby są trawione  (aktualnie {1})"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "{0} mikroby są trawione  (aktualnie {1})"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr "{0} mikroby są trawione  (aktualnie {1})"
 
@@ -8896,6 +8908,10 @@ msgstr "{0} mikroby są wchłonięte (aktualnie {1})"
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr "nadmiar [thrive:compound type=\"atp\"][/thrive:compound] osiągnął {0}"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "{0} mikroby są trawione  (aktualnie {1})"
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr "obrażenia od {1} osiągnęły {0} (aktualnie {2})"
@@ -8912,8 +8928,16 @@ msgstr "organizm zawiera przynajmniej {1} {0} w {2} pokoleniach z rzędu (aktual
 msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr "rozmnażanie w biomie {0}"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "szybkość spadnie poniżej {0}"
+
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "szybkość spadnie poniżej {0}"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
+msgstr "obrażenia osiągnęły {0} (aktualnie {1})"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
@@ -11881,9 +11905,6 @@ msgstr "Oddal"
 
 #~ msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
 #~ msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] w strefie jest mniejszy niż {1}"
-
-#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-#~ msgstr "obrażenia osiągnęły {0} (aktualnie {1})"
 
 #~ msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
 #~ msgstr "[b]{0}[/b] odblokuje się kiedy"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: zynskeywolf <istvanszabo314@protonmail.com>\n"
 "Language-Team: Hungarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/hu/>\n"
@@ -9432,6 +9432,10 @@ msgstr "Sejtszervecske elhelyezése"
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr "Sejtszervecske elhelyezése"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] a patch-ben több, mint {1}"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr ""
 
@@ -9450,6 +9454,14 @@ msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr "{0} megemésztett mikroba  (jelenleg {1})"
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "{0} megemésztett mikroba  (jelenleg {1})"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "{0} megemésztett mikroba  (jelenleg {1})"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr "{0} megemésztett mikroba  (jelenleg {1})"
 
@@ -9458,6 +9470,10 @@ msgstr "{0} bekebelezett mikroba (jelenleg {1})"
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr ""
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "{0} megemésztett mikroba  (jelenleg {1})"
 
 #, fuzzy
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
@@ -9476,7 +9492,15 @@ msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr ""
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "Sebesség:"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
+msgstr "Sebesség:"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
 msgstr "Sebesség:"
 
 msgid "UNSAVED_CHANGE_WARNING"
@@ -12194,10 +12218,6 @@ msgstr "Távolodás"
 
 #~ msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
 #~ msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] a patch-ben kevesebb, mint {1}"
-
-#, fuzzy
-#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-#~ msgstr "Sebesség:"
 
 #, fuzzy
 #~ msgid "WIKI_FILEMELANOSOMEICONJPG"

@@ -755,6 +755,70 @@ All four batches completed without reported accounting errors. Simulation wall
 times in table order were 22.0, 22.3, 25.5 and 25.2 s. The largest reported
 Auto-Evo heap was 101.3 MiB.
 
+## Discovery conditions
+
+Compared the [eight revised rules](../systems/metabolism.md#patch-requirements) together.
+Local histories under `reports/lab/` compare `ex-novo-audit-c89547cca` (clean `c89547ccae`,
+build `324b8433a361`) with `discovery-conditions-c89547cca` (working tree on the same
+revision, build `89b1df3ff3bf`). Each origin used seeds 101–106, clade dynamics, combined
+treatment, 1× hydrogen, phototrophy on, two workers and 10 × 50 Myr. Only Default enabled
+heat. All 18 pairs matched on generation-zero species, patches, reservoirs, physical units
+and discovery state, and on the subsequent run seeds.
+
+Count worlds with a wild acquisition through turn 10, including reassigned offers. An
+unclaimed player offer alone does not count. Retention requires a living carrier at turn 10
+and includes inheritance and transfer. The denominator is 18 except for thermosynthase (6).
+The comparison directory contains `matched.csv`, `nitrogenase.csv` and `worlds.csv`.
+
+| System | Acquired before → after | Retained before → after |
+| --- | ---: | ---: |
+| Nitrogenase | 17 → 18 | 15 → 17 |
+| Rusticyanin | 18 → 7 | 16 → 7 |
+| Chemosynthesizing proteins | 18 → 18 | 17 → 18 |
+| Sulfur phototrophy | 15 → 11 | 15 → 11 |
+| Photoferrotrophy | 16 → 17 | 15 → 17 |
+| Thermosynthase | 6 → 6 | 5 → 6 |
+| Toxisome | 18 → 18 | 9 → 11 |
+| Flagellum | 18 → 18 | 16 → 17 |
+| Hydrogenase | 17 → 18 | 17 → 18 |
+| Rhodopsin | 16 → 16 | 15 → 16 |
+| Thylakoids | 14 → 15 | 14 → 15 |
+| Metabolosomes | 0 → 0 | 0 → 0 |
+
+**Award checks.** In the recipient's occupied habitats, require a positive settled
+population, molecular nitrogen and `Capacity == NitrogenLimit` in the same clade flux row.
+This held for 4 of 17 previous nitrogenase acquisitions and all 18 reruns. Median acquisition
+moved from turn 4 to 8.5. Seven arrived on the last turn, leaving little time to test persistence.
+There were no nitrogenase player offers in the reruns. The editor and player draw are covered
+by tests with a controlled census.
+
+Every previous rusticyanin recipient lived entirely in anoxic patches at acquisition.
+Eight reruns reached 0.01% oxygen in occupied water, four each in PondOrigin and SunlitOrigin.
+Seven acquired rusticyanin. For sulfur phototrophy, 11 of 15 previous recipients had less
+than 0.01 µM sulfide in every occupied sunlit habitat. All 11 new acquisitions met the
+threshold. The 1 µM iron floor excluded none of the 16 previous photoferrotrophy winners.
+
+**Population.** Turn-10 medians across six worlds per origin. Density is the mean wild
+cells/µL across all patches, including empty patches. Paired changes take the median of
+the six within-seed differences.
+
+| Origin | Wild clades before → after | Wild density before → after | Paired change in density | Player density before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Default | 22 → 23 | 18.70 → 17.93 | +0.86 | 0.0734 → 0.0887 |
+| PondOrigin | 26 → 31.5 | 16.55 → 16.89 | +5.35 | 0.0084 → 0.0060 |
+| SunlitOrigin | 24 → 29.5 | 10.88 → 46.75 | +28.73 | 0 → 0 |
+
+Wild density declined in five pairs, most in PondOrigin 102 (11.77 → 8.25).
+SunlitOrigin 105 went from extinction to 40 wild clades at 14.32 cells/µL. The player
+was absent in all six sunlit worlds at turn 10 on both builds. Changing eligibility also
+changes later draws and competition. These paired outcomes cannot isolate the population
+effect of any one condition.
+
+All batches finished with zero errors in the eight accounting checks and zero biomass
+or group discrepancies. Mean Auto-Evo seconds per generation in table order went from
+0.071, 0.092 and 0.092 to 0.080, 0.127 and 0.138. Peak managed heap across batches went
+from 94.8 to 97.0 MiB. The runs had different numbers of resident clades and trials.
+
 ## Placement
 
 The earlier play-area study ran 22,148 Godot placement trials. At 500 cells/µL a solitary species

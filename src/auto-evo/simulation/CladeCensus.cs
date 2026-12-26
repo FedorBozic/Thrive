@@ -193,7 +193,15 @@ internal static class CladeCensus
                 reproduction += supported * local.Fitness;
                 fixation += supported * local.Fixation;
                 energyLimited |= local.Capacity == local.Primary + local.Food;
-                ammoniaLimited |= local.Capacity == local.NitrogenLimit;
+                if (local.Capacity == local.NitrogenLimit)
+                {
+                    ammoniaLimited = true;
+
+                    // Only surviving residents experienced this limit. A later arrival has no local budget yet.
+                    if (local.Capacity > local.Killed)
+                        results.ResourceUse.AmmoniaLimited.Add((patch.ID, identity, habitat.Name));
+                }
+
                 phosphateLimited |= local.Capacity == local.PhosphorusLimit;
             }
             else if (area > largestArea)

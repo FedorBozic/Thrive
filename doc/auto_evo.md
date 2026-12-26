@@ -155,9 +155,10 @@ controls independent origins. Ordinary mutation searches can use starting equipm
 inherited systems. After migrations, [selection](../src/auto-evo/OrganelleDiscoverySelection.cs)
 considers each living clade once, including fractional residents. Wild clades need an eligible
 patch and a system enabled by `AutoEvoCanPlace` or `AutoEvoCanDevelop`. Wild eligibility uses
-the same [patch requirements](experimental/systems/metabolism.md#patch-requirements) as the editor.
-Only the player checks statistics and cell measurements, in the current patch. Clade runs
-check all requirements together in each occupied habitat, including when using a player offer.
+the same [habitat requirements](experimental/systems/metabolism.md#patch-requirements) as the editor.
+The player competes in the current patch. Clade runs check all requirements together in each
+occupied habitat, including when using a player offer. A shared patch alone still suffices
+for horizontal transfer.
 
 When several clades qualify on a successful draw, compare a minority cohort with and without
 the new system against the same residents. Clade flux uses `CladeTrials.DiscoverySupport`.
@@ -183,7 +184,8 @@ can supply other clades only after it establishes a population. The discovery cl
 ##### Iron phototrophy in wild lineages
 
 Independent discovery of rhodopsin and thylakoids requires at least 1% sunlight in the current patch.
-Iron and sulfur phototrophy also need their respective dissolved donors. See
+Iron and sulfur phototrophy also need at least 1 µM dissolved iron or 0.01 µM dissolved
+sulfide respectively. See
 [thylakoid access](organelle_review.md#thylakoid-access) for the evidence and limits of the light rule.
 
 With unlocks disabled, clade search can acquire compatible proteins directly where their patch

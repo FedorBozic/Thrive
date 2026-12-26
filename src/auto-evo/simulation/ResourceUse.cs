@@ -31,6 +31,7 @@ internal sealed class ResourceUse
 
     // Keep references until the run is applied and founders have permanent IDs.
     public List<(int Patch, Species Species, string? Habitat, double Density)> LocalDensities { get; } = new();
+    public List<(int Patch, Species Species, string? Habitat)> AmmoniaLimited { get; } = new();
 
     public List<Change>? Changes { get; private set; }
 

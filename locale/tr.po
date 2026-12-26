@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: punctdan <yunusemredilek@hotmail.com>\n"
 "Language-Team: Turkish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tr/>\n"
@@ -8768,6 +8768,10 @@ msgstr "YENİ"
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr "Bütün Organellerin Kilidini Aç"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "Arazideki [thrive:compound type=\"{0}\"][/thrive:compound] miktarı, {1} değerinden fazla olmalı"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr "[thrive:compound type=\"atp\"]ATP[/thrive:compound] üretimi, {0} değerine ulaşmalı"
 
@@ -8786,6 +8790,14 @@ msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr "{0} mikrop sindirilmeli (şu anda {1})"
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "{0} mikrop sindirilmeli (şu anda {1})"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "{0} mikrop sindirilmeli (şu anda {1})"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr "{0} mikrop sindirilmeli (şu anda {1})"
 
@@ -8794,6 +8806,10 @@ msgstr "{0} mikrop yutulmalı (şu anda {1})"
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr "Fazladan [thrive:compound type=\"atp\"]ATP[/thrive:compound] miktarı {0} değerine ulaşmalı"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "{0} mikrop sindirilmeli (şu anda {1})"
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr "{1} kaynağından alınan hasar {0} değerine ulaşmalı (şu anda {2})"
@@ -8810,8 +8826,16 @@ msgstr "Organizma, üst üste {2} kuşak boyunca, en az {1} adet {0} organeli i�
 msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr "{0} biyomunda çoğalmalı"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "Hız, {0} değerinin altına düşmeli"
+
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "Hız, {0} değerinin altına düşmeli"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
+msgstr "Alınan hasar {0} değerine ulaşmalı (şu anda {1})"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
@@ -12219,9 +12243,6 @@ msgstr "Uzaklaştır"
 
 #~ msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
 #~ msgstr "Arazideki [thrive:compound type=\"{0}\"][/thrive:compound] miktarı, {1} değerinden az olmalı"
-
-#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-#~ msgstr "Alınan hasar {0} değerine ulaşmalı (şu anda {1})"
 
 #~ msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
 #~ msgstr "[b]{0}[/b] organelinin, bu şart sağlanırsa kilidi açılır:"

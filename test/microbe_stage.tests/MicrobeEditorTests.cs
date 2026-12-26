@@ -1072,13 +1072,13 @@ public class MicrobeEditorTests
         }
     }
 
-    [TestCase("photoferrotrophy", Compound.Iron)]
-    [TestCase("sulfidePhototrophy", Compound.Hydrogensulfide)]
-    public void PatchChecklistMatchesBothUnlockEvaluators(string name, Compound donor)
+    [TestCase("photoferrotrophy", Compound.Iron, 1.0f)]
+    [TestCase("sulfidePhototrophy", Compound.Hydrogensulfide, 0.01f)]
+    public void PatchChecklistMatchesBothUnlockEvaluators(string name, Compound donor, float minimum)
     {
         var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
         var world = game.GameWorld;
-        var patch = world.Map.CurrentPatch!;
+        var patch = world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
         var source = new WorldAndPlayerDataSource(world, patch, new UnlockData(), Stage.MicrobeStage);
         var definition = SimulationParameters.Instance.GetOrganelleType(name);
         AssertThat(definition.UnlockConditions!.Single().Requirements.Length).IsEqual(2);
@@ -1086,7 +1086,9 @@ public class MicrobeEditorTests
         patch.Biome.ModifyLongTermCondition(Compound.Sunlight, new BiomeCompoundProperties { Ambient = 0.01f });
         patch.Biome.ModifyLongTermCondition(donor, default);
         Check(true, false);
-        patch.Biome.ModifyLongTermCondition(donor, new BiomeCompoundProperties { Amount = 2, Density = 0.001f });
+        MarineChemistry.SetStock(patch, donor, minimum * 0.99 / MarineChemistry.MicromolarPerUnit);
+        Check(true, false);
+        MarineChemistry.SetStock(patch, donor, minimum / MarineChemistry.MicromolarPerUnit);
         Check(true, true);
         patch.Biome.ModifyLongTermCondition(Compound.Sunlight, new BiomeCompoundProperties { Ambient = 0.0099f });
         Check(false, true);
@@ -1115,13 +1117,13 @@ public class MicrobeEditorTests
         var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
         var world = game.GameWorld;
         var source = new WorldAndPlayerDataSource(world, world.Map.CurrentPatch!, new UnlockData(), Stage.MicrobeStage);
-        var toxin = SimulationParameters.Instance.GetOrganelleType("oxytoxyProteins");
-        AssertThat(toxin.MeetsUnlockConditions(source)).IsFalse();
-        world.StatisticsTracker.TotalPlayerDeaths.Increment(3);
-        AssertThat(toxin.MeetsUnlockConditions(source)).IsTrue();
-        AssertThat(world.UnlockProgress.CanDevelop(toxin, source, game)).IsFalse();
+        var lysosome = SimulationParameters.Instance.GetOrganelleType("lysosome");
+        AssertThat(lysosome.MeetsUnlockConditions(source)).IsFalse();
+        world.StatisticsTracker.TotalDigestedByPlayer.Increment(10);
+        AssertThat(lysosome.MeetsUnlockConditions(source)).IsTrue();
+        AssertThat(world.UnlockProgress.CanDevelop(lysosome, source, game)).IsFalse();
         var checklist = new LocalizedStringBuilder();
-        toxin.GenerateUnlockRequirementsText(checklist, source);
+        lysosome.GenerateUnlockRequirementsText(checklist, source);
         var rows = checklist.ToString().Split('\n');
         AssertThat(rows.Length).IsEqual(3);
         AssertThat(rows[0].Contains("CheckA.svg")).IsTrue();

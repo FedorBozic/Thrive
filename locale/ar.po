@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: khalid <khalid50540@gmail.com>\n"
 "Language-Team: Arabic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ar/>\n"
@@ -8564,6 +8564,10 @@ msgstr "جديد"
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr "فتح جميع العضيات الخلوية"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "[thrive:compound type=\"atp\"][/thrive:compound] إلانتاج يصل {0}"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr "[thrive:compound type=\"atp\"][/thrive:compound] إلانتاج يصل {0}"
 
@@ -8582,6 +8586,14 @@ msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr ""
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "[thrive:compound type=\"atp\"][/thrive:compound] إلانتاج يصل {0}"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "[thrive:compound type=\"atp\"][/thrive:compound] إلانتاج يصل {0}"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr "[thrive:compound type=\"atp\"][/thrive:compound] إلانتاج يصل {0}"
 
@@ -8590,6 +8602,10 @@ msgstr ""
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr ""
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "[thrive:compound type=\"atp\"][/thrive:compound] إلانتاج يصل {0}"
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr ""
@@ -8606,8 +8622,16 @@ msgstr ""
 msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr ""
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "[thrive:compound type=\"atp\"][/thrive:compound] إلانتاج يصل {0}"
+
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr ""
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
+msgstr "[thrive:compound type=\"atp\"][/thrive:compound] إلانتاج يصل {0}"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""

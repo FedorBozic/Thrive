@@ -18,7 +18,7 @@ public class ConditionSet
     ///   A single successful route permits acquisition. When explaining the result, show every route
     ///   and every condition, including those already met.
     /// </summary>
-    public static bool EvaluateAlternatives(IReadOnlyList<ConditionSet> sets, WorldAndPlayerDataSource source,
+    public static bool EvaluateAlternatives(IReadOnlyList<ConditionSet> sets, IUnlockStateDataSource source,
         LocalizedStringBuilder? checklist = null)
     {
         bool any = false;
@@ -65,7 +65,7 @@ public class ConditionSet
         return true;
     }
 
-    public bool Satisfied(WorldAndPlayerDataSource source, LocalizedStringBuilder? checklist = null)
+    public bool Satisfied(IUnlockStateDataSource source, LocalizedStringBuilder? checklist = null)
     {
         bool all = true;
         bool first = true;
@@ -123,8 +123,10 @@ public class ConditionSet
         builder.Append($"[color={colour}]");
     }
 
-    private static IUnlockStateDataSource SourceFor(IUnlockCondition condition, WorldAndPlayerDataSource source)
+    private static IUnlockStateDataSource SourceFor(IUnlockCondition condition, IUnlockStateDataSource source)
     {
-        return condition is WorldBasedUnlockCondition ? source : source.World.StatisticsTracker;
+        // Only legacy player milestones and upgrade checklists can use the player's history.
+        return source is WorldAndPlayerDataSource player && condition is StatisticBasedUnlockCondition ?
+            player.World.StatisticsTracker : source;
     }
 }

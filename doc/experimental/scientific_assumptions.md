@@ -24,7 +24,7 @@ The experimental branch aims to make hypotheses testable while preserving playab
 | Energy efficiency | Five optional steps each add 1% of baseline ATP output for ATP-producing systems or glucose output for thermosynthesis. These are experimental gameplay increments. They do not establish thermodynamic limits. |
 | Time | The standard lab interval is 50 Myr. Gameplay seconds and a representative day of renewal are model clocks. Extrapolating a measured per-second reaction rate over a whole evolutionary interval would be invalid. |
 | Origins of new systems | [Discovery rates](systems/cellular_biology.md#organelle-acquisition), one independent origin by default and the weighting of ecological advantage are gameplay assumptions. Eligible time measures opportunity at world scale. It gives no estimate of a per-cell mutation rate. |
-| Horizontal gene transfer | A shared habitat is enough to transfer a whole system at its usual MP cost. The prototype abstracts away contact frequency, genetic compatibility and the number of genes involved. |
+| Horizontal gene transfer | A shared patch is enough to transfer a whole system at its usual MP cost, even across habitats within that patch. The prototype abstracts away contact frequency, genetic compatibility and the number of genes involved. |
 | Geography | A patch is a representative habitat. Global density uses equal samples. A finite concentration transfer can lose material from the receiving sample through dilution. |
 | Starting conditions | A hydrogen-fed vent or a geologically active tide pool can sustain an early food web. The starting pathway, spring strength, loss and renewal rates are experimental. |
 

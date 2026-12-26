@@ -532,6 +532,41 @@ public class CladeFluxTests
     }
 
     [TestCase]
+    public void OnlyCommittedSurvivorsCarryAnAmmoniaLimitIntoDiscovery()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var player = world.PlayerSpecies;
+        var community = Community(world);
+        community.Add(player, player, 100);
+        community.PrepareHabitats(world);
+        community.Supply[Compound.Ammonia] = 0.00001;
+        community.Allocate();
+        var settings = world.WorldSettings;
+        var config = new SimulationConfiguration(settings.AutoEvoConfiguration, world.Map, settings);
+        CladeCensus.Publish(community, config);
+        var limited = patch.CurrentSnapshot.AmmoniaLimited;
+        AssertThat(limited.Count).IsEqual(0);
+        AssertThat(config.Results.ResourceUse.AmmoniaLimited.Count).IsGreater(0);
+        config.Results.ApplyResults(world, false);
+        foreach (var (habitat, site) in community.Habitats)
+        {
+            var cell = site.Cells.Single();
+            AssertThat(limited.Contains((player.ID, habitat.Name))).IsEqual(
+                cell.Capacity > cell.Killed && cell.NitrogenLimit == cell.Capacity);
+        }
+
+        // A subsequent phosphate limit replaces the evidence even if the ammonia stock is unchanged.
+        community.Supply[Compound.Phosphates] = 1e-12;
+        community.Allocate();
+        config = new SimulationConfiguration(settings.AutoEvoConfiguration, world.Map, settings);
+        CladeCensus.Publish(community, config);
+        AssertThat(limited.Count).IsGreater(0);
+        config.Results.ApplyResults(world, false);
+        AssertThat(limited.Count).IsEqual(0);
+    }
+
+    [TestCase]
     public void AppliedHabitatCensusSurvivesArchiveAndScalesToTheNextOpening()
     {
         var world = Vent();

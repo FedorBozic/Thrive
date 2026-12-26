@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -8899,6 +8899,10 @@ msgstr "НОВА"
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr "Відкрити всі органели"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] у ділянці більше ніж {1}"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr "продукування [thrive:compound type=\"atp\"][/thrive:compound] досягає {0}"
 
@@ -8917,6 +8921,14 @@ msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr "{0} мікробів переварено  (зараз {1})"
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "{0} мікробів переварено  (зараз {1})"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "{0} мікробів переварено  (зараз {1})"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr "{0} мікробів переварено  (зараз {1})"
 
@@ -8925,6 +8937,10 @@ msgstr "{0} мікробів поглинуто (зараз {1})"
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr "надлишок [thrive:compound type=\"atp\"][/thrive:compound] досягає {0}"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "{0} мікробів переварено  (зараз {1})"
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr "пошкодження від {1} досягнуть {0} (зараз {2})"
@@ -8941,8 +8957,16 @@ msgstr "організм містить щонайменш {1} {0} протяг�
 msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr "розмноження в біомі {0}"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "швидкість падає ніжче {0}"
+
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "швидкість падає ніжче {0}"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
+msgstr "кількість смертей досягає {0} (зараз {1})"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
@@ -12007,10 +12031,6 @@ msgstr "Віддалитись"
 
 #~ msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
 #~ msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] у ділянці менше ніж {1}"
-
-#, fuzzy
-#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-#~ msgstr "кількість смертей досягає {0} (зараз {1})"
 
 #~ msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
 #~ msgstr "[b]{0}[/b] відкриється, якщо"

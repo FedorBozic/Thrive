@@ -19,8 +19,10 @@ editing controls and gallery thumbnails retain their usual materials.
 
 Unlock checklists in **Add New**, the grouped palette and selection tooltips share
 the [same requirements](metabolism.md#patch-requirements). A checked box means that
-condition holds for the inherited cell in the current destination. Conditions on one
-route must all hold. Routes separated by “or” provide alternatives. A separate box shows
+condition holds for the inherited cell in the current destination. The checklist shows
+one occupied habitat where a whole route succeeds, or the first occupied habitat if none
+qualifies. Nitrogenase uses the clade's last settled ammonia limit. Routes separated
+by “or” provide alternatives. A separate box shows
 the world discovery chance or the outcome. **Add New** counts available one-turn offers.
 Its gray cards show each undiscovered system's base reaction, cumulative world chance
 and increase per eligible million years. Green means the inherited player cell qualifies

@@ -122,6 +122,21 @@
     "ConsumptionColour": "#f04681",
     "IconColour": "#ff8159",
     "IconPath": "res://assets/textures/gui/bevel/parts/RusticyaninIcon.png",
+    "UnlockConditions": [
+      {
+        "PatchCompound": [
+          {
+            "Compound": "oxygen",
+            "Min": 0.01
+          },
+          {
+            "Compound": "iron",
+            "MinimumMicromolar": 1,
+            "AllowMineralChunks": true
+          }
+        ]
+      }
+    ],
     "EditorButtonGroup": "Protein",
     "EditorButtonOrder": 4,
     "EndosymbiosisUnlocks": "ferroplast",
@@ -180,9 +195,10 @@
     "UnlockConditions": [
       {
         "PatchCompound": {
-          "Compound": "ammonia",
-          "Max": 13
-        }
+          "Compound": "nitrogen",
+          "AmbientPresent": true
+        },
+        "AmmoniaLimited": {}
       }
     ],
     "EditorButtonGroup": "Protein",
@@ -240,6 +256,21 @@
     "ConsumptionColour": "#ff7248",
     "IconColour": "#e1dc68",
     "IconPath": "res://assets/textures/gui/bevel/parts/ChemoproteinsIcon.png",
+    "UnlockConditions": [
+      {
+        "PatchCompound": [
+          {
+            "Compound": "carbondioxide",
+            "AmbientPresent": true
+          },
+          {
+            "Compound": "hydrogensulfide",
+            "MinimumMicromolar": 0.01,
+            "AllowMineralChunks": true
+          }
+        ]
+      }
+    ],
     "EditorButtonGroup": "Protein",
     "EditorButtonOrder": 3,
     "EndosymbiosisUnlocks": "chemoplast",
@@ -307,14 +338,7 @@
     "IconPath": "res://assets/textures/gui/bevel/parts/OxytoxisomeIcon.png",
     "UnlockConditions": [
       {
-        "EngulfedMicrobesAbove": {
-          "Required": 5
-        }
-      },
-      {
-        "PlayerDeathsAbove": {
-          "Required": 3
-        }
+        "SharedHabitat": {}
       }
     ],
     "EditorButtonGroup": "Protein",
@@ -879,10 +903,7 @@
     "IconPath": "res://assets/textures/gui/bevel/parts/ThermosynthaseIcon.png",
     "UnlockConditions": [
       {
-        "PatchCompound": {
-          "Compound": "temperature",
-          "Min": 5000
-        }
+        "ThermalGradient": {}
       }
     ],
     "EditorButtonGroup": "Protein",
@@ -1091,18 +1112,6 @@
     "ConsumptionColour": "#ff9721",
     "IconColour": "#46dfb5",
     "IconPath": "res://assets/textures/gui/bevel/parts/FlagellumIcon.png",
-    "UnlockConditions": [
-      {
-        "SpeedBelow": {
-          "Threshold": 15
-        }
-      },
-      {
-        "ExcessAtpAbove": {
-          "Atp": 10
-        }
-      }
-    ],
     "UpgradeGUI": "res://src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.tscn",
     "EditorButtonGroup": "External",
     "EditorButtonOrder": 1,
@@ -2360,7 +2369,7 @@
           },
           {
             "Compound": "hydrogensulfide",
-            "DissolvedPresent": true
+            "MinimumMicromolar": 0.01
           }
         ]
       }
@@ -2422,7 +2431,7 @@
           },
           {
             "Compound": "iron",
-            "DissolvedPresent": true
+            "MinimumMicromolar": 1
           }
         ]
       }

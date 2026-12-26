@@ -65,8 +65,11 @@ density. No extra migration edges are introduced.
 habitat name before player protection and migration. The next solve rescales that distribution
 to reproduce the actual opening density, including a proportional split between parent and
 founder. Start uniformly for new arrivals, missing history or zero previous support.
-Snapshot version 10 reads versions 8 and 9 with an empty local census. Predictions leave it
-untouched. Single-environment patches need only the ordinary patch census.
+Snapshot version 11 reads versions 8 and 9 with an empty local census. Single-environment
+patches need only the ordinary patch density. In every patch, `PatchSnapshot.AmmoniaLimited`
+records surviving clade IDs and habitat names where ammonia capped support, including ties.
+Apply both records after assigning founder IDs. Replace them each settlement. Predictions leave
+them untouched. Versions 8–10 lack the limitation record and start with it empty.
 
 **M4.** Mutation, vacancy and discovery opportunities use the occupied samples. A clade's
 in-place adaptation score uses local opening density times area as its weight. One patch

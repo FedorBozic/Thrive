@@ -512,10 +512,16 @@ public class RunResults : IArchivable
         // Predictions never reach this point. Preserve the settled distribution for the
         // next ecological opening, when patch-level adjustments are known.
         foreach (var patch in world.Map.Patches.Values)
+        {
             patch.CurrentSnapshot.HabitatDensities.Clear();
+            patch.CurrentSnapshot.AmmoniaLimited.Clear();
+        }
 
         foreach (var (patch, species, habitat, density) in ResourceUse.LocalDensities)
             world.Map.Patches[patch].CurrentSnapshot.HabitatDensities[(species.ID, habitat)] = density;
+
+        foreach (var (patch, species, habitat) in ResourceUse.AmmoniaLimited)
+            world.Map.Patches[patch].CurrentSnapshot.AmmoniaLimited.Add((species.ID, habitat));
 
 #if DEBUG
 

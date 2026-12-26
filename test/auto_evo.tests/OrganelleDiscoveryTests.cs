@@ -417,6 +417,8 @@ public class OrganelleDiscoveryTests
     }
 
     [TestCase("hydrogenase")]
+    [TestCase("nitrogenase")]
+    [TestCase("rusticyanin")]
     [TestCase("rhodopsin")]
     [TestCase("photoferrotrophy")]
     [TestCase("sulfidePhototrophy")]
@@ -515,6 +517,107 @@ public class OrganelleDiscoveryTests
     }
 
     [TestCase]
+    public void ToxisomesRequireLocalCompetitorsWhileFlagellaNeedNoMilestones()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var toxin = SimulationParameters.Instance.GetOrganelleType("oxytoxyProteins");
+        var flagellum = SimulationParameters.Instance.GetOrganelleType("flagellum");
+        world.StatisticsTracker.TotalPlayerDeaths.Increment(3);
+        world.StatisticsTracker.TotalEngulfedByPlayer.Increment(5);
+        var wild = AddCompetitor(world);
+        var densities = patch.CurrentSnapshot.HabitatDensities;
+        densities[(player.ID, null)] = 1;
+        densities[(wild.ID, "diffuseVent")] = 1;
+        var selection = new OrganelleDiscoverySelection(world, world.AutoEvoGlobalCache);
+        AssertThat(selection.FindEligibleClades(toxin, false)).IsFalse();
+        AssertThat(selection.FindEligibleClades(flagellum, false)).IsTrue();
+        AssertThat(selection.Count).IsEqual(2);
+        AssertThat(flagellum.UnlockConditions).IsNull();
+
+        densities[(player.ID, "diffuseVent")] = 0.1;
+        selection = new OrganelleDiscoverySelection(world, world.AutoEvoGlobalCache);
+        AssertThat(selection.FindEligibleClades(toxin, false)).IsTrue();
+        AssertThat(selection.Count).IsEqual(2);
+        var source = WorldAndPlayerDataSource.ForMicrobe(world, patch, player, new());
+        AssertThat(toxin.MeetsUnlockConditions(source)).IsTrue();
+        patch.UpdateSpeciesSimulationPopulation(wild, 0);
+        AssertThat(toxin.MeetsUnlockConditions(source)).IsFalse();
+    }
+
+    [TestCase]
+    public void NitrogenaseNeedsTheRecipientsOwnBindingLimitAndNitrogenInTheSameHabitat()
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var wild = AddCompetitor(world);
+        var system = SimulationParameters.Instance.GetOrganelleType("nitrogenase");
+        var census = patch.CurrentSnapshot;
+        census.HabitatDensities[(player.ID, null)] = 1;
+        census.HabitatDensities[(wild.ID, "blackSmoker")] = 1;
+        MarineChemistry.SetStock(patch, Compound.Ammonia, 0);
+        Check(OrganelleDiscoverySelection.Eligibility.None);
+
+        // Ample standing stock can coexist with a binding share of the day's nitrogen supply.
+        MarineChemistry.SetStock(patch, Compound.Ammonia, 100);
+        census.AmmoniaLimited.Add((player.ID, "blackSmoker"));
+        census.AmmoniaLimited.Add((wild.ID, "blackSmoker"));
+        Check(OrganelleDiscoverySelection.Eligibility.WildOnly);
+        census.AmmoniaLimited.Add((player.ID, null));
+        Check(OrganelleDiscoverySelection.Eligibility.Player);
+        var copy = (PatchSnapshot)census.Clone();
+        copy.AmmoniaLimited.Clear();
+        AssertThat(census.AmmoniaLimited.Count).IsEqual(3);
+        world = Reload(world);
+        patch = world.Map.CurrentPatch!;
+        Check(OrganelleDiscoverySelection.Eligibility.Player);
+        patch.Biome.ModifyLongTermCondition(Compound.Nitrogen, default);
+        Check(OrganelleDiscoverySelection.Eligibility.None);
+
+        void Check(OrganelleDiscoverySelection.Eligibility expected)
+        {
+            var selection = new OrganelleDiscoverySelection(world, world.AutoEvoGlobalCache);
+            AssertThat(selection.PreviewEligibility(system) == expected).IsTrue();
+            var source = WorldAndPlayerDataSource.ForMicrobe(world, patch, (MicrobeSpecies)world.PlayerSpecies, new());
+            bool eligible = expected == OrganelleDiscoverySelection.Eligibility.Player;
+            AssertThat(system.MeetsUnlockConditions(source)).IsEqual(eligible);
+        }
+    }
+
+    [TestCase("rusticyanin", "photoferrotrophy", Compound.Iron, Compound.Oxygen)]
+    [TestCase("chemoSynthesizingProteins", "sulfidePhototrophy", Compound.Hydrogensulfide, Compound.Carbondioxide)]
+    public void DarkMineralPathwaysCanUseDepositsButPhotosystemsNeedDissolvedDonors(string dark, string light,
+        Compound donor, Compound gas)
+    {
+        var world = CreateWorld();
+        var patch = world.Map.CurrentPatch!;
+        AddCompetitor(world);
+        var protein = SimulationParameters.Instance.GetOrganelleType(dark);
+        var photosystem = SimulationParameters.Instance.GetOrganelleType(light);
+        patch.Biome.ModifyLongTermCondition(Compound.Sunlight, new BiomeCompoundProperties { Ambient = 1 });
+        MarineChemistry.SetStock(patch, donor, 1e-12);
+        patch.Biome.ModifyLongTermCondition(gas, default);
+        Check(0, 0);
+        patch.Biome.ModifyLongTermCondition(gas, new BiomeCompoundProperties { Ambient = 0.0001f });
+        Check(2, 0);
+        patch.Biome.Chunks.Clear();
+        Check(0, 0);
+        MarineChemistry.SetStock(patch, donor, 1);
+        Check(2, 2);
+
+        void Check(int darkCount, int lightCount)
+        {
+            var selection = new OrganelleDiscoverySelection(world, world.AutoEvoGlobalCache);
+            selection.FindEligibleClades(protein, false);
+            AssertThat(selection.Count).IsEqual(darkCount);
+            selection.FindEligibleClades(photosystem, false);
+            AssertThat(selection.Count).IsEqual(lightCount);
+        }
+    }
+
+    [TestCase]
     public void DiscoveryChecksConditionsWhereTheLineageActuallyLives()
     {
         var world = CreateWorld();
@@ -526,7 +629,7 @@ public class OrganelleDiscoveryTests
         var densities = patch.CurrentSnapshot.HabitatDensities;
         densities[(player.ID, null)] = 10;
         densities[(wild.ID, "diffuseVent")] = 10;
-        AssertThat(system.MeetsPatchRequirements(patch.Biome)).IsTrue();
+        AssertThat(HydrothermalFlow.Potential(patch)).IsGreater(0.0f);
         var selection = new OrganelleDiscoverySelection(world, world.AutoEvoGlobalCache);
         AssertThat(selection.FindEligibleClades(system, false)).IsFalse();
         AssertThat(OrganelleDiscoverySelection.CanUseOffer(source, system)).IsFalse();
@@ -538,6 +641,13 @@ public class OrganelleDiscoveryTests
         AssertThat(selection.Count).IsEqual(2);
         AssertThat(OrganelleDiscoverySelection.CanUseOffer(source, system)).IsTrue();
         AssertThat(selection.Choose(system, new FixedRandom(0.999)).Cell).IsSame(wild);
+
+        foreach (var neighbour in patch.Adjacent)
+            neighbour.Biome.ModifyLongTermCondition(Compound.Temperature, new BiomeCompoundProperties { Ambient = 98 });
+
+        selection = new OrganelleDiscoverySelection(world, world.AutoEvoGlobalCache);
+        AssertThat(selection.FindEligibleClades(system, false)).IsFalse();
+        AssertThat(OrganelleDiscoverySelection.CanUseOffer(source, system)).IsFalse();
     }
 
     [TestCase]

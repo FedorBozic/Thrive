@@ -913,7 +913,7 @@ public class Patch : IArchivable
 /// </summary>
 public class PatchSnapshot : ICloneable, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 10;
+    public const ushort SERIALIZATION_VERSION = 11;
 
     // Iron stock units deposited by photoferrotrophs in this interval.
     public double FerricPrecipitate;
@@ -943,6 +943,9 @@ public class PatchSnapshot : ICloneable, IArchivable
     // Last ecological census before patch-level player protection and dispersal. A null name
     // denotes surrounding water. Single-environment patches need no extra population record.
     internal Dictionary<(uint Species, string? Habitat), double> HabitatDensities = new();
+
+    // The last settled ammonia limits also apply in single-environment patches. Keep across editor saves.
+    internal HashSet<(uint Species, string? Habitat)> AmmoniaLimited = new();
 
     public PatchSnapshot(BiomeConditions biome, string? background)
     {
@@ -997,6 +1000,14 @@ public class PatchSnapshot : ICloneable, IArchivable
                 snapshot.HabitatDensities.Add((reader.ReadUInt32(), reader.ReadString()), reader.ReadDouble());
         }
 
+        // Older saves have no evidence of a binding limit until the next settlement.
+        if (version >= 11)
+        {
+            int count = reader.ReadInt32();
+            for (int i = 0; i < count; ++i)
+                snapshot.AmmoniaLimited.Add((reader.ReadUInt32(), reader.ReadString()));
+        }
+
         return snapshot;
     }
 
@@ -1030,10 +1041,26 @@ public class PatchSnapshot : ICloneable, IArchivable
             writer.Write(key.Habitat);
             writer.Write(density);
         }
+
+        writer.Write(AmmoniaLimited.Count);
+        foreach (var (species, habitat) in AmmoniaLimited)
+        {
+            writer.Write(species);
+            writer.Write(habitat);
+        }
     }
 
     public void ReplaceSpecies(Species old, Species newSpecies)
     {
+        if (old.ID != newSpecies.ID && AmmoniaLimited.Count > 0)
+        {
+            foreach (var key in AmmoniaLimited.Where(k => k.Species == old.ID).ToArray())
+            {
+                AmmoniaLimited.Add((newSpecies.ID, key.Habitat));
+                AmmoniaLimited.Remove(key);
+            }
+        }
+
         if (old.ID != newSpecies.ID && HabitatDensities.Count > 0)
         {
             foreach (var key in HabitatDensities.Keys.Where(k => k.Species == old.ID).ToArray())
@@ -1071,6 +1098,7 @@ public class PatchSnapshot : ICloneable, IArchivable
             HasSpring = HasSpring,
             Support = Support,
             HabitatDensities = new Dictionary<(uint, string?), double>(HabitatDensities),
+            AmmoniaLimited = new HashSet<(uint, string?)>(AmmoniaLimited),
             SpeciesInPatch = new Dictionary<Species, double>(SpeciesInPatch),
             RecordedSpeciesInfo = new Dictionary<Species, SpeciesInfo>(RecordedSpeciesInfo),
 

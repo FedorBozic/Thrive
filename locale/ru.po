@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ILIA RIABOV <ilyarya131@gmail.com>\n"
 "Language-Team: Russian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ru/>\n"
@@ -8855,6 +8855,10 @@ msgstr "НОВАЯ"
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr "Открыть все органеллы"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] в биоме больше, чем {1}"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr "производство [thrive:compound type=\"atp\"][/thrive:compound] достигает {0}"
 
@@ -8873,6 +8877,14 @@ msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr "{0} микробов поглощено (В данный момент{1})"
 
 #, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "{0} микробов поглощено (В данный момент{1})"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "{0} микробов поглощено (В данный момент{1})"
+
+#, fuzzy
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr "{0} микробов поглощено (В данный момент{1})"
 
@@ -8881,6 +8893,10 @@ msgstr "{0} микробов втянуто (В данный момент {1})"
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr "избыток [thrive:compound type=\"atp\"][/thrive:compound] достигает {0}"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "{0} микробов поглощено (В данный момент{1})"
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr "урон от {1} достигает {0} (текущий {2})"
@@ -8897,8 +8913,16 @@ msgstr "организм содержит по крайней мере {1}{0} н
 msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr "размножение в биоме {0}"
 
+#, fuzzy
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "скорость становится ниже {0}"
+
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "скорость становится ниже {0}"
+
+#, fuzzy
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
+msgstr "полученный урон достигает {0} ( в данный момент {1})"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
@@ -12204,9 +12228,6 @@ msgstr "Уменьшить масштаб"
 
 #~ msgid "UNLOCK_CONDITION_COMPOUND_IS_BELOW"
 #~ msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] меньше, чем {1}"
-
-#~ msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED"
-#~ msgstr "полученный урон достигает {0} ( в данный момент {1})"
 
 #~ msgid "UNLOCK_WITH_ANY_OF_FOLLOWING"
 #~ msgstr "[b]{0}[/b] откроется, если"

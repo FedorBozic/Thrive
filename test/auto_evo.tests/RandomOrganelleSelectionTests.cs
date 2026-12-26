@@ -113,7 +113,7 @@ public class RandomOrganelleSelectionTests
     public void AddCandidatesCoverEveryOrderForThreeCandidates()
     {
         var strategy = new AddOrganelleAnywhere(o =>
-            o.InternalName is "acetogenesis" or "flagellum" or "rusticyanin");
+            o.InternalName is "acetogenesis" or "flagellum" or "hydrogenase");
         var orders = new HashSet<string>();
 
         for (int first = 0; first < 3; ++first)

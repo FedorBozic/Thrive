@@ -80,7 +80,7 @@ prices or default yield as balanced.
 
 ## Patch requirements
 
-**After Integration 1.** Players and wild mutations evaluate the same `PatchCompound` entries
+**Discovery conditions after `c89547cca`.** Players and wild clades evaluate the same requirements
 in [organelles.json](../../../simulation_parameters/microbe_stage/organelles.json). Use an object
 for one condition or an array of objects for several conditions that must hold together.
 Separate objects in the outer `UnlockConditions` array are alternatives. For example,
@@ -91,7 +91,7 @@ photoferrotrophy requires both light and dissolved iron in the same patch.
   {
     "PatchCompound": [
       { "Compound": "sunlight", "Min": 1 },
-      { "Compound": "iron", "DissolvedPresent": true }
+      { "Compound": "iron", "MinimumMicromolar": 1 }
     ]
   }
 ]
@@ -99,14 +99,35 @@ photoferrotrophy requires both light and dissolved iron in the same patch.
 
 `Min` and `Max` include their endpoints. They use patch display amounts, including percent
 of surface sunlight, gas percentages and hundredths of a degree for temperature.
-`DissolvedPresent` instead requires positive cloud density and amount, excluding chunks.
-The editor uses the current destination's long-term biome values. Previewing a different
-time of day or inspecting another patch leaves those values unchanged.
+`AmbientPresent` requires a positive ambient gas fraction. `MinimumMicromolar` uses the
+local dissolved concentration from [marine chemistry](../../../src/general/world_effects/MarineChemistry.cs).
+The older `DissolvedPresent` accepts any positive density and amount. `AllowMineralChunks`
+also accepts a stocked deposit of the corresponding type used by Auto-Evo. Its runoff
+is accessible even to a cell that cannot engulf. Never add chunk amounts to a concentration.
 
-Discovery of rhodopsin and thylakoids requires 1% sunlight. The iron and sulfur pathways
-also need their matching dissolved donor. Actual fixation still needs carbon. `Innovation` identifies the
+| System | Requirements for an independent origin in one occupied sample |
+| --- | --- |
+| Rusticyanin | At least 0.01% oxygen and either 1 µM dissolved iron or an iron deposit |
+| Chemosynthesizing proteins | CO₂ present and either 0.01 µM dissolved sulfide or a sulfur deposit |
+| Sulfur phototrophy | At least 1% sunlight and 0.01 µM dissolved sulfide |
+| Photoferrotrophy | At least 1% sunlight and 1 µM dissolved iron |
+| Nitrogenase | N₂ present and ammonia limiting the clade's [settled population](auto_evo.md#migration-and-discovery) |
+| Thermosynthase | LAWK off and positive [thermal potential](../../../src/auto-evo/simulation/HydrothermalFlow.cs), requiring water above 60 °C and a colder adjacent patch |
+| Toxisome | Another living microbial clade in the same habitat |
+| Flagellum and hydrogenase | No additional requirement |
+| Rhodopsin and thylakoids | At least 1% sunlight |
+| Metabolosomes | At least 1% oxygen |
+
+The mineral and oxygen floors are provisional gameplay settings. They exclude traces left
+by exchange and allow iron oxidation before the metabolosome threshold. Flagella still
+cost energy to run. Neither the player nor wild clades need a speed or ATP milestone.
+The editor uses the destination's long-term conditions. Its checklist shows a qualifying
+occupied sample if one exists, otherwise the first occupied sample. Time-of-day previews
+leave these values unchanged. Transfer from a local donor skips these requirements.
+
+Actual fixation still needs carbon. `Innovation` identifies the
 machinery for protein and membrane costs, pigment rendering and wild mutation strategies.
-Player statistics and cell measurements remain player-specific. See the
+Player statistics and cell measurements remain available to upgrades and later-stage prototypes. See the
 [science review](../../organelle_review.md#thylakoid-access) and
 [acquisition rules](cellular_biology.md#organelle-acquisition).
 

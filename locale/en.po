@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 14:51+0100\n"
+"POT-Creation-Date: 2026-12-26 19:06+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -8594,6 +8594,9 @@ msgstr "NEW"
 msgid "UNLOCK_ALL_ORGANELLES"
 msgstr "Unlock All Organelles"
 
+msgid "UNLOCK_CONDITION_AMMONIA_LIMITED"
+msgstr "[thrive:compound type=\"ammonia\"][/thrive:compound] limited your clade’s population in this habitat last turn"
+
 msgid "UNLOCK_CONDITION_ATP_PRODUCTION_ABOVE"
 msgstr "[thrive:compound type=\"atp\"][/thrive:compound] production reaches {0}"
 
@@ -8609,6 +8612,12 @@ msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] in patch is between {1}
 msgid "UNLOCK_CONDITION_DIGESTED_MICROBES_ABOVE"
 msgstr "{0} microbes are digested  (currently at {1})"
 
+msgid "UNLOCK_CONDITION_DISSOLVED_MINIMUM"
+msgstr "At least {1} µM of dissolved [thrive:compound type=\"{0}\"][/thrive:compound] in this habitat"
+
+msgid "UNLOCK_CONDITION_DISSOLVED_OR_CHUNKS"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] available in mineral chunks or dissolved at {1} µM or more"
+
 msgid "UNLOCK_CONDITION_DISSOLVED_PRESENT"
 msgstr "Dissolved [thrive:compound type=\"{0}\"][/thrive:compound] is present in this patch"
 
@@ -8617,6 +8626,9 @@ msgstr "{0} microbes are engulfed (currently at {1})"
 
 msgid "UNLOCK_CONDITION_EXCESS_ATP_ABOVE"
 msgstr "excess [thrive:compound type=\"atp\"][/thrive:compound] reaches {0}"
+
+msgid "UNLOCK_CONDITION_GAS_PRESENT"
+msgstr "[thrive:compound type=\"{0}\"][/thrive:compound] is present in this habitat"
 
 msgid "UNLOCK_CONDITION_PLAYER_DAMAGE_RECEIVED_SOURCE"
 msgstr "damage received from {1} reaches {0} (currently at {2})"
@@ -8633,8 +8645,14 @@ msgstr "organism contains at least {1} {0} for {2} generations in a row (current
 msgid "UNLOCK_CONDITION_REPRODUCE_IN_BIOME"
 msgstr "reproducing in the {0} biome"
 
+msgid "UNLOCK_CONDITION_SHARED_HABITAT"
+msgstr "Your clade shares this habitat with another living clade"
+
 msgid "UNLOCK_CONDITION_SPEED_BELOW"
 msgstr "speed falls below {0}"
+
+msgid "UNLOCK_CONDITION_THERMAL_GRADIENT"
+msgstr "Water above {0} °C with colder water in a neighbouring patch"
 
 msgid "UNSAVED_CHANGE_WARNING"
 msgstr ""
