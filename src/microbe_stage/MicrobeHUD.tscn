@@ -471,7 +471,7 @@ text = "FLOW_PANEL_TITLE"
 
 [node name="FlowDetails" type="TextureButton" parent="BottomLeft/LeftPanels/InstrumentSurface/View/Stack/CompoundPanels/CompoundsPanel/VBoxContainer/Header/HBoxContainer"]
 custom_minimum_size = Vector2(21, 21)
-tooltip_text = "PROCESS_PANEL_TITLE_MICROBE"
+metadata/thrive_tooltip = "PROCESS_PANEL_TITLE_MICROBE"
 material = ExtResource("flow_accent")
 texture_normal = SubResource("flow_details")
 ignore_texture_size = true
@@ -564,14 +564,14 @@ size_flags_vertical = 0
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
-tooltip_text = "MOVE_TO_MULTICELLULAR_STAGE_TOOLTIP"
+metadata/thrive_tooltip = "MOVE_TO_MULTICELLULAR_STAGE_TOOLTIP"
 text = "BECOME_MULTICELLULAR"
 
 [node name="Macroscopic" type="Button" parent="RightSurface/VBoxContainer/Control" unique_id=1192526415]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
-tooltip_text = "MOVE_TO_MACROSCOPIC_TOOLTIP"
+metadata/thrive_tooltip = "MOVE_TO_MACROSCOPIC_TOOLTIP"
 text = "BECOME_MACROSCOPIC"
 
 [node name="HealthBar" type="TextureProgressBar" parent="RightSurface/View/BottomRight" unique_id=1607971890]
@@ -740,7 +740,7 @@ mouse_filter = 2
 [node name="Engulfment" parent="ScrollContainer/HotBar/EngulfmentSlot" unique_id=1985978967 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
-tooltip_text = "TOGGLE_ENGULF_TOOLTIP"
+metadata/thrive_tooltip = "TOGGLE_ENGULF_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
 theme_override_styles/hover = SubResource("46")
@@ -757,7 +757,7 @@ mouse_filter = 2
 [node name="EjectEngulfed" parent="ScrollContainer/HotBar/EjectEngulfedSlot" unique_id=347004879 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
-tooltip_text = "EJECT_ENGULFED_TOOLTIP"
+metadata/thrive_tooltip = "EJECT_ENGULFED_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
 theme_override_styles/hover = SubResource("46")
@@ -772,7 +772,7 @@ mouse_filter = 2
 [node name="FireToxin" parent="ScrollContainer/HotBar/FireToxinSlot" unique_id=1022582168 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
-tooltip_text = "FIRE_TOXIN_TOOLTIP"
+metadata/thrive_tooltip = "FIRE_TOXIN_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
 theme_override_styles/hover = SubResource("46")
@@ -787,7 +787,7 @@ mouse_filter = 2
 [node name="Encrustation" parent="ScrollContainer/HotBar/EncrustationSlot" instance=ExtResource("65")]
 visible = false
 layout_mode = 2
-tooltip_text = "TOGGLE_ENCRUSTATION_TOOLTIP"
+metadata/thrive_tooltip = "TOGGLE_ENCRUSTATION_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
 theme_override_styles/hover = SubResource("46")
@@ -816,7 +816,7 @@ mouse_filter = 2
 [node name="BindingMode" parent="ScrollContainer/HotBar/BindingModeSlot" unique_id=949283854 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
-tooltip_text = "TOGGLE_BINDING_TOOLTIP"
+metadata/thrive_tooltip = "TOGGLE_BINDING_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
 theme_override_styles/hover = SubResource("46")
@@ -832,7 +832,7 @@ mouse_filter = 2
 [node name="UnbindAll" parent="ScrollContainer/HotBar/UnbindAllSlot" unique_id=1799180156 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
-tooltip_text = "UNBIND_ALL_TOOLTIP"
+metadata/thrive_tooltip = "UNBIND_ALL_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
 theme_override_styles/hover = SubResource("46")
@@ -847,7 +847,7 @@ mouse_filter = 2
 [node name="SignalingAgents" parent="ScrollContainer/HotBar/SignalingAgentsSlot" unique_id=1141467582 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
-tooltip_text = "SIGNALING_AGENTS_ACTION_TOOLTIP"
+metadata/thrive_tooltip = "SIGNALING_AGENTS_ACTION_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
 theme_override_styles/hover = SubResource("46")
@@ -863,7 +863,7 @@ mouse_filter = 2
 [node name="Sprint" parent="ScrollContainer/HotBar/SprintSlot" unique_id=1478146988 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
-tooltip_text = "SPRINT_ACTION_TOOLTIP"
+metadata/thrive_tooltip = "SPRINT_ACTION_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
 theme_override_styles/hover = SubResource("46")
@@ -879,7 +879,7 @@ mouse_filter = 2
 [node name="Siderophore" parent="ScrollContainer/HotBar/SiderophoreSlot" unique_id=54926622 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
-tooltip_text = "SIDEROPHORE_ACTION_TOOLTIP"
+metadata/thrive_tooltip = "SIDEROPHORE_ACTION_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
 theme_override_styles/hover = SubResource("46")
@@ -894,7 +894,7 @@ mouse_filter = 2
 [node name="GerminateSpore" parent="ScrollContainer/HotBar/GerminateSporeSlot" unique_id=2014487089 instance=ExtResource("65")]
 visible = false
 layout_mode = 2
-tooltip_text = "GERMINATE_SPORE_ACTION_TOOLTIP"
+metadata/thrive_tooltip = "GERMINATE_SPORE_ACTION_TOOLTIP"
 theme_override_styles/normal = SubResource("46")
 theme_override_styles/pressed = SubResource("1")
 theme_override_styles/hover = SubResource("46")
@@ -952,7 +952,7 @@ offset_right = 125.0
 offset_bottom = 198.0
 grow_horizontal = 2
 grow_vertical = 2
-tooltip_text = "STRAIN_BAR_TOOLTIP"
+metadata/thrive_tooltip = "STRAIN_BAR_TOOLTIP"
 theme_type_variation = &"SprintBar"
 max_value = 0.9
 step = 0.001

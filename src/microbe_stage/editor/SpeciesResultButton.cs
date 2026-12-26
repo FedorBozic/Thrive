@@ -49,6 +49,13 @@ public partial class SpeciesResultButton : Button
     [Signal]
     public delegate void SpeciesSelectedEventHandler(uint id);
 
+    public override void _EnterTree()
+    {
+        var tooltip = ToolTipManager.Instance.GetToolTip<SpeciesPreviewTooltip>("speciesPreview");
+        if (tooltip != null)
+            this.RegisterToolTipForControl(tooltip, true, () => tooltip.PreviewSpecies = shownForSpecies);
+    }
+
     public override void _Ready()
     {
         // Ensure a minimum size is set
@@ -123,10 +130,6 @@ public partial class SpeciesResultButton : Button
         if (shownForSpecies == null)
             return;
 
-        // Hide tooltip to not cause it to stay on screen. This kind of seems like an engine bug with the mouse exit
-        // not triggering
-        OnMouseExit();
-
         GUICommon.Instance.PlayButtonPressSound();
         EmitSignal(SignalName.SpeciesSelected, shownForSpecies.ID);
     }
@@ -137,27 +140,5 @@ public partial class SpeciesResultButton : Button
 
         if (newMinSize != CustomMinimumSize)
             CustomMinimumSize = newMinSize;
-    }
-
-    private void OnMouseEnter()
-    {
-        var tooltip = ToolTipManager.Instance.GetToolTip<SpeciesPreviewTooltip>("speciesPreview");
-        if (tooltip != null && shownForSpecies != null)
-        {
-            tooltip.PreviewSpecies = shownForSpecies;
-            ToolTipManager.Instance.MainToolTip = tooltip;
-            ToolTipManager.Instance.Display = true;
-        }
-    }
-
-    private void OnMouseExit()
-    {
-        var tooltip = ToolTipManager.Instance.GetToolTip<SpeciesPreviewTooltip>("speciesPreview");
-        if (tooltip != null && ToolTipManager.Instance.MainToolTip == tooltip &&
-            tooltip.PreviewSpecies == shownForSpecies)
-        {
-            ToolTipManager.Instance.MainToolTip = null;
-            ToolTipManager.Instance.Display = false;
-        }
     }
 }

@@ -18,7 +18,7 @@ compoundListContainer = NodePath("VBoxContainer")
 [node name="Label" type="Label" parent="." unique_id=408852844]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
-tooltip_text = "COMPOUND_STORAGE_STATS_TOOLTIP"
+metadata/thrive_tooltip = "COMPOUND_STORAGE_STATS_TOOLTIP"
 mouse_filter = 0
 text = "COMPOUND_STORAGE_STATS_TITLE"
 label_settings = ExtResource("2_8tkg3")

@@ -71,7 +71,7 @@ text = "WIKI_MICROBE_STAGE_BUTTON"
 [node name="OrganellesButton" type="Button" parent="MarginContainer/ScrollContainer/MarginContainer/VBoxContainer/CenterContainer2/VBoxContainer" index="2" unique_id=1020216686]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "OPEN_ORGANELLES_PAGE"
+metadata/thrive_tooltip = "OPEN_ORGANELLES_PAGE"
 focus_neighbor_top = NodePath(".")
 focus_previous = NodePath(".")
 mouse_filter = 1

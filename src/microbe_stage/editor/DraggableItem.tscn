@@ -21,7 +21,7 @@ moveDownButton = NodePath("Down")
 [node name="DragHandle" type="TextureRect" parent="." unique_id=63672364]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
-tooltip_text = "DRAG_TO_REORDER_ITEMS_WITH_MOUSE"
+metadata/thrive_tooltip = "DRAG_TO_REORDER_ITEMS_WITH_MOUSE"
 mouse_default_cursor_shape = 13
 texture = ExtResource("2_v31cb")
 expand_mode = 1
@@ -52,14 +52,14 @@ layout_mode = 2
 [node name="Up" type="Button" parent="." unique_id=52528206]
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "MOVE_ITEM_UP"
+metadata/thrive_tooltip = "MOVE_ITEM_UP"
 disabled = true
 icon = ExtResource("3_s0daa")
 
 [node name="Down" type="Button" parent="." unique_id=858066971]
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "MOVE_ITEM_DOWN"
+metadata/thrive_tooltip = "MOVE_ITEM_DOWN"
 icon = ExtResource("4_hc1dy")
 
 [connection signal="pressed" from="Up" to="." method="OnUpButtonPressed"]

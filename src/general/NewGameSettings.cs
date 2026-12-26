@@ -406,13 +406,13 @@ public partial class NewGameSettings : ControlWithInput
         {
             GUICommon.MarkInputAsValid(gameSeed);
             startButton.Disabled = false;
-            startButton.TooltipText = Localization.Translate("CONFIRM_NEW_GAME_BUTTON_TOOLTIP");
+            startButton.ThriveTooltip = Localization.Translate("CONFIRM_NEW_GAME_BUTTON_TOOLTIP");
         }
         else
         {
             GUICommon.MarkInputAsInvalid(gameSeed);
             startButton.Disabled = true;
-            startButton.TooltipText = Localization.Translate("CONFIRM_NEW_GAME_BUTTON_TOOLTIP_DISABLED");
+            startButton.ThriveTooltip = Localization.Translate("CONFIRM_NEW_GAME_BUTTON_TOOLTIP_DISABLED");
         }
     }
 

@@ -136,10 +136,10 @@ public partial class PlayButton : MarginContainer
             return;
 
         if (pauseButtonTooltip != null)
-            pauseButton.TooltipText = Localization.Translate(pauseButtonTooltip);
+            pauseButton.ThriveTooltip = Localization.Translate(pauseButtonTooltip);
 
         if (playButtonTooltip != null)
-            playButton.TooltipText = Localization.Translate(playButtonTooltip);
+            playButton.ThriveTooltip = Localization.Translate(playButtonTooltip);
     }
 
     private void OnButtonPressed(string what)

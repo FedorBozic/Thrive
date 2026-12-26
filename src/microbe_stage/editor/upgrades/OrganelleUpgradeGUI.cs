@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using UnlockConstraints;
 
 /// <summary>
 ///   All organelle upgrade entry points share one tree. An inherited option can anchor the tree
@@ -176,53 +177,58 @@ public partial class OrganelleUpgradeGUI : Control
         return Localization.Translate("MP_COST").FormatSafe((-cost).ToString("+0.##;-0.##;0"));
     }
 
-    private string? Restriction(OrganelleUpgradeChoice choice,
+    private bool MeetsRequirements(OrganelleUpgradeChoice choice, out LocalizedStringBuilder? checklist,
         IReadOnlyDictionary<string, OrganelleUpgradeChoice>? choices = null)
     {
         var organelle = openedForOrganelle!;
-        string? reason = choice.UnavailableReason;
-        if (transitions != null && !editor!.FreeBuilding && choice.Id != rootId &&
-            !transitions.Adjacent(rootId, choice.Id))
+
+        // Action validation uses the same checks without building the display text.
+        bool allowed = choice.UnavailableReason == null;
+        checklist = choices != null && choice.UnavailableReason != null ?
+            ConditionSet.AppendRequirement(null, false, choice.UnavailableReason) : null;
+        if (transitions != null && !editor!.FreeBuilding && choice.Id != rootId)
         {
-            var names = transitions.Neighbours(choice.Id).Select(id => choices?[id].Name ?? id);
-            Add(Localization.Translate("UPGRADE_REQUIRES_PARENT").FormatSafe(string.Join(", ", names)));
+            bool adjacent = transitions.Adjacent(rootId, choice.Id);
+            allowed &= adjacent;
+            if (choices != null)
+            {
+                var names = transitions.Neighbours(choice.Id).Select(id => choices[id].Name);
+                var hint = Localization.Translate("UPGRADE_REQUIRES_PARENT").FormatSafe(string.Join(", ", names));
+                checklist = ConditionSet.AppendRequirement(checklist, adjacent, hint);
+            }
         }
 
         if (!organelle.Definition.UpgradeRules.TryGetValue(choice.Id, out var rule))
-            return reason;
+            return allowed;
 
-        if (!rule.Allows(organelle.BacterialGeometry?.Shape.Form))
+        bool compatible = rule.Allows(organelle.BacterialGeometry?.Shape.Form);
+        allowed &= compatible;
+        if (choices != null && (rule.AllowedForms ?? rule.ExcludedForms) is { Length: > 0 } forms)
         {
-            var forms = rule.AllowedForms ?? rule.ExcludedForms!;
             var hint = rule.AllowedForms != null ? Localization.Translate("UPGRADE_REQUIRES_FORM") :
                 Localization.Translate("UPGRADE_EXCLUDES_FORM");
-            Add(hint.FormatSafe(string.Join(", ", forms.Select(BacterialFormSelector.Title))));
+            checklist = ConditionSet.AppendRequirement(checklist, compatible,
+                hint.FormatSafe(string.Join(", ", forms.Select(BacterialFormSelector.Title))));
         }
 
-        if (!choice.Installed && !editor!.FreeBuilding && rule.UnlockConditions is { } sets &&
-            !sets.Any(set => set.Satisfied(editor.UnlocksDataSource)))
+        if (!choice.Installed && !editor!.FreeBuilding && rule.UnlockConditions is { } sets)
         {
-            var alternatives = sets.Select(set =>
+            if (choices != null)
             {
-                var builder = new LocalizedStringBuilder();
-                set.GenerateTooltip(builder, editor.UnlocksDataSource);
-                return builder.ToString();
-            });
-            Add(string.Join("\n" + Localization.Translate("OR_UNLOCK_CONDITION") + "\n", alternatives));
+                checklist?.Append("\n\n");
+                checklist ??= new LocalizedStringBuilder();
+            }
+
+            allowed &= ConditionSet.EvaluateAlternatives(sets, editor.UnlocksDataSource, checklist);
         }
 
-        return reason;
-
-        void Add(string text)
-        {
-            reason = reason == null ? text : reason + "\n" + text;
-        }
+        return allowed;
     }
 
     private UpgradeTree.Option Describe(OrganelleUpgradeChoice choice,
         IReadOnlyDictionary<string, OrganelleUpgradeChoice> choices)
     {
-        var reason = Restriction(choice, choices);
+        bool eligible = MeetsRequirements(choice, out var checklist, choices);
         var organelle = openedForOrganelle!;
         var preview = organelle.Clone();
         preview.ModifiableUpgrades ??= new OrganelleUpgrades();
@@ -231,21 +237,23 @@ public partial class OrganelleUpgradeGUI : Control
         var tint = choice.Icon == null || choice.Icon == organelle.Definition.LoadedIcon ?
             Photosynthesis.SystemColour(preview).Lightened(0.15f) : Colors.White;
         double cost = 0;
-        if (reason == null && !choice.Installed && TryCreateUpgradeAction(choice, out var action) && action != null)
+        if (eligible && !choice.Installed && TryCreateUpgradeAction(choice, out var action) && action != null)
             cost = editor!.WhatWouldActionsCost([action]);
 
         bool affordable = editor!.CheckEnoughMPForAction(cost, false);
         var caption = choice.Installed ? Localization.Translate("ORGANELLE_UPGRADE_INSTALLED") :
             editor.FreeBuilding || cost == 0 ? null : Price(cost);
         if (!affordable)
-            reason = Price(cost) + " · " + Localization.Translate("NOT_ENOUGH_MUTATION_POINTS");
+        {
+            checklist = ConditionSet.AppendRequirement(checklist, false,
+                Price(cost) + " · " + Localization.Translate("NOT_ENOUGH_MUTATION_POINTS"));
+        }
 
-        var tooltip = reason == null ? choice.Name : choice.Name + "\n" + reason;
         if (choice.Id == rootId && !choice.Installed)
             caption = Localization.Translate("ORGANELLE_UPGRADE_INHERITED");
 
-        return new UpgradeTree.Option(choice.Name, choice.Draw ?? DrawIcon, reason == null,
-            choice.Installed, caption, tooltip);
+        return new UpgradeTree.Option(choice.Name, choice.Draw ?? DrawIcon, eligible && affordable,
+            choice.Installed, caption, checklist);
 
         void DrawIcon(CanvasItem canvas, Vector2 centre, float radius, Color colour)
         {
@@ -298,7 +306,7 @@ public partial class OrganelleUpgradeGUI : Control
     private bool TryCreateUpgradeAction(OrganelleUpgradeChoice choice, out OrganelleUpgradeActionData? action)
     {
         action = null;
-        if (storedEditor == null || openedForOrganelle == null || Restriction(choice) != null)
+        if (storedEditor == null || openedForOrganelle == null || !MeetsRequirements(choice, out _))
             return false;
 
         var oldUpgrades = openedForOrganelle.ModifiableUpgrades ?? new OrganelleUpgrades();

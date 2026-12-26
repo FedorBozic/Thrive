@@ -1358,7 +1358,7 @@ public partial class MetaballBodyEditorComponent :
     private void OnNewCellTypeNameChanged(string newText)
     {
         var errorMessage = Editor.GetNewCellTypeNameValidationError(newText);
-        duplicateCellTypeName.TooltipText = errorMessage ?? Localization.Translate("PLAYER_NAME_REQUIREMENTS");
+        duplicateCellTypeName.ThriveTooltip = errorMessage ?? Localization.Translate("PLAYER_NAME_REQUIREMENTS");
 
         if (errorMessage != null)
         {
@@ -1389,7 +1389,7 @@ public partial class MetaballBodyEditorComponent :
         var errorMessage = Editor.GetNewCellTypeNameValidationError(newTypeName);
         if (errorMessage != null)
         {
-            duplicateCellTypeName.TooltipText = errorMessage;
+            duplicateCellTypeName.ThriveTooltip = errorMessage;
             GD.Print("Bad name for new cell type");
             ToolTipManager.Instance.ShowPopup(errorMessage, 2.5f);
             Editor.OnInvalidAction();

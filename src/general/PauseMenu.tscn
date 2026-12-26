@@ -209,25 +209,25 @@ layout_mode = 2
 [node name="Resume" type="Button" parent="CenterContainer/PrimaryMenu" unique_id=144965402]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "PAUSE_MENU_RESUME_TOOLTIP"
+metadata/thrive_tooltip = "PAUSE_MENU_RESUME_TOOLTIP"
 text = "RESUME"
 
 [node name="SaveGame" type="Button" parent="CenterContainer/PrimaryMenu" unique_id=1492433505]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "SAVE_GAME_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "SAVE_GAME_BUTTON_TOOLTIP"
 text = "SAVE_GAME"
 
 [node name="LoadGame" type="Button" parent="CenterContainer/PrimaryMenu" unique_id=1598283445]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "LOAD_GAME_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "LOAD_GAME_BUTTON_TOOLTIP"
 text = "LOAD_GAME"
 
 [node name="Thriveopedia" type="Button" parent="CenterContainer/PrimaryMenu" unique_id=2137568863]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "THRIVEOPEDIA_HINT_IN_GAME"
+metadata/thrive_tooltip = "THRIVEOPEDIA_HINT_IN_GAME"
 text = "THRIVEOPEDIA"
 
 [node name="Achievements" type="Button" parent="CenterContainer/PrimaryMenu" unique_id=342704356]
@@ -238,7 +238,7 @@ text = "ACHIEVEMENTS"
 [node name="Help" type="Button" parent="CenterContainer/PrimaryMenu" unique_id=505161843]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "HELP_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "HELP_BUTTON_TOOLTIP"
 text = "HELP"
 
 [node name="ReportBug" type="Button" parent="CenterContainer/PrimaryMenu" unique_id=625775073]
@@ -249,19 +249,19 @@ text = "REPORT_BUG"
 [node name="Options" type="Button" parent="CenterContainer/PrimaryMenu" unique_id=1625678643]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "OPTIONS_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "OPTIONS_BUTTON_TOOLTIP"
 text = "OPTIONS"
 
 [node name="ReturnToMenu" type="Button" parent="CenterContainer/PrimaryMenu" unique_id=474351139]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "RETURN_TO_MENU_TOOLTIP"
+metadata/thrive_tooltip = "RETURN_TO_MENU_TOOLTIP"
 text = "RETURN_TO_MENU"
 
 [node name="Exit" type="Button" parent="CenterContainer/PrimaryMenu" unique_id=1081813480]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "QUIT_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "QUIT_BUTTON_TOOLTIP"
 text = "EXIT"
 
 [node name="FocusGrabber" parent="CenterContainer/PrimaryMenu" unique_id=251012651 instance=ExtResource("9")]

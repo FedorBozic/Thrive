@@ -23,13 +23,13 @@ alignment = 1
 [node name="Reset" type="Button" parent="HBoxContainer" unique_id=177072050]
 layout_mode = 2
 size_flags_horizontal = 4
-tooltip_text = "RESET_ITEM_ORDER_TO_DEFAULT"
+metadata/thrive_tooltip = "RESET_ITEM_ORDER_TO_DEFAULT"
 text = "RESET"
 
 [node name="AutoCalculate" type="Button" parent="HBoxContainer" unique_id=1743454685]
 layout_mode = 2
 size_flags_horizontal = 4
-tooltip_text = "AUTO_CALCULATE_GROWTH_ORDER_TOOLTIP"
+metadata/thrive_tooltip = "AUTO_CALCULATE_GROWTH_ORDER_TOOLTIP"
 text = "AUTO_CALCULATE_GROWTH_ORDER"
 
 [connection signal="pressed" from="HBoxContainer/Reset" to="." method="OnResetButtonPressed"]

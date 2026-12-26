@@ -46,13 +46,13 @@ public partial class MembraneCard : PanelContainer
     {
         Name = "Membrane";
         Heading.Text = Localization.Translate("MEMBRANE");
-        Heading.TooltipText = Localization.Translate("MEMBRANE_TYPES");
+        Heading.ThriveTooltip = Localization.Translate("MEMBRANE_TYPES");
         Heading.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
         var (_, _, face) = OrganelleCard.CreateFrame(this, new VBoxContainer(), Heading);
 
         var ring = OrganelleCard.CreateRing();
-        volume.AccessibilityName = volume.TooltipText = Localization.Translate("STRUCTURE_VOLUME");
-        fluidity.AccessibilityName = fluidity.TooltipText = Localization.Translate("STRUCTURE_FLUIDITY");
+        volume.AccessibilityName = volume.ThriveTooltip = Localization.Translate("STRUCTURE_VOLUME");
+        fluidity.AccessibilityName = fluidity.ThriveTooltip = Localization.Translate("STRUCTURE_FLUIDITY");
 
         fluidity.MinValue = -rigidity.MaxValue;
         fluidity.MaxValue = -rigidity.MinValue;
@@ -166,7 +166,7 @@ public partial class MembraneCard : PanelContainer
         marker.AnchorRight = fraction;
         var fill = (StyleBoxFlat)bar.GetThemeStylebox("fill");
         fill.BgColor = expense ? new Color("ff997b") : new Color("73dec1");
-        bar.TooltipText = Localization.Translate("STRUCTURE_OPENING_VALUE").FormatSafe(original.ToString("0.###"));
+        bar.ThriveTooltip = Localization.Translate("STRUCTURE_OPENING_VALUE").FormatSafe(original.ToString("0.###"));
     }
 
     private HBoxContainer AddLine(string title, Label value)

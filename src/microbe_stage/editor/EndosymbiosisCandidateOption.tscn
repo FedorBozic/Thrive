@@ -72,7 +72,7 @@ layout_mode = 2
 [node name="SelectButton" type="Button" parent="HBoxContainer" unique_id=2130803220]
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "ENDOSYMBIOSIS_START_TOOLTIP"
+metadata/thrive_tooltip = "ENDOSYMBIOSIS_START_TOOLTIP"
 disabled = true
 text = "START"
 

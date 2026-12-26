@@ -3,7 +3,7 @@
 // Instances are created only through code
 // ReSharper disable once Godot.MissingParameterlessConstructor
 /// <summary>
-///   Helper class to contain callbacks for the custom tooltips to make them react to things.
+///   The lifetime and optional display callback of a registered tooltip.
 /// </summary>
 public partial class ToolTipCallbackData : RefCounted
 {
@@ -22,35 +22,12 @@ public partial class ToolTipCallbackData : RefCounted
 
     internal bool Unregistered { get; set; }
 
-    /// <summary>
-    ///   Callables need to be stored for disconnecting them to work
-    /// </summary>
-    internal Callable EnterCallable { get; set; }
+    internal System.Action? OnShow { get; init; }
 
-    internal Callable ExitCallable { get; set; }
     internal Callable ExitTreeCallable { get; set; }
-
-    public void OnMouseEnter()
-    {
-        ToolTipManager.Instance.MainToolTip = ToolTip;
-        ToolTipManager.Instance.Display = true;
-    }
-
-    public void OnMouseExit()
-    {
-        // This used to always unset the main tooltip, but this now only unsets the tooltip if no one else had touched
-        // it in the meantime
-        if (ToolTipManager.Instance.MainToolTip == ToolTip)
-        {
-            ToolTipManager.Instance.MainToolTip = null;
-            ToolTipManager.Instance.Display = false;
-        }
-    }
 
     public void OnExitingTree()
     {
-        OnMouseExit();
-
         // To allow nodes with tooltips to exit and re-enter the scene, tooltips are now only unregistered by the code
         // that registered them. Or if using auto unregistering, then this is also done
         if (AutoUnregisterOnTreeExit)

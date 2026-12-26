@@ -37,9 +37,12 @@ public partial class ToolTipManager : CanvasLayer
 
 #pragma warning disable CA2213
     private Control groupHolder = null!;
+    private DefaultToolTip controlText = null!;
+    private Control? lastHovered;
+    private Control? hoverSource;
 #pragma warning restore CA2213
 
-    private bool display;
+    private bool hoverChanged;
     private int tooltipNonTransparentDelay;
     private double displayTimer;
     private float reservedLeft;
@@ -53,8 +56,6 @@ public partial class ToolTipManager : CanvasLayer
 
     private Vector2 lastMousePosition;
 
-    private ICustomToolTip? previousToolTip;
-
     /// <summary>
     ///   Used to know what the last hidden tooltip is (even if it was a while ago) to know when the same tooltip is
     ///   shown again, used to reduce flicker.
@@ -66,7 +67,6 @@ public partial class ToolTipManager : CanvasLayer
     private double currentAutoScrollingDelay = AUTO_SCROLLING_DELAY;
     private float currentAutoScrollingOffset;
     private bool isAutoScrollingMovingDown = true;
-    private bool visibleLastFrame;
 
     private ToolTipManager()
     {
@@ -81,44 +81,9 @@ public partial class ToolTipManager : CanvasLayer
     /// <summary>
     ///   The tooltip to be shown
     /// </summary>
-    public ICustomToolTip? MainToolTip
-    {
-        get;
-        set
-        {
-            if (field != value)
-                ResetAutoScrolling();
+    public ICustomToolTip? MainToolTip { get; private set; }
 
-            reservedLeft = 0;
-            previousToolTip = field;
-            field = value;
-        }
-    }
-
-    /// <summary>
-    ///   If true displays the current tooltip with a set delay of <see cref="ICustomToolTip.DisplayDelay"/>.
-    ///   It's preferable to set this rather than directly from the tooltip
-    /// </summary>
-    public bool Display
-    {
-        get => display;
-        set
-        {
-            display = value;
-
-            if (previousToolTip != null)
-                UpdateToolTipVisibility(previousToolTip, false);
-
-            if (display)
-            {
-                if (MainToolTip == null)
-                    throw new InvalidOperationException("Can't set display to true without main tooltip");
-
-                // Set timer
-                displayTimer = MainToolTip.DisplayDelay;
-            }
-        }
-    }
+    private Viewport TooltipViewport => CustomViewport as Viewport ?? GetViewport();
 
     public override void _Ready()
     {
@@ -127,6 +92,7 @@ public partial class ToolTipManager : CanvasLayer
 
         ResolveNodeReferences();
 
+        controlText = groupHolder.GetNode<DefaultToolTip>("default/controlText");
         CreateOrganelleTooltips();
 
         // Make sure the tooltip parent control is visible
@@ -168,6 +134,8 @@ public partial class ToolTipManager : CanvasLayer
 
     public override void _Process(double delta)
     {
+        UpdateHoveredToolTip(TooltipViewport);
+
         if (MainToolTip == null)
             return;
 
@@ -181,7 +149,7 @@ public partial class ToolTipManager : CanvasLayer
 
             if (displayTimer < 0)
             {
-                lastMousePosition = GetViewport().GetMousePosition();
+                lastMousePosition = TooltipViewport.GetMousePosition();
                 UpdateToolTipVisibility(MainToolTip, true);
             }
         }
@@ -206,15 +174,43 @@ public partial class ToolTipManager : CanvasLayer
                 if (currentIsTemporary && !MainToolTip.ToolTipNode.Visible)
                     return;
 
-                UpdateToolTipVisibility(MainToolTip, false);
-                displayTimer = MainToolTip.DisplayDelay;
-
                 if (currentIsTemporary)
                 {
-                    currentIsTemporary = false;
-                    MainToolTip = null;
+                    SelectToolTip(null);
+                }
+                else
+                {
+                    UpdateToolTipVisibility(MainToolTip, false);
+                    displayTimer = MainToolTip.DisplayDelay;
                 }
             }
+        }
+    }
+
+    /// <summary>
+    ///   An embedded Godot popup receives its own input and draws above the main canvas.
+    ///   Move the one tooltip layer with it until the popup closes or leaves the tree.
+    /// </summary>
+    public void RegisterPopup(Popup popup)
+    {
+        var previous = TooltipViewport;
+        popup.AdoptBuiltInToolTips();
+        popup.AboutToPopup += () =>
+        {
+            SelectToolTip(null);
+            previous = TooltipViewport;
+            CustomViewport = popup;
+        };
+        popup.PopupHide += Restore;
+        popup.TreeExiting += Restore;
+
+        void Restore()
+        {
+            if (CustomViewport != popup)
+                return;
+
+            SelectToolTip(null);
+            CustomViewport = previous;
         }
     }
 
@@ -237,10 +233,7 @@ public partial class ToolTipManager : CanvasLayer
         popup.TransitionType = ToolTipTransitioning.Fade;
         popup.DisplayDelay = 0;
 
-        MainToolTip = popup;
-        Display = true;
-
-        currentIsTemporary = true;
+        SelectToolTip(popup);
         hideTimer = duration;
     }
 
@@ -271,6 +264,9 @@ public partial class ToolTipManager : CanvasLayer
             GD.PrintErr("Can't remove non-existent tooltip ", name, " in group ", group);
             return;
         }
+
+        if (MainToolTip == tooltip)
+            SelectToolTip(null);
 
         tooltip.ToolTipNode.Detach();
 
@@ -415,6 +411,8 @@ public partial class ToolTipManager : CanvasLayer
 
     public void OnLanguageChanged()
     {
+        hoverChanged = true;
+
         // Organelle tooltips
         foreach (var organelle in SimulationParameters.Instance.GetAllOrganelles())
         {
@@ -435,6 +433,16 @@ public partial class ToolTipManager : CanvasLayer
         }
     }
 
+    internal static void NotifyTooltipChanged(Control control)
+    {
+        // HUD readings can change every frame. Only refresh text along the current pointer path.
+        if (instance is { lastHovered: { } hovered } manager && IsInstanceValid(hovered) &&
+            (control == hovered || control.IsAncestorOf(hovered)))
+        {
+            manager.hoverChanged = true;
+        }
+    }
+
     /// <summary>
     ///   Give the source control time to show its hover feedback and keep it visible when space permits.
     ///   This affects only the current display, even if several controls share a tooltip.
@@ -443,6 +451,86 @@ public partial class ToolTipManager : CanvasLayer
     {
         reservedLeft = width;
         displayTimer = Math.Max(displayTimer, delay);
+    }
+
+    private static bool ContainsPointer(Control control)
+    {
+        var point = control.GetLocalMousePosition();
+        return new Rect2(Vector2.Zero, control.Size).HasPoint(point) || control._HasPoint(point);
+    }
+
+    private void UpdateHoveredToolTip(Viewport viewport)
+    {
+        if (currentIsTemporary)
+            return;
+
+        // A modal can cover the source without generating a new mouse motion.
+        if (hoverSource != null)
+            viewport.UpdateMouseCursorState();
+
+        var hovered = viewport.GuiGetHoveredControl();
+        if (hovered is CockpitPanel panel)
+            hovered = panel.HoveredControl;
+
+        // Relayout can leave Godot's cached hover on the old control even with the pointer far away.
+        // Custom hit areas can include captions outside the nominal rectangle.
+        if (hovered != null && (!hovered.IsVisibleInTree() || hovered.MouseFilter == Control.MouseFilterEnum.Ignore ||
+                !ContainsPointer(hovered)))
+        {
+            hovered = null;
+        }
+
+        if (!hoverChanged && hovered == lastHovered)
+            return;
+
+        lastHovered = hovered;
+        hoverChanged = false;
+
+        for (var control = hovered; control != null; control = control.GetParentControl())
+        {
+            if (control.MouseFilter != Control.MouseFilterEnum.Ignore)
+            {
+                var registration = ToolTipHelper.GetRegisteredToolTip(control);
+                if (registration != null)
+                {
+                    if (control != hoverSource || MainToolTip != registration.ToolTip)
+                        SelectToolTip(registration.ToolTip, control);
+
+                    registration.OnShow?.Invoke();
+                    return;
+                }
+
+                var text = control.ThriveTooltip;
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    controlText.SetControlText(text, viewport.GetVisibleRect().Size.X);
+                    if (control != hoverSource || MainToolTip != controlText)
+                        SelectToolTip(controlText, control);
+
+                    return;
+                }
+            }
+
+            if (control.MouseFilter == Control.MouseFilterEnum.Stop || control.TopLevel)
+                break;
+        }
+
+        if (hoverSource != null)
+            SelectToolTip(null);
+    }
+
+    private void SelectToolTip(ICustomToolTip? tooltip, Control? source = null)
+    {
+        if (MainToolTip != null)
+            UpdateToolTipVisibility(MainToolTip, false);
+
+        ResetAutoScrolling();
+        reservedLeft = 0;
+        MainToolTip = tooltip;
+        hoverSource = source;
+        currentIsTemporary = tooltip != null && source == null;
+        hoverChanged = source == null;
+        displayTimer = tooltip?.DisplayDelay ?? 0;
     }
 
     /// <summary>
@@ -462,11 +550,11 @@ public partial class ToolTipManager : CanvasLayer
                 position = lastMousePosition;
                 break;
             case ToolTipPositioning.FollowMousePosition:
-                position = GetViewport().GetMousePosition();
+                position = TooltipViewport.GetMousePosition();
                 break;
             case ToolTipPositioning.ControlBottomRightCorner:
             {
-                var control = ToolTipHelper.GetControlAssociatedWithToolTip(MainToolTip);
+                var control = hoverSource ?? ToolTipHelper.GetControlAssociatedWithToolTip(MainToolTip);
                 if (control != null)
                 {
                     var rect = CockpitPanel.GetHudRect(control);
@@ -486,7 +574,7 @@ public partial class ToolTipManager : CanvasLayer
                 throw new Exception("Invalid tooltip positioning type");
         }
 
-        var screenRect = GetViewport().GetVisibleRect();
+        var screenRect = TooltipViewport.GetVisibleRect();
         var newPos = new Vector2(position.X + offset.X, position.Y + offset.Y);
         var tooltipSize = MainToolTip.ToolTipNode.Size;
 
@@ -540,9 +628,7 @@ public partial class ToolTipManager : CanvasLayer
 
             if (hideTimer < 0)
             {
-                currentIsTemporary = false;
-                UpdateToolTipVisibility(MainToolTip, false);
-                MainToolTip = null;
+                SelectToolTip(null);
             }
         }
     }

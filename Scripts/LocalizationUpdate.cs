@@ -103,7 +103,7 @@ public class LocalizationUpdate : LocalizationUpdateBase<LocalizationOptionsBase
         "ProcessesDescription",
         "WindowTitle",
         "dialog_text",
-        "tooltip_text",
+        GodotSceneTranslationExtractor.TooltipPropertyName,
         "placeholder_text",
         "text",
         "title",

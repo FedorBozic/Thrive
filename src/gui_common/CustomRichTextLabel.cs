@@ -741,8 +741,7 @@ public partial class CustomRichTextLabel : RichTextLabel
             if (tooltip != null)
             {
                 tooltip.PreviewSpecies = species;
-                ToolTipManager.Instance.MainToolTip = tooltip;
-                ToolTipManager.Instance.Display = true;
+                this.RegisterToolTipForControl(tooltip, true);
             }
         }
     }
@@ -762,13 +761,10 @@ public partial class CustomRichTextLabel : RichTextLabel
             if (!GetSpeciesFromMeta(metaString, out var species))
                 return;
 
-            // Hide tooltip if it was currently showing the tooltip for this species preview
+            // This label owns the registration only while hovering the link.
             var tooltip = ToolTipManager.Instance.GetToolTip<SpeciesPreviewTooltip>("speciesPreview");
-            if (tooltip != null && ToolTipManager.Instance.MainToolTip == tooltip && tooltip.PreviewSpecies == species)
-            {
-                ToolTipManager.Instance.MainToolTip = null;
-                ToolTipManager.Instance.Display = false;
-            }
+            if (tooltip != null && tooltip.PreviewSpecies == species)
+                this.UnRegisterToolTipForControl(tooltip);
         }
     }
 

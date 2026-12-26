@@ -998,14 +998,14 @@ layout_mode = 2
 custom_minimum_size = Vector2(250, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "LOW_QUALITY_BACKGROUND_BLUR_TOOLTIP"
+metadata/thrive_tooltip = "LOW_QUALITY_BACKGROUND_BLUR_TOOLTIP"
 mouse_filter = 0
 text = "LOW_QUALITY_BACKGROUND_BLUR"
 autowrap_mode = 2
 
 [node name="LowQualityBlur" type="CheckButton" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Graphics/ScrollContainer/MarginContainer/VBoxContainer/LowQualityBackgroundContainer/HBoxContainer" unique_id=730697598]
 layout_mode = 2
-tooltip_text = "LOW_QUALITY_BACKGROUND_BLUR_TOOLTIP"
+metadata/thrive_tooltip = "LOW_QUALITY_BACKGROUND_BLUR_TOOLTIP"
 
 [node name="VBoxContainer29" type="VBoxContainer" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Graphics/ScrollContainer/MarginContainer/VBoxContainer" unique_id=840622207]
 layout_mode = 2
@@ -1140,7 +1140,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 5
 size_flags_stretch_ratio = 3.0
-tooltip_text = "CHANGE_GPU_IN_LAUNCHER"
+metadata/thrive_tooltip = "CHANGE_GPU_IN_LAUNCHER"
 mouse_filter = 1
 text = "GPU_NAME"
 autowrap_mode = 2
@@ -1152,7 +1152,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 5
 size_flags_stretch_ratio = 2.0
-tooltip_text = "CHANGE_GPU_IN_LAUNCHER"
+metadata/thrive_tooltip = "CHANGE_GPU_IN_LAUNCHER"
 mouse_filter = 1
 text = "GTX 1080"
 autowrap_mode = 2
@@ -1389,14 +1389,14 @@ layout_mode = 2
 custom_minimum_size = Vector2(250, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
+metadata/thrive_tooltip = "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 mouse_filter = 0
 text = "ENABLE_GUI_LIGHT_EFFECTS"
 autowrap_mode = 2
 
 [node name="GUILightsEffectToggle" type="CheckButton" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Graphics/ScrollContainer/MarginContainer/VBoxContainer/VBoxContainer28/HBoxContainer" unique_id=54498373]
 layout_mode = 2
-tooltip_text = "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
+metadata/thrive_tooltip = "GUI_LIGHT_EFFECTS_OPTION_DESCRIPTION"
 
 [node name="VBoxContainer27" type="VBoxContainer" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Graphics/ScrollContainer/MarginContainer/VBoxContainer" unique_id=224006476]
 layout_mode = 2
@@ -1803,7 +1803,7 @@ layout_mode = 2
 size_flags_horizontal = 7
 size_flags_vertical = 5
 size_flags_stretch_ratio = 3.0
-tooltip_text = "SETTING_ONLY_APPLIES_TO_NEW_GAMES"
+metadata/thrive_tooltip = "SETTING_ONLY_APPLIES_TO_NEW_GAMES"
 text = "CLOUD_RESOLUTION_DIVISOR"
 autowrap_mode = 2
 
@@ -1812,7 +1812,7 @@ custom_minimum_size = Vector2(200, 25)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.0
-tooltip_text = "SETTING_ONLY_APPLIES_TO_NEW_GAMES"
+metadata/thrive_tooltip = "SETTING_ONLY_APPLIES_TO_NEW_GAMES"
 autowrap_mode = 2
 selected = 1
 item_count = 3
@@ -1856,14 +1856,14 @@ size_flags_stretch_ratio = 3.0
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "ALTERNATIVE_TIMESCALE_TOOLTIP"
+metadata/thrive_tooltip = "ALTERNATIVE_TIMESCALE_TOOLTIP"
 mouse_filter = 0
 text = "ALTERNATVE_TIMESCALE"
 autowrap_mode = 2
 
 [node name="DesiredAlternativeTimescale" type="Label" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Performance/ScrollContainer/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2" unique_id=1969406069]
 layout_mode = 2
-tooltip_text = "ALTERNATIVE_TIMESCALE_TOOLTIP"
+metadata/thrive_tooltip = "ALTERNATIVE_TIMESCALE_TOOLTIP"
 mouse_filter = 0
 text = "0"
 
@@ -1876,7 +1876,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 size_flags_stretch_ratio = 2.0
-tooltip_text = "ALTERNATIVE_TIMESCALE_TOOLTIP"
+metadata/thrive_tooltip = "ALTERNATIVE_TIMESCALE_TOOLTIP"
 min_value = 1.1
 max_value = 5.0
 step = 0.1
@@ -1893,7 +1893,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "RUN_AUTO_EVO_DURING_GAMEPLAY_TOOLTIP"
+metadata/thrive_tooltip = "RUN_AUTO_EVO_DURING_GAMEPLAY_TOOLTIP"
 mouse_filter = 0
 text = "RUN_AUTO_EVO_DURING_GAMEPLAY"
 autowrap_mode = 2
@@ -1902,7 +1902,7 @@ autowrap_mode = 2
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 5
-tooltip_text = "RUN_AUTO_EVO_DURING_GAMEPLAY_TOOLTIP"
+metadata/thrive_tooltip = "RUN_AUTO_EVO_DURING_GAMEPLAY_TOOLTIP"
 
 [node name="VBoxContainer5" type="VBoxContainer" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Performance/ScrollContainer/MarginContainer/VBoxContainer" unique_id=2090608221]
 layout_mode = 2
@@ -2046,7 +2046,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "ASSUME_HYPERTHREADING_TOOLTIP"
+metadata/thrive_tooltip = "ASSUME_HYPERTHREADING_TOOLTIP"
 mouse_filter = 0
 text = "ASSUME_HYPERTHREADING"
 autowrap_mode = 2
@@ -2055,7 +2055,7 @@ autowrap_mode = 2
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 5
-tooltip_text = "ASSUME_HYPERTHREADING_TOOLTIP"
+metadata/thrive_tooltip = "ASSUME_HYPERTHREADING_TOOLTIP"
 
 [node name="VBoxContainer10" type="VBoxContainer" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Performance/ScrollContainer/MarginContainer/VBoxContainer" unique_id=837701588]
 layout_mode = 2
@@ -2115,7 +2115,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "NATIVE_THREAD_ADVICE_TOOLTIP"
+metadata/thrive_tooltip = "NATIVE_THREAD_ADVICE_TOOLTIP"
 mouse_filter = 0
 text = "USE_MANUAL_THREAD_COUNT_NATIVE"
 autowrap_mode = 2
@@ -2124,7 +2124,7 @@ autowrap_mode = 2
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 5
-tooltip_text = "NATIVE_THREAD_ADVICE_TOOLTIP"
+metadata/thrive_tooltip = "NATIVE_THREAD_ADVICE_TOOLTIP"
 
 [node name="VBoxContainer13" type="VBoxContainer" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Performance/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1811695224]
 layout_mode = 2
@@ -2169,7 +2169,7 @@ theme_override_styles/separator = SubResource("8")
 [node name="DiskCacheContainer" type="VBoxContainer" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Performance/ScrollContainer/MarginContainer/VBoxContainer" unique_id=971270372]
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "DISK_CACHE_TOOLTIP"
+metadata/thrive_tooltip = "DISK_CACHE_TOOLTIP"
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Performance/ScrollContainer/MarginContainer/VBoxContainer/DiskCacheContainer" unique_id=286359663]
 layout_mode = 2
@@ -2178,7 +2178,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "DISK_CACHE_TOOLTIP"
+metadata/thrive_tooltip = "DISK_CACHE_TOOLTIP"
 mouse_filter = 0
 text = "USE_DISK_CACHE"
 autowrap_mode = 2
@@ -2187,7 +2187,7 @@ autowrap_mode = 2
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 5
-tooltip_text = "DISK_CACHE_TOOLTIP"
+metadata/thrive_tooltip = "DISK_CACHE_TOOLTIP"
 
 [node name="VBoxContainer16" type="VBoxContainer" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Performance/ScrollContainer/MarginContainer/VBoxContainer" unique_id=473447303]
 layout_mode = 2
@@ -2205,14 +2205,14 @@ size_flags_stretch_ratio = 3.0
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "CURRENT_CACHE_SIZE_TOOLTIP"
+metadata/thrive_tooltip = "CURRENT_CACHE_SIZE_TOOLTIP"
 mouse_filter = 1
 text = "CURRENT_CACHE_SIZE"
 autowrap_mode = 2
 
 [node name="CacheSize" type="Label" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Performance/ScrollContainer/MarginContainer/VBoxContainer/VBoxContainer16/HBoxContainer/HBoxContainer" unique_id=2133406574]
 layout_mode = 2
-tooltip_text = "CURRENT_CACHE_SIZE_TOOLTIP"
+metadata/thrive_tooltip = "CURRENT_CACHE_SIZE_TOOLTIP"
 mouse_filter = 1
 text = "0"
 
@@ -2245,14 +2245,14 @@ size_flags_stretch_ratio = 3.0
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "MAX_CACHE_SIZE_TOOLTIP"
+metadata/thrive_tooltip = "MAX_CACHE_SIZE_TOOLTIP"
 mouse_filter = 1
 text = "MAX_SIZE_COLON"
 autowrap_mode = 2
 
 [node name="DesiredCacheSize" type="Label" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Performance/ScrollContainer/MarginContainer/VBoxContainer/VBoxContainer17/HBoxContainer/HBoxContainer" unique_id=1276867200]
 layout_mode = 2
-tooltip_text = "MAX_CACHE_SIZE_TOOLTIP"
+metadata/thrive_tooltip = "MAX_CACHE_SIZE_TOOLTIP"
 mouse_filter = 1
 
 [node name="HSeparator" type="HSeparator" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Performance/ScrollContainer/MarginContainer/VBoxContainer/VBoxContainer17/HBoxContainer/HBoxContainer" unique_id=169514107]
@@ -2266,7 +2266,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 size_flags_stretch_ratio = 2.0
-tooltip_text = "MAX_CACHE_SIZE_TOOLTIP"
+metadata/thrive_tooltip = "MAX_CACHE_SIZE_TOOLTIP"
 min_value = 104858000.0
 max_value = 10485800000.0
 step = 1024.0
@@ -3098,14 +3098,14 @@ layout_mode = 2
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "SHOW_TUTORIALS_OPTION_TOOLTIP"
+metadata/thrive_tooltip = "SHOW_TUTORIALS_OPTION_TOOLTIP"
 mouse_filter = 0
 text = "SHOW_TUTORIALS_IN_NEW_GAMES_OPTION"
 autowrap_mode = 2
 
 [node name="TutorialsEnabledOnNewGame" type="CheckButton" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Misc/ScrollContainer/MarginContainer/VBoxContainer/VBoxContainer5/HBoxContainer" unique_id=1834295103]
 layout_mode = 2
-tooltip_text = "SHOW_TUTORIALS_OPTION_TOOLTIP"
+metadata/thrive_tooltip = "SHOW_TUTORIALS_OPTION_TOOLTIP"
 
 [node name="CurrentGameTutorialsContainer" type="VBoxContainer" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Misc/ScrollContainer/MarginContainer/VBoxContainer" unique_id=640977639]
 layout_mode = 2
@@ -3132,7 +3132,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 10
 size_flags_stretch_ratio = 3.0
-tooltip_text = "RESET_SHOWN_TUTORIALS_TOOLTIP"
+metadata/thrive_tooltip = "RESET_SHOWN_TUTORIALS_TOOLTIP"
 text = "RESET_SHOWN_TUTORIALS"
 
 [node name="HSeparator" type="HSeparator" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Misc/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1251769105]
@@ -3248,14 +3248,14 @@ layout_mode = 2
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "SHOW_NEW_PATCH_NOTES_TOOLTIP"
+metadata/thrive_tooltip = "SHOW_NEW_PATCH_NOTES_TOOLTIP"
 mouse_filter = 0
 text = "SHOW_NEW_PATCH_NOTES"
 autowrap_mode = 2
 
 [node name="ShowNewPatchNotes" type="CheckButton" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Misc/ScrollContainer/MarginContainer/VBoxContainer/VBoxContainer15/HBoxContainer" unique_id=1365592467]
 layout_mode = 2
-tooltip_text = "SHOW_NEW_PATCH_NOTES_TOOLTIP"
+metadata/thrive_tooltip = "SHOW_NEW_PATCH_NOTES_TOOLTIP"
 
 [node name="VBoxContainer16" type="VBoxContainer" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Misc/ScrollContainer/MarginContainer/VBoxContainer" unique_id=961606769]
 layout_mode = 2
@@ -3283,7 +3283,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 5
 size_flags_stretch_ratio = 2.0
-tooltip_text = "VIEW_PATCH_NOTES_TOOLTIP"
+metadata/thrive_tooltip = "VIEW_PATCH_NOTES_TOOLTIP"
 focus_neighbor_right = NodePath("../../../VBoxContainer17/HBoxContainer/ResetDismissed")
 focus_neighbor_bottom = NodePath("../../../VBoxContainer17/HBoxContainer/ResetDismissed")
 text = "VIEW_PATCH_NOTES"
@@ -3305,7 +3305,7 @@ size_flags_stretch_ratio = 3.0
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_stretch_ratio = 3.0
-tooltip_text = "DISMISSED_POPUPS_EXPLANATION"
+metadata/thrive_tooltip = "DISMISSED_POPUPS_EXPLANATION"
 mouse_filter = 0
 text = "DISMISSED_POPUPS_COLON"
 autowrap_mode = 2
@@ -3317,7 +3317,7 @@ layout_mode = 2
 [node name="DismissedCount" type="Label" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Misc/ScrollContainer/MarginContainer/VBoxContainer/VBoxContainer17/HBoxContainer/HBoxContainer" unique_id=1051600759]
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "DISMISSED_POPUPS_EXPLANATION"
+metadata/thrive_tooltip = "DISMISSED_POPUPS_EXPLANATION"
 mouse_filter = 0
 
 [node name="ResetDismissed" type="Button" parent="CenterContainer/VBoxContainer/VBoxContainer/VBoxContainer/PanelContainer/Misc/ScrollContainer/MarginContainer/VBoxContainer/VBoxContainer17/HBoxContainer" unique_id=346247232]
@@ -3397,7 +3397,7 @@ layout_mode = 2
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_vertical = 5
-tooltip_text = "EXACT_VERSION_TOOLTIP"
+metadata/thrive_tooltip = "EXACT_VERSION_TOOLTIP"
 mouse_filter = 1
 text = "EXACT_VERSION_COLON"
 autowrap_mode = 2
@@ -3408,7 +3408,7 @@ custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-tooltip_text = "EXACT_VERSION_TOOLTIP"
+metadata/thrive_tooltip = "EXACT_VERSION_TOOLTIP"
 mouse_filter = 1
 text = "f71f72462dcc5cdeec1f0cbf5b96969ac475e2c5"
 horizontal_alignment = 2

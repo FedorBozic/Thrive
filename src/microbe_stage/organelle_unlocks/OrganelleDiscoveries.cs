@@ -55,8 +55,7 @@ public sealed class OrganelleDiscoveries
                 builder.Append("\n\n");
         }
 
-        string icon = donor != null || IsOffered(definition) ? "CheckB" : "CheckA";
-        builder.Append($"[img center width=16 height=16]res://assets/textures/gui/bevel/{icon}.svg[/img] ");
+        ConditionSet.AppendCheckbox(builder, donor != null || IsOffered(definition));
         if (donor != null)
         {
             builder.Append(new LocalizedString("HORIZONTAL_GENE_TRANSFER_FROM", donor.GetDisplayName()));

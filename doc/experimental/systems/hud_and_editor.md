@@ -5,6 +5,13 @@ species reports, compound flows, process factors and a detailed inspector. The e
 system cards, membrane controls, protein allocation and an **Add New** page. The nucleated structure
 palette is reserved for later-stage prototypes.
 
+The HUD, editor and menus share [Thrive's tooltip manager](../../making_guis.md#tooltips).
+Use `metadata/thrive_tooltip` for scene hints, `control.ThriveTooltip` for live
+text and a registered panel for formatted checklists or previews. The manager
+checks the live pointer and the hovered control before and during display.
+The projected HUD forwards its inner hover while the manager positions the
+tooltip in the main viewport.
+
 The live cell preview follows the [selected patch's lighting](environmental_graphics.md#wireframe-mode).
 At zero maximum sunlight the membrane, organelles and background use Wireframe Mode. Selecting
 a lit patch restores ordinary rendering, including when previewing nighttime. Placement guides,
@@ -124,6 +131,16 @@ one of its elongated derivatives. Two-pole patterns exclude the torus and Möbiu
 Change the arrangement or remove the system before adopting a conflicting body.
 The editor reads the draft body and installed upgrades, keeping the cytoplasm anchor
 and cell volume independent of the upgrade graph.
+
+Upgrade and body form choices reuse the discovery checklist panel and checkbox
+colours. The graph supplies the neighbouring choices. The selected copy supplies
+the draft body form. Upgrade `UnlockConditions` use the same condition evaluator
+and inherited player and destination data as **Add New**. The checklist shows
+successful and unsuccessful routes together. Discovery rolls and donors apply
+only to acquiring a system. Freebuild skips the parent and acquisition gates
+but keeps body compatibility checks. A seed 101 Godot 4.8 .NET preview at
+1280 × 720 covered checked and unchecked form requirements and a paused handoff
+between forecast and speed. Check long translated checklists in a campaign.
 
 The Godot 4.8 previews in `reports/lab/organelle-upgrade-ui/` cover all 11 upgradeable
 organelles. Switching thylakoids to purple pigment, undoing and redoing kept expression at

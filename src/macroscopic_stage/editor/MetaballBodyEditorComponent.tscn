@@ -741,7 +741,7 @@ layout_mode = 2
 [node name="RotateToolButton" type="TextureButton" parent="LeftPanel/HBoxContainer/VBoxContainer" unique_id=167720140]
 custom_minimum_size = Vector2(45, 45)
 layout_mode = 2
-tooltip_text = "ROTATE_TOOL_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "ROTATE_TOOL_BUTTON_TOOLTIP"
 toggle_mode = true
 texture_normal = ExtResource("10_e32cu")
 texture_pressed = ExtResource("11_bgu53")
@@ -840,7 +840,7 @@ grow_vertical = 0
 
 [node name="MetaballSize" type="HSlider" parent="MetaballSizeControls" unique_id=905291012]
 layout_mode = 2
-tooltip_text = "RESIZE_METABALL_TOOLTIP"
+metadata/thrive_tooltip = "RESIZE_METABALL_TOOLTIP"
 min_value = 0.4
 max_value = 5.0
 step = 0.1

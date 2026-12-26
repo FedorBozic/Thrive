@@ -16,6 +16,8 @@ using ScriptsBase.Utilities;
 /// </summary>
 public class GodotSceneTranslationExtractor : TranslationExtractorBase
 {
+    public const string TooltipPropertyName = "metadata/thrive_tooltip";
+
     /// <summary>
     ///   Text that when put in a Node description, disables text extraction from that node
     /// </summary>
@@ -29,13 +31,12 @@ public class GodotSceneTranslationExtractor : TranslationExtractorBase
     /// </summary>
     private const string TooltipPlaceHolderMarker = "TOOLTIP_PLACEHOLDER";
 
-    private const string TooltipPropertyName = "tooltip_text";
-
     private const string EditorDescriptionName = "editor_description";
 
     private const int ItemListStride = 5;
 
-    private static readonly Regex GodotPropertyStr = new(@"^([A-Za-z0-9_]+)\s*=\s*""(.+)""$", RegexOptions.Compiled);
+    private static readonly Regex GodotPropertyStr =
+        new(@"^((?:metadata/)?[A-Za-z0-9_]+)\s*=\s*""(.+)""$", RegexOptions.Compiled);
 
     private static readonly Regex GodotSubItemPropertyStr =
         new(@"^.+/item_\d+/([A-Za-z0-9_]+)\s*=\s*""(.+)""$", RegexOptions.Compiled);

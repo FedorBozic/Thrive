@@ -1041,7 +1041,7 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
 
     public bool MeetsUnlockConditions(WorldAndPlayerDataSource source)
     {
-        return UnlockConditions == null || UnlockConditions.Any(set => set.Satisfied(source));
+        return UnlockConditions == null || ConditionSet.EvaluateAlternatives(UnlockConditions, source);
     }
 
     /// <summary>
@@ -1069,21 +1069,7 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
         WorldAndPlayerDataSource worldAndPlayerData)
     {
         if (UnlockConditions != null)
-        {
-            bool first = true;
-            foreach (var unlockCondition in UnlockConditions)
-            {
-                if (!first)
-                {
-                    builder.Append("\n");
-                    builder.Append(new LocalizedString("OR_UNLOCK_CONDITION"));
-                    builder.Append("\n");
-                }
-
-                unlockCondition.GenerateTooltip(builder, worldAndPlayerData);
-                first = false;
-            }
-        }
+            ConditionSet.EvaluateAlternatives(UnlockConditions, worldAndPlayerData, builder);
     }
 
     public override void ApplyTranslations()

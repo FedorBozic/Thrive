@@ -229,7 +229,7 @@ script = ExtResource("12")
 [node name="NewWorldButton" type="TextureButton" parent="GUI/VBoxContainer/WorldEditor/VBoxContainer/PanelContainer2/MarginContainer/HBoxContainer" unique_id=257518942]
 custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
-tooltip_text = "INIT_NEW_WORLD_TOOLTIP"
+metadata/thrive_tooltip = "INIT_NEW_WORLD_TOOLTIP"
 texture_normal = ExtResource("18")
 texture_pressed = ExtResource("19")
 texture_hover = ExtResource("19")
@@ -311,7 +311,7 @@ value = 5.0
 editor_description = "PLACEHOLDER"
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "RUN_X_WORLDS_TOOLTIP"
+metadata/thrive_tooltip = "RUN_X_WORLDS_TOOLTIP"
 theme_override_font_sizes/font_size = 18
 text = "Run 5 worlds"
 
@@ -333,7 +333,7 @@ layout_mode = 2
 
 [node name="WorldExportButton" type="Button" parent="GUI/VBoxContainer/WorldEditor/VBoxContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=971555316]
 layout_mode = 2
-tooltip_text = "EXPORT_ALL_WORLDS_TOOLTIP"
+metadata/thrive_tooltip = "EXPORT_ALL_WORLDS_TOOLTIP"
 theme_override_font_sizes/font_size = 18
 text = "EXPORT_ALL_WORLDS"
 

@@ -280,10 +280,15 @@ public class OrganelleUpgradeTreeTests
         session.Open(copy);
         var lateral = session.Choice("Lateral");
         AssertThat(lateral.Disabled).IsTrue();
-        AssertThat(lateral.TooltipText.Contains(Localization.Translate("MORPHOLOGY_ROD"))).IsTrue();
+        var checklist = lateral.Requirements!.ToString();
+        AssertThat(checklist).Contains(Localization.Translate("MORPHOLOGY_ROD"));
+        AssertThat(checklist).Contains("CheckB.svg");
+        AssertThat(checklist).Contains("CheckA.svg");
+        var tooltip = ToolTipManager.Instance.GetToolTip<UndiscoveredOrganellesTooltip>("upgradeRequirements");
+        AssertThat(lateral.IsToolTipRegistered(tooltip!)).IsTrue();
         var future = session.Choice("Amphilophotrichous");
         AssertThat(future.Disabled).IsTrue();
-        AssertThat(future.TooltipText.Contains(Localization.Translate("FLAGELLA_LOPHOTRICHOUS"))).IsTrue();
+        AssertThat(future.Requirements!.ToString()).Contains(Localization.Translate("FLAGELLA_LOPHOTRICHOUS"));
         session.Select("Lateral");
         AssertThat(session.Component.Preview == null).IsTrue();
         session.Close();
@@ -319,10 +324,23 @@ public class OrganelleUpgradeTreeTests
             session.Open("chromatophore");
             var red = session.Choice("pigmentRed");
             AssertThat(red.Disabled).IsTrue();
-            AssertThat(red.TooltipText.Contains("123")).IsTrue();
+            AssertThat(red.Requirements!.ToString()).Contains("123");
+            AssertThat(red.Requirements!.ToString()).Contains("CheckA.svg");
             AssertThat(session.Choice("pigmentPurple").Disabled).IsFalse();
             session.Select("pigmentRed");
             AssertThat(session.Component.Preview == null).IsTrue();
+            session.Close();
+
+            // The second JSON route allows the upgrade. Both routes should remain visible.
+            rule.UnlockConditions!.Add(JsonConvert.DeserializeObject<ConditionSet>(
+                """{"SpeedBelow":{"Threshold":12345}}""")!);
+            session.Open("chromatophore");
+            red = session.Choice("pigmentRed");
+            AssertThat(red.Disabled).IsFalse();
+            var checklist = red.Requirements!.ToString();
+            AssertThat(checklist).Contains(Localization.Translate("OR_UNLOCK_CONDITION"));
+            AssertThat(checklist).Contains("CheckA.svg");
+            AssertThat(checklist).Contains("CheckB.svg");
         }
         finally
         {

@@ -199,9 +199,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
                         UpdateBudget();
                 });
             systemsGrid.AddChild(card);
-            card.Title.RegisterToolTipForControl(definition.InternalName, "organelleSelection");
-            card.Title.MouseEntered += () =>
-                ToolTipManager.Instance.ReserveLeftForHover(scroll.GetGlobalRect().End.X + 8, 0.85);
+            card.Title.RegisterToolTipForControl(definition.InternalName, "organelleSelection", onShow: () =>
+                ToolTipManager.Instance.ReserveLeftForHover(scroll.GetGlobalRect().End.X + 8, 0.85));
             card.Copies.ItemSelected += _ => card.ShowCopy(entry.Selected);
             rows.Add(entry);
         }
@@ -363,7 +362,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
                 bacterial: selected.BacterialGeometry != null);
             systemsGrid.AddChild(card);
             placedCards.Add(card);
-            card.Title.TooltipText = definition.Description;
+            card.Title.ThriveTooltip = definition.Description;
             card.ShowCopy(selected);
             card.Copies.Visible = copies.Count > 1;
             foreach (var item in copies)

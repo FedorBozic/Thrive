@@ -112,7 +112,7 @@ theme = SubResource("1")
 [node name="ProgressBar" type="ProgressBar" parent="MarginContainer/VBoxContainer/MarginContainer/HBoxContainer2" unique_id=999772242]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
-tooltip_text = "CHEMICAL_EQUATION_SPEED_EXPLANATION"
+metadata/thrive_tooltip = "CHEMICAL_EQUATION_SPEED_EXPLANATION"
 max_value = 1.0
 allow_greater = true
 

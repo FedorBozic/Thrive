@@ -1,5 +1,6 @@
 ﻿namespace UnlockConstraints;
 
+using System.Collections.Generic;
 using Newtonsoft.Json;
 using ThriveScriptsShared;
 
@@ -13,15 +14,44 @@ public class ConditionSet
 
     public IUnlockCondition[] Requirements { get; }
 
-    public bool Satisfied(WorldAndPlayerDataSource worldAndPlayerData)
+    /// <summary>
+    ///   A single successful route permits acquisition. When explaining the result, show every route
+    ///   and every condition, including those already met.
+    /// </summary>
+    public static bool EvaluateAlternatives(IReadOnlyList<ConditionSet> sets, WorldAndPlayerDataSource source,
+        LocalizedStringBuilder? checklist = null)
     {
-        foreach (var condition in Requirements)
+        bool any = false;
+        for (int i = 0; i < sets.Count; ++i)
         {
-            if (!condition.Satisfied(SourceFor(condition, worldAndPlayerData)))
-                return false;
+            if (i > 0 && checklist != null)
+                checklist.Append("\n").Append(new LocalizedString("OR_UNLOCK_CONDITION")).Append("\n");
+
+            any |= sets[i].Satisfied(source, checklist);
+            if (any && checklist == null)
+                break;
         }
 
-        return true;
+        return any;
+    }
+
+    /// <summary>
+    ///   Editor constraints such as a required parent or body form use the same rows as unlock conditions.
+    /// </summary>
+    public static LocalizedStringBuilder AppendRequirement(LocalizedStringBuilder? checklist, bool satisfied,
+        string description)
+    {
+        if (checklist == null)
+        {
+            checklist = new LocalizedStringBuilder();
+        }
+        else
+        {
+            checklist.Append("\n");
+        }
+
+        BeginRequirement(checklist, satisfied);
+        return checklist.Append(description).Append("[/color]");
     }
 
     public bool PatchRequirementsSatisfied(IBiomeConditions biome)
@@ -35,30 +65,33 @@ public class ConditionSet
         return true;
     }
 
-    public void GenerateTooltip(LocalizedStringBuilder builder, WorldAndPlayerDataSource source)
+    public bool Satisfied(WorldAndPlayerDataSource source, LocalizedStringBuilder? checklist = null)
     {
+        bool all = true;
         bool first = true;
         foreach (var condition in Requirements)
         {
-            if (!first)
-            {
-                builder.Append(" ");
-                builder.Append(new LocalizedString("AND_UNLOCK_CONDITION"));
-                builder.Append("\n");
-            }
-
             var data = SourceFor(condition, source);
             bool satisfied = condition.Satisfied(data);
+            all &= satisfied;
+            if (checklist == null)
+            {
+                if (!all)
+                    break;
 
-            // Use the theme's checkbox textures so this also works with fonts lacking ballot box glyphs.
-            var icon = satisfied ? "CheckB" : "CheckA";
-            builder.Append($"[img center width=16 height=16]res://assets/textures/gui/bevel/{icon}.svg[/img] ");
-            var colour = satisfied ? Constants.CONDITION_GREEN_COLOUR : Constants.CONDITION_RED_COLOUR;
-            builder.Append($"[color={colour}]");
-            condition.GenerateTooltip(builder, data);
-            builder.Append("[/color]");
+                continue;
+            }
+
+            if (!first)
+                checklist.Append(" ").Append(new LocalizedString("AND_UNLOCK_CONDITION")).Append("\n");
+
+            BeginRequirement(checklist, satisfied);
+            condition.GenerateTooltip(checklist, data);
+            checklist.Append("[/color]");
             first = false;
         }
+
+        return all;
     }
 
     public void Check(string name)
@@ -74,6 +107,20 @@ public class ConditionSet
     {
         foreach (var requirement in Requirements)
             requirement.Resolve(parameters);
+    }
+
+    internal static void AppendCheckbox(LocalizedStringBuilder builder, bool satisfied)
+    {
+        // Use the theme's checkbox textures so this also works with fonts lacking ballot box glyphs.
+        var icon = satisfied ? "CheckB" : "CheckA";
+        builder.Append($"[img center width=16 height=16]res://assets/textures/gui/bevel/{icon}.svg[/img] ");
+    }
+
+    private static void BeginRequirement(LocalizedStringBuilder builder, bool satisfied)
+    {
+        AppendCheckbox(builder, satisfied);
+        var colour = satisfied ? Constants.CONDITION_GREEN_COLOUR : Constants.CONDITION_RED_COLOUR;
+        builder.Append($"[color={colour}]");
     }
 
     private static IUnlockStateDataSource SourceFor(IUnlockCondition condition, WorldAndPlayerDataSource source)

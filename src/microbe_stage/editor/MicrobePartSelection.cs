@@ -211,7 +211,7 @@ public partial class MicrobePartSelection : MarginContainer
         develop.Visible = required;
         develop.Disabled = Locked;
         develop.Text = Localization.Translate("BIOCHEMISTRY_DIVERSIFY");
-        develop.TooltipText = Localization.Translate("BIOCHEMISTRY_HELP");
+        develop.ThriveTooltip = Localization.Translate("BIOCHEMISTRY_HELP");
         UpdateButton();
     }
 

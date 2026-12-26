@@ -26,6 +26,8 @@ public partial class CockpitPanel : TextureRect
     [Export]
     public bool Overlay { get; set; }
 
+    internal Control? HoveredControl => view.GuiGetHoveredControl();
+
     /// <summary>
     ///   Bounds for overlays that draw in the main HUD rather than inside the instrument viewport.
     /// </summary>

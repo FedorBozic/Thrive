@@ -27,7 +27,7 @@ label_settings = ExtResource("3_pr3nu")
 [node name="Abundance" type="HSlider" parent="Controls"]
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "PILI_ABUNDANCE_HINT"
+metadata/thrive_tooltip = "PILI_ABUNDANCE_HINT"
 min_value = 1.0
 max_value = 12.0
 scrollable = false
@@ -63,7 +63,7 @@ label_settings = ExtResource("3_pr3nu")
 [node name="Inclination" type="HSlider" parent="Controls"]
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "PILI_INCLINATION_HINT"
+metadata/thrive_tooltip = "PILI_INCLINATION_HINT"
 step = 5.0
 scrollable = false
 

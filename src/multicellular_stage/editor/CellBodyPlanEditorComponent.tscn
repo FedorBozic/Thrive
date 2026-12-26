@@ -859,7 +859,7 @@ layout_mode = 2
 
 [node name="PlayerGameteA" type="CheckBox" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Reproduction/ScrollContainer/MarginContainer/VBoxContainer/SexualOptions/VBoxContainer" unique_id=148611283]
 layout_mode = 2
-tooltip_text = "GAMETE_TYPE_USED_BY_PLAYER_TOOLTIP"
+metadata/thrive_tooltip = "GAMETE_TYPE_USED_BY_PLAYER_TOOLTIP"
 button_pressed = true
 button_group = SubResource("ButtonGroup_mpm3q")
 text = "OPTION_USED_FOR_PLAYER"
@@ -893,7 +893,7 @@ layout_mode = 2
 
 [node name="PlayerGameteB" type="CheckBox" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Reproduction/ScrollContainer/MarginContainer/VBoxContainer/SexualOptions/SecondGameteSelection" unique_id=348452921]
 layout_mode = 2
-tooltip_text = "GAMETE_TYPE_USED_BY_PLAYER_TOOLTIP"
+metadata/thrive_tooltip = "GAMETE_TYPE_USED_BY_PLAYER_TOOLTIP"
 button_group = SubResource("ButtonGroup_mpm3q")
 text = "OPTION_USED_FOR_PLAYER"
 
@@ -1007,14 +1007,14 @@ autowrap_mode = 3
 
 [node name="AutomaticLayout" type="CheckButton" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Layout/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1249881385]
 layout_mode = 2
-tooltip_text = "USE_SPECIES_AUTOMATIC_LAYOUT_EXPLANATION"
+metadata/thrive_tooltip = "USE_SPECIES_AUTOMATIC_LAYOUT_EXPLANATION"
 button_pressed = true
 text = "USE_SPECIES_AUTOMATIC_LAYOUT"
 
 [node name="ReapplyAutomaticLayout" type="Button" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Layout/ScrollContainer/MarginContainer/VBoxContainer" unique_id=270829903]
 visible = false
 layout_mode = 2
-tooltip_text = "REAPPLY_AUTOMATIC_LAYOUT_TOOLTIP"
+metadata/thrive_tooltip = "REAPPLY_AUTOMATIC_LAYOUT_TOOLTIP"
 text = "REAPPLY_AUTOMATIC_LAYOUT"
 
 [node name="LayoutError" type="Label" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Layout/ScrollContainer/MarginContainer/VBoxContainer" unique_id=646474018]

@@ -15,6 +15,7 @@
 [ext_resource type="LabelSettings" uid="uid://ijvk6u0w1c0j" path="res://src/gui_common/fonts/Body-Regular-AlmostSmall-Red.tres" id="16_dd0bc"]
 [ext_resource type="LabelSettings" uid="uid://bm5md8yedxcr2" path="res://src/gui_common/fonts/Body-Regular-AlmostSmall-Green.tres" id="17_ftkue"]
 [ext_resource type="Script" uid="uid://dy7a8sxln8uug" path="res://src/gui_common/tooltip/ToolTipManager.cs" id="23"]
+[ext_resource type="PackedScene" uid="uid://bodu55ie6kdkq" path="res://src/microbe_stage/organelle_unlocks/UndiscoveredOrganellesTooltip.tscn" id="24_unlock"]
 
 [sub_resource type="StyleBoxFlat" id="1"]
 bg_color = Color(0, 0.129412, 0.141176, 1)
@@ -49,6 +50,15 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 2
+
+[node name="controlText" parent="GroupHolder/default" unique_id=1283902201 instance=ExtResource("1")]
+visible = false
+layout_mode = 0
+DisplayDelay = 0.5
+
+[node name="upgradeRequirements" parent="GroupHolder/default" unique_id=1283902202 instance=ExtResource("24_unlock")]
+visible = false
+layout_mode = 0
 
 [node name="menuButton" parent="GroupHolder/default" unique_id=1961917771 instance=ExtResource("1")]
 visible = false

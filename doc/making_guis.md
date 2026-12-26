@@ -15,6 +15,43 @@ navigation works.
 Many tiny specific rules for GUIs are mentioned in the
 [styleguide](style_guide.md).
 
+Tooltips
+--------
+
+Use [ToolTipManager](../src/gui_common/tooltip/ToolTipManager.cs) for all Thrive
+tooltips. It owns the delay, positioning, scrolling, transitions and dismissal,
+including while paused. Godot's `tooltip_text`, `TooltipText`, `_GetTooltip` and
+`_MakeCustomTooltip` create a separate popup that can outlive the hovered control.
+The `files` check flags these in game scenes and C#.
+
+* For a static hint, add String metadata named `thrive_tooltip` to the target
+  Control. The scene stores it as `metadata/thrive_tooltip = "TRANSLATION_KEY"`.
+  The scene translation extractor includes it, even on a `PLACEHOLDER` node.
+  Use `TOOLTIP_PLACEHOLDER` to exclude it from extraction too.
+* For live text, set `control.ThriveTooltip` to a key or a formatted localised
+  string. Refresh formatted values when their data or language changes. Assign
+  `string.Empty` to clear a hint. These controls share one `DefaultToolTip`.
+* For structured content, use an `ICustomToolTip` in the manager scene or add
+  one with `AddToolTip`. Bind it with `control.RegisterToolTipForControl(...)`.
+  Use `onShow` to populate a shared panel from the active control. A registration
+  takes priority over plain text on the same control. Automatic registrations
+  expire on tree exit. Rebind on tree entry if the control can be reparented,
+  or explicitly unregister a persistent binding before disposal.
+* For short feedback after an action, call `ToolTipManager.Instance.ShowPopup`.
+* If an engine widget creates its own hints, call `AdoptBuiltInToolTips()` once
+  its children exist. For a Godot `Popup`, use `ToolTipManager.Instance.RegisterPopup`
+  when it is created. This transfers its hints and moves the manager's layer to
+  the popup viewport while it is open.
+
+The manager starts at the hovered control, including inside a curved HUD panel.
+Pass-through children can inherit the nearest parent's hint. A control with
+`MouseFilter.Stop` ends that lookup. Keep decorative children and the tooltip's
+own controls mouse-transparent. Keep essential information available to keyboard
+and controller users without requiring a hover.
+
+Check quick pointer changes, a stationary pointer during relayout, hiding the
+source, paused transitions and long translations at the smallest supported scale.
+
 Focus is Needed
 ---------------
 

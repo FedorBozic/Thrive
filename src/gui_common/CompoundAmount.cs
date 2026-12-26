@@ -443,7 +443,7 @@ public partial class CompoundAmount : HBoxContainer
 
     private void UpdateTooltip()
     {
-        icon?.TooltipText = compoundDefinition!.Name;
+        icon?.ThriveTooltip = compoundDefinition!.Name;
     }
 
     private void OnTranslationsChanged()

@@ -39,14 +39,13 @@ public enum ToolTipTransitioning
 }
 
 /// <summary>
-///   Interface for all custom tooltip Controls. Benefits from being highly-customizable
-///   than the default built-in tooltips.
+///   A tooltip presented by <see cref="ToolTipManager"/>.
 /// </summary>
 /// <remarks>
 ///   <para>
-///     NOTE: if the tooltip is simple enough (just a single line of text), it's better to use
-///     a Control's HintTooltip property for displaying it as using a custom tooltip for that
-///     will just be unnecessarily complicated.
+///     For plain text use <c>control.ThriveTooltip</c> or <c>metadata/thrive_tooltip</c> in a scene.
+///     The manager shares a <see cref="DefaultToolTip"/> for those controls. Avoid Godot's
+///     native tooltip properties, which open a separate popup outside the manager.
 ///   </para>
 /// </remarks>
 public interface ICustomToolTip

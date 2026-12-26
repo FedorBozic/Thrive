@@ -276,11 +276,11 @@ public partial class PatchMapNode : MarginContainer
 
             if (!string.IsNullOrEmpty(eventProperties.CustomTooltip))
             {
-                eventIcon.TooltipText = eventProperties.CustomTooltip;
+                eventIcon.ThriveTooltip = eventProperties.CustomTooltip;
             }
             else if (PatchEventVisuals.EventsDefaultTooltips.TryGetValue(eventType, out var tooltipText))
             {
-                eventIcon.TooltipText = tooltipText.ToString();
+                eventIcon.ThriveTooltip = tooltipText.ToString();
             }
             else
             {

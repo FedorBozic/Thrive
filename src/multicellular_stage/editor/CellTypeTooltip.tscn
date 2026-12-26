@@ -133,21 +133,21 @@ UseChangeIndicator = false
 
 [node name="Storage" parent="MarginContainer/VBoxContainer/CellStats" unique_id=1126758052 instance=ExtResource("6_w1mf1")]
 layout_mode = 2
-tooltip_text = "CELL_STAT_STORAGE_TOOLTIP"
+metadata/thrive_tooltip = "CELL_STAT_STORAGE_TOOLTIP"
 Icon = ExtResource("8_oloco")
 Description = "STORAGE_COLON"
 UseChangeIndicator = false
 
 [node name="Speed" parent="MarginContainer/VBoxContainer/CellStats" unique_id=568198665 instance=ExtResource("6_w1mf1")]
 layout_mode = 2
-tooltip_text = "CELL_STAT_SPEED_TOOLTIP"
+metadata/thrive_tooltip = "CELL_STAT_SPEED_TOOLTIP"
 Icon = ExtResource("9_smds5")
 Description = "SPEED_COLON"
 UseChangeIndicator = false
 
 [node name="Rotation" parent="MarginContainer/VBoxContainer/CellStats" unique_id=777293253 instance=ExtResource("6_w1mf1")]
 layout_mode = 2
-tooltip_text = "CELL_STAT_ROTATION_TOOLTIP"
+metadata/thrive_tooltip = "CELL_STAT_ROTATION_TOOLTIP"
 Icon = ExtResource("10_w1mf1")
 Description = "ROTATION_COLON"
 UseChangeIndicator = false
@@ -175,7 +175,7 @@ theme_override_constants/separation = 0
 [node name="Label" type="Label" parent="MarginContainer/VBoxContainer/AtpBalance" unique_id=2079886584]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
-tooltip_text = "COMPOUND_BALANCE_TOOLTIP"
+metadata/thrive_tooltip = "COMPOUND_BALANCE_TOOLTIP"
 mouse_filter = 0
 text = "ATP_BALANCE"
 label_settings = ExtResource("13_smds5")

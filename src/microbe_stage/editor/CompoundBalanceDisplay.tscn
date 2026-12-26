@@ -19,7 +19,7 @@ modeSelector = NodePath("CompoundBalanceMode")
 [node name="Label" type="Label" parent="." unique_id=1684018757]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
-tooltip_text = "COMPOUND_BALANCE_TOOLTIP"
+metadata/thrive_tooltip = "COMPOUND_BALANCE_TOOLTIP"
 mouse_filter = 0
 text = "COMPOUND_BALANCE_TITLE"
 label_settings = ExtResource("2_uuwk2")
@@ -33,7 +33,7 @@ theme = SubResource("1")
 
 [node name="CompoundBalanceMode" type="OptionButton" parent="." unique_id=796942998]
 layout_mode = 2
-tooltip_text = "COMPOUND_BALANCE_MODE_TOOLTIP"
+metadata/thrive_tooltip = "COMPOUND_BALANCE_MODE_TOOLTIP"
 text_overrun_behavior = 4
 clip_text = true
 selected = 0

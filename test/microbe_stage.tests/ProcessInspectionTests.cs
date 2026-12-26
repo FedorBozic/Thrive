@@ -170,7 +170,7 @@ public class ProcessInspectionTests
             AssertThat(HasHydrogenSupply()).IsTrue();
             list.Display(data, false);
             AssertThat(HasHydrogenSupply()).IsFalse();
-            AssertThat(list.GetChild<Godot.Control>(1).TooltipText
+            AssertThat(list.GetChild<Godot.Control>(1).ThriveTooltip
                 .StartsWith(registry["storedInput"].Description, System.StringComparison.Ordinal)).IsTrue();
             list.Display(data, true);
             AssertThat(list.GetChildCount()).IsEqual(count);
@@ -184,7 +184,7 @@ public class ProcessInspectionTests
         bool HasHydrogenSupply()
         {
             return list.GetChildren().OfType<Godot.Control>()
-                .Any(c => c.Visible && c.TooltipText == registry["hydrogenSupply"].Description);
+                .Any(c => c.Visible && c.ThriveTooltip == registry["hydrogenSupply"].Description);
         }
     }
 

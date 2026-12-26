@@ -49,6 +49,11 @@ If you include placeholder strings that are meant to make designing or debugging
 you can add PLACEHOLDER as the editor description for the Node that contains that text. This
 will make the translation system skip it.
 
+For [Thrive tooltips](making_guis.md#tooltips), put the translation key in the
+control's `thrive_tooltip` String metadata. The extractor includes
+`metadata/thrive_tooltip` on placeholder nodes unless the editor description
+contains `TOOLTIP_PLACEHOLDER`.
+
 ### Working in C# files
 
 Always call `TranslationServer.Translate()` for strings that should be localized.

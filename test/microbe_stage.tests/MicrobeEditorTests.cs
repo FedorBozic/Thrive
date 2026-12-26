@@ -51,6 +51,8 @@ public class MicrobeEditorTests
             var chart = body.GetNode<CladePredictionChart>("MarginContainer/CladePredictionChart");
             var legacy = body.GetNode<Control>("MarginContainer/VBoxContainer");
             var details = panel.GetNode<TextureButton>("VBoxContainer/Header/HBoxContainer/Details");
+            AssertThat(details.ThriveTooltip).IsEqual("PREDICTION_DETAILS_OPEN_TOOLTIP");
+            AssertThat(details.TooltipText).IsEmpty();
             var button = (Button)panel.FindChild("MichesViewButton");
             var prediction = Predict();
             panel.DisplayRun(prediction, player, design, null, patch);
@@ -61,9 +63,9 @@ public class MicrobeEditorTests
             AssertThat(legacy.Visible).IsFalse();
             AssertThat(body.GetVScrollBar().Visible).IsFalse();
             AssertThat(body.GetHScrollBar().Visible).IsFalse();
-            AssertThat(chart.TooltipText).Contains(patch.Name.ToString());
+            AssertThat(chart.ThriveTooltip).Contains(patch.Name.ToString());
             var hydrogen = SimulationParameters.GetCompound(Compound.Hydrogen).Name;
-            AssertThat(chart.TooltipText).Contains(hydrogen);
+            AssertThat(chart.ThriveTooltip).Contains(hydrogen);
             AssertThat(button.Disabled).IsFalse();
             details.GrabFocus();
             AssertThat(details.HasFocus()).IsTrue();
@@ -79,8 +81,8 @@ public class MicrobeEditorTests
             MarineChemistry.SetStock(patch, Compound.Phosphates, 0);
             panel.DisplayRun(Predict(), player, design, null, patch);
             panel.OnTranslationsChanged();
-            AssertThat(chart.TooltipText).Contains(Localization.Translate("CLADE_NO_PHOSPHATE"));
-            AssertThat(chart.TooltipText.Contains(hydrogen, System.StringComparison.Ordinal)).IsFalse();
+            AssertThat(chart.ThriveTooltip).Contains(Localization.Translate("CLADE_NO_PHOSPHATE"));
+            AssertThat(chart.ThriveTooltip.Contains(hydrogen, System.StringComparison.Ordinal)).IsFalse();
             AssertThat(chart.Visible).IsTrue();
         }
         finally
@@ -166,8 +168,8 @@ public class MicrobeEditorTests
             var visible = card.FindChildren("*", "Range", true, false).OfType<OrganelleDial>()
                 .Where(d => d.IsVisibleInTree()).ToArray();
             AssertThat(visible).ContainsExactly(volume, fluidity);
-            AssertThat(volume.TooltipText).IsEqual(Localization.Translate("STRUCTURE_VOLUME"));
-            AssertThat(fluidity.TooltipText).IsEqual(Localization.Translate("STRUCTURE_FLUIDITY"));
+            AssertThat(volume.ThriveTooltip).IsEqual(Localization.Translate("STRUCTURE_VOLUME"));
+            AssertThat(fluidity.ThriveTooltip).IsEqual(Localization.Translate("STRUCTURE_FLUIDITY"));
             AssertThat(card.Heading.Text).IsEqual(Localization.Translate("MEMBRANE"));
             AssertThat(card.Heading.Icon == null).IsTrue();
             AssertThat(volume.Value).IsEqual(100.0);
@@ -590,7 +592,7 @@ public class MicrobeEditorTests
             AssertThat(dial.MaxValue).IsEqual(5.0);
             dial.Value = 5;
             AssertThat(edits.Single() == ("thickness", 5, false)).IsTrue();
-            AssertThat(dial.TooltipText).Contains("+5 AP");
+            AssertThat(dial.ThriveTooltip).Contains("+5 AP");
             card.ShowCopy(wall);
             AssertThat(dial.Value).IsEqual(1.0);
         }
@@ -704,7 +706,7 @@ public class MicrobeEditorTests
             AssertThat(dials[1].Colour).IsEqual(icon.SelfModulate.Lightened(0.34f));
             dials[1].EmitSignal(Control.SignalName.MouseEntered);
             AssertThat(icon.Visible).IsTrue();
-            AssertThat(dials[1].TooltipText).Contains(efficiency.Name);
+            AssertThat(dials[1].ThriveTooltip).Contains(efficiency.Name);
             dials[1]._Process(0.04);
             float highlight = dials[1].Highlight;
             AssertThat(highlight > 0 && highlight < 1).IsTrue();

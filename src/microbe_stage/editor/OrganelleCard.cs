@@ -126,9 +126,9 @@ public partial class OrganelleCard : PanelContainer
                 CustomMinimumSize = Vector2.One * (definition.Sliders.Count is 1 or 2 ? 58 : 66),
                 SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
                 SizeFlagsVertical = SizeFlags.ShrinkCenter,
-                TooltipText = tooltip,
                 AccessibilityName = definition.NameWithoutSpecialCharacters + " " + tooltip,
             };
+            button.ThriveTooltip = tooltip;
             button.Pressed += () => modify(button);
             face.AddChild(button);
         }
@@ -315,9 +315,9 @@ public partial class OrganelleCard : PanelContainer
             Text = text,
             Flat = true,
             CustomMinimumSize = new Vector2(21, 24),
-            TooltipText = Localization.Translate(tooltip),
             SizeFlagsVertical = SizeFlags.ShrinkCenter,
         };
+        button.ThriveTooltip = Localization.Translate(tooltip);
         button.AddThemeFontSizeOverride("font_size", 16);
         return button;
     }
@@ -334,7 +334,7 @@ public partial class OrganelleCard : PanelContainer
         {
             var effect = slider.Description.FormatSafe(slider.WallArmorPoints(level),
                 (level * wallAmmoniaPerLevel).ToString("0.###", CultureInfo.CurrentCulture));
-            range.TooltipText = $"{reading}\n{effect}";
+            range.ThriveTooltip = $"{reading}\n{effect}";
             return;
         }
 
@@ -346,14 +346,14 @@ public partial class OrganelleCard : PanelContainer
                 slider.Description.FormatSafe(
                     PilusStrength.CrawlSpeed(level).ToString("0.#", CultureInfo.CurrentCulture),
                     PilusStrength.CrawlCostFraction(level).ToString("P0"));
-            range.TooltipText = $"{reading}\n{effect}";
+            range.ThriveTooltip = $"{reading}\n{effect}";
             return;
         }
 
         bool changesYield = slider.Effect == OrganelleSlider.Kind.Yield;
         string product = changesYield ? SimulationParameters.GetCompound(slider.Output).Name : string.Empty;
         var value = changesYield ? $"{slider.YieldAt(level):0.######} {product}" : $"×{slider.Factor(level):0.##}";
-        range.TooltipText = $"{reading}  ({value})\n" +
+        range.ThriveTooltip = $"{reading}  ({value})\n" +
             slider.Description?.FormatSafe(slider.Default, slider.PerLevel, product);
     }
 
@@ -421,7 +421,7 @@ public partial class OrganelleCard : PanelContainer
         for (int i = used; i < terms.Count; ++i)
             terms[i].Group.Hide();
 
-        inspectProcess.TooltipText = description.AppendLine().Append(Localization.Translate("PROCESS_INSPECT"))
+        inspectProcess.ThriveTooltip = description.AppendLine().Append(Localization.Translate("PROCESS_INSPECT"))
             .ToString();
 
         void AddTerm(CompoundDefinition compound, double? amount)

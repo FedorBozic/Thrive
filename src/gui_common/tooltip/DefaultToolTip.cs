@@ -60,6 +60,24 @@ public partial class DefaultToolTip : Control, ICustomToolTip
         UpdateDescription();
     }
 
+    /// <summary>
+    ///   Keep short hints compact and wrap long translations within the viewport. Measure the
+    ///   translated label before enabling wrap so a previous hint cannot dictate the new width.
+    /// </summary>
+    internal void SetControlText(string text, float viewportWidth)
+    {
+        Description = text.ReplaceLineEndings("\n");
+        var label = descriptionLabel!;
+        label.AutowrapMode = TextServer.AutowrapMode.Off;
+        label.CustomMinimumSize = Vector2.Zero;
+        float limit = System.Math.Clamp(viewportWidth - 32, 1, 520);
+        if (label.GetMinimumSize().X > limit)
+        {
+            label.CustomMinimumSize = new Vector2(limit, 0);
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        }
+    }
+
     private void UpdateDescription()
     {
         if (descriptionLabel == null)

@@ -17,24 +17,7 @@ public partial class UpgradeTree : TopLevelContainer
     private readonly Label hint = new();
     private readonly Button close = new() { Text = "CLOSE" };
     private readonly Control graph = new() { Name = "Graph", MouseFilter = MouseFilterEnum.Ignore };
-    private readonly PanelContainer requirements = new()
-    {
-        Name = "Requirements",
-        MouseFilter = MouseFilterEnum.Ignore,
-        ZIndex = 2,
-        Visible = false,
-    };
-
-    private readonly CustomRichTextLabel reason = new()
-    {
-        CustomMinimumSize = new Vector2(332, 0),
-        FitContent = true,
-        ScrollActive = false,
-        MouseFilter = MouseFilterEnum.Ignore,
-    };
-
     private Control? inspector;
-    private UpgradeIconButton? hovered;
 #pragma warning restore CA2213
 
     private int rows;
@@ -72,22 +55,6 @@ public partial class UpgradeTree : TopLevelContainer
         AddChild(heading);
         AddChild(hint);
         AddChild(close);
-        AddChild(requirements);
-        requirements.AddChild(reason);
-        requirements.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color("0d283b"),
-            BorderColor = new Color("efb567"),
-            BorderWidthLeft = 3,
-            ContentMarginLeft = 14,
-            ContentMarginRight = 14,
-            ContentMarginTop = 10,
-            ContentMarginBottom = 10,
-        });
-        reason.AddThemeFontSizeOverride("normal_font_size", 16);
-        requirements.Resized += FitRequirements;
-        Closed += ClearRequirements;
-        MouseExited += ClearRequirements;
         close.Pressed += Close;
         heading.AddThemeFontSizeOverride("font_size", 26);
         heading.AddThemeColorOverride("font_color", new Color("bceaff"));
@@ -119,7 +86,6 @@ public partial class UpgradeTree : TopLevelContainer
         heading.Text = title;
         hint.Text = description;
         graph.FreeChildren();
-        ClearRequirements();
         levels.Clear();
         links.Clear();
         rows = 1;
@@ -153,7 +119,6 @@ public partial class UpgradeTree : TopLevelContainer
         AddToLayout(first);
         refreshOptions = () =>
         {
-            ClearRequirements();
             foreach (var (key, branch) in nodes)
                 ApplyOption(branch.Button, describe(key));
 
@@ -190,6 +155,8 @@ public partial class UpgradeTree : TopLevelContainer
                 choose(key);
             };
 
+            // Opening the modal can reparent the tree, which releases automatic registrations.
+            button.TreeEntered += () => UpdateRequirements(button);
             ApplyOption(button, option);
             graph.AddChild(button);
 
@@ -202,26 +169,6 @@ public partial class UpgradeTree : TopLevelContainer
 
     public override void _GuiInput(InputEvent input)
     {
-        if (input is InputEventMouse mouse)
-        {
-            foreach (var level in levels)
-            {
-                foreach (var button in level)
-                {
-                    if (!button.Disabled || !button._HasPoint(mouse.Position - graph.Position - button.Position))
-                        continue;
-
-                    if (hovered != button)
-                        ShowRequirements(button);
-
-                    AcceptEvent();
-                    return;
-                }
-            }
-
-            ClearRequirements();
-        }
-
         if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right })
         {
             AcceptEvent();
@@ -308,16 +255,40 @@ public partial class UpgradeTree : TopLevelContainer
         siblings.Insert(siblings.IndexOf(upper) + 1, lower);
     }
 
+    private static void UpdateRequirements(UpgradeIconButton button)
+    {
+        var tooltip = ToolTipManager.Instance.GetToolTip<UndiscoveredOrganellesTooltip>("upgradeRequirements");
+        if (tooltip == null)
+            return;
+
+        if (button.Requirements == null)
+        {
+            button.UnRegisterToolTipForControl(tooltip);
+            return;
+        }
+
+        // Unlock conditions include formatted alternatives and compound icons.
+        button.RegisterToolTipForControl(tooltip, true, () =>
+        {
+            tooltip.DisplayName = button.ThriveTooltip;
+            tooltip.UnlockText = button.Requirements;
+        });
+    }
+
     private void ApplyOption(UpgradeIconButton button, Option option)
     {
         button.Icon = option.Icon;
         button.Disabled = !option.Enabled || (option.Selected && inspector == null);
         button.Selected = option.Selected;
-        button.TooltipText = option.Tooltip ?? option.Title;
+        button.ThriveTooltip = option.Title;
+        button.Requirements = option.Requirements;
         button.AccessibilityName = option.Title + " " + option.Caption;
 
-        // Disabled choices pass motion to the graph's modal, which also handles their captions.
-        button.MouseFilter = button.Disabled ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop;
+        // Keep disabled choices and their captions hoverable without making them selectable.
+        button.MouseFilter = MouseFilterEnum.Stop;
+        if (button.IsInsideTree())
+            UpdateRequirements(button);
+
         button.FocusMode = button.Disabled ? FocusModeEnum.None : FocusModeEnum.All;
         button.MouseDefaultCursorShape = button.Disabled ? CursorShape.Arrow : CursorShape.PointingHand;
         var colour = TitleColour(button);
@@ -330,36 +301,6 @@ public partial class UpgradeTree : TopLevelContainer
         {
             button.GetChild(1).Free();
         }
-    }
-
-    private void ClearRequirements()
-    {
-        hovered = null;
-        requirements.Hide();
-    }
-
-    private void ShowRequirements(UpgradeIconButton button)
-    {
-        hovered = button;
-        var text = button.TooltipText;
-        var end = text.IndexOf('\n');
-        reason.ExtendedBbcode = end < 0 ? text : "[color=#ffd089][b]" + text[..end] + "[/b][/color]" + text[end..];
-        var rect = button.GetRect();
-        float width = requirements.GetCombinedMinimumSize().X;
-        float x = graph.Position.X + rect.End.X + 14;
-        if (x + width > (inspector?.Position.X ?? Size.X) - 8 && rect.Position.X > width + 22)
-            x = graph.Position.X + rect.Position.X - width - 14;
-
-        requirements.Position = new Vector2(x, graph.Position.Y + rect.Position.Y);
-        requirements.Show();
-        requirements.ResetSize();
-        FitRequirements();
-    }
-
-    private void FitRequirements()
-    {
-        requirements.Position = requirements.Position.Clamp(Vector2.One * 8,
-            (Size - requirements.Size - Vector2.One * 8).Max(Vector2.One * 8));
     }
 
     private void AddToLayout(Branch branch)
@@ -460,7 +401,7 @@ public partial class UpgradeTree : TopLevelContainer
     }
 
     public readonly record struct Option(string Title, UpgradeIconButton.DrawIcon Icon, bool Enabled,
-        bool Selected = false, string? Caption = null, string? Tooltip = null);
+        bool Selected = false, string? Caption = null, LocalizedStringBuilder? Requirements = null);
 
     private sealed class Branch(UpgradeIconButton button, Branch? parent)
     {

@@ -67,13 +67,13 @@ autowrap_mode = 3
 [node name="Cancel" type="Button" parent="HBoxContainer/VBoxContainer/HBoxContainer" unique_id=1375343174]
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "ENDOSYMBIOSIS_CANCEL_TOOLTIP"
+metadata/thrive_tooltip = "ENDOSYMBIOSIS_CANCEL_TOOLTIP"
 text = "CANCEL"
 
 [node name="Finish" type="Button" parent="HBoxContainer/VBoxContainer/HBoxContainer" unique_id=2132134585]
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "ENDOSYMBIOSIS_COMPLETE_TOOLTIP"
+metadata/thrive_tooltip = "ENDOSYMBIOSIS_COMPLETE_TOOLTIP"
 disabled = true
 text = "COMPLETE_ACTION"
 

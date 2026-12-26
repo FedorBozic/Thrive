@@ -32,6 +32,7 @@ public partial class TweakedColourPicker : ColorPicker
     {
         base._Ready();
 
+        this.AdoptBuiltInToolTips();
         var baseControl = GetChild(0, true).GetChild(0);
 
         // RGB/HSV/RAW buttons.
@@ -129,27 +130,27 @@ public partial class TweakedColourPicker : ColorPicker
 
     private void UpdateTooltips()
     {
-        pickerButton.TooltipText = Localization.Translate("COLOUR_PICKER_PICK_COLOUR");
+        pickerButton.ThriveTooltip = Localization.Translate("COLOUR_PICKER_PICK_COLOUR");
 
         if (ColorMode == ColorModeType.Hsv)
         {
-            sliderROrH.TooltipText = Localization.Translate("COLOUR_PICKER_H_TOOLTIP");
-            sliderGOrS.TooltipText = Localization.Translate("COLOUR_PICKER_S_TOOLTIP");
-            sliderBOrV.TooltipText = Localization.Translate("COLOUR_PICKER_V_TOOLTIP");
+            sliderROrH.ThriveTooltip = Localization.Translate("COLOUR_PICKER_H_TOOLTIP");
+            sliderGOrS.ThriveTooltip = Localization.Translate("COLOUR_PICKER_S_TOOLTIP");
+            sliderBOrV.ThriveTooltip = Localization.Translate("COLOUR_PICKER_V_TOOLTIP");
         }
         else
         {
             if (ColorMode == ColorModeType.Rgb)
             {
-                sliderROrH.TooltipText = Localization.Translate("COLOUR_PICKER_R_TOOLTIP");
-                sliderGOrS.TooltipText = Localization.Translate("COLOUR_PICKER_G_TOOLTIP");
-                sliderBOrV.TooltipText = Localization.Translate("COLOUR_PICKER_B_TOOLTIP");
+                sliderROrH.ThriveTooltip = Localization.Translate("COLOUR_PICKER_R_TOOLTIP");
+                sliderGOrS.ThriveTooltip = Localization.Translate("COLOUR_PICKER_G_TOOLTIP");
+                sliderBOrV.ThriveTooltip = Localization.Translate("COLOUR_PICKER_B_TOOLTIP");
             }
 
             // TODO: Add tooltips for OKHSL mode
         }
 
-        sliderA.TooltipText = Localization.Translate("COLOUR_PICKER_A_TOOLTIP");
+        sliderA.ThriveTooltip = Localization.Translate("COLOUR_PICKER_A_TOOLTIP");
     }
 
     private void HideAlphaSlider(long dummyIndex)

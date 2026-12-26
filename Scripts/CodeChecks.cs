@@ -44,6 +44,7 @@ public class CodeChecks : CodeChecksBase<Program.CheckOptions>
                     new BomChecker(BomChecker.Mode.Disallowed, FilesNotAllowedToHaveBom),
                     new CfgCheck(thriveVersion),
                     new ProjectGodotCheck(thriveVersion),
+                    new NativeTooltipCheck(),
                     new DisallowedFileType(".gd", ".mo", ".gltf")
                     {
                         ExtraErrorMessages =
@@ -134,6 +135,29 @@ public class CodeChecks : CodeChecksBase<Program.CheckOptions>
             {
                 ColourConsole.WriteNormalLine("Added missing ignore file to reports folder");
                 File.WriteAllText("reports/.gdignore", string.Empty);
+            }
+        }
+    }
+
+    /// <summary>
+    ///   A native tooltip bypasses the manager and can remain over a different control.
+    /// </summary>
+    private sealed class NativeTooltipCheck : LineByLineFileChecker
+    {
+        private static readonly Regex NativeTooltip = new(
+            @"^\s*tooltip_text\s*=|\bTooltipText\s*\+?=(?!=|\s*string\.Empty;)|" +
+            @"\boverride\b.+\b_(?:GetTooltip|MakeCustomTooltip)\(");
+
+        public NativeTooltipCheck() : base(".cs", ".tscn")
+        {
+        }
+
+        protected override IEnumerable<string> CheckLine(string line, int lineNumber)
+        {
+            if (NativeTooltip.IsMatch(line) && !line.TrimStart().StartsWith("//", StringComparison.Ordinal))
+            {
+                yield return FormatErrorLineHelper(lineNumber,
+                    "Use ThriveTooltip, metadata/thrive_tooltip or RegisterToolTipForControl. See doc/making_guis.md.");
             }
         }
     }

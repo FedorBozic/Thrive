@@ -41,11 +41,11 @@ public partial class AchievementCard : MarginContainer
     {
         // Set a tooltip showing the description which might otherwise not be available
         var tooltip = achievement.Description.ToString().WrapTextToApproximateWidth();
-        if (TooltipText != tooltip)
+        if (this.ThriveTooltip != tooltip)
         {
-            TooltipText = tooltip;
-            title.TooltipText = tooltip;
-            description.TooltipText = tooltip;
+            this.ThriveTooltip = tooltip;
+            title.ThriveTooltip = tooltip;
+            description.ThriveTooltip = tooltip;
         }
 
         title.Text = achievement.Name.ToString();

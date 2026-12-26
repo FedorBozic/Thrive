@@ -811,7 +811,7 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
             var hpText = StringUtils.FormatNumber(MathF.Round(hp)) + " / " +
                 StringUtils.FormatNumber(MathF.Round(maxHP));
             hpLabel.Text = hpText;
-            hpLabel.TooltipText = hpText;
+            hpLabel.ThriveTooltip = hpText;
         }
 
         if (Settings.Instance.ScreenDamageEffect.Value)
@@ -961,16 +961,16 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
             displayedSupport = density;
             populationCulture = CultureInfo.CurrentCulture;
             populationLabel.Text = MicrobePopulation.Density(standing).ToString();
-            populationLabel.TooltipText = MicrobePopulation.Explain(standing);
+            populationLabel.ThriveTooltip = MicrobePopulation.Explain(standing);
             if (support.Assessed)
-                populationLabel.TooltipText += "\n\n" + MicrobePopulation.DescribeSupport(patch);
+                populationLabel.ThriveTooltip += "\n\n" + MicrobePopulation.DescribeSupport(patch);
 
             return;
         }
 
         showingMicrobeDensity = false;
         populationLabel.Text = MicrobePopulation.Organisms(population).ToString();
-        populationLabel.TooltipText = populationLabel.Text;
+        populationLabel.ThriveTooltip = populationLabel.Text;
     }
 
     /// <summary>
@@ -1119,7 +1119,7 @@ public abstract partial class CreatureStageHUDBase<TStage> : HUDWithPausing, ICr
 
         var atpText = StringUtils.SlashSeparatedNumbersFormat(atpAmount, maxATP);
         atpLabel.Text = atpText;
-        atpLabel.TooltipText = atpText;
+        atpLabel.ThriveTooltip = atpText;
     }
 
     protected virtual ICompoundStorage GetPlayerStorage()

@@ -253,10 +253,10 @@ public partial class ChemicalEquation : CheckButton
         {
             Name = "InspectProcess",
             Text = Localization.Translate("PROCESS_FACTORS"),
-            TooltipText = Localization.Translate("PROCESS_FACTORS_HELP"),
             SizeFlagsHorizontal = SizeFlags.Expand | SizeFlags.ShrinkEnd,
             MouseFilter = MouseFilterEnum.Stop,
         };
+        inspectionButton.ThriveTooltip = Localization.Translate("PROCESS_FACTORS_HELP");
         inspectionButton.AddThemeFontSizeOverride("font_size", 14);
         inspectionButton.Connect(BaseButton.SignalName.Pressed, Callable.From(inspect));
         title!.GetParent().AddChild(inspectionButton);
@@ -277,7 +277,7 @@ public partial class ChemicalEquation : CheckButton
         if (inspectionButton != null)
         {
             inspectionButton.Text = Localization.Translate("PROCESS_FACTORS");
-            inspectionButton.TooltipText = Localization.Translate("PROCESS_FACTORS_HELP");
+            inspectionButton.ThriveTooltip = Localization.Translate("PROCESS_FACTORS_HELP");
         }
 
         UpdateHeader();

@@ -520,6 +520,9 @@ public partial class OptionsMenu : ControlWithInput
 
     public override void _Ready()
     {
+        interfaceAccentPicker.PickerCreated += () =>
+            ToolTipManager.Instance.RegisterPopup(interfaceAccentPicker.GetPopup());
+
         if (IsVisibleInTree())
         {
             GD.Print("Immediately loading options menu items as it is visible in _Ready");

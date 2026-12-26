@@ -56,15 +56,6 @@ internal sealed class EditorReadoutStyle : IDisposable
         };
 
         tooltipSurface.BorderColor = Color.FromString(Settings.Instance.InterfaceAccent.Value, Colors.SkyBlue);
-        var native = (StyleBoxFlat)tooltipSurface.Duplicate();
-        native.SetContentMarginAll(9);
-        var theme = (Theme)editor.Theme.Duplicate();
-        theme.SetStylebox("panel", "TooltipPanel", native);
-        theme.SetFontSize("font_size", "TooltipLabel", 14);
-        theme.SetColor("font_color", "TooltipLabel", new Color("d5eef9"));
-        editor.Theme = theme;
-        editor.GetNode<Control>("../MicrobeEditorTabButtons").Theme = theme;
-        editor.GetNode<Control>("../EditorCommonBottomLeftButtons").Theme = theme;
         editor.VisibilityChanged += () => UpdateTooltip(null);
 
         var surface = new StyleBoxFlat { BgColor = new Color("06151d9e") };
@@ -198,8 +189,8 @@ internal sealed class EditorReadoutStyle : IDisposable
         var armor = stats.GetNode<CellStatsIndicator>("Armor");
         var swim = stats.GetNode<CellStatsIndicator>("Speed");
         stats.MoveChild(swim, armor.GetIndex() + 1);
-        health.Attach(hp, theme, true);
-        speed.Attach(swim, theme, false);
+        health.Attach(hp, editor.Theme, true);
+        speed.Attach(swim, editor.Theme, false);
         stats.GetNode<Label>("CompoundStorageStatistics/Label").LabelSettings = section;
         stats.GetNode<Label>("CompoundBalanceDisplay/Label").LabelSettings = section;
         stats.GetNode<Label>("HBoxContainer/SpecializationTitle").LabelSettings = body;

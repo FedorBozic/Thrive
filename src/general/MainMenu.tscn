@@ -305,7 +305,7 @@ layout_mode = 2
 [node name="NewGame" type="Button" parent="MenuContainers/Menus/VBoxContainer/MainMenu" unique_id=500343032]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "NEW_GAME_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "NEW_GAME_BUTTON_TOOLTIP"
 focus_neighbor_top = NodePath(".")
 focus_neighbor_bottom = NodePath("../LoadGame")
 focus_previous = NodePath(".")
@@ -315,14 +315,14 @@ text = "NEW_GAME"
 [node name="LoadGame" type="Button" parent="MenuContainers/Menus/VBoxContainer/MainMenu" unique_id=2073318211]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "LOAD_GAME_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "LOAD_GAME_BUTTON_TOOLTIP"
 mouse_filter = 1
 text = "LOAD_GAME"
 
 [node name="Options" type="Button" parent="MenuContainers/Menus/VBoxContainer/MainMenu" unique_id=205899857]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "OPTIONS_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "OPTIONS_BUTTON_TOOLTIP"
 mouse_filter = 1
 text = "OPTIONS"
 
@@ -353,14 +353,14 @@ text = "CREDITS"
 [node name="Launcher" type="Button" parent="MenuContainers/Menus/VBoxContainer/MainMenu" unique_id=672288818]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "QUIT_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "QUIT_BUTTON_TOOLTIP"
 mouse_filter = 1
 text = "EXIT_TO_LAUNCHER"
 
 [node name="Quit" type="Button" parent="MenuContainers/Menus/VBoxContainer/MainMenu" unique_id=1620262167]
 custom_minimum_size = Vector2(250, 40)
 layout_mode = 2
-tooltip_text = "QUIT_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "QUIT_BUTTON_TOOLTIP"
 focus_neighbor_left = NodePath("../../../../SocialMedia/BlueskyButton")
 focus_neighbor_bottom = NodePath(".")
 focus_next = NodePath("../../../../SocialMedia/RevolutionaryGamesButton")
@@ -587,7 +587,7 @@ layout_mode = 2
 
 [node name="OfficialWebsiteButton" type="Button" parent="MenuContainers/WebsiteButtons/HBoxContainer/MarginContainer/VBoxContainer" unique_id=514745794]
 layout_mode = 2
-tooltip_text = "OFFICIAL_WEBSITE_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "OFFICIAL_WEBSITE_BUTTON_TOOLTIP"
 focus_neighbor_left = NodePath(".")
 focus_neighbor_top = NodePath("../VisitSuggestionsSite")
 focus_neighbor_right = NodePath(".")
@@ -600,7 +600,7 @@ text = "OFFICIAL_WEBSITE"
 
 [node name="CommunityForumButton" type="Button" parent="MenuContainers/WebsiteButtons/HBoxContainer/MarginContainer/VBoxContainer" unique_id=1618444309]
 layout_mode = 2
-tooltip_text = "COMMUNITY_FORUM_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "COMMUNITY_FORUM_BUTTON_TOOLTIP"
 focus_neighbor_left = NodePath(".")
 focus_neighbor_right = NodePath(".")
 mouse_filter = 1
@@ -609,7 +609,7 @@ text = "COMMUNITY_FORUM"
 
 [node name="DevelopmentForumButton" type="Button" parent="MenuContainers/WebsiteButtons/HBoxContainer/MarginContainer/VBoxContainer" unique_id=1738865244]
 layout_mode = 2
-tooltip_text = "DEVELOPMENT_FORUM_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "DEVELOPMENT_FORUM_BUTTON_TOOLTIP"
 focus_neighbor_left = NodePath(".")
 focus_neighbor_right = NodePath(".")
 mouse_filter = 1
@@ -618,7 +618,7 @@ text = "DEVELOPMENT_FORUM"
 
 [node name="DevelopmentWikiButton" type="Button" parent="MenuContainers/WebsiteButtons/HBoxContainer/MarginContainer/VBoxContainer" unique_id=1233989716]
 layout_mode = 2
-tooltip_text = "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "DEVELOPMENT_WIKI_BUTTON_TOOLTIP"
 focus_neighbor_left = NodePath(".")
 focus_neighbor_right = NodePath(".")
 mouse_filter = 1
@@ -627,7 +627,7 @@ text = "DEVELOPMENT_WIKI"
 
 [node name="CommunityWikiButton" type="Button" parent="MenuContainers/WebsiteButtons/HBoxContainer/MarginContainer/VBoxContainer" unique_id=1874029990]
 layout_mode = 2
-tooltip_text = "COMMUNITY_WIKI_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "COMMUNITY_WIKI_BUTTON_TOOLTIP"
 focus_neighbor_left = NodePath(".")
 focus_neighbor_right = NodePath(".")
 mouse_filter = 1
@@ -678,7 +678,7 @@ theme_override_constants/separation = 10
 [node name="RevolutionaryGamesButton" type="TextureButton" parent="MenuContainers/SocialMedia" unique_id=404686588]
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
+metadata/thrive_tooltip = "REVOLUTIONARY_GAMES_SOCIAL_TOOLTIP"
 focus_previous = NodePath("../../Menus/VBoxContainer/MainMenu/Quit")
 texture_normal = ExtResource("46")
 texture_pressed = ExtResource("47")
@@ -690,7 +690,7 @@ stretch_mode = 5
 [node name="SteamButton" type="TextureButton" parent="MenuContainers/SocialMedia" unique_id=807728436]
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "STEAM_TOOLTIP"
+metadata/thrive_tooltip = "STEAM_TOOLTIP"
 texture_normal = ExtResource("25")
 texture_pressed = ExtResource("30")
 texture_hover = ExtResource("32")
@@ -701,7 +701,7 @@ stretch_mode = 5
 [node name="ItchButton" type="TextureButton" parent="MenuContainers/SocialMedia" unique_id=2122666119]
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "ITCH_TOOLTIP"
+metadata/thrive_tooltip = "ITCH_TOOLTIP"
 texture_normal = ExtResource("36")
 texture_pressed = ExtResource("34")
 texture_hover = ExtResource("35")
@@ -712,7 +712,7 @@ stretch_mode = 5
 [node name="PatreonButton" type="TextureButton" parent="MenuContainers/SocialMedia" unique_id=1773891254]
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "PATREON_TOOLTIP"
+metadata/thrive_tooltip = "PATREON_TOOLTIP"
 texture_normal = ExtResource("22_cccwh")
 texture_pressed = ExtResource("23_n77ib")
 texture_hover = ExtResource("24_rpnak")
@@ -723,7 +723,7 @@ stretch_mode = 5
 [node name="GitHubButton" type="TextureButton" parent="MenuContainers/SocialMedia" unique_id=1190961711]
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "GITHUB_TOOLTIP"
+metadata/thrive_tooltip = "GITHUB_TOOLTIP"
 texture_normal = ExtResource("24")
 texture_pressed = ExtResource("37")
 texture_hover = ExtResource("38")
@@ -734,7 +734,7 @@ stretch_mode = 5
 [node name="YouTubeButton" type="TextureButton" parent="MenuContainers/SocialMedia" unique_id=88498287]
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "YOUTUBE_TOOLTIP"
+metadata/thrive_tooltip = "YOUTUBE_TOOLTIP"
 texture_normal = ExtResource("20")
 texture_pressed = ExtResource("21")
 texture_hover = ExtResource("19")
@@ -745,7 +745,7 @@ stretch_mode = 5
 [node name="ThreadsButton" type="TextureButton" parent="MenuContainers/SocialMedia" unique_id=1727148878]
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "META_THREADS_TOOLTIP"
+metadata/thrive_tooltip = "META_THREADS_TOOLTIP"
 texture_normal = ExtResource("31_hi246")
 texture_pressed = ExtResource("32_xicnv")
 texture_hover = ExtResource("33_b0j63")
@@ -756,7 +756,7 @@ stretch_mode = 5
 [node name="RedditButton" type="TextureButton" parent="MenuContainers/SocialMedia" unique_id=2048763289]
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "REDDIT_TOOLTIP"
+metadata/thrive_tooltip = "REDDIT_TOOLTIP"
 texture_normal = ExtResource("23")
 texture_pressed = ExtResource("28")
 texture_hover = ExtResource("31")
@@ -767,7 +767,7 @@ stretch_mode = 5
 [node name="DiscordButton" type="TextureButton" parent="MenuContainers/SocialMedia" unique_id=719286541]
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "DISCORD_TOOLTIP"
+metadata/thrive_tooltip = "DISCORD_TOOLTIP"
 texture_normal = ExtResource("13")
 texture_pressed = ExtResource("39")
 texture_hover = ExtResource("40")
@@ -780,7 +780,7 @@ editor_description = "Hidden until we can get control of our facebook back and s
 visible = false
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "FACEBOOK_TOOLTIP"
+metadata/thrive_tooltip = "FACEBOOK_TOOLTIP"
 texture_normal = ExtResource("22")
 texture_pressed = ExtResource("26")
 texture_hover = ExtResource("41")
@@ -791,7 +791,7 @@ stretch_mode = 5
 [node name="TwitterButton" type="TextureButton" parent="MenuContainers/SocialMedia" unique_id=1747006063]
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "X_TWITTER_TOOLTIP"
+metadata/thrive_tooltip = "X_TWITTER_TOOLTIP"
 texture_normal = ExtResource("43_c0bfw")
 texture_pressed = ExtResource("44_k4e4i")
 texture_hover = ExtResource("45_jbwjm")
@@ -802,7 +802,7 @@ stretch_mode = 5
 [node name="InstagramButton" type="TextureButton" parent="MenuContainers/SocialMedia" unique_id=1304128405]
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "INSTAGRAM_TOOLTIP"
+metadata/thrive_tooltip = "INSTAGRAM_TOOLTIP"
 texture_normal = ExtResource("46_c2wg1")
 texture_pressed = ExtResource("47_7h4g6")
 texture_hover = ExtResource("48_85kra")
@@ -813,7 +813,7 @@ stretch_mode = 5
 [node name="MastodonButton" type="TextureButton" parent="MenuContainers/SocialMedia" unique_id=1627654061]
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "MASTODON_TOOLTIP"
+metadata/thrive_tooltip = "MASTODON_TOOLTIP"
 texture_normal = ExtResource("49_cdsa0")
 texture_pressed = ExtResource("50_r0yqh")
 texture_hover = ExtResource("51_hsjiv")
@@ -824,7 +824,7 @@ stretch_mode = 5
 [node name="BlueskyButton" type="TextureButton" parent="MenuContainers/SocialMedia" unique_id=616965144]
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
-tooltip_text = "BLUESKY_TOOLTIP"
+metadata/thrive_tooltip = "BLUESKY_TOOLTIP"
 focus_neighbor_right = NodePath("../../Menus/VBoxContainer/MainMenu/Quit")
 focus_next = NodePath("../../Menus/VBoxContainer/MainMenu/Quit")
 texture_normal = ExtResource("52_vqgsu")

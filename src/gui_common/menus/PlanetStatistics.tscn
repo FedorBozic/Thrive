@@ -98,7 +98,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "AVERAGE_SURFACE_TEMPERATURE"
+metadata/thrive_tooltip = "AVERAGE_SURFACE_TEMPERATURE"
 texture = ExtResource("10_whai7")
 expand_mode = 1
 
@@ -124,7 +124,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "AVERAGE_SURFACE_LIGHT_LEVEL"
+metadata/thrive_tooltip = "AVERAGE_SURFACE_LIGHT_LEVEL"
 texture = ExtResource("7_k5rxp")
 expand_mode = 1
 
@@ -154,7 +154,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "AVERAGE_SURFACE_OXYGEN_LEVEL"
+metadata/thrive_tooltip = "AVERAGE_SURFACE_OXYGEN_LEVEL"
 texture = ExtResource("8_50pvu")
 expand_mode = 1
 
@@ -173,7 +173,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "AVERAGE_SURFACE_NITROGEN_LEVEL"
+metadata/thrive_tooltip = "AVERAGE_SURFACE_NITROGEN_LEVEL"
 texture = ExtResource("9_1r75g")
 expand_mode = 1
 
@@ -192,7 +192,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "AVERAGE_SURFACE_CARBON_DIOXIDE_LEVEL"
+metadata/thrive_tooltip = "AVERAGE_SURFACE_CARBON_DIOXIDE_LEVEL"
 texture = ExtResource("11_y3i3f")
 expand_mode = 1
 
@@ -211,14 +211,14 @@ mouse_filter = 2
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "AVERAGE_SURFACE_OTHER_LEVEL"
+metadata/thrive_tooltip = "AVERAGE_SURFACE_OTHER_LEVEL"
 texture = ExtResource("11_c6j7g")
 expand_mode = 3
 
 [node name="otherGases" type="Label" parent="AtmosphericGasses/Other" unique_id=1312227111]
 editor_description = "PLACEHOLDER"
 layout_mode = 2
-tooltip_text = "OTHER_COMPOUNDS"
+metadata/thrive_tooltip = "OTHER_COMPOUNDS"
 mouse_filter = 1
 text = "Other"
 label_settings = ExtResource("6_myaoc")
@@ -236,7 +236,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "HYDROGEN_SULFIDE"
+metadata/thrive_tooltip = "HYDROGEN_SULFIDE"
 texture = ExtResource("7_y3i3f")
 expand_mode = 1
 
@@ -261,7 +261,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "AMMONIA"
+metadata/thrive_tooltip = "AMMONIA"
 texture = ExtResource("4_owqas")
 expand_mode = 1
 
@@ -286,7 +286,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "GLUCOSE"
+metadata/thrive_tooltip = "GLUCOSE"
 texture = ExtResource("6_whai7")
 expand_mode = 1
 
@@ -311,7 +311,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "PHOSPHATE"
+metadata/thrive_tooltip = "PHOSPHATE"
 texture = ExtResource("3_r2wvh")
 expand_mode = 1
 
@@ -336,7 +336,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "IRON"
+metadata/thrive_tooltip = "IRON"
 texture = ExtResource("5_uhkkk")
 expand_mode = 1
 
@@ -361,7 +361,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "RADIATION"
+metadata/thrive_tooltip = "RADIATION"
 texture = ExtResource("8_iwqdh")
 expand_mode = 1
 

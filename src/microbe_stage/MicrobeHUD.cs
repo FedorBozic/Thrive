@@ -1043,7 +1043,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     {
         // Display a faded button with a different hint if the species has been fossilised.
         button.AlreadyFossilised = alreadyFossilised;
-        button.TooltipText = alreadyFossilised ?
+        button.ThriveTooltip = alreadyFossilised ?
             Localization.Translate("FOSSILISATION_HINT_ALREADY_FOSSILISED") :
             Localization.Translate("FOSSILISATION_HINT");
     }
@@ -1152,7 +1152,8 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
         if (!species.IsReadyForMacroscopic)
         {
             macroscopicButton.Text = Localization.Translate("BECOME_MACROSCOPIC_MISSING_CONDITIONS");
-            macroscopicButton.TooltipText = Localization.Translate("MOVE_TO_MACROSCOPIC_TOOLTIP_MISSING_REQUIREMENTS");
+            macroscopicButton.ThriveTooltip =
+                Localization.Translate("MOVE_TO_MACROSCOPIC_TOOLTIP_MISSING_REQUIREMENTS");
             macroscopicButton.Disabled = true;
             return;
         }
@@ -1161,7 +1162,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
         var newColonySize = colony.ColonyMembers.Length;
 
-        macroscopicButton.TooltipText = Localization.Translate("MOVE_TO_MACROSCOPIC_TOOLTIP");
+        macroscopicButton.ThriveTooltip = Localization.Translate("MOVE_TO_MACROSCOPIC_TOOLTIP");
 
         if (stage.MovingToEditor)
         {

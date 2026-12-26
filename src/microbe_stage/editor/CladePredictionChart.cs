@@ -136,7 +136,7 @@ public partial class CladePredictionChart : Control
 
         var text = new StringBuilder();
         Describe(text, species, patch, false);
-        TooltipText = text.ToString().TrimEnd();
+        this.ThriveTooltip = text.ToString().TrimEnd();
         QueueRedraw();
     }
 

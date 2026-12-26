@@ -222,7 +222,7 @@ layout_mode = 2
 [node name="CollapseTreeButton" type="TextureButton" parent="MarginContainer/VBoxContainer/HBoxContainer2" unique_id=545966323]
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
-tooltip_text = "TOGGLE_NAVIGATION_TREE"
+metadata/thrive_tooltip = "TOGGLE_NAVIGATION_TREE"
 focus_neighbor_left = NodePath(".")
 focus_neighbor_right = NodePath("../BackButton")
 focus_neighbor_bottom = NodePath("../../HBoxContainer3/Control/PanelContainer/MarginContainer/VBoxContainer/PageTree")
@@ -243,7 +243,7 @@ layout_mode = 2
 [node name="BackButton" type="TextureButton" parent="MarginContainer/VBoxContainer/HBoxContainer2" unique_id=967900364]
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
-tooltip_text = "PAGE_BACK"
+metadata/thrive_tooltip = "PAGE_BACK"
 focus_neighbor_left = NodePath("../CollapseTreeButton")
 focus_neighbor_right = NodePath("../ForwardButton")
 focus_neighbor_bottom = NodePath("../../HBoxContainer3/Control/PanelContainer/MarginContainer/VBoxContainer/PageTree")
@@ -261,7 +261,7 @@ stretch_mode = 5
 [node name="ForwardButton" type="TextureButton" parent="MarginContainer/VBoxContainer/HBoxContainer2" unique_id=1291633260]
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
-tooltip_text = "PAGE_FORWARD"
+metadata/thrive_tooltip = "PAGE_FORWARD"
 focus_neighbor_left = NodePath("../BackButton")
 focus_neighbor_right = NodePath("../HomeButton")
 focus_neighbor_bottom = NodePath("../../HBoxContainer3/Control/PanelContainer/MarginContainer/VBoxContainer/PageTree")
@@ -279,7 +279,7 @@ stretch_mode = 5
 [node name="HomeButton" type="TextureButton" parent="MarginContainer/VBoxContainer/HBoxContainer2" unique_id=407384561]
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
-tooltip_text = "HOME"
+metadata/thrive_tooltip = "HOME"
 focus_neighbor_left = NodePath("../ForwardButton")
 focus_neighbor_right = NodePath("../CloseButton")
 focus_neighbor_bottom = NodePath("../../HBoxContainer3/Control/PanelContainer/MarginContainer/VBoxContainer/PageTree")
@@ -319,7 +319,7 @@ NodeToGiveFocusTo = NodePath("../CloseButton")
 [node name="CloseButton" type="TextureButton" parent="MarginContainer/VBoxContainer/HBoxContainer2" unique_id=377867633]
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
-tooltip_text = "CLOSE"
+metadata/thrive_tooltip = "CLOSE"
 focus_neighbor_left = NodePath("../HomeButton")
 focus_previous = NodePath("../HomeButton")
 texture_normal = ExtResource("19")

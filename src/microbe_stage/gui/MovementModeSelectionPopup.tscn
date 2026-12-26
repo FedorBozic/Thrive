@@ -41,7 +41,7 @@ layout_mode = 2
 [node name="Left" type="VBoxContainer" parent="Popup/VBoxContainer/HBoxContainer" unique_id=516149432]
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
+metadata/thrive_tooltip = "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 mouse_filter = 0
 
 [node name="Label" type="Label" parent="Popup/VBoxContainer/HBoxContainer/Left" unique_id=1662366686]
@@ -79,7 +79,7 @@ layout_mode = 2
 [node name="Right" type="VBoxContainer" parent="Popup/VBoxContainer/HBoxContainer" unique_id=33844897]
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "SCREEN_RELATIVE_MOVEMENT_TOOLTIP"
+metadata/thrive_tooltip = "SCREEN_RELATIVE_MOVEMENT_TOOLTIP"
 mouse_filter = 0
 
 [node name="Label" type="Label" parent="Popup/VBoxContainer/HBoxContainer/Right" unique_id=127950793]

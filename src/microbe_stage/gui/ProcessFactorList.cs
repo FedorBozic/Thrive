@@ -334,7 +334,7 @@ public partial class ProcessFactorList : VBoxContainer
 
         var row = rows[used++];
         row.Panel.Visible = true;
-        row.Panel.TooltipText = Compact ? string.Empty : help;
+        row.Panel.ThriveTooltip = Compact ? string.Empty : help;
         if (Compact)
         {
             row.Style.BgColor = Colors.Transparent;

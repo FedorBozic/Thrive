@@ -34,7 +34,7 @@ public partial class FoodChainResource : PanelContainer
             if (texture.Texture == null)
                 GD.PrintErr("Compound icon is not loaded");
 
-            TooltipText = definition.GetUntranslatedName();
+            this.ThriveTooltip = definition.GetUntranslatedName();
         }
     }
 
@@ -43,7 +43,7 @@ public partial class FoodChainResource : PanelContainer
         CompoundIcon = compound;
         if (chunk)
         {
-            TooltipText = Localization.Translate("FLOATING_CHUNKS_COLON") + " " +
+            this.ThriveTooltip = Localization.Translate("FLOATING_CHUNKS_COLON") + " " +
                 SimulationParameters.GetCompound(compound).Name;
             AddChild(new Label { Text = "◆", MouseFilter = MouseFilterEnum.Ignore });
         }
@@ -51,7 +51,7 @@ public partial class FoodChainResource : PanelContainer
 
     public void ShowOrganicMatter(bool particles)
     {
-        TooltipText = particles ? Localization.Translate("PARTICULATE_ORGANIC_MATTER") :
+        this.ThriveTooltip = particles ? Localization.Translate("PARTICULATE_ORGANIC_MATTER") :
             Localization.Translate("DISSOLVED_ORGANIC_MATTER");
         texture.Visible = false;
         var label = new Label

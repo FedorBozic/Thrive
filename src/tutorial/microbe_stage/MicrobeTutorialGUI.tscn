@@ -117,7 +117,7 @@ layout_mode = 2
 [node name="CheckBox" type="CheckBox" parent="MicrobeWelcome/VBoxContainer/ScrollContainer/VBoxContainer/HBoxContainer" unique_id=1425094839]
 layout_mode = 2
 size_flags_horizontal = 0
-tooltip_text = "SHOW_ALL_TUTORIALS_TOOLTIP"
+metadata/thrive_tooltip = "SHOW_ALL_TUTORIALS_TOOLTIP"
 theme_override_font_sizes/font_size = 14
 text = "SHOW_ALL_TUTORIALS"
 

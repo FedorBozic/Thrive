@@ -253,8 +253,8 @@ public partial class OrganismStatisticsPanel : PanelContainer
         var tooltip = Localization.Translate("CELL_SPECIALIZATION_TOOLTIP").FormatSafe(bonusStr, maxOrganelles,
             mostCommonOrganelle, Constants.CELL_SPECIALIZATION_STRENGTH_FULL_AT);
 
-        specializationValueLabel.TooltipText = tooltip;
-        specializationTitleLabel.TooltipText = tooltip;
+        specializationValueLabel.ThriveTooltip = tooltip;
+        specializationTitleLabel.ThriveTooltip = tooltip;
     }
 
     public void UpdateCellBodyPlanSpecialization(float averageSpecializationFactor, int cellCount,
@@ -265,8 +265,8 @@ public partial class OrganismStatisticsPanel : PanelContainer
         var tooltip = Localization.Translate("CELL_LAYOUT_AVERAGE_SPECIALIZATION_TOOLTIP").FormatSafe(bonusStr,
             cellCount, Math.Round((maxSpecialization - 1) * 100, 1), mostSpecializedCellName);
 
-        specializationValueLabel.TooltipText = tooltip;
-        specializationTitleLabel.TooltipText = tooltip;
+        specializationValueLabel.ThriveTooltip = tooltip;
+        specializationTitleLabel.ThriveTooltip = tooltip;
     }
 
     /// <summary>
@@ -293,8 +293,8 @@ public partial class OrganismStatisticsPanel : PanelContainer
         var tooltip = Localization.Translate("ORGANISM_SIZE_PENALTY_TOOLTIP").FormatSafe(penaltyStr, totalHexCount,
             Constants.ORGANISM_SIZE_PENALTY_FREE_HEXES);
 
-        sizePenaltyValueLabel.TooltipText = tooltip;
-        sizePenaltyTitleLabel.TooltipText = tooltip;
+        sizePenaltyValueLabel.ThriveTooltip = tooltip;
+        sizePenaltyTitleLabel.ThriveTooltip = tooltip;
     }
 
     public void HideSizePenalty()
@@ -456,11 +456,11 @@ public partial class OrganismStatisticsPanel : PanelContainer
 
         if (!IsMulticellularEditor)
         {
-            atpBalanceLabel.TooltipText = Localization.Translate("ATP_BALANCE_TOOLTIP");
+            atpBalanceLabel.ThriveTooltip = Localization.Translate("ATP_BALANCE_TOOLTIP");
         }
         else
         {
-            atpBalanceLabel.TooltipText = Localization.Translate("ATP_BALANCE_TOOLTIP_MULTICELLULAR");
+            atpBalanceLabel.ThriveTooltip = Localization.Translate("ATP_BALANCE_TOOLTIP_MULTICELLULAR");
         }
     }
 

@@ -267,7 +267,7 @@ size_flags_vertical = 0
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
-tooltip_text = "ACTION_AWAKEN_TOOLTIP"
+metadata/thrive_tooltip = "ACTION_AWAKEN_TOOLTIP"
 focus_mode = 0
 text = "ACTION_AWAKEN"
 
@@ -434,7 +434,7 @@ alignment = 1
 [node name="Interact" parent="ScrollContainer/HotBar" unique_id=1798329629 instance=ExtResource("78")]
 visible = false
 layout_mode = 2
-tooltip_text = "TOGGLE_ENGULF"
+metadata/thrive_tooltip = "TOGGLE_ENGULF"
 theme_override_styles/normal = SubResource("34")
 theme_override_styles/pressed = SubResource("33")
 theme_override_styles/hover = SubResource("33")
@@ -444,21 +444,21 @@ ActionName = "g_interact"
 [node name="Inventory" parent="ScrollContainer/HotBar" unique_id=188767266 instance=ExtResource("78")]
 visible = false
 layout_mode = 2
-tooltip_text = "TOGGLE_INVENTORY"
+metadata/thrive_tooltip = "TOGGLE_INVENTORY"
 ActionIcon = ExtResource("9")
 ActionName = "g_inventory"
 
 [node name="Build" parent="ScrollContainer/HotBar" unique_id=1687190773 instance=ExtResource("78")]
 visible = false
 layout_mode = 2
-tooltip_text = "BUILD_STRUCTURE"
+metadata/thrive_tooltip = "BUILD_STRUCTURE"
 ActionIcon = ExtResource("30")
 ActionName = "g_build_structure"
 
 [node name="Eating" parent="ScrollContainer/HotBar" unique_id=2055748393 instance=ExtResource("78")]
 visible = false
 layout_mode = 2
-tooltip_text = "TOGGLE_ENGULF"
+metadata/thrive_tooltip = "TOGGLE_ENGULF"
 theme_override_styles/normal = SubResource("34")
 theme_override_styles/pressed = SubResource("33")
 theme_override_styles/hover = SubResource("33")
@@ -468,7 +468,7 @@ ActionName = "g_toggle_engulf"
 [node name="FireToxin" parent="ScrollContainer/HotBar" unique_id=1765303928 instance=ExtResource("78")]
 visible = false
 layout_mode = 2
-tooltip_text = "FIRE_TOXIN_TOOLTIP"
+metadata/thrive_tooltip = "FIRE_TOXIN_TOOLTIP"
 ActionIcon = ExtResource("19")
 ActionName = "g_fire_toxin"
 
@@ -485,14 +485,14 @@ ActionName = "g_pack_commands"
 [node name="EjectEngulfed" parent="ScrollContainer/HotBar" unique_id=1956564556 instance=ExtResource("78")]
 visible = false
 layout_mode = 2
-tooltip_text = "EJECT_ENGULFED_TOOLTIP"
+metadata/thrive_tooltip = "EJECT_ENGULFED_TOOLTIP"
 ActionIcon = ExtResource("33")
 ActionName = "g_eject_engulfed"
 
 [node name="Sprint" parent="ScrollContainer/HotBar" unique_id=948493483 instance=ExtResource("78")]
 visible = false
 layout_mode = 2
-tooltip_text = "SPRINT_ACTION_TOOLTIP"
+metadata/thrive_tooltip = "SPRINT_ACTION_TOOLTIP"
 theme_override_styles/normal = SubResource("StyleBoxFlat_1ao1s")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_0pur5")
 theme_override_styles/hover = SubResource("StyleBoxFlat_0pur5")
@@ -586,7 +586,7 @@ offset_right = 125.0
 offset_bottom = 198.0
 grow_horizontal = 2
 grow_vertical = 2
-tooltip_text = "STRAIN_BAR_TOOLTIP"
+metadata/thrive_tooltip = "STRAIN_BAR_TOOLTIP"
 theme_type_variation = &"SprintBar"
 max_value = 0.9
 step = 0.001

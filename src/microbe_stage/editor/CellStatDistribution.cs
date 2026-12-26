@@ -215,7 +215,7 @@ public partial class CellStatDistribution : Control
         player = indicator.Value;
         if (!float.IsFinite(player))
         {
-            TooltipText = string.Empty;
+            this.ThriveTooltip = string.Empty;
             QueueRedraw();
             return;
         }
@@ -294,7 +294,7 @@ public partial class CellStatDistribution : Control
 
         low = minimum.ToString("0", CultureInfo.CurrentCulture);
         high = maximum.ToString("0", CultureInfo.CurrentCulture);
-        TooltipText = Localization.Translate("CELL_STAT_DISTRIBUTION") + "\n" +
+        this.ThriveTooltip = Localization.Translate("CELL_STAT_DISTRIBUTION") + "\n" +
             Summary(localLabel, localBelow, localEqual, local) + "\n" +
             Summary(worldLabel, worldBelow, worldEqual, world);
         QueueRedraw();

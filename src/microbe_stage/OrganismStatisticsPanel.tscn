@@ -117,7 +117,7 @@ Description = "HP_COLON"
 
 [node name="Armor" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1815984606 instance=ExtResource("3_mvl7o")]
 layout_mode = 2
-tooltip_text = "CELL_STAT_ARMOR_TOOLTIP"
+metadata/thrive_tooltip = "CELL_STAT_ARMOR_TOOLTIP"
 Icon = ExtResource("5_armor")
 Description = "AP_COLON"
 
@@ -128,13 +128,13 @@ Description = "STORAGE_COLON"
 
 [node name="Speed" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer" unique_id=730282790 instance=ExtResource("3_mvl7o")]
 layout_mode = 2
-tooltip_text = "CELL_STAT_SPEED_TOOLTIP"
+metadata/thrive_tooltip = "CELL_STAT_SPEED_TOOLTIP"
 Icon = ExtResource("7_qfkhg")
 Description = "SPEED_COLON"
 
 [node name="Rotation" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer" unique_id=372416731 instance=ExtResource("3_mvl7o")]
 layout_mode = 2
-tooltip_text = "CELL_STAT_ROTATION_TOOLTIP"
+metadata/thrive_tooltip = "CELL_STAT_ROTATION_TOOLTIP"
 Icon = ExtResource("8_52j0g")
 Description = "ROTATION_COLON"
 
@@ -144,7 +144,7 @@ layout_mode = 2
 [node name="SpecializationTitle" type="Label" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1520445102]
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "CELL_SPECIALIZATION_TOOLTIP"
+metadata/thrive_tooltip = "CELL_SPECIALIZATION_TOOLTIP"
 mouse_filter = 1
 text = "SPECIALIZATION_COLON"
 label_settings = ExtResource("11_bfneb")
@@ -152,7 +152,7 @@ label_settings = ExtResource("11_bfneb")
 [node name="SpecializationValue" type="Label" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=202352160]
 editor_description = "PLACEHOLDER"
 layout_mode = 2
-tooltip_text = "CELL_SPECIALIZATION_TOOLTIP"
+metadata/thrive_tooltip = "CELL_SPECIALIZATION_TOOLTIP"
 mouse_filter = 1
 text = "0%"
 label_settings = ExtResource("19_lhi3n")
@@ -164,7 +164,7 @@ layout_mode = 2
 [node name="SizePenaltyTitle" type="Label" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/SizePenalty" unique_id=1939147976]
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "ORGANISM_SIZE_PENALTY_TOOLTIP"
+metadata/thrive_tooltip = "ORGANISM_SIZE_PENALTY_TOOLTIP"
 mouse_filter = 1
 text = "SIZE_PENALTY_COLON"
 label_settings = ExtResource("11_bfneb")
@@ -172,7 +172,7 @@ label_settings = ExtResource("11_bfneb")
 [node name="SizePenaltyValue" type="Label" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer/SizePenalty" unique_id=792414530]
 editor_description = "PLACEHOLDER"
 layout_mode = 2
-tooltip_text = "ORGANISM_SIZE_PENALTY_TOOLTIP"
+metadata/thrive_tooltip = "ORGANISM_SIZE_PENALTY_TOOLTIP"
 mouse_filter = 1
 text = "0%"
 label_settings = ExtResource("19_lhi3n")
@@ -273,7 +273,7 @@ fit_content = true
 
 [node name="NumbersAtDay" type="CheckBox" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer" unique_id=918310456]
 layout_mode = 2
-tooltip_text = "BALANCE_DISPLAY_AT_DAY_ALWAYS_TOOLTIP"
+metadata/thrive_tooltip = "BALANCE_DISPLAY_AT_DAY_ALWAYS_TOOLTIP"
 theme_override_font_sizes/font_size = 12
 text = "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 text_overrun_behavior = 4
@@ -281,7 +281,7 @@ clip_text = true
 
 [node name="NumbersWhenMoving" type="CheckBox" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer" unique_id=369779949]
 layout_mode = 2
-tooltip_text = "BALANCE_DISPLAY_WHILE_MOVING_TOOLTIP"
+metadata/thrive_tooltip = "BALANCE_DISPLAY_WHILE_MOVING_TOOLTIP"
 theme_override_font_sizes/font_size = 12
 button_pressed = true
 text = "BALANCE_DISPLAY_WHILE_MOVING"
@@ -331,13 +331,13 @@ layout_mode = 2
 
 [node name="AmmoniaCost" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer" unique_id=44092311 instance=ExtResource("3_mvl7o")]
 layout_mode = 2
-tooltip_text = "NUTRIENT_COST_TOOLTIP"
+metadata/thrive_tooltip = "NUTRIENT_COST_TOOLTIP"
 Icon = ExtResource("14_t2dkg")
 Description = "AMMONIA_COST"
 
 [node name="PhosphatesCost" parent="VBoxContainer/Body/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1309347158 instance=ExtResource("3_mvl7o")]
 layout_mode = 2
-tooltip_text = "NUTRIENT_COST_TOOLTIP"
+metadata/thrive_tooltip = "NUTRIENT_COST_TOOLTIP"
 Icon = ExtResource("15_ytqp8")
 Description = "PHOSPHATES_COST"
 

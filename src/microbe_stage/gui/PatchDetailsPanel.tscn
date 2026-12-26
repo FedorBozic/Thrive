@@ -168,7 +168,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "TEMPERATURE"
+metadata/thrive_tooltip = "TEMPERATURE"
 texture = ExtResource("8_5yqej")
 expand_mode = 1
 
@@ -194,7 +194,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "PRESSURE"
+metadata/thrive_tooltip = "PRESSURE"
 texture = ExtResource("10_0uoue")
 expand_mode = 1
 
@@ -220,7 +220,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "SUNLIGHT"
+metadata/thrive_tooltip = "SUNLIGHT"
 texture = ExtResource("11_27t4p")
 expand_mode = 1
 
@@ -265,7 +265,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "OXYGEN"
+metadata/thrive_tooltip = "OXYGEN"
 texture = ExtResource("13_04tm8")
 expand_mode = 1
 
@@ -284,7 +284,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "NITROGEN"
+metadata/thrive_tooltip = "NITROGEN"
 texture = ExtResource("14_20t6o")
 expand_mode = 1
 
@@ -303,7 +303,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "CARBON_DIOXIDE"
+metadata/thrive_tooltip = "CARBON_DIOXIDE"
 texture = ExtResource("15_iepc5")
 expand_mode = 1
 
@@ -322,14 +322,14 @@ mouse_filter = 2
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "OTHER_COMPOUNDS"
+metadata/thrive_tooltip = "OTHER_COMPOUNDS"
 texture = ExtResource("16_ggwv7")
 expand_mode = 3
 
 [node name="Label" type="Label" parent="NormalContent/MarginContainer/ScrollContainer/VBoxContainer/PatchDetailsContainer/AtmosphericGasses/Other" unique_id=1806328657]
 editor_description = "PLACEHOLDER"
 layout_mode = 2
-tooltip_text = "OTHER_COMPOUNDS"
+metadata/thrive_tooltip = "OTHER_COMPOUNDS"
 mouse_filter = 1
 text = "Other"
 label_settings = ExtResource("15_ng6rp")
@@ -347,7 +347,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "MOLECULAR_HYDROGEN"
+metadata/thrive_tooltip = "MOLECULAR_HYDROGEN"
 texture = ExtResource("17_h2gas")
 expand_mode = 1
 
@@ -372,7 +372,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "HYDROGEN_SULFIDE"
+metadata/thrive_tooltip = "HYDROGEN_SULFIDE"
 texture = ExtResource("17_nrwlw")
 expand_mode = 1
 
@@ -397,7 +397,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "AMMONIA"
+metadata/thrive_tooltip = "AMMONIA"
 texture = ExtResource("18_h7r2b")
 expand_mode = 1
 
@@ -422,7 +422,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "GLUCOSE"
+metadata/thrive_tooltip = "GLUCOSE"
 texture = ExtResource("19_xgafm")
 expand_mode = 1
 
@@ -447,7 +447,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "PHOSPHATE"
+metadata/thrive_tooltip = "PHOSPHATE"
 texture = ExtResource("20_nvinp")
 expand_mode = 1
 
@@ -472,7 +472,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "IRON"
+metadata/thrive_tooltip = "IRON"
 texture = ExtResource("21_dqoqo")
 expand_mode = 1
 
@@ -497,7 +497,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "RADIATION"
+metadata/thrive_tooltip = "RADIATION"
 texture = ExtResource("22_00ty1")
 expand_mode = 1
 
@@ -566,7 +566,7 @@ theme_override_constants/margin_bottom = 10
 [node name="MigrateButton" type="Button" parent="NormalContent/MarginContainer3" unique_id=931017851]
 custom_minimum_size = Vector2(0, 35)
 layout_mode = 2
-tooltip_text = "MIGRATION_TOOLTIP"
+metadata/thrive_tooltip = "MIGRATION_TOOLTIP"
 focus_mode = 0
 text = "MIGRATION_MANAGER"
 

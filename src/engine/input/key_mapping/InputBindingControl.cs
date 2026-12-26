@@ -571,7 +571,7 @@ public partial class InputBindingControl : MarginContainer, IInputBindingContext
         if (BoundInput == null)
         {
             button.Text = "error";
-            button.TooltipText = string.Empty;
+            button.ThriveTooltip = string.Empty;
             return;
         }
 
@@ -592,13 +592,13 @@ public partial class InputBindingControl : MarginContainer, IInputBindingContext
                 alternativeButtonContentToText.Size.Y + 1);
 
             // To guard against broken inputs being entirely unknown, show the name of the key on hover
-            button.TooltipText = BoundInput.ToString();
+            button.ThriveTooltip = BoundInput.ToString();
         }
         else
         {
             button.Text = BoundInput.ToString();
             button.CustomMinimumSize = new Vector2(0, 0);
-            button.TooltipText = string.Empty;
+            button.ThriveTooltip = string.Empty;
         }
     }
 

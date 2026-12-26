@@ -14,6 +14,9 @@ Checked items have a destination in the new layout. Open items need a follow-up 
 - [x] **Installed systems** — select the organelle icon to preview available upgrades for
   the selected copy. **Apply** confirms the change. Select the reaction to inspect it. Hover a dial for
   level and cost, or focus it and use the arrow keys. Use the copy selector for repeated systems.
+  Hover a body form or upgrade choice to see the same checked and unchecked rows as
+  **Add New**. The [upgrade rules](experimental/systems/hud_and_editor.md#system-cards)
+  supply the valid neighbours, compatible forms and alternative acquisition routes.
   The red × removes the selected copy and stays hidden for the last remaining system.
   The cytoplasm anchor remains in the cell without a card.
 - [x] **Uninstalled systems** — **Add New** lists direct additions with their costs and

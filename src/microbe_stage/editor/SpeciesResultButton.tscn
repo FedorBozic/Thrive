@@ -137,7 +137,7 @@ offset_top = 2.0
 offset_right = -2.0
 offset_bottom = 18.0
 grow_horizontal = 0
-tooltip_text = "INDICATOR_SPECIES_IS_NEW"
+metadata/thrive_tooltip = "INDICATOR_SPECIES_IS_NEW"
 mouse_filter = 0
 texture = ExtResource("6_ocuw2")
 expand_mode = 1
@@ -150,13 +150,11 @@ offset_left = 2.0
 offset_top = 2.0
 offset_right = 18.0
 offset_bottom = 18.0
-tooltip_text = "INDICATOR_SPECIES_MUTATED"
+metadata/thrive_tooltip = "INDICATOR_SPECIES_MUTATED"
 mouse_filter = 0
 texture = ExtResource("9_u0rre")
 expand_mode = 1
 stretch_mode = 5
 
-[connection signal="mouse_entered" from="." to="." method="OnMouseEnter"]
-[connection signal="mouse_exited" from="." to="." method="OnMouseExit"]
 [connection signal="pressed" from="." to="." method="OnPressed"]
 [connection signal="resized" from="VBoxContainer/MainContent" to="." method="OnContentSizeChanged"]

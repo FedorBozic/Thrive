@@ -27,6 +27,8 @@ public partial class UpgradeIconButton : BaseButton
         }
     }
 
+    internal LocalizedStringBuilder? Requirements { get; set; }
+
     public override void _Ready()
     {
         FocusMode = Disabled ? FocusModeEnum.None : FocusModeEnum.All;

@@ -93,7 +93,7 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
         forecastPatch = null;
         predictionDetailsText = null;
         foodViewButton.Disabled = true;
-        GetNode<Control>("VBoxContainer").TooltipText = string.Empty;
+        GetNode<Control>("VBoxContainer").ThriveTooltip = string.Empty;
         chart.Hide();
         legacy.Hide();
         status.Text = "LOADING";
@@ -134,7 +134,7 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
             suggestion.Reparent(parent, false);
 
         var stack = GetNode<Control>("VBoxContainer");
-        stack.TooltipText = clade ? "CLADE_FORECAST_HELP" : "AUTO-EVO_PREDICTION_BOX_DESCRIPTION";
+        stack.ThriveTooltip = clade ? "CLADE_FORECAST_HELP" : "AUTO-EVO_PREDICTION_BOX_DESCRIPTION";
         editedClade = clade ? results.GetSpeciesResultForInternalUse(playerSpeciesNew) : null;
         forecastPatch = patch;
         if (editedClade != null)
@@ -180,7 +180,7 @@ public partial class EditorAutoEvoPredictionPanel : PanelContainer
         if (previousEnergy != null)
         {
             totalEnergyLabel.Value = previousEnergy.Value;
-            totalEnergyLabel.TooltipText =
+            totalEnergyLabel.ThriveTooltip =
                 new LocalizedString("GATHERED_ENERGY_TOOLTIP", previousEnergy).ToString();
         }
         else

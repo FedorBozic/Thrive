@@ -160,7 +160,7 @@ layout_mode = 2
 
 [node name="CheckBox" type="CheckBox" parent="Dialog/VBoxContainer2/ScrollContainer/VBoxContainer/DetailsEditor/HBoxContainer" unique_id=1197981939]
 layout_mode = 2
-tooltip_text = "WORKSHOP_VISIBILITY_TOOLTIP"
+metadata/thrive_tooltip = "WORKSHOP_VISIBILITY_TOOLTIP"
 text = "VISIBLE"
 
 [node name="Label3" type="Label" parent="Dialog/VBoxContainer2/ScrollContainer/VBoxContainer/DetailsEditor" unique_id=1582899457]
@@ -214,19 +214,19 @@ layout_mode = 2
 [node name="Forget" type="Button" parent="Dialog/VBoxContainer2/ScrollContainer/VBoxContainer/DetailsEditor" unique_id=545287825]
 layout_mode = 2
 size_flags_horizontal = 0
-tooltip_text = "FORGET_MOD_DETAILS_TOOLTIP"
+metadata/thrive_tooltip = "FORGET_MOD_DETAILS_TOOLTIP"
 text = "FORGET_MOD_DETAILS"
 
 [node name="Label5" type="Label" parent="Dialog/VBoxContainer2/ScrollContainer/VBoxContainer/DetailsEditor" unique_id=389966694]
 layout_mode = 2
-tooltip_text = "WORKSHOP_ITEM_CHANGE_NOTES_TOOLTIP"
+metadata/thrive_tooltip = "WORKSHOP_ITEM_CHANGE_NOTES_TOOLTIP"
 mouse_filter = 1
 text = "WORKSHOP_ITEM_CHANGE_NOTES"
 
 [node name="ChangeNotes" type="TextEdit" parent="Dialog/VBoxContainer2/ScrollContainer/VBoxContainer/DetailsEditor" unique_id=15939832]
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
-tooltip_text = "WORKSHOP_ITEM_CHANGE_NOTES_TOOLTIP"
+metadata/thrive_tooltip = "WORKSHOP_ITEM_CHANGE_NOTES_TOOLTIP"
 
 [node name="WorkshopNotice" parent="Dialog/VBoxContainer2/ScrollContainer/VBoxContainer" unique_id=14696661 instance=ExtResource("4")]
 layout_mode = 2

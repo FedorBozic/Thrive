@@ -87,7 +87,7 @@ offset_left = -70.201
 offset_top = -70.201
 offset_right = -6.20105
 offset_bottom = -6.20105
-tooltip_text = "Once added to the prototype, it will be possible to make small changes at this stage (for example lactose tolerance)"
+metadata/thrive_tooltip = "Once added to the prototype, it will be possible to make small changes at this stage (for example lactose tolerance)"
 focus_mode = 0
 disabled = true
 texture_normal = ExtResource("3_3hidu")
@@ -123,19 +123,19 @@ alignment = 1
 
 [node name="Build" parent="ScrollContainer/HotBar" unique_id=1422302971 instance=ExtResource("4")]
 layout_mode = 2
-tooltip_text = "BUILD_STRUCTURE"
+metadata/thrive_tooltip = "BUILD_STRUCTURE"
 ActionIcon = ExtResource("8")
 ActionName = "g_build_structure"
 
 [node name="Research" parent="ScrollContainer/HotBar" unique_id=383932214 instance=ExtResource("4")]
 layout_mode = 2
-tooltip_text = "OPEN_RESEARCH_SCREEN"
+metadata/thrive_tooltip = "OPEN_RESEARCH_SCREEN"
 ActionIcon = ExtResource("10_33ly4")
 ActionName = "g_science"
 
 [node name="Possess" parent="ScrollContainer/HotBar" unique_id=1750074818 instance=ExtResource("4")]
 layout_mode = 2
-tooltip_text = "Possess a member of your species for direct control
+metadata/thrive_tooltip = "Possess a member of your species for direct control
 (as this is a very complex feature this will be the last thing to be added once the strategy stages are complete)"
 theme_override_styles/normal = SubResource("3")
 theme_override_styles/pressed = SubResource("2")

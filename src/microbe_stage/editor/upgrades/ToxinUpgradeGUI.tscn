@@ -38,7 +38,7 @@ autowrap_mode = 3
 
 [node name="HSlider" type="HSlider" parent="." unique_id=1992523489]
 layout_mode = 2
-tooltip_text = "TOXIN_TOXICITY_CUSTOMIZATION_TOOLTIP"
+metadata/thrive_tooltip = "TOXIN_TOXICITY_CUSTOMIZATION_TOOLTIP"
 min_value = -1.0
 max_value = 1.0
 step = 0.05
@@ -51,7 +51,7 @@ layout_mode = 2
 [node name="FireRate" type="Label" parent="HBoxContainer" unique_id=352377104]
 layout_mode = 2
 size_flags_vertical = 1
-tooltip_text = "TOXIN_TOXICITY_CUSTOMIZATION_TOOLTIP"
+metadata/thrive_tooltip = "TOXIN_TOXICITY_CUSTOMIZATION_TOOLTIP"
 mouse_filter = 0
 text = "TOXIN_PREFER_FIRE_RATE"
 label_settings = ExtResource("2_ysgr0")
@@ -60,12 +60,12 @@ label_settings = ExtResource("2_ysgr0")
 custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "TOXIN_TOXICITY_CUSTOMIZATION_TOOLTIP"
+metadata/thrive_tooltip = "TOXIN_TOXICITY_CUSTOMIZATION_TOOLTIP"
 
 [node name="Toxicity" type="Label" parent="HBoxContainer" unique_id=1837898113]
 layout_mode = 2
 size_flags_vertical = 1
-tooltip_text = "TOXIN_TOXICITY_CUSTOMIZATION_TOOLTIP"
+metadata/thrive_tooltip = "TOXIN_TOXICITY_CUSTOMIZATION_TOOLTIP"
 mouse_filter = 0
 text = "TOXIN_PREFER_TOXICITY"
 label_settings = ExtResource("2_ysgr0")

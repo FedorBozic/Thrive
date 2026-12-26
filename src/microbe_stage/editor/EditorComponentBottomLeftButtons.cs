@@ -163,7 +163,7 @@ public partial class EditorComponentBottomLeftButtons : MarginContainer
         if (valid)
         {
             GUICommon.MarkInputAsValid(speciesNameEdit);
-            speciesNameEdit.TooltipText = validMessage ?? nameHint ?? string.Empty;
+            speciesNameEdit.ThriveTooltip = validMessage ?? nameHint ?? string.Empty;
             nameValidationError = null;
         }
         else
@@ -172,7 +172,7 @@ public partial class EditorComponentBottomLeftButtons : MarginContainer
 
             if (errorMessage != null)
             {
-                speciesNameEdit.TooltipText = errorMessage;
+                speciesNameEdit.ThriveTooltip = errorMessage;
                 nameValidationError = errorMessage;
             }
         }
@@ -181,7 +181,7 @@ public partial class EditorComponentBottomLeftButtons : MarginContainer
     public void SetNamePlaceholder(string placeholder, string? hint = null)
     {
         nameHint = hint;
-        speciesNameEdit.TooltipText = hint ?? string.Empty;
+        speciesNameEdit.ThriveTooltip = hint ?? string.Empty;
         speciesNameEdit.PlaceholderText = placeholder;
     }
 

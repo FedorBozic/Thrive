@@ -92,7 +92,7 @@ public partial class OrganellePopupMenu : HexPopupMenu
         mpLabel.Text = new LocalizedString("MP_COST", -mpCost).ToString();
 
         deleteButton.Disabled = !EnableDeleteOption;
-        deleteButton.TooltipText = DeleteOptionTooltip;
+        deleteButton.ThriveTooltip = DeleteOptionTooltip ?? string.Empty;
     }
 
     protected override void UpdateMoveButton()

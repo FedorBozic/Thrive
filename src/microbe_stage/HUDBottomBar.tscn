@@ -60,7 +60,7 @@ ProcessPanelButtonControl = NodePath("ChemicalButton")
 [node name="OpenMenu" type="TextureButton" parent="." unique_id=474376962]
 custom_minimum_size = Vector2(46, 35)
 layout_mode = 2
-tooltip_text = "STAGE_MENU_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "STAGE_MENU_BUTTON_TOOLTIP"
 texture_normal = ExtResource("4")
 texture_pressed = ExtResource("11")
 texture_hover = ExtResource("12")
@@ -81,7 +81,7 @@ PauseButtonMode = true
 [node name="EnvironmentButton" type="TextureButton" parent="." unique_id=115949233]
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
-tooltip_text = "ENVIRONMENT_BUTTON_MICROBE_TOOLTIP"
+metadata/thrive_tooltip = "ENVIRONMENT_BUTTON_MICROBE_TOOLTIP"
 toggle_mode = true
 action_mode = 0
 texture_normal = ExtResource("7")
@@ -93,7 +93,7 @@ stretch_mode = 5
 [node name="CompoundsButton" type="TextureButton" parent="." unique_id=1718750020]
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
-tooltip_text = "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
+metadata/thrive_tooltip = "COMPOUNDS_BUTTON_MICROBE_TOOLTIP"
 focus_mode = 0
 toggle_mode = true
 action_mode = 0
@@ -106,7 +106,7 @@ stretch_mode = 5
 [node name="ChemicalButton" type="TextureButton" parent="." unique_id=1822322811]
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
-tooltip_text = "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
+metadata/thrive_tooltip = "CHEMICAL_BUTTON_MICROBE_TOOLTIP"
 focus_mode = 0
 toggle_mode = true
 texture_normal = ExtResource("12_r44vw")
@@ -118,7 +118,7 @@ stretch_mode = 5
 [node name="StatisticsButton" type="TextureButton" parent="." unique_id=63097749]
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
-tooltip_text = "STATISTICS"
+metadata/thrive_tooltip = "STATISTICS"
 focus_mode = 0
 texture_normal = ExtResource("2")
 texture_pressed = ExtResource("24")
@@ -129,7 +129,7 @@ stretch_mode = 5
 [node name="SpeedButton" type="TextureButton" parent="." unique_id=1625839572 node_paths=PackedStringArray("label")]
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
-tooltip_text = "SPEED_TOGGLE_TOOLTIP"
+metadata/thrive_tooltip = "SPEED_TOGGLE_TOOLTIP"
 focus_mode = 0
 toggle_mode = true
 action_mode = 0
@@ -172,7 +172,7 @@ stretch_mode = 5
 [node name="SuicideButton" type="TextureButton" parent="." unique_id=45342156]
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
-tooltip_text = "SUICIDE_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "SUICIDE_BUTTON_TOOLTIP"
 focus_mode = 0
 texture_normal = ExtResource("1")
 texture_pressed = ExtResource("23")
@@ -183,7 +183,7 @@ stretch_mode = 5
 [node name="QuestionMarkButton" type="TextureButton" parent="." unique_id=299461397]
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
-tooltip_text = "HELP_BUTTON_TOOLTIP"
+metadata/thrive_tooltip = "HELP_BUTTON_TOOLTIP"
 focus_mode = 0
 texture_normal = ExtResource("3")
 texture_pressed = ExtResource("21")
@@ -194,7 +194,7 @@ stretch_mode = 5
 [node name="HeatViewButton" type="TextureButton" parent="." unique_id=949163463]
 custom_minimum_size = Vector2(35, 35)
 layout_mode = 2
-tooltip_text = "TOGGLE_HEAT_VIEW_TOOLTIP"
+metadata/thrive_tooltip = "TOGGLE_HEAT_VIEW_TOOLTIP"
 focus_mode = 0
 disabled = true
 toggle_mode = true

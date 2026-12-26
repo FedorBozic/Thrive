@@ -35,7 +35,7 @@ detailsButton = NodePath("VBoxContainer/Header/HBoxContainer/Details")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1180698004]
 layout_mode = 2
-tooltip_text = "AUTO-EVO_PREDICTION_BOX_DESCRIPTION"
+metadata/thrive_tooltip = "AUTO-EVO_PREDICTION_BOX_DESCRIPTION"
 theme_override_constants/separation = 0
 
 [node name="Header" type="MarginContainer" parent="VBoxContainer" unique_id=1376802781]
@@ -61,7 +61,7 @@ custom_minimum_size = Vector2(25, 25)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
-tooltip_text = "PREDICTION_DETAILS_OPEN_TOOLTIP"
+metadata/thrive_tooltip = "PREDICTION_DETAILS_OPEN_TOOLTIP"
 texture_normal = ExtResource("18")
 texture_pressed = ExtResource("17")
 texture_hover = ExtResource("13")
@@ -106,7 +106,7 @@ layout_mode = 2
 
 [node name="Total" parent="VBoxContainer/Body/MarginContainer/VBoxContainer/VBoxContainer" unique_id=1186088473 instance=ExtResource("12")]
 layout_mode = 2
-tooltip_text = "GATHERED_ENERGY_TOOLTIP"
+metadata/thrive_tooltip = "GATHERED_ENERGY_TOOLTIP"
 InvalidIcon = ExtResource("20")
 Description = "TOTAL_GATHERED_ENERGY_COLON"
 
@@ -156,7 +156,7 @@ size_flags_vertical = 3
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/Body/MarginContainer/VBoxContainer" unique_id=1718240059]
 layout_mode = 2
-tooltip_text = "ORGANELLE_SUGGESTION_TOOLTIP"
+metadata/thrive_tooltip = "ORGANELLE_SUGGESTION_TOOLTIP"
 alignment = 2
 
 [node name="HFlowContainer" type="HFlowContainer" parent="VBoxContainer/Body/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1564863677]
@@ -167,7 +167,7 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "ORGANELLE_SUGGESTION_TOOLTIP"
+metadata/thrive_tooltip = "ORGANELLE_SUGGESTION_TOOLTIP"
 mouse_filter = 1
 text = "ORGANELLE_SUGGESTION_COLON"
 label_settings = ExtResource("28_qclxk")
@@ -177,7 +177,7 @@ autowrap_mode = 2
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 0
-tooltip_text = "ORGANELLE_SUGGESTION_TOOLTIP"
+metadata/thrive_tooltip = "ORGANELLE_SUGGESTION_TOOLTIP"
 texture = ExtResource("20")
 expand_mode = 1
 stretch_mode = 5
@@ -185,7 +185,7 @@ stretch_mode = 5
 [node name="SuggestionValue" type="Label" parent="VBoxContainer/Body/MarginContainer/VBoxContainer/HBoxContainer/HFlowContainer" unique_id=2035069802]
 visible = false
 layout_mode = 2
-tooltip_text = "ORGANELLE_SUGGESTION_TOOLTIP"
+metadata/thrive_tooltip = "ORGANELLE_SUGGESTION_TOOLTIP"
 mouse_filter = 1
 label_settings = ExtResource("24_ekuel")
 

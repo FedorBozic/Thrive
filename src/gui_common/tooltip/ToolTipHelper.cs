@@ -8,15 +8,61 @@ using Godot;
 /// </summary>
 public static class ToolTipHelper
 {
+    private static readonly StringName TooltipKey = new("thrive_tooltip");
+
     private static readonly PackedScene DefaultTipScene = GD.Load<PackedScene>(
         "res://src/gui_common/tooltip/DefaultToolTip.tscn");
 
     private static readonly Stack<DefaultToolTip> DefaultToolTipCache = new();
 
     /// <summary>
-    ///   A helper static member to store enter/exit callback for registered tooltips to keep it from unloading.
+    ///   Keep the registration and its tree exit callback alive together.
     /// </summary>
     private static readonly List<ToolTipCallbackData> ToolTipCallbacks = new();
+
+    extension(Control control)
+    {
+        /// <summary>
+        ///   Plain text or a translation key for the manager's shared text tooltip. Scenes use
+        ///   metadata/thrive_tooltip. Empty text removes the hint and allows a parent's hint through.
+        /// </summary>
+        public string ThriveTooltip
+        {
+            get => control.HasMeta(TooltipKey) ? control.GetMeta(TooltipKey).AsString() : string.Empty;
+            set
+            {
+                if (string.IsNullOrEmpty(value))
+                {
+                    control.RemoveMeta(TooltipKey);
+                }
+                else
+                {
+                    control.SetMeta(TooltipKey, value);
+                }
+
+                ToolTipManager.NotifyTooltipChanged(control);
+            }
+        }
+    }
+
+    /// <summary>
+    ///   Some engine widgets create hints on internal children. Take these over before the first
+    ///   hover, retaining any more specific text supplied by the game.
+    /// </summary>
+    public static void AdoptBuiltInToolTips(this Node root)
+    {
+        if (root is Control control && control.TooltipText.Length > 0)
+        {
+            if (control.ThriveTooltip.Length == 0)
+                control.ThriveTooltip = control.TooltipText;
+
+            control.TooltipText = string.Empty;
+        }
+
+        int count = root.GetChildCount(true);
+        for (int i = 0; i < count; ++i)
+            root.GetChild(i, true).AdoptBuiltInToolTips();
+    }
 
     /// <summary>
     ///   Gets a default tooltip instance from cache, or instantiates a default tooltip scene if the cache is empty.
@@ -69,8 +115,7 @@ public static class ToolTipHelper
     }
 
     /// <summary>
-    ///   Registers a Control mouse enter and exit event if hasn't already yet to the callbacks for the given
-    ///   custom tooltip. Note that the code calling this must call
+    ///   Registers a custom tooltip for a control. The code calling this must call
     ///   <see cref="UnRegisterToolTipForControl(Godot.Control,ICustomToolTip?)"/> once
     ///   the scene containing the tooltip is removed (unless <see cref="autoUnregister"/> is true).
     /// </summary>
@@ -83,7 +128,9 @@ public static class ToolTipHelper
     ///   When true the tooltip is automatically detached when the control exits the tree. Note that this is only
     ///   usable if you know that the control this is used for is never reattached to the scene tree after detaching.
     /// </param>
-    public static void RegisterToolTipForControl(this Control control, ICustomToolTip? tooltip, bool autoUnregister)
+    /// <param name="onShow">Optional per-control setup when the manager selects this tooltip.</param>
+    public static void RegisterToolTipForControl(this Control control, ICustomToolTip? tooltip, bool autoUnregister,
+        Action? onShow = null)
     {
         if (tooltip == null)
         {
@@ -95,21 +142,16 @@ public static class ToolTipHelper
         if (control.IsToolTipRegistered(tooltip))
             return;
 
-        var data = new ToolTipCallbackData(control, tooltip, autoUnregister);
-
-        control.Connect(Control.SignalName.MouseEntered, data.EnterCallable =
-            new Callable(data, nameof(ToolTipCallbackData.OnMouseEnter)));
-        control.Connect(Control.SignalName.MouseExited, data.ExitCallable =
-            new Callable(data, nameof(ToolTipCallbackData.OnMouseExit)));
-        control.Connect(CanvasItem.SignalName.Hidden, data.ExitCallable);
+        var data = new ToolTipCallbackData(control, tooltip, autoUnregister) { OnShow = onShow };
         control.Connect(Node.SignalName.TreeExiting, data.ExitTreeCallable =
             new Callable(data, nameof(ToolTipCallbackData.OnExitingTree)));
 
         ToolTipCallbacks.Add(data);
+        ToolTipManager.NotifyTooltipChanged(control);
     }
 
     /// <summary>
-    ///   Registers a Control mouse enter/exit event to display a custom tooltip from the given tooltip and group name.
+    ///   Registers a custom tooltip from the given tooltip and group name.
     ///   This variant is for tooltips defined in the tooltip manager and not dynamically created during runtime.
     /// </summary>
     /// <remarks>
@@ -121,9 +163,9 @@ public static class ToolTipHelper
     ///   </para>
     /// </remarks>
     public static void RegisterToolTipForControl(this Control control, string tooltip, string group =
-        ToolTipManager.DEFAULT_GROUP_NAME, bool autoUnregister = true)
+        ToolTipManager.DEFAULT_GROUP_NAME, bool autoUnregister = true, Action? onShow = null)
     {
-        control.RegisterToolTipForControl(ToolTipManager.Instance.GetToolTip(tooltip, group), autoUnregister);
+        control.RegisterToolTipForControl(ToolTipManager.Instance.GetToolTip(tooltip, group), autoUnregister, onShow);
     }
 
     /// <summary>
@@ -144,12 +186,10 @@ public static class ToolTipHelper
         var data = GetToolTipCallbackData(control, tooltip) ??
             throw new ArgumentException("No tooltip callback data exists for the given control and tooltip");
 
-        control.Disconnect(Control.SignalName.MouseEntered, data.EnterCallable);
-        control.Disconnect(Control.SignalName.MouseExited, data.ExitCallable);
-        control.Disconnect(CanvasItem.SignalName.Hidden, data.ExitCallable);
         control.Disconnect(Node.SignalName.TreeExiting, data.ExitTreeCallable);
 
         ToolTipCallbacks.Remove(data);
+        ToolTipManager.NotifyTooltipChanged(control);
 
         data.Unregistered = true;
         data.Dispose();
@@ -230,6 +270,18 @@ public static class ToolTipHelper
 
             // TODO: https://github.com/Revolutionary-Games/Thrive/issues/3799
         }
+    }
+
+    internal static ToolTipCallbackData? GetRegisteredToolTip(Control control)
+    {
+        // A later registration on the same control used to receive MouseEntered last.
+        for (int i = ToolTipCallbacks.Count - 1; i >= 0; --i)
+        {
+            if (ToolTipCallbacks[i].ToolTipable == control)
+                return ToolTipCallbacks[i];
+        }
+
+        return null;
     }
 
     private static ToolTipCallbackData? GetToolTipCallbackData(Control control, ICustomToolTip tooltip)

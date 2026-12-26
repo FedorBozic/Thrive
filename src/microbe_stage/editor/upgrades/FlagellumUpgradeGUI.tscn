@@ -46,7 +46,7 @@ label_settings = ExtResource("3_pr3nu")
 [node name="HSlider" type="HSlider" parent="Controls" unique_id=1102432108]
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "FLAGELLUM_LENGTH_DESCRIPTION"
+metadata/thrive_tooltip = "FLAGELLUM_LENGTH_DESCRIPTION"
 min_value = -1.0
 max_value = 3.0
 step = 0.05
@@ -68,7 +68,7 @@ label_settings = ExtResource("3_pr3nu")
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "FLAGELLA_ABUNDANCE_HINT"
+metadata/thrive_tooltip = "FLAGELLA_ABUNDANCE_HINT"
 min_value = 1.0
 max_value = 12.0
 scrollable = false
@@ -110,7 +110,7 @@ label_settings = ExtResource("3_pr3nu")
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "FLAGELLA_INCLINATION_HINT"
+metadata/thrive_tooltip = "FLAGELLA_INCLINATION_HINT"
 step = 5.0
 scrollable = false
 

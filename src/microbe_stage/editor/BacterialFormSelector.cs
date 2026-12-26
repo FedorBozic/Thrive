@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using Godot;
+using UnlockConstraints;
 
 /// <summary>
 ///   Opens the inherited form tree from the membrane icon. Form-specific dials live in the tree,
@@ -51,7 +52,7 @@ public partial class BacterialFormSelector : Control
         icon.AddChild(tree);
         icon.Pressed += OpenTree;
         tree.Closed += () => icon.GrabFocus();
-        icon.TooltipText = Localization.Translate("BACTERIAL_MORPHOLOGY");
+        icon.ThriveTooltip = Localization.Translate("BACTERIAL_MORPHOLOGY");
 
         var inspector = new PanelContainer { Name = "Inspector", MouseFilter = MouseFilterEnum.Stop };
         inspector.AddThemeStyleboxOverride("panel", new StyleBoxFlat
@@ -135,7 +136,7 @@ public partial class BacterialFormSelector : Control
 
         current = value;
         title.Text = Title(value.Form);
-        icon.AccessibilityName = title.Text + " " + icon.TooltipText;
+        icon.AccessibilityName = title.Text + " " + icon.ThriveTooltip;
         bool mobius = value.Form == BacterialForm.Mobius;
         leftHanded.Text = mobius ? Localization.Translate("MORPHOLOGY_LEFT_TWIST") :
             Localization.Translate("MORPHOLOGY_LEFT_HANDED");
@@ -253,8 +254,8 @@ public partial class BacterialFormSelector : Control
             setting.Label.Text = title;
             setting.Value.Text = $"{amount / (float)divisor:0.##}{unit}";
             dial.AccessibilityName = title;
-            dial.TooltipText = title + "  " + setting.Value.Text + (hint == null ? string.Empty : "\n" + hint);
-            setting.Row.TooltipText = dial.TooltipText;
+            dial.ThriveTooltip = title + "  " + setting.Value.Text + (hint == null ? string.Empty : "\n" + hint);
+            setting.Row.ThriveTooltip = dial.ThriveTooltip;
         }
     }
 
@@ -335,25 +336,31 @@ public partial class BacterialFormSelector : Control
         if (form == current.Form)
             return new UpgradeTree.Option(title, glyph, false, true, Localization.Translate("SELECTED"));
 
-        var reason = conflict?.Invoke(form);
-        if (!unrestricted && !inherited.CanEvolveTo(form))
+        var conflictReason = conflict?.Invoke(form);
+        var checklist = conflictReason == null ? null : ConditionSet.AppendRequirement(null, false, conflictReason);
+        bool eligible = unrestricted || inherited.CanEvolveTo(form);
+        if (!unrestricted && form != inherited.Form)
         {
             var neighbours = SimulationParameters.Instance.BacterialForms.Neighbours(form).Select(Title);
-            reason = (reason == null ? string.Empty : reason + "\n") +
-                Localization.Translate("UPGRADE_REQUIRES_PARENT").FormatSafe(string.Join(", ", neighbours));
+            var text = Localization.Translate("UPGRADE_REQUIRES_PARENT").FormatSafe(string.Join(", ", neighbours));
+            checklist = ConditionSet.AppendRequirement(checklist, eligible, text);
         }
 
-        if (reason != null)
-            return new UpgradeTree.Option(title, glyph, false, Tooltip: title + "\n" + reason);
+        if (conflictReason != null || !eligible)
+            return new UpgradeTree.Option(title, glyph, false, Requirements: checklist);
 
         if (unrestricted)
             return new UpgradeTree.Option(title, glyph, true);
 
         var (cost, affordable) = price(ChangeTo(form));
         string caption = Localization.Translate("MP_COST").FormatSafe((-cost).ToString("+0.##;-0.##;0"));
-        return new UpgradeTree.Option(title, glyph, affordable, Caption: caption,
-            Tooltip: affordable ? title : title + "\n" + caption + " · " +
-                Localization.Translate("NOT_ENOUGH_MUTATION_POINTS"));
+        if (!affordable)
+        {
+            checklist = ConditionSet.AppendRequirement(checklist, false,
+                caption + " · " + Localization.Translate("NOT_ENOUGH_MUTATION_POINTS"));
+        }
+
+        return new UpgradeTree.Option(title, glyph, affordable, Caption: caption, Requirements: checklist);
     }
 
     private sealed record Setting(OrganelleDial Dial, HBoxContainer Row, Label Label, Label Value)
