@@ -26,6 +26,9 @@ uniform float BrightnessMultiplier = 1.0;
 uniform float CLOUD_SPEED = 0.013;
 uniform float turbulence : hint_range(0.0, 1.0) = 0.65f;
 
+const float SULFIDE_FRINGE = 0.098;
+const float SULFIDE_CORE = 0.208;
+
 // Cubic B-Spline is used for 4 bilinear tap lookups, which reduces the blocky edges of clouds
 // TODO: Consider LUT version from Fast Third-Order Texture Filtering, GPU Gems 2 ch. 20
 vec4 sampleDensitiesBSpline(vec2 uv) {
@@ -133,7 +136,32 @@ vec3 chemicalTrail(vec2 flow, vec2 point, float pixel, float time, float density
     return tint * amount * light;
 }
 
-vec4 ventTrails(vec4 density, vec4 contours, float pixel, float time) {
+// At vents the same water can carry several solutes across the entire view.
+// Compare each channel with water ten world units away, independent of zoom
+// and grid resolution. Only the trails change, never the contour locations.
+vec4 ventTrailStrength(vec2 uv, vec4 density) {
+    vec2 stepUV = vec2(10.0 / 600.0, 0.0);
+    vec4 surrounding = 0.25 * (textureLod(densities, uv + stepUV, 0.0) +
+        textureLod(densities, uv - stepUV, 0.0) +
+        textureLod(densities, uv + stepUV.yx, 0.0) +
+        textureLod(densities, uv - stepUV.yx, 0.0));
+    vec4 rise = density - surrounding;
+    vec4 pocket = smoothstep(vec4(0.005), 0.023 + 0.058 * density, rise);
+    vec4 core = smoothstep(vec4(0.37), vec4(0.55), density);
+    vec4 strength = mix(vec4(0.012), vec4(1.0), max(pocket, core));
+
+    // Restore the gold warning between the two sulfide bands even in a broad
+    // plume. Sticky trails remain visible at their original strength.
+    if (sulfideChannel >= 0) {
+        float warning = smoothstep(SULFIDE_FRINGE, SULFIDE_CORE, density[sulfideChannel]);
+        strength[sulfideChannel] = max(strength[sulfideChannel], warning);
+    }
+    if (mucilageChannel >= 0)
+        strength[mucilageChannel] = 1.0;
+    return strength;
+}
+
+vec4 ventTrails(vec4 density, vec4 contours, vec4 strength, float pixel, float time) {
     vec2 p = waterPosition * (NoiseScale / 600.0);
     vec2 drift = cloudFlow(p * 0.42, time * 0.53);
     vec2 curl = cloudFlow(p * 1.1 + 0.17 * drift, time * 0.61);
@@ -143,7 +171,8 @@ vec4 ventTrails(vec4 density, vec4 contours, float pixel, float time) {
     vec3 light = vec3(0.0);
     vec3 colours[4] = { colour1.rgb, colour2.rgb, colour3.rgb, colour4.rgb };
     for (int i = 0; i < 4; ++i) {
-        light += chemicalTrail(flow, point, pixel, time, density[i], contours[i], colours[i], i == sulfideChannel);
+        light += strength[i] * chemicalTrail(flow, point, pixel, time, density[i], contours[i],
+            colours[i], i == sulfideChannel);
     }
 
     // The two transparent planes draw in priority order. Leave gaps for the
@@ -257,7 +286,7 @@ void fragment() {
             // receptor threshold and resolve the dilute fringe and the feeding core on either side.
             float s = density[sulfideChannel];
             distanceToBand[sulfideChannel] = min(distanceToBand[sulfideChannel],
-                min(abs(s - 0.098), abs(s - 0.208)));
+                min(abs(s - SULFIDE_FRINGE), abs(s - SULFIDE_CORE)));
         }
         contours = exp(-distanceToBand / width) * smoothstep(vec4(0.0001), vec4(0.002), width);
     }
@@ -276,7 +305,10 @@ void fragment() {
     float time = TIME * CLOUD_SPEED;
     vec4 cloud;
     if (wireframeMode) {
-        cloud = ventTrails(density, contours, pixel, time);
+        vec4 strength = vec4(1.0);
+        if (visualBiome == VENTS)
+            strength = max(ventTrailStrength(UV + UVOffset, density), 0.35 * contours);
+        cloud = ventTrails(density, contours, strength, pixel, time);
     } else {
         cloud = shadedCloud(density, contours, pixel, peak, time);
     }

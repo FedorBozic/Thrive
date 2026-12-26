@@ -697,6 +697,42 @@ differences, especially at height 80 on low, can include timing noise.
 | 33 | 4.00 / 3.99 | 2.70 / 2.64 |
 | 80 | 3.62 / 3.62 | 3.18 / 2.65 |
 
+### Vent cloud contrast after 90 seconds
+
+Starting from `b923cb6f08`, the [cloud shader](../../../shaders/CompoundCloudPlane.gdshader)
+compares each vent channel with the mean of four samples ten world units away. Mixed water
+fades to a faint trace. Local peaks and dense cores keep bright strands. The contours keep
+their concentration levels. Gold returns between the two sulfide bands even in a broad plume,
+and mucilage keeps its original intensity. This applies only to vents in Wireframe Mode.
+Dark water can still contain accessible or harmful concentrations. Use the HUD for amounts.
+
+The [initial plume footprint](play_area.md#configuring-dissolved-sources) describes seeding.
+Currents and diffusion spread the excess beyond it. In a fresh vent start the first pass
+made dispersed sulfide hard to see, so the selected version restores the warning earlier.
+No changes to the cloud grid, transport, supply, absorption or damage.
+
+Local `reports/lab/vent-cloud-contrast/compare.html` pairs Godot 4.8 .NET captures at 90
+simulation seconds, 20 steps/s, normal difficulty, no steering. Both starts used patch 5
+with *Primum thrivium* at 100 cells/µL. High used Cagotic, seed 3778002781023824527.
+Low used Tavetesian, seed 101, at 75% render scale. Compare within each run. The observer
+froze gameplay and shader time, swapped shaders and checked that the raw grids and uploaded
+textures stayed identical. Restoring the old shader reproduced the player image pixel for
+pixel. The isolated profile had autosave and tutorials off.
+
+Share of pixels differing from a capture with the cloud planes hidden by more than 24/255
+in any RGB channel, HUD hidden. This measures how visibly the clouds changed the image.
+Times are median root viewport GPU ms over 41 frames at 1600 × 900 on an RX 7800 XT, Forward+.
+
+| View | Before | After | GPU ms before → after |
+| --- | ---: | ---: | ---: |
+| High · Player at height 30 | 96.4% | 14.2% | 2.240 → 2.256 |
+| High · Origin at height 80 | 88.7% | 16.6% | 2.440 → 2.526 |
+| Low · Player at height 30 | 95.5% | 18.9% | 1.652 → 1.668 |
+| Low · Origin at height 80 | 87.0% | 19.0% | 1.814 → 1.823 |
+
+Check how well players can follow dilute resources and recognise sulfide exposure on longer
+swims, particularly where several solutes have mixed to similar concentrations.
+
 ## Earlier Wireframe Mode experiments
 
 The comparisons below predate automatic darkness. They used Q to switch Wireframe Mode
