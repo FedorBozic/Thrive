@@ -37,7 +37,8 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
     private readonly QueryDescription freeCells = new QueryDescription()
         .WithAll<WorldPosition, CellProperties, Physics>().WithNone<AttachedToEntity>();
 
-    private bool enteringVents;
+    private bool enteringWalls;
+    private TidePoolGeology? pool;
 
     private Vector3 playerPosition;
 
@@ -83,6 +84,8 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
     public VentWalls Walls { get; } = new();
 
     public bool InVents { get; private set; }
+
+    public bool HasWalls => InVents || pool.HasValue;
 
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.MicrobeTerrainSystem;
@@ -143,22 +146,27 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
     {
         CurrentPatch = currentPatch;
         bool vents = currentPatch.BiomeType == BiomeType.Vents;
-        enteringVents |= vents && !InVents;
+
+        // A replacement background (e.g. glaciation) must not leave invisible pool walls.
+        pool = currentPatch.BiomeType == BiomeType.Tidepool && currentPatch.Background ==
+            currentPatch.BiomeTemplate.Background ?
+            new TidePoolGeology(currentPatch.DynamicDataSeed) : null;
+        enteringWalls |= (vents && !InVents) || pool?.Seed != Walls.Pool?.Seed;
         InVents = vents;
         baseSeed = long.RotateLeft(currentPatch.DynamicDataSeed, 5);
         terrainConfiguration = currentPatch.BiomeTemplate.Terrain;
     }
 
     // Called on the simulation thread after the physics wait, before any concurrent ECS access.
-    public void PrepareVentWalls(WorldSimulationWithPhysics simulation, Vector3 location)
+    public void PrepareWalls(WorldSimulationWithPhysics simulation, Vector3 location)
     {
-        Walls.Update(simulation, location, InVents);
-        if (!InVents)
+        Walls.Update(simulation, location, HasWalls, pool);
+        if (!HasWalls)
             return;
 
-        var query = new CheckPlacement(this, simulation, enteringVents);
+        var query = new CheckPlacement(this, simulation, enteringWalls);
         World.InlineQuery<CheckPlacement, WorldPosition, CellProperties, Physics>(freeCells, ref query);
-        enteringVents = false;
+        enteringWalls = false;
     }
 
     public void SetDensityModifier(float newDensityModifier)
@@ -181,7 +189,7 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
     public bool IsPositionBlocked(Vector3 position, float checkRadius = 5)
     {
         position.Y = 0;
-        if (InVents && Walls.Overlaps(position, checkRadius))
+        if (HasWalls && Walls.Overlaps(position, checkRadius))
             return true;
 
         var cell = PositionToTerrainCell(position);
@@ -210,6 +218,12 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
 
         // No terrain encountered
         return false;
+    }
+
+    public override void Dispose()
+    {
+        Walls.ReleasePoolShapes();
+        base.Dispose();
     }
 
     public override void Update(in float delta)
@@ -608,7 +622,7 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
                 break;
             }
 
-            if (overlaps || (InVents && Walls.Overlaps(position, cluster.OverallRadius)))
+            if (overlaps || (HasWalls && Walls.Overlaps(position, cluster.OverallRadius)))
                 continue;
 
             // No problems can spawn the cluster
@@ -784,13 +798,16 @@ public class MicrobeTerrainSystem : BaseSystem<World, float>, IArchivable
         {
             // A previous save, a patch transfer or a daughter offset can put a cell inside solid rock.
             // Once in the water, only Jolt controls movement and contact with the wall.
-            if ((!checkExisting && physics.Body != null) || physics.BodyDisabled ||
-                !VentGeology.IsSolid(position.Position))
+            if ((!checkExisting && physics.Body != null) || physics.BodyDisabled)
+                return;
+
+            float radius = Math.Max(1, cell.Radius);
+            if (terrain.pool.HasValue ? !terrain.Walls.Overlaps(position.Position, radius) :
+                !terrain.Walls.IsSolid(position.Position))
             {
                 return;
             }
 
-            float radius = Math.Max(1, cell.Radius);
             for (float distance = radius + 1; distance <= 600 + radius; distance += Math.Max(4, radius))
             {
                 for (int i = 0; i < 16; ++i)

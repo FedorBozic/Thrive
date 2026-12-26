@@ -84,7 +84,7 @@ internal sealed class DissolvedOrganics
             // Cloud coordinates wrap internally. Don't release an abandoned pulse across the map.
             var offset = pulse.Position - player;
             if (Math.Abs(offset.X) < 190 && Math.Abs(offset.Z) < 190)
-                Spread(clouds, pulse.Position, pulse.Units, 4, pulse.Angle);
+                Spread(clouds, pulse.Position, pulse.Units, 4, pulse.Angle, walls);
         }
 
         var next = (Vector2I)(new Vector2(player.X, player.Z) / Spacing).Floor();
@@ -98,7 +98,7 @@ internal sealed class DissolvedOrganics
             {
                 var tile = next + new Vector2I(x, z);
                 if (released.Add(tile))
-                    Release(clouds, tile, vents ? walls : null);
+                    Release(clouds, tile, walls);
             }
         }
     }
@@ -171,11 +171,12 @@ internal sealed class DissolvedOrganics
             pending.Add(new Pulse(reader.ReadVector3(), reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat()));
     }
 
-    private void Release(CompoundCloudSystem clouds, Vector2I tile, VentWalls? walls)
+    private void Release(CompoundCloudSystem clouds, Vector2I tile, VentWalls walls)
     {
         var random = new XoShiRo128starstar(WorldSeed.Derive(sampleSeed, WorldSeed.Domain.DissolvedOrganics,
             ((long)tile.X << 32) | (uint)tile.Y));
-        var site = OrganicGraveyards.Sample(siteSeed, tile, stock.Particulate, walls);
+        var site = OrganicGraveyards.Sample(siteSeed, tile, stock.Particulate,
+            vents || walls.Pool.HasValue ? walls : null);
         float units = (float)(stock.Dissolved * DissolvedOrganicPressure.AccessibleFraction);
 
         // Concentrate a share of existing solutes around a deposit. POM supplies no carbon here.
@@ -184,18 +185,24 @@ internal sealed class DissolvedOrganics
         var focus = site?.Position ?? origin + new Vector3(random.NextSingle(), 0, random.NextSingle()) * Spacing;
         float angle = random.NextSingle() * MathF.Tau;
         float localized = site.HasValue ? 0.68f : 0.32f;
-        Spread(clouds, focus, units * localized * 0.65f, site.HasValue ? 4 : 7, angle);
+        Spread(clouds, focus, units * localized * 0.65f, site.HasValue ? 4 : 7, angle, walls);
         pending.Add(new Pulse(focus, units * localized * 0.35f, angle + 1, 9 + random.NextSingle() * 25));
 
         for (int i = 0; i < 3; ++i)
         {
             var offset = new Vector3(random.NextSingle(), 0, random.NextSingle()) * Spacing;
-            Spread(clouds, origin + offset, units * (1 - localized) / 3, 12, random.NextSingle() * MathF.Tau);
+            Spread(clouds, origin + offset, units * (1 - localized) / 3, 12, random.NextSingle() * MathF.Tau, walls);
         }
     }
 
-    private void Spread(CompoundCloudSystem clouds, Vector3 position, float units, float radius, float angle)
+    private void Spread(CompoundCloudSystem clouds, Vector3 position, float units, float radius, float angle,
+        VentWalls walls)
     {
+        // A pulse falling on a ridge enters at the nearest bank. Keep the full dose in accessible water.
+        bool pool = walls.Pool.HasValue;
+        if (pool && walls.IsSolid(position) && walls.TryFindSurface(position, 64, out var edge, out var normal))
+            position = edge + normal;
+
         // Equal-mass spiral sampling gives a dense centre and feathered, anisotropic margins.
         // The ordinary cloud solver handles all subsequent diffusion and transport.
         const int samples = 96;
@@ -207,8 +214,14 @@ internal sealed class DissolvedOrganics
             float distance = radius * i / samples;
             var (sin, cos) = MathF.SinCos(i * 2.3999632f);
             var point = position + (axis * cos + lateral * (0.58f * sin)) * distance;
-            if (!vents || !VentGeology.IsSolid(point))
+            if ((!vents && !pool) || !walls.IsSolid(point))
+            {
                 clouds.AddCloud(Compound.DissolvedOrganicMatter, density, point);
+            }
+            else if (pool)
+            {
+                clouds.AddCloud(Compound.DissolvedOrganicMatter, density, position);
+            }
         }
     }
 

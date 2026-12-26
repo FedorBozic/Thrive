@@ -7,13 +7,20 @@
 
 ## What should remain true
 
-- [Encrustation](cellular_biology.md#pilus-encrustation) samples the vent bed and wall
+- [Encrustation](cellular_biology.md#pilus-encrustation) samples the vent and tide pool bed and wall
   contours in world coordinates. An attached player or AI cell still samples local water, collides
   and takes damage at the swimming plane, even when drawn on the bed. AI workers queue
   requests. The simulation resolves each anchor independently before ECS updates, then
   positions its ghost after the normal spatial update. Despawning a cell or removing its
   AI releases its anchor without disturbing the player.
 
+- [Tide pool banks](environmental_graphics.md#tide-pool-maze) share the streamed Jolt sections
+  and surface queries with vents. Spawn clearance, placement after patch changes, crawling,
+  spring outlets and organic deposits use the swimming cut. Roofs leave the channel open.
+  Bed attachments follow the same seeded rock elevation as the submerged mesh. The variable
+  floor depth has no effect on the reference water sample or a cell's swimming plane.
+  Discharge starts on the water side of a bank. The existing cloud solver still handles transport
+  after release. No extra resource supply or vent heat comes from pool rock.
 - Gameplay uses Wireframe Mode throughout patches with zero maximum sunlight. Q can
   toggle chemical view in lit patches, even when current sunlight falls to zero at night.
   The display mode has no effect on temperature, resident density or cloud contents.

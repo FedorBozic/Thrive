@@ -43,8 +43,8 @@ void vertex(){
     waterPosition = worldPos + VERTEX.xz;
     // Ray displacement per unit of height above the background, including the blur camera.
     viewSlope = -VERTEX.xz / max(1.0f, -MODELVIEW_MATRIX[3].z);
-    // The pool's attachment plane lies 10 units below the cells, five above the backdrop.
-    // Intersect it in both views so switching blur does not move the light across the bed.
+    // Anchor the water column at the maximum pool depth in both views. TidePoolRock
+    // projects caustics onto the actual floor, which rises above this reference depth.
     if (visualBiome == TIDEPOOL)
         waterPosition += viewSlope * (5.0f + backgroundCameraOffset);
     vec2 offset = (repeats - 1.0f) / 2.0f;
@@ -112,10 +112,6 @@ void fragment(){
         // The distant backdrop loses contrast first. Keep the nearer parallax layers
         // distinct, including the faint first layer between the backdrop and the motes.
         WaterLight water = sampleWaterLight(waterPosition, 1.0f, TIME);
-
-        // Soften fine folds as they approach pixel size at wide zoom.
-        if (visualBiome == TIDEPOOL)
-            water.caustics *= 1.0f - 0.58f * smoothstep(0.06f, 0.22f, fwidth(waterPosition.y));
 
         vec3 distant = colour0.rgb * 0.5f + colour1.rgb * colour1.a * 0.18f;
         vec3 nearby = (colour2.rgb * colour2.a + colour3.rgb * colour3.a) * 0.25f;

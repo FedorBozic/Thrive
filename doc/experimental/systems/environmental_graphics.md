@@ -13,10 +13,115 @@ particle layers, current motion, depth of field, zoom and quality settings when 
   views. A visible plume alone gives no chemical credit.
 - Ice uses fractured 3D formations, brine and bubble inclusions, internal optical effects, filtered
   illumination and open channels. Check both direct view and light projected through the water.
+- [Tide pools](#tide-pool-maze) have solid banks at swimming depth. A second layer of rock arches
+  over open channels. The roof fades above the camera target and leaves the collision cut unchanged.
 - [Mats](../../../src/microbe_stage/VentMicrobialMats.cs) and [hanging gardens](../../../src/microbe_stage/VentGardens.cs)
   draw on eligible patch residents. Cell colours and shapes, EPS, towers, turf, flexible streamers
   and curtains are scenery. Exclude those instances from simulated individuals, consumption, AI and
   secondary population counts. An empty community can be correct. Record any forced eligibility in previews.
+
+## Tide pool maze
+
+[TidePoolGeology](../../../src/microbe_stage/TidePoolGeology.cs) uses the patch's dynamic data seed.
+Ordinary basins lie on a rotated drainage grid with 76-unit spacing. Each centre can move by
+about 14 units on each axis before the banks warp. Oriented bowls with radii of 7–36 units
+overlap asymmetric hollows. The starting bowl stays between 18 and 23. Every group of nine
+has a spanning tree and a crossing to each neighbouring group. The main channels bend twice
+and narrow to 11–17 units before erosion. Some thinner cracks connect as shortcuts. Others
+end in rock or a small pocket. Large cells and colonies can have fewer routes.
+
+Each 684 × 456 region expands one existing basin into a lagoon. The largest carve spans
+about 427 × 240 units, 1.5 times the width and height of a fully zoomed-out 16∶9 view.
+Inlets and overlapping pools can extend the water beyond those axes. The same patch has
+the same banks at every zoom, resolution and quality. The player camera limit is unchanged.
+
+[TidePoolRocks](../../../src/microbe_stage/TidePoolRocks.cs) subdivides the same four-unit triangles
+used for Jolt into one-unit facets. The wet mineral line follows the swimming cut. A continuous
+rock bed slopes down into each pool. A second mesh surface roofs selected channels. An arch
+casts a shadow and fades in the centre as the camera approaches. Swimming remains on the existing
+XZ plane. Exposed edges and outward normals come from the clipped banks only. Equal clipped
+profiles share Jolt hulls within a simulation. No change to vent heights, heat or chimneys.
+
+The Godot tests flood the sampled bed with a clearance margin and reach all 36 basin centres
+on each of three seeds, including negative coordinates. On seed 2404 a radius-1.25 Jolt cylinder
+swam 171 units from the origin through a 54-unit covered bend, past (−52, 54) and through a
+3.5-unit gap at (−80.25, 26) to (−100, 24). Radius 2 overlaps the bank in the gap. The test
+steers the body directly. AI navigation remains untested. A ray along a section seam can miss the
+leading face of a Jolt hull. Tests compare the exposed contour with rays just to either side
+and push a finite cylinder into the bank along the seam.
+
+### Submerged bed and dry banks
+
+The swimming cut still supplies the shoreline. `TidePoolGeology.RockElevation` gives the mesh
+and bed attachments a common seeded height profile. Three scales of rock relief continue across
+the saturated interior of a lagoon. Away from shore the floor is 3.2–10 units below swimming
+level. The dry ledges can rise 7.9 units above it. The shader limits projected relief near
+contact to keep narrow routes readable. This leaves XZ controls and wall attachment unchanged.
+
+Lighting each triangle separately exposed a square grid in close views. Each tile now samples
+one extra row of coarse cells on every side and derives smooth normals, local shading and
+short shadows from the same neighbouring heights. Godot tests compare shared vertices on
+opposite sides of a tile boundary and check attachment depths across the bed. The material
+adds fine grain to the interpolated normals. Caustics follow the floor and fade under arches.
+Dry rock takes direct sun and skylight above a dark wet band. The backdrop still supplies
+water colour and suspended pigment behind the submerged mesh.
+
+Local `reports/lab/tidepool-rock-bed/compare.html` has 64 matched before/after pairs for
+seed 2404, including XZ (21, −2) at height 9 for the waterline and (0, −2) at 10 for the floor.
+The earlier maze's camera and resident setup below applies. Fresh views use *Primum thrivium*.
+The 500 Myr bloom uses *Conium eralonea* #34 and the other residents of patch 8. No forced
+population or pigment. The survey overrides camera height and the night view sets midnight.
+Low retains the relief, shadows, caustics and waterline at 75% render scale without the blur
+passes, background particles, background distortion or bloom post-processing.
+
+New whole-view GPU medians in ms, Godot 4.8 .NET Forward+, RX 7800 XT, 1600 × 900,
+41 frozen frames per view including active blur viewports.
+
+| Height | Fresh High / Low | 500 Myr High / Low |
+| --- | --- | --- |
+| 7 | 0.700 / 0.267 | 1.159 / 0.326 |
+| 14 | 0.737 / 0.290 | 1.178 / 0.402 |
+| 33 | 0.800 / 0.319 | 1.226 / 0.445 |
+| 80 | 0.843 / 0.370 | 1.371 / 0.586 |
+
+The fresh lagoon centre at height 80 took 0.710 / 0.322 ms. The previous surface measured
+1.141 / 0.339 ms at the starting pool at height 80 in the comparison run, versus 0.793 / 0.335
+in the earlier run below. Timings vary between runs. A single jump from height 33 to 80
+spent 26–28 ms in the background update in debug builds, including new mesh generation.
+Test frame pacing during sustained travel and zoom on slower hardware.
+
+### First maze and irregular maze captures
+
+Local `reports/lab/tidepool-inlets/compare.html` compares the first maze with the irregular
+version at four matched camera heights over the origin. The adjacent `maze-map.png` shows
+the swimming cut and maximum zoom frames. The earlier water comparison remains in
+`reports/lab/tidepool-maze`. The overlays show 4,887 exposed edges from the physics sections
+and 656 positions from the cylinder crossing. The pocket is at XZ (50, 44), the lagoon at
+(288.43, 227.01). The survey alone raises the camera to 165 and marks the gameplay view at 80.
+
+The observer moved the camera over the frozen stage, leaving the residents around the player.
+The fresh start uses *Primum thrivium* #1 at 100 cells/µL. The 500 Myr view controls resident
+*Conium eralonea* #34 among 20 species, as in the baseline below. No population, stock or
+eligibility changes. Only the night diagnostic overrides the clock. Low keeps geometry,
+caustics and the roof cutaway at 75% render scale with no background particles, distortion,
+blur or bloom post-processing.
+
+Median whole-view GPU ms on the RX 7800 XT at 1600 × 900, 41 frozen frames per camera,
+including active blur viewports. The first two columns compare the same fresh start.
+
+| Height | High first / irregular | Low first / irregular | 500 Myr irregular High / Low |
+| --- | --- | --- | --- |
+| 7 | 0.656 / 0.637 | 0.252 / 0.249 | 0.754 / 0.314 |
+| 14 | 0.710 / 0.677 | 0.268 / 0.274 | 0.858 / 0.409 |
+| 33 | 0.755 / 0.725 | 0.301 / 0.302 | 0.951 / 0.438 |
+| 80 | 0.800 / 0.793 | 0.328 / 0.335 | 1.195 / 0.581 |
+
+At height 80 the fresh lagoon centre cost 0.585 / 0.245 ms on High / Low and its northern
+shore cost 0.644 / 0.300 ms. Geometry and background dominate these distant camera views.
+In a separate debug simulation the initial wall build took 138 ms. Six 128-unit shifts along
+X took 7.8–14.1 ms each. The executor samples independent rows before the simulation thread
+builds Jolt bodies. These CPU times exclude mesh uploads and live simulation. The 101 × 101
+sample lattice centred on the origin had 5,203 solid points (51%).
 
 ## Tide pool baseline
 
@@ -29,8 +134,7 @@ repetition in dense blooms. Pigment and density still come from the residents.
 
 The old clay and quartz clusters and their collisions, painted ledges, extra particle scene
 and rare googly eye model are gone. Seed 2404 went from 171 loaded terrain entities to zero.
-There are no maze walls yet. Vent walls and exposed surface queries are unchanged. Saves that
-reference the removed terrain have no migration.
+These counts predate the maze. Saves that reference the removed terrain have no migration.
 
 ### Godot captures and cost
 
@@ -321,8 +425,8 @@ the debug build with cached wall crossings. This excludes streaming into a new s
 
 Test sparse and dense scenes, uneven cellular distribution, damaged EPS, occasional heavy crystal
 growth and biologically meaningful attachment. Coordinate real encrusters with biology and ecology.
-The next tide pool step is a 3D maze with physical walls. Coordinate exposed surface attachment
-with biology and ecology. Other opportunities include sedimentary seafloor, caves, coasts, estuaries
+Test larger cells and colonies in narrow tide pool channels. Coordinate any resident growth
+on exposed faces with biology and ecology. Other opportunities include seafloor, caves, coasts, estuaries
 and life associated with ice. The [Integration 1 sample](../verification.md) includes a dense tide pool.
 
 Use matched Godot captures with recorded patch, phenotype, camera, quality and lighting. Check GPU cost

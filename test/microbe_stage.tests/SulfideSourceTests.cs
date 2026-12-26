@@ -749,7 +749,7 @@ public class SulfideSourceTests
         patch.Biome.ModifyChunksDensitiesByCompound(Sulfide, 0);
         var terrain = simulation.MicrobeTerrainSystem;
         terrain.SetPatch(patch);
-        terrain.PrepareVentWalls(simulation, Vector3.Zero);
+        terrain.PrepareWalls(simulation, Vector3.Zero);
         using var water = new Water();
         water.Walls = terrain.Walls;
         water.Start(patch, game);

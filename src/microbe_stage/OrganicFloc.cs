@@ -129,7 +129,7 @@ internal sealed class OrganicFloc
     ///   count, but these visual tracers never create a second inventory of food.
     /// </summary>
     public MultiMesh? BuildFragments(long key, Vector3 origin, float spacing, double particles, bool vents,
-        bool depthLayers, bool distant, bool wireframeModeLocked = false)
+        bool depthLayers, bool distant, bool wireframeModeLocked = false, TidePoolGeology? pool = null)
     {
         pieces.Clear();
         var random = new XoShiRo128starstar(key);
@@ -141,8 +141,11 @@ internal sealed class OrganicFloc
             float depth = random.NextSingle();
 
             // Every group consumes the same placement draws, regardless of graphics settings.
-            if ((!depthLayers && layer < 0.4f) || (vents && VentGeology.IsSolid(origin + position)))
+            if ((!depthLayers && layer < 0.4f) || (vents && VentGeology.IsSolid(origin + position)) ||
+                pool?.HeightAt(origin + position) >= TidePoolGeology.SwimmingLevel)
+            {
                 continue;
+            }
 
             position.Y = layer < 0.16f ? 4 + depth * 5 : layer < 0.4f ? -6 - depth * 5 : -0.3f - depth * 0.9f;
             AddFragment(new XoShiRo128starstar(key ^ (i + 1)), position);

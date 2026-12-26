@@ -95,7 +95,7 @@ internal sealed partial class OrganicGraveyards : Node3D
         {
             center = next;
             range = radius;
-            Stream(next, vents ? walls : null);
+            Stream(next, vents || walls.Pool.HasValue ? walls : null);
         }
 
         foreach (var tile in visible.Values)
@@ -137,11 +137,11 @@ internal sealed partial class OrganicGraveyards : Node3D
 
                 // Retain more material in recesses shielded by a second face than on exposed ridges.
                 var tangent = outward.Cross(Vector3.Up) * 5;
-                if (!VentGeology.IsSolid(position + tangent) && !VentGeology.IsSolid(position - tangent))
+                if (!walls.IsSolid(position + tangent) && !walls.IsSolid(position - tangent))
                     particles *= 0.64;
             }
 
-            if (VentGeology.IsSolid(position))
+            if (walls.IsSolid(position))
                 return null;
         }
 
@@ -195,7 +195,7 @@ internal sealed partial class OrganicGraveyards : Node3D
                 long key = WorldSeed.Derive(seed, WorldSeed.Domain.OrganicFragments,
                     ((long)tile.X << 32) | (uint)tile.Y);
                 var fragments = floc.BuildFragments(key, origin, Spacing, stock.Particulate, vents, depthLayers,
-                    distant, wireframeModeLocked);
+                    distant, wireframeModeLocked, walls?.Pool);
                 visible.Add(tile, new Tile(site, aggregate, fragments == null ? null : AddBatch(fragments, origin)));
             }
         }

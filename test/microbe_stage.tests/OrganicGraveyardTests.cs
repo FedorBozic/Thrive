@@ -101,7 +101,7 @@ public class OrganicGraveyardTests
         var biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent");
         terrain.SetPatch(new Patch(new LocalizedString("Test"), 1, biome, BiomeType.Vents,
             new PatchSnapshot((BiomeConditions)biome.Conditions.Clone(), biome.Background), 101));
-        terrain.PrepareVentWalls(simulation, Vector3.Zero);
+        terrain.PrepareWalls(simulation, Vector3.Zero);
         int anchored = 0;
         for (int x = -5; x < 5; ++x)
         {

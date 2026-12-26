@@ -304,7 +304,7 @@ internal sealed class SulfideSources
                     // in the fluid grid and the finite mineral deposit stays on the bed.
                     var flow = currents.VelocityAt(new Vector2(site.Outlet.X, site.Outlet.Z));
                     var point = site.Outlet + new Vector3(flow.X, 0, flow.Y) * step;
-                    if (point != site.Outlet && (!vents || !VentGeology.IsSolid(point)))
+                    if (point != site.Outlet && ((!vents && !walls.Pool.HasValue) || !walls.IsSolid(point)))
                     {
                         site = site with { Outlet = point };
                         group.Active[i] = site;
@@ -465,7 +465,22 @@ internal sealed class SulfideSources
 
                 var seep = point;
                 bool nearWall = false;
-                if (vents)
+                if (walls.Pool.HasValue)
+                {
+                    // Keep the spring on the water side of the nearest bank without adding a vent or runoff.
+                    if (walls.IsSolid(point))
+                    {
+                        if (!walls.TryFindSurface(point, 64, out var bank, out var outward))
+                            continue;
+
+                        point = bank + outward * 2;
+                        if (walls.IsSolid(point))
+                            continue;
+
+                        seep = point;
+                    }
+                }
+                else if (vents)
                 {
                     // Beyond this radius even the most distant satellite (18) and its plume (7)
                     // stay in open water. Skip expensive bed samples for every subsequent pulse.
@@ -531,7 +546,7 @@ internal sealed class SulfideSources
                 {
                     var (sin, cos) = MathF.SinCos(i * 2.3999632f);
                     var sample = point + new Vector3(cos, 0, sin) * (radius * MathF.Sqrt((float)i / count));
-                    if (!clouds.ContainsPoint(sample) || (vents && VentGeology.IsSolid(sample)))
+                    if (!clouds.ContainsPoint(sample) || ((vents || walls.Pool.HasValue) && walls.IsSolid(sample)))
                         sample = point;
 
                     foreach (var dose in group.Doses)

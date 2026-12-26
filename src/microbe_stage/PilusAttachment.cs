@@ -63,10 +63,17 @@ internal sealed class PilusAttachment
             BiomeType.Estuary or BiomeType.Cave;
     }
 
-    public static bool TryGetBedDepth(BiomeType biome, Vector3 position, out float depth)
+    public static bool TryGetBedDepth(BiomeType biome, Vector3 position, out float depth, TidePoolGeology? pool = null)
     {
         // The swimming plane is at level 15. VentFlow places the undisturbed shelf at level 5.
         depth = 10;
+        if (biome == BiomeType.Tidepool && pool.HasValue)
+        {
+            float edge = (pool.Value.HeightAt(position) - TidePoolGeology.SwimmingLevel) / 8;
+            depth = edge < 0 ? -pool.Value.RockElevation(position.X, position.Z, edge) : 0;
+            return edge < 0;
+        }
+
         if (biome != BiomeType.Vents)
             return HasGround(biome);
 
@@ -307,7 +314,7 @@ internal sealed class PilusAttachment
         var world = simulation.PhysicalWorld;
         (anchor, rotation) = world.ReadBodyPosition(player.Get<Physics>().Body!);
         anchor.Y = 0;
-        if (!TryGetBedDepth(current.BiomeType, anchor, out var depth))
+        if (!TryGetBedDepth(current.BiomeType, anchor, out var depth, terrain.Walls.Pool))
             return false;
 
         owner = player;
@@ -318,8 +325,8 @@ internal sealed class PilusAttachment
         reach = cell.GetContactRadius() + (cell.IsBacteria ?
             BacterialPilus.EditorReach * Constants.BACTERIA_CELL_SCALE : Constants.PILUS_PHYSICS_SIZE);
 
-        // The streamed vent wall has no ECS entity. Rock clusters and floating chunks do.
-        onWall = terrain.InVents && terrain.Walls.TryFindSurface(anchor, reach, out _, out _);
+        // Streamed walls have no ECS entity. Rock clusters and floating chunks do.
+        onWall = terrain.HasWalls && terrain.Walls.TryFindSurface(anchor, reach, out _, out _);
         if (onWall)
             return true;
 
@@ -393,7 +400,7 @@ internal sealed class PilusAttachment
         supportRotation = pose.Rotation;
         anchor = pose.Position + offset;
         anchor.Y = 0;
-        return TryGetBedDepth(patch!.BiomeType, anchor, out _);
+        return TryGetBedDepth(patch!.BiomeType, anchor, out _, simulation.MicrobeTerrainSystem.Walls.Pool);
     }
 
     private void Crawl(MicrobeWorldSimulation simulation, Vector3 input, float delta)
@@ -460,11 +467,11 @@ internal sealed class PilusAttachment
                 return false;
         }
 
-        if (!TryGetBedDepth(patch!.BiomeType, next, out var depth))
+        if (!TryGetBedDepth(patch!.BiomeType, next, out var depth, terrain.Walls.Pool))
             return false;
 
         float radius = owner.Get<CellProperties>().GetContactRadius();
-        if (terrain.InVents && terrain.Walls.Overlaps(next, radius))
+        if (terrain.HasWalls && terrain.Walls.Overlaps(next, radius))
             return false;
 
         var displacement = next - anchor;

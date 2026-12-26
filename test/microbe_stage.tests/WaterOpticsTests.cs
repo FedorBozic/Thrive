@@ -189,17 +189,30 @@ public class WaterOpticsTests
             var viewport = plane.GetNode<SubViewport>("BackgroundViewport");
             var water = (ShaderMaterial)viewport.GetNode<MeshInstance3D>("BackgroundPlane").MaterialOverride;
             plane.SetBackground(parameters.GetBackground("tidepool"));
+            plane._Process(0);
+            var rocks = plane.FindChild("TidePoolRocks", true, false) as TidePoolRocks;
+            AssertThat(rocks!.GetChildCount()).IsGreater(0);
+            AssertThat(rocks.Material.GetShaderParameter("causticStrength").AsSingle()).IsGreater(0.0f);
+            AssertThat(water.GetShaderParameter("causticStrength").AsSingle()).IsEqual(0.0f);
+            var bank = rocks.GetChild<MeshInstance3D>(0);
+            AssertThat(bank.Mesh.GetAabb().Size.Y).IsGreater(10.0f);
             float poolBlur = result.GetShaderParameter("blurAmount").AsSingle();
             AssertThat(poolBlur).IsGreater(0.0f).IsLess(blur.Value);
             AssertThat(water.GetShaderParameter("backgroundCameraOffset").AsSingle())
                 .IsEqual(viewport.GetCamera3D().Position.Z);
             blur.Value = 0;
+            plane._Process(0);
+            AssertThat(rocks.Position.Y).IsEqual(15.0f);
+            AssertThat(rocks.GetChild<MeshInstance3D>(0)).IsSame(bank);
             AssertThat(water.GetShaderParameter("backgroundCameraOffset").AsSingle()).IsEqual(0.0f);
             AssertThat(water.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.Tidepool);
             blur.Value = 2;
             AssertThat(result.GetShaderParameter("blurAmount").AsSingle()).IsEqual(poolBlur);
             plane.SetBackground(parameters.GetBackground("ocean"));
+            AssertThat(plane.FindChild("TidePoolRocks", true, false)).IsNull();
             AssertThat(water.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.Epipelagic);
+            AssertThat(water.GetShaderParameter("causticStrength").AsSingle())
+                .IsEqual(parameters.GetBackground("ocean").CausticStrength);
             AssertThat(result.GetShaderParameter("blurAmount").AsSingle()).IsEqual(blur.Value);
         }
         finally
@@ -1795,7 +1808,7 @@ public class WaterOpticsTests
         var oldCell = simulation.EntitySystem.Create(new WorldPosition(highGround), default(CellProperties),
             PhysicsHelpers.CreatePhysicsForMicrobe());
 
-        terrain.PrepareVentWalls(simulation, Vector3.Zero);
+        terrain.PrepareWalls(simulation, Vector3.Zero);
         AssertThat(terrain.IsPositionBlocked(highGround, 1)).IsTrue();
         AssertThat(terrain.IsPositionBlocked(oldCell.Get<WorldPosition>().Position, 1)).IsFalse();
         AssertThat(terrain.IsPositionBlocked(new Vector3(75, 0, 0), 1)).IsFalse();
@@ -1829,14 +1842,265 @@ public class WaterOpticsTests
         AssertThat(terrain.Walls.TryFindSurface(physics.ReadBodyPosition(body).Position, 1, out _, out _)).IsTrue();
         simulation.DestroyBody(body);
 
-        terrain.PrepareVentWalls(simulation, Vector3.Right * 1400);
+        terrain.PrepareWalls(simulation, Vector3.Right * 1400);
         AssertThat(physics.CastRayGetAllHits(Vector3.Zero, direction, hits)).IsEqual(0);
-        terrain.PrepareVentWalls(simulation, Vector3.Zero);
+        terrain.PrepareWalls(simulation, Vector3.Zero);
         AssertThat(physics.CastRayGetAllHits(Vector3.Zero, direction, hits)).IsGreater(0);
         terrain.SetPatch(CreatePatch("default", BiomeType.Epipelagic, 2));
-        terrain.PrepareVentWalls(simulation, Vector3.Zero);
+        terrain.PrepareWalls(simulation, Vector3.Zero);
         AssertThat(physics.CastRayGetAllHits(Vector3.Zero, direction, hits)).IsEqual(0);
         AssertThat(terrain.IsPositionBlocked(highGround, 1)).IsFalse();
+    }
+
+    [TestCase]
+    public void TidePoolBasinsConnectAcrossGroupsWithClearance()
+    {
+        // Flood the rasterized bed, including the quantization and bending of the passages.
+        // Four complete groups straddle the origin. Leave a margin around their outermost banks.
+        const int half = 190;
+        const int width = 2 * half + 1;
+        foreach (long seed in new[] { 1L, 101L, 7600486686816729012L })
+        {
+            var pool = new TidePoolGeology(seed);
+            var water = new bool[width * width];
+            int solid = 0;
+            for (int z = -half; z <= half; ++z)
+            {
+                for (int x = -half; x <= half; ++x)
+                {
+                    var h = pool.HeightAt(new Vector3(2 * x, 0, 2 * z));
+                    if (h > TidePoolGeology.SwimmingLevel)
+                        ++solid;
+
+                    water[(z + half) * width + x + half] = h < TidePoolGeology.SwimmingLevel - 12;
+                }
+            }
+
+            AssertThat(solid).IsGreater(water.Length * 4 / 10).IsLess(water.Length * 7 / 10);
+            var visited = new bool[water.Length];
+            var queue = new Queue<int>();
+            Visit(half * width + half);
+            while (queue.TryDequeue(out int point))
+            {
+                if (point % width != 0)
+                    Visit(point - 1);
+                if (point % width != width - 1)
+                    Visit(point + 1);
+                if (point >= width)
+                    Visit(point - width);
+                if (point < water.Length - width)
+                    Visit(point + width);
+            }
+
+            for (int j = -3; j < 3; ++j)
+            {
+                for (int i = -3; i < 3; ++i)
+                {
+                    var center = pool.BasinCenter(i, j);
+                    int x = (int)MathF.Round(center.X / 2);
+                    int z = (int)MathF.Round(center.Y / 2);
+                    AssertThat(visited[(z + half) * width + x + half]).IsTrue();
+                }
+            }
+
+            void Visit(int index)
+            {
+                if (!water[index] || visited[index])
+                    return;
+
+                visited[index] = true;
+                queue.Enqueue(index);
+            }
+        }
+    }
+
+    [TestCase]
+    public void TidePoolPocketsAndLagoonsSpanDifferentScales()
+    {
+        var pool = new TidePoolGeology(7600486686816729012L);
+        var pocket = pool.BasinCenter(1, 0);
+        var lagoon = pool.BasinCenter(5, 0);
+        AssertThat(IsWater(pocket)).IsTrue();
+        AssertThat(IsWater(pocket + Vector2.Right * 14)).IsFalse();
+        AssertThat(IsWater(pocket + Vector2.Up * 14)).IsFalse();
+
+        // Trace the two diameters through the actual swimming cut, including the warped shore.
+        const float halfHeight = Constants.MICROBE_CAMERA_MAX_HEIGHT;
+        const float halfWidth = halfHeight * 16 / 9;
+        for (int i = -145; i <= 145; ++i)
+        {
+            AssertThat(IsWater(lagoon + Vector2.Right * (halfWidth * i / 100))).IsTrue();
+            AssertThat(IsWater(lagoon + Vector2.Down * (halfHeight * i / 100))).IsTrue();
+        }
+
+        bool IsWater(Vector2 p)
+        {
+            return pool.HeightAt(new Vector3(p.X, 0, p.Y)) < TidePoolGeology.SwimmingLevel;
+        }
+    }
+
+    [TestCase]
+    public void TidePoolBedMatchesAttachmentsAndLightingAcrossTileBoundaries()
+    {
+        var pool = new TidePoolGeology(7600486686816729012L);
+        var lagoon = pool.BasinCenter(5, 0);
+        float shallowest = float.MaxValue;
+        float deepest = 0;
+        for (int x = -120; x <= 120; x += 4)
+        {
+            var p = new Vector3(lagoon.X + x, 0, lagoon.Y);
+            AssertThat(PilusAttachment.TryGetBedDepth(BiomeType.Tidepool, p, out float depth, pool)).IsTrue();
+            shallowest = Math.Min(shallowest, depth);
+            deepest = Math.Max(deepest, depth);
+        }
+
+        AssertThat(shallowest).IsGreater(0.0f);
+        AssertThat(deepest).IsLessEqual(10.0f);
+        AssertThat(deepest - shallowest).IsGreater(3.0f);
+
+        var rocks = new TidePoolRocks();
+        try
+        {
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(rocks);
+            rocks.SetSeed(pool.Seed);
+            rocks.UpdateView(Vector2.Zero, 9, 0);
+            var tiles = rocks.GetChildren().OfType<MeshInstance3D>();
+            var east = tiles.Single(t => t.Position == Vector3.Zero);
+            int size = (int)east.Mesh.GetAabb().Size.X;
+            var west = tiles.Single(t => t.Position == Vector3.Left * size);
+            using var left = west.Mesh.SurfaceGetArrays(0);
+            using var right = east.Mesh.SurfaceGetArrays(0);
+            var leftVertices = left[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var rightVertices = right[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var leftNormals = left[(int)Mesh.ArrayType.Normal].AsVector3Array();
+            var rightNormals = right[(int)Mesh.ArrayType.Normal].AsVector3Array();
+            var leftShade = left[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+            var rightShade = right[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+            for (int z = 0; z <= size; ++z)
+            {
+                int i = z * (size + 1);
+                var point = rightVertices[i];
+                AssertThat(leftVertices[i + size] + west.Position).IsEqual(point);
+                AssertThat(leftNormals[i + size]).IsEqual(rightNormals[i]);
+                AssertThat(leftShade[i + size]).IsEqual(rightShade[i]);
+                if (PilusAttachment.TryGetBedDepth(BiomeType.Tidepool, point, out var depth, pool))
+                {
+                    AssertThat(point.Y).IsEqualApprox(-depth, 0.001f);
+                }
+                else
+                {
+                    AssertThat(point.Y).IsGreaterEqual(0.0f);
+                }
+            }
+        }
+        finally
+        {
+            rocks.Free();
+        }
+    }
+
+    [TestCase]
+    public void TidePoolTunnelPassesSwimmersAndBanksMatchTheJoltCut()
+    {
+        using var simulation = new MicrobeWorldSimulation();
+        simulation.ResolveNodeReferences();
+        var terrain = simulation.MicrobeTerrainSystem;
+        var physics = simulation.PhysicalWorld;
+        physics.RemoveGravity();
+        var biome = SimulationParameters.Instance.GetBiome("tidepool");
+        var patch = new Patch(new LocalizedString("Tide pool"), 8, biome, BiomeType.Tidepool,
+            new PatchSnapshot((BiomeConditions)biome.Conditions.Clone(), biome.Background), 7600486686816729012L);
+        terrain.SetPatch(patch);
+        var rock = new Vector3(-36, 0, 0);
+        var cell = simulation.EntitySystem.Create(new WorldPosition(rock), default(CellProperties),
+            PhysicsHelpers.CreatePhysicsForMicrobe());
+        terrain.PrepareWalls(simulation, Vector3.Zero);
+        var walls = terrain.Walls;
+        var pool = walls.Pool!.Value;
+        AssertThat(terrain.InVents).IsFalse();
+        AssertThat(terrain.IsPositionBlocked(rock, 1)).IsTrue();
+        AssertThat(terrain.IsPositionBlocked(cell.Get<WorldPosition>().Position, 1)).IsFalse();
+        AssertThat(PilusAttachment.TryGetBedDepth(BiomeType.Tidepool, rock, out _, pool)).IsFalse();
+        foreach (var sample in new Vector2I[] { new(-7, 6), new(-7, 8), new(-6, 10), new(-9, 12) })
+        {
+            AssertThat(pool.Sample(sample.X, sample.Y, out var roof) < TidePoolGeology.SwimmingLevel).IsTrue();
+            AssertThat(roof > TidePoolGeology.SwimmingLevel).IsTrue();
+        }
+
+        var pinch = new Vector3(-80.25f, 0, 26);
+        AssertThat(walls.Overlaps(pinch, 1.25f)).IsFalse();
+        AssertThat(walls.Overlaps(pinch, 2)).IsTrue();
+
+        // Follow the winding tunnel to the second basin, then squeeze through a shortcut to the third.
+        using var shape = PhysicsShape.CreateCylinder(0.5f, 1.25f);
+        var body = simulation.CreateMovingBodyWithAxisLock(shape, Vector3.Zero, Quaternion.Identity, Vector3.Up, true);
+        Vector3[] course =
+        [
+            new(-20, 0, 6), new(-30, 0, 16), new(-27, 0, 32), new(-23, 0, 43), new(-38, 0, 49), new(-52, 0, 54),
+            new(-69, 0, 49), new(-78, 0, 40), new(-83, 0, 40), new(-83, 0, 32), pinch,
+            new(-80, 0, 18), new(-86, 0, 18), new(-100, 0, 24),
+        ];
+        foreach (var target in course)
+        {
+            for (int step = 0; step < 110; ++step)
+            {
+                var here = physics.ReadBodyPosition(body).Position;
+                AssertThat(walls.IsSolid(here)).IsFalse();
+                if (here.DistanceSquaredTo(target) < 0.25f)
+                    break;
+
+                physics.SetOnlyBodyVelocity(body, (target - here).Normalized() * 16);
+                physics.ProcessPhysics(1.0f / 60);
+            }
+
+            AssertThat(physics.ReadBodyPosition(body).Position.DistanceTo(target)).IsLess(0.5f);
+        }
+
+        simulation.DestroyBody(body);
+        var hits = new PhysicsRayWithUserData[32];
+
+        // A ray coplanar with the shared face of two Jolt hulls can skip their leading edge.
+        // Check both sides, then push a finite body directly along the seam.
+        foreach (var ray in new[] { rock + Vector3.Forward * 0.25f, rock + Vector3.Back * 0.25f })
+        {
+            int count = physics.CastRayGetAllHits(Vector3.Zero, ray, hits);
+            AssertThat(count).IsGreater(0);
+            float fraction = 1;
+            for (int i = 0; i < count; ++i)
+                fraction = Math.Min(fraction, hits[i].HitFraction);
+
+            AssertThat(walls.TryFindSurface(ray * fraction, 0.05f, out var cut, out var normal)).IsTrue();
+            AssertThat(normal.X).IsGreater(0.0f);
+            AssertThat(walls.IsSolid(cut + normal * 0.15f)).IsFalse();
+            AssertThat(walls.IsSolid(cut - normal * 0.15f)).IsTrue();
+            AssertThat(walls.Overlaps(cut + normal * 0.5f, 1)).IsTrue();
+        }
+
+        AssertThat(walls.CrossesSurface(Vector2.Zero, new Vector2(rock.X, rock.Z))).IsTrue();
+        var probe = simulation.CreateMovingBodyWithAxisLock(shape, new Vector3(-26, 0, 0), Quaternion.Identity,
+            Vector3.Up, true);
+        for (int step = 0; step < 60; ++step)
+        {
+            physics.SetOnlyBodyVelocity(probe, Vector3.Left * 10);
+            physics.ProcessPhysics(1.0f / 60);
+            AssertThat(walls.IsSolid(physics.ReadBodyPosition(probe).Position)).IsFalse();
+        }
+
+        AssertThat(walls.TryFindSurface(physics.ReadBodyPosition(probe).Position, 1.4f, out var point, out _)).IsTrue();
+        simulation.DestroyBody(probe);
+
+        terrain.PrepareWalls(simulation, Vector3.Left * 1400);
+        AssertThat(physics.CastRayGetAllHits(Vector3.Zero, rock, hits)).IsEqual(0);
+        terrain.PrepareWalls(simulation, Vector3.Zero);
+        AssertThat(physics.CastRayGetAllHits(Vector3.Zero, rock, hits)).IsGreater(0);
+        terrain.SetPatch(CreatePatch("aavolcanic_vent", BiomeType.Vents, 1));
+        terrain.PrepareWalls(simulation, Vector3.Zero);
+        AssertThat(walls.Pool.HasValue).IsFalse();
+        AssertThat(terrain.InVents).IsTrue();
+        AssertThat(terrain.IsPositionBlocked(rock, 1)).IsFalse();
+        terrain.SetPatch(CreatePatch("default", BiomeType.Epipelagic, 2));
+        terrain.PrepareWalls(simulation, Vector3.Zero);
+        AssertThat(walls.TryFindSurface(point, 100, out _, out _)).IsFalse();
     }
 
     [TestCase]

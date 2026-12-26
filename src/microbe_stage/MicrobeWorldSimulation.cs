@@ -481,7 +481,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
     protected override void OnProcessFixedLogic(float delta)
     {
         microbeVisualsSystem.WireframeMode = CameraFollowSystem.Camera is MicrobeCamera { WireframeMode: true };
-        MicrobeTerrainSystem.PrepareVentWalls(this, PlayerPosition);
+        MicrobeTerrainSystem.PrepareWalls(this, PlayerPosition);
         Encrustation.Update(this, delta);
         AIAttachments.Update(this, delta);
         if (MicrobeTerrainSystem.InVents)

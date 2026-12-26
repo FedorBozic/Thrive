@@ -50,6 +50,7 @@ public partial class BackgroundPlane : Node3D
     private GpuParticles3D? backgroundParticles;
     private Node3D? iceShelf;
     private ShaderMaterial? iceMaterial;
+    private TidePoolRocks? poolRocks;
     private Node3D? ventBed;
     private ShaderMaterial? ventMaterial;
     private ShaderMaterial? detritusMaterial;
@@ -408,6 +409,7 @@ public partial class BackgroundPlane : Node3D
     private void ApplyResidents(Patch? patch)
     {
         displayedPatch = patch;
+        poolRocks?.SetSeed(patch?.DynamicDataSeed ?? 0);
         UpdateVirusDensity();
         if (ventMaterial == null)
             return;
@@ -600,6 +602,12 @@ public partial class BackgroundPlane : Node3D
             {
                 SetIceShelf(false);
             }
+            else if (poolRocks != null)
+            {
+                waterMaterials.Remove(poolRocks.Material);
+                poolRocks.DetachAndQueueFree();
+                poolRocks = null;
+            }
 
             if (background.VisualBiome == BiomeType.Vents)
             {
@@ -608,6 +616,12 @@ public partial class BackgroundPlane : Node3D
             else if (background.VisualBiome == BiomeType.IceShelf)
             {
                 SetIceShelf(true);
+            }
+            else if (background.VisualBiome == BiomeType.Tidepool)
+            {
+                poolRocks = new TidePoolRocks { Name = "TidePoolRocks" };
+                backgroundPlane.AddChild(poolRocks);
+                RegisterWaterMaterial(poolRocks.Material, true);
             }
         }
 
@@ -621,7 +635,11 @@ public partial class BackgroundPlane : Node3D
             material.SetShaderParameter("waterColour", background.WaterColour);
             material.SetShaderParameter("waterLightStrength", background.LightShaftStrength);
             material.SetShaderParameter("turbidity", background.Turbidity);
-            material.SetShaderParameter("causticStrength", background.CausticStrength);
+
+            // Project the ripple pattern onto the actual pool bed. A second projection on the flat
+            // backdrop would shift relative to the floor as the camera moves.
+            bool behindPool = poolRocks != null && material == currentBackgroundMaterial;
+            material.SetShaderParameter("causticStrength", behindPool ? 0.0f : background.CausticStrength);
         }
 
         for (int i = 0; i < textures.Length; ++i)
@@ -1067,6 +1085,7 @@ public partial class BackgroundPlane : Node3D
     private void SetWorldPosition(Vector2 position)
     {
         currentBackgroundMaterial.SetShaderParameter(worldPositionParameter, position);
+        poolRocks?.UpdateView(position, Math.Max(1, -PlaneOffset - 15), BackgroundCameraOffset);
         if (iceShelf != null && iceMaterial != null)
         {
             iceMaterial.SetShaderParameter(worldPositionParameter, position);
@@ -1263,7 +1282,8 @@ public partial class BackgroundPlane : Node3D
         }
         else if (appliedBackground?.VisualBiome == BiomeType.Tidepool)
         {
-            value *= 0.42f;
+            // Keep narrow rock cuts legible at the swimming plane.
+            value *= 0.19f;
         }
 
         canvasBlurMaterial.SetShaderParameter(blurAmountParameter, value);
