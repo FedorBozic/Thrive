@@ -84,6 +84,28 @@ amounts of rock and water. The former pinch at (−80.25, 26) is now on land.
 | 33 · Starting pool | 1.146 → 1.119 | 0.477 → 0.485 |
 | 80 · Starting maze | 1.251 → 1.285 | 0.632 → 0.631 |
 
+### Reflections on the ripples
+
+Starting from the overcast palette at `9429063bfd`, [TidePoolRock](../../../shaders/TidePoolRock.gdshader)
+uses ripple slope and viewing angle to reflect more of the sky and the dark bank on
+tilted water. Flatter patches still show the mineral colours. Raising the reflection
+across the whole surface dulled the ochre shallows. The selected version keeps glare
+low around the player and under arches. It reuses the existing surface samples and
+leaves the bed, wet rock, breaker and foam colours unchanged.
+
+Local `reports/lab/tidepool-reflections/compare.html` compares the previous palette,
+Ripple highlights (selected) and Broad sheen in 60 matched views. The observer used
+the fresh start, midnight and 500 Myr cases below on High and repeated daytime on Low.
+It paused gameplay and aligned the water clocks. Other background layers could drift.
+`pair.mp4` shows the previous version on the left and the new one on the right.
+`ripples.mp4` shows the new version at heights 33, 16 and 80 on High.
+
+Repeating the GPU comparison below, the starting pool at height 33 on High took
+1.027 → 1.026 ms in calm water and 1.134 → 1.134 ms at the crest. On Low the same
+views took 0.404 → 0.406 ms and 0.452 → 0.452 ms. The close view on Low varied
+between runs. Check for distracting flashes during longer swims with the camera
+following a moving player.
+
 ### Overcast tide pool palette
 
 The colour experiment starts from the 3D breaker at `903b17c00c`.

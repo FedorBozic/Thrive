@@ -122,7 +122,11 @@ vec3 poolSurface(vec3 bed, vec2 point, vec2 view, float edge, float drift, float
     vec2 scale = 1.0 / (poolOrigin.z * vec2(textureSize(poolBanks, 0)));
     vec2 uv = (point - poolOrigin.xy + 0.5 * poolOrigin.z) * scale;
     float bank = bankReflection(uv, scale, ray);
-    float fresnel = 0.026 + 0.68 * pow(1.0 - clamp(dot(normal, eye), 0.0, 1.0), 4.0);
+    // Even looking straight down, tilted ripples catch strips of sky between the banks.
+    // Leave the flatter patches clear so that the bed is visible through the reflection.
+    float grazing = 1.0 - clamp(dot(normal, eye), 0.0, 1.0);
+    float sheen = smoothstep(0.035, 0.16, dot(ripple, ripple) + 0.21 * grazing);
+    float fresnel = 0.026 + 0.68 * pow(grazing, 4.0) + 0.13 * sheen;
     float opening = dot(ray, normalize(vec3(-0.47, 0.64, -0.76)));
     float cloud = textureLod(noiseTex1, ray.xz * 1.24 + 0.011 * drift, 3.0).r;
     vec3 sky = POOL_SKY + vec3(1.86, 2.22, 2.7) *
