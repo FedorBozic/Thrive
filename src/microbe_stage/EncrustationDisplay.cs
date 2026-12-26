@@ -5,16 +5,75 @@ using Components;
 using Godot;
 
 /// <summary>
-///   Lower only the graphics after SpatialPositionSystem has applied the play-plane transform.
+///   Settle the graphics on the bed after SpatialPositionSystem has applied the play-plane transform.
 ///   A translucent membrane at that original transform has no physics body or gameplay components.
 /// </summary>
 internal sealed class EncrustationDisplay
 {
     private readonly List<MeshInstance3D> ghosts = new();
 
-    public void Update(Node parent, Entity owner, Entity[]? members, float depth, float progress)
+    private Vector3 sampledAnchor = Vector3.Inf;
+    private float sampledRelief;
+    private float depth;
+    private Quaternion tilt;
+
+    /// <summary>
+    ///   Sample once at the final anchor of a crawl, even when the sweep took several steps.
+    ///   Stationary cells only need a new pose when zoom changes the rendered vent relief.
+    /// </summary>
+    public void SampleBed(MicrobeWorldSimulation simulation, BiomeType biome, Vector3 anchor, float bedDepth)
     {
-        float descent = depth * MathUtils.SmoothStep(progress);
+        var surface = biome == BiomeType.Vents ?
+            (simulation.CameraFollowSystem.Camera as MicrobeCamera)?.VentSurface : null;
+        float relief = surface?.ReliefScale ?? 0;
+        if (sampledAnchor == anchor && sampledRelief == relief)
+            return;
+
+        sampledAnchor = anchor;
+        sampledRelief = relief;
+        depth = bedDepth;
+        var walls = simulation.MicrobeTerrainSystem.Walls;
+        if (biome != BiomeType.Vents && walls.Pool == null)
+        {
+            tilt = Quaternion.Identity;
+            return;
+        }
+
+        if (surface != null)
+            Sample(anchor, out depth);
+
+        // A positive depth gradient points downhill. Use the same one-unit offsets as TidePoolRocks.
+        var normal = new Vector3(Slope(Vector3.Right), 1, Slope(Vector3.Back)).Normalized();
+        tilt = new Quaternion(Vector3.Up, normal);
+
+        float Slope(Vector3 axis)
+        {
+            bool before = Sample(anchor - axis, out float start);
+            bool after = Sample(anchor + axis, out float end);
+            if (before && after)
+                return (end - start) * 0.5f;
+
+            // At a fissure or bank use only the supported side of the cell.
+            if (before)
+                return depth - start;
+
+            return after ? end - depth : 0;
+        }
+
+        bool Sample(Vector3 point, out float result)
+        {
+            if (walls.Pool is { } pool)
+                return PilusAttachment.TryGetPoolDepth(pool, point, walls.PoolHeightAt(point), out result);
+
+            return PilusAttachment.TryGetVentDepth(point, surface?.HeightOffset(point) ?? 0, out result);
+        }
+    }
+
+    public void Update(Node parent, Entity owner, Entity[]? members, Vector3 anchor, float progress)
+    {
+        float settled = MathUtils.SmoothStep(progress);
+        var rotation = new Basis(Quaternion.Identity.Slerp(tilt, settled));
+        var centre = anchor + Vector3.Down * (depth * settled);
         int count = members?.Length ?? 1;
         for (int i = 0; i < count; ++i)
         {
@@ -46,14 +105,19 @@ internal sealed class EncrustationDisplay
             if (outline.Mesh != membrane.Mesh)
                 outline.Mesh = membrane.Mesh;
 
-            outline.Transform = graphics.Transform * membrane.Transform;
+            var original = graphics.Transform;
+            outline.Transform = original * membrane.Transform;
             outline.Visible = graphics.Visible;
-            graphics.Position += Vector3.Down * descent;
+
+            // Turn the whole colony about its anchor, preserving each member's heading and local scale.
+            var offset = rotation * (original.Origin - anchor);
+            graphics.Transform = new Transform3D(rotation * original.Basis, centre + offset);
         }
     }
 
     public void Clear()
     {
+        sampledAnchor = Vector3.Inf;
         foreach (var ghost in ghosts)
         {
             if (GodotObject.IsInstanceValid(ghost))

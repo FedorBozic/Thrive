@@ -163,6 +163,8 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
 
     internal bool ShowVentContours => backgroundPlane.ShowVentContours;
 
+    internal VentMicrobialMats.BedSurface? VentSurface => backgroundPlane.VentSurface;
+
     internal float HazardRadius { get; private set; } = 1.5f;
 
     public override void _Ready()

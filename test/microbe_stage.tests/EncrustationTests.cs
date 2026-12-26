@@ -87,6 +87,129 @@ public class EncrustationTests
     }
 
     [TestCase]
+    public void SettlingAndCrawlingFollowTheTidePoolSlopeWithoutTiltingTheTarget()
+    {
+        using var session = new Session(locomotion: 2);
+        var player = session.Player;
+        var attachment = session.Simulation.Encrustation;
+        session.SetPatch("tidepool", BiomeType.Tidepool);
+        var start = new Vector3(11, 0, 6);
+        session.MovePlayer(start);
+        var graphics = player.Get<SpatialInstance>().GraphicalInstance!;
+        var scale = graphics.Scale;
+        attachment.Toggle(player);
+        session.Step(20);
+
+        var pool = session.Simulation.MicrobeTerrainSystem.Walls.Pool!.Value;
+        var normal = NormalAt(start);
+        AssertThat(normal.Y).IsLess(0.8f);
+        float angle = Vector3.Up.AngleTo(normal);
+        AssertThat(Vector3.Up.AngleTo(graphics.Basis.Y)).IsEqualApprox(angle * 0.5f, 0.001f);
+        AssertThat(graphics.Position.Y).IsEqualApprox(-attachment.BedDepth * 0.5f, 0.001f);
+        session.Step(25);
+        AssertThat(graphics.Basis.Y.Normalized().DistanceTo(normal)).IsLess(0.001f);
+        AssertThat(graphics.Scale.DistanceTo(scale)).IsLess(0.001f);
+
+        player.Get<CompoundStorage>().Compounds.Compounds[Compound.ATP] = 5;
+        player.Get<MicrobeControl>().MovementDirection = Vector3.Forward;
+        session.Step(20);
+        ref var world = ref player.Get<WorldPosition>();
+        var moved = NormalAt(world.Position);
+        AssertThat(moved.DistanceTo(normal)).IsGreater(0.1f);
+        AssertThat(graphics.Basis.Y.Normalized().DistanceTo(moved)).IsLess(0.001f);
+        AssertThat(graphics.Position.Y).IsEqualApprox(Elevation(world.Position), 0.001f);
+        AssertThat(world.Position.Y).IsEqualApprox(0.0f, 0.001f);
+        AssertThat((world.Rotation * Vector3.Up).DistanceTo(Vector3.Up)).IsLess(0.001f);
+        var ghost = session.VisibleGhost!;
+        AssertThat(ghost.Position.DistanceTo(world.Position)).IsLess(0.001f);
+        AssertThat(ghost.Basis.Y.Normalized().DistanceTo(Vector3.Up)).IsLess(0.001f);
+
+        attachment.Toggle(player);
+        session.Step();
+        AssertThat(graphics.Basis.Y.Normalized().DistanceTo(Vector3.Up)).IsLess(0.001f);
+        AssertThat(session.VisibleGhost == null).IsTrue();
+
+        Vector3 NormalAt(Vector3 p)
+        {
+            // Same neighbouring rock elevations as the smooth normals in TidePoolRocks.AddVertex.
+            return new Vector3(Elevation(p + Vector3.Left) - Elevation(p + Vector3.Right), 2,
+                Elevation(p + Vector3.Forward) - Elevation(p + Vector3.Back)).Normalized();
+        }
+
+        float Elevation(Vector3 p)
+        {
+            return pool.RockElevation(p.X, p.Z, (pool.HeightAt(p) - TidePoolGeology.SwimmingLevel) / 8);
+        }
+    }
+
+    [TestCase]
+    public void VentReliefFollowsTheVisibleBedWithoutMovingTheAnchorOnZoom()
+    {
+        using var session = new Session();
+        session.SetPatch("aavolcanic_vent", BiomeType.Vents);
+        var simulation = session.Simulation;
+        var camera = GD.Load<PackedScene>("res://src/microbe_stage/MicrobeCamera.tscn").Instantiate<MicrobeCamera>();
+        try
+        {
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(camera);
+            simulation.CameraFollowSystem.Camera = camera;
+            camera.SetPatchBackground(simulation.MicrobeTerrainSystem.CurrentPatch!, false);
+            var bed = camera.VentSurface!;
+            var point = new Vector3(-12, 0, -13);
+            session.MovePlayer(point);
+            bed.UpdateDistance(17);
+            AssertThat(bed.HeightOffset(point)).IsEqualApprox(bed.HeightOffset(point + Vector3.Right * 256), 0.001f);
+            simulation.Encrustation.Toggle(session.Player);
+            session.Step(45);
+            var graphics = session.Player.Get<SpatialInstance>().GraphicalInstance!;
+            var near = graphics.Transform;
+            float depth = simulation.Encrustation.BedDepth;
+            AssertThat(Math.Abs(near.Origin.Y + depth)).IsGreater(0.1f);
+
+            bed.UpdateDistance(60);
+            session.Step();
+            AssertThat(Math.Abs(near.Origin.Y - graphics.Position.Y)).IsGreater(0.1f);
+            AssertThat(near.Basis.Y.AngleTo(graphics.Basis.Y)).IsGreater(0.001f);
+            AssertThat(simulation.Encrustation.BedDepth).IsEqual(depth);
+            AssertThat(session.Player.Get<WorldPosition>().Position.DistanceTo(point)).IsLess(0.001f);
+        }
+        finally
+        {
+            simulation.CameraFollowSystem.Camera = null;
+            camera.Free();
+        }
+    }
+
+    [TestCase]
+    public void ColonyTiltsTogetherAroundTheLeaderOnAVentSlope()
+    {
+        using var session = new Session();
+        var leader = session.Player;
+        leader.Get<MicrobeSpeciesMember>().Species.ColonySize = 3;
+        leader.Add(new DelayedMicrobeColony(2, false));
+        session.Step(8);
+        var members = leader.Get<MicrobeColony>().ColonyMembers;
+        AssertThat(members.Length).IsEqual(3);
+
+        session.SetPatch("aavolcanic_vent", BiomeType.Vents);
+        session.MovePlayer(new Vector3(-12, 0, -13));
+        session.Simulation.Encrustation.Toggle(leader);
+        session.Step(45);
+        var centre = leader.Get<SpatialInstance>().GraphicalInstance!;
+        var normal = centre.Basis.Y.Normalized();
+        AssertThat(normal.Y).IsLess(0.9f);
+        foreach (var member in members)
+        {
+            var graphics = member.Get<SpatialInstance>().GraphicalInstance!;
+            var offset = graphics.Position - centre.Position;
+            var flat = member.Get<WorldPosition>().Position - leader.Get<WorldPosition>().Position;
+            AssertThat(offset.Length()).IsEqualApprox(flat.Length(), 0.001f);
+            AssertThat(offset.Dot(normal)).IsEqualApprox(0.0f, 0.001f);
+            AssertThat(graphics.Basis.Y.Normalized().DistanceTo(normal)).IsLess(0.001f);
+        }
+    }
+
+    [TestCase]
     public void PlayerWithoutPiliCannotEncrust()
     {
         using var session = new Session(false);
@@ -200,6 +323,13 @@ public class EncrustationTests
         AssertThat(stopped.X).IsBetween(edge.X - 0.21f, edge.X + 0.05f);
         AssertThat(PilusAttachment.TryGetBedDepth(BiomeType.Vents, stopped, out _)).IsTrue();
         AssertThat(player.Get<Health>().IsEncrusted).IsTrue();
+
+        // The missing ground to the right must not pull the cell down into the fissure.
+        AssertThat(PilusAttachment.TryGetBedDepth(BiomeType.Vents, stopped + Vector3.Right, out _)).IsFalse();
+        AssertThat(PilusAttachment.TryGetBedDepth(BiomeType.Vents, stopped + Vector3.Left, out float left)).IsTrue();
+        var normal = player.Get<SpatialInstance>().GraphicalInstance!.Basis.Y;
+        AssertThat(normal.X / normal.Y).IsEqualApprox(attachment.BedDepth - left, 0.001f);
+
         player.Get<MicrobeControl>().MovementDirection = Vector3.Left;
         session.Step(4);
         AssertThat(player.Get<WorldPosition>().Position.X).IsLess(stopped.X - 0.3f);

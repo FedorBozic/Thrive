@@ -812,8 +812,9 @@ over settling on the bed. A chunk carries its passenger as it moves and turns. L
 the support, entering engulfment, changing patches or changing colony membership breaks
 the attachment. Colonies use one anchor. The bed animation moves only the graphics and
 leaves a translucent membrane over the live target at swimming height. The reference
-shelf lies ten world units below the plane. Only the large-scale fault relief adjusts
-this depth.
+shelf lies ten world units below the plane. The large-scale fault sets the vent anchor
+depth. The [visible cell](play_area.md#pilus-ground-alignment) also follows the fine
+relief of the rock.
 
 [Godot tests](../../../test/microbe_stage.tests/EncrustationTests.cs) exercise the two
 support types, interruption, HP and ATP costs. In a one-second Godot 4.8 run with

@@ -12,6 +12,7 @@ internal sealed class VentMicrobialMats
     // Six texels per world unit before background blur. The layer wraps across all four edges.
     private const int Size = 768;
     private const int Grid = 8;
+    private const int BedSize = 512;
 
     private readonly List<(MicrobeSpecies Species, double Population)> candidates = new();
     private readonly double total;
@@ -88,12 +89,11 @@ internal sealed class VentMicrobialMats
         return models;
     }
 
-    internal static ImageTexture CreateBedMap(Node3D tile)
+    internal static ImageTexture CreateBedMap(Node3D tile, out BedSurface surface)
     {
         // VentBed.res contains a half-unit grid split into panels, plus separate instanced
         // outcrops. Sample only the grid. Outcrops occlude the cells through the depth buffer.
-        const int size = 512;
-        var samples = new float[size * size * 2];
+        var samples = new float[BedSize * BedSize * 2];
         foreach (var child in tile.GetChildren())
         {
             if (child is not MeshInstance3D panel)
@@ -105,17 +105,18 @@ internal sealed class VentMicrobialMats
             for (int i = 0; i < vertices.Length; ++i)
             {
                 var vertex = vertices[i];
-                int x = ((int)MathF.Round(vertex.X * 2) + size) % size;
-                int z = ((int)MathF.Round(vertex.Z * 2) + size) % size;
-                int offset = (z * size + x) * 2;
+                int x = ((int)MathF.Round(vertex.X * 2) + BedSize) % BedSize;
+                int z = ((int)MathF.Round(vertex.Z * 2) + BedSize) % BedSize;
+                int offset = (z * BedSize + x) * 2;
                 samples[offset] = vertex.Y;
                 samples[offset + 1] = normals[i].Y;
             }
         }
 
+        surface = new BedSurface(samples);
         var bytes = new byte[samples.Length * sizeof(float)];
         Buffer.BlockCopy(samples, 0, bytes, 0, bytes.Length);
-        using var image = Image.CreateFromData(size, size, false, Image.Format.Rgf, bytes);
+        using var image = Image.CreateFromData(BedSize, BedSize, false, Image.Format.Rgf, bytes);
         return ImageTexture.CreateFromImage(image);
     }
 
@@ -408,5 +409,34 @@ internal sealed class VentMicrobialMats
     {
         // Order the outside of the translucent matrix after the cells it encloses.
         public float SurfaceHeight => Transform.Origin.Y + (Shape.A < 0 ? Shape.R : 0);
+    }
+
+    /// <summary>
+    ///   Keep the bed map's height channel available to live cell graphics without a GPU readback.
+    /// </summary>
+    internal sealed class BedSurface(float[] samples)
+    {
+        public float ReliefScale { get; private set; }
+
+        public void UpdateDistance(float bedDistance)
+        {
+            // Match the zoom-dependent displacement in VentRelief.bedLevel.
+            ReliefScale = MathUtils.InterpolateSmoothStep(0.47f, 0.69f, (bedDistance - 17) / 43);
+        }
+
+        public float HeightOffset(Vector3 position)
+        {
+            // Same repeating, bilinear lookup as VentMatCell, relative to PLUME_BASE.
+            var point = new Vector2(position.X, position.Z) * 2;
+            var cell = (Vector2I)point.Floor();
+            var f = point - cell;
+            int left = cell.X.PositiveModulo(BedSize);
+            int right = (left + 1) % BedSize;
+            int top = cell.Y.PositiveModulo(BedSize) * BedSize;
+            int bottom = (top + BedSize) % (BedSize * BedSize);
+            float a = float.Lerp(samples[2 * (top + left)], samples[2 * (top + right)], f.X);
+            float b = float.Lerp(samples[2 * (bottom + left)], samples[2 * (bottom + right)], f.X);
+            return (float.Lerp(a, b, f.Y) - 5) * ReliefScale;
+        }
     }
 }

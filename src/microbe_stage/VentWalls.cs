@@ -69,13 +69,15 @@ public sealed class VentWalls
 
     internal bool IsSolid(Vector3 position)
     {
-        if (Pool is not { } pool)
-            return VentGeology.IsSolid(position);
+        return Pool.HasValue ? PoolHeightAt(position) >= TidePoolGeology.SwimmingLevel : VentGeology.IsSolid(position);
+    }
 
-        // Reuse the collision samples for the many local spawn and solute queries.
+    internal float PoolHeightAt(Vector3 position)
+    {
+        // Reuse the collision samples for local spawn, solute and bed slope queries.
         var key = SectionAt(new Vector2(position.X, position.Z));
         sections.TryGetValue(key, out var section);
-        return pool.HeightAt(position, section?.Heights, Count + 1) >= TidePoolGeology.SwimmingLevel;
+        return Pool!.Value.HeightAt(position, section?.Heights, Count + 1);
     }
 
     // Local discharge can be cut off by a narrow ridge even if both ends are in water.

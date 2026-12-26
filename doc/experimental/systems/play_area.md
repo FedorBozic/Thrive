@@ -48,6 +48,25 @@
 - Reuse organic particles, graveyards, DOM and the local cloud grid. Do not give decorative surfaces
   an additional material budget without a transfer out of an existing pool.
 
+## Pilus ground alignment
+
+**After `d28e8578eb`.** [Settling cells](../../../src/microbe_stage/EncrustationDisplay.cs)
+tilt as they descend. At the end of each crawl step, depths one unit either side of the
+anchor give the local slope along X and Z. At a fissure or bank only the supported side
+contributes. A colony rotates as one body around its leader. Each member keeps its own
+level outline on the swimming plane. Wall and particle attachments are unchanged.
+
+Tide pools use the same rock profile and sample spacing as the bed mesh normals. Vents
+add the repeating mesh heights and zoom-dependent relief used by the rendered shelf.
+Only the graphics use this extra detail. Simulations without a camera use the fault
+profile alone. Other continuous beds remain level.
+
+[Godot tests](../../../test/microbe_stage.tests/EncrustationTests.cs) cover descent,
+crawling, release, a fissure lip, vent zoom and a three-cell colony. In a Godot 4.8
+preview with patch seed 1, a rod at tide pool XZ (11, 6) settled at 54° from level.
+Its collision target stayed at Y = 0. Individual pilus tips still follow their resting
+sites. How they should reach and release the rock during a stroke remains open.
+
 ## Spawning from a local census
 
 [MicrobeSpawnHabitats](../../../src/microbe_stage/MicrobeSpawnHabitats.cs) reads the last

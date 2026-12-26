@@ -65,18 +65,27 @@ internal sealed class PilusAttachment
 
     public static bool TryGetBedDepth(BiomeType biome, Vector3 position, out float depth, TidePoolGeology? pool = null)
     {
+        if (biome == BiomeType.Tidepool && pool is { } geology)
+            return TryGetPoolDepth(geology, position, geology.HeightAt(position), out depth);
+
+        if (biome == BiomeType.Vents)
+            return TryGetVentDepth(position, 0, out depth);
+
+        depth = 10;
+        return HasGround(biome);
+    }
+
+    public static bool TryGetPoolDepth(TidePoolGeology pool, Vector3 position, float height, out float depth)
+    {
+        float edge = (height - TidePoolGeology.SwimmingLevel) / 8;
+        depth = edge < 0 ? -pool.RockElevation(position.X, position.Z, edge) : 0;
+        return edge < 0;
+    }
+
+    public static bool TryGetVentDepth(Vector3 position, float ventRelief, out float depth)
+    {
         // The swimming plane is at level 15. VentFlow places the undisturbed shelf at level 5.
         depth = 10;
-        if (biome == BiomeType.Tidepool && pool.HasValue)
-        {
-            float edge = (pool.Value.HeightAt(position) - TidePoolGeology.SwimmingLevel) / 8;
-            depth = edge < 0 ? -pool.Value.RockElevation(position.X, position.Z, edge) : 0;
-            return edge < 0;
-        }
-
-        if (biome != BiomeType.Vents)
-            return HasGround(biome);
-
         var height = VentGeology.HeightAt(position);
         var fault = (height - 127) / 127;
 
@@ -85,9 +94,9 @@ internal sealed class PilusAttachment
         if (fault < -0.13f || height >= VentGeology.SwimmingLevel)
             return false;
 
-        // Match the large-scale shelf and wall foot in VentRelief. Ignore decorative small-scale relief.
+        // Only the display supplies fine relief. It fades into the wall foot as in VentRelief.bedLevel.
         var foot = MathUtils.SmoothStep(fault / ((VentGeology.SwimmingLevel - 127) / 127 - 0.08f));
-        depth = (10 - Math.Min(0, fault) * 15) * (1 - foot);
+        depth = (10 - ventRelief - Math.Min(0, fault) * 15) * (1 - foot);
         return true;
     }
 
@@ -173,7 +182,7 @@ internal sealed class PilusAttachment
             return;
         }
 
-        display.Update(parent, owner, members, BedDepth, Progress);
+        display.Update(parent, owner, members, anchor, Progress);
     }
 
     public void Clear()
@@ -283,6 +292,9 @@ internal sealed class PilusAttachment
         }
 
         control.Sprinting = false;
+
+        if (BedDepth > 0)
+            display.SampleBed(simulation, patch!.BiomeType, anchor, BedDepth);
 
         // Keep the actual body on the play plane and collidable. This also cancels drift from
         // currents or impacts without making the body static or disabling its collision callbacks.

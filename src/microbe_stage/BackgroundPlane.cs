@@ -124,6 +124,8 @@ public partial class BackgroundPlane : Node3D
 
     internal bool ShowVentContours => WireframeMode && ventBed != null;
 
+    internal VentMicrobialMats.BedSurface? VentSurface { get; private set; }
+
     // The blur viewport has a separate camera set back from the origin. Use the same offset
     // for the terrain and its attached colonies so both retain their height when switching views.
     private float BackgroundCameraOffset => blurEnabledLastTime ? backgroundSubViewport.GetCamera3D().Position.Z : 0;
@@ -797,6 +799,7 @@ public partial class BackgroundPlane : Node3D
             ventMats = null;
             ventBed?.DetachAndQueueFree();
             ventBed = null;
+            VentSurface = null;
             if (ventMaterial != null)
             {
                 SetRockOverrides(false);
@@ -850,7 +853,8 @@ public partial class BackgroundPlane : Node3D
 
         // Draped sediment and microbial mats both read the same uncompressed seafloor.
         ventBed = CreateTiles(scene, ventMaterial, "VentGeology", VENT_TILE_SIZE, true);
-        using var bedMap = VentMicrobialMats.CreateBedMap(ventBed.GetChild<Node3D>(0));
+        using var bedMap = VentMicrobialMats.CreateBedMap(ventBed.GetChild<Node3D>(0), out var surface);
+        VentSurface = surface;
         ventContactMaterial.SetShaderParameter("bedMap", bedMap);
         ventContactMaterial.SetShaderParameter("contactMap",
             GD.Load<Texture3D>("res://assets/models/microbe_terrain/vent_details/VentContacts.res"));
@@ -1180,6 +1184,7 @@ public partial class BackgroundPlane : Node3D
             UpdateVentHeights(cell, ventMaterial);
 
         ventMaterial.SetShaderParameter(worldPositionParameter, position);
+        VentSurface!.UpdateDistance(-PlaneOffset);
         ventMaterial.SetShaderParameter(bedDistanceParameter, -PlaneOffset);
         ventContactMaterial!.SetShaderParameter(bedDistanceParameter, -PlaneOffset);
         if (matModels != null && matMaterial != null)
