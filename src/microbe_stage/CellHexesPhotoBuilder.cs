@@ -80,7 +80,7 @@ public partial class CellHexesPhotoBuilder : Node3D
             AddChild(organelleModel);
 
             OrganelleModelPresentation.ApplyPlacedModel(organelleModel, organelle, sceneWithModelInfo, usedMaterials,
-                Species.MembraneType, organelleLayout);
+                Species.MembraneType, organelleLayout, Species);
         }
     }
 

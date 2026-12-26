@@ -133,6 +133,8 @@ public class OrganelleUpgradeTreeTests
         using var session = new Session();
         var species = SimulationCacheTestFixtures.CreateMicrobe(1, "pair", "single", "cytoplasm", "pilus",
             "flagellum");
+        species.VisualTraits = new ConservedVisualTraits(1, FlagellumHueOffset: 45, PilusHueOffset: 315);
+        session.Owner.Cell = species;
         var systems = species.Organelles;
         session.Owner.Systems = systems;
         session.Owner.FreeBuild = true;
@@ -146,6 +148,7 @@ public class OrganelleUpgradeTreeTests
         var pili = viewport.GetNode<BacterialPilus>("BacterialPilus");
         var flagellum = viewport.GetNode<BacterialFlagellum>("BacterialFlagellum");
         var shared = pili.Attachments[0].Position;
+        CheckColours();
         AssertThat(shared.DistanceTo(flagellum.Motors[0].Position)).IsGreater(0.3f);
         session.Close();
 
@@ -155,12 +158,21 @@ public class OrganelleUpgradeTreeTests
         flagellum = viewport.GetNode<BacterialFlagellum>("BacterialFlagellum");
         AssertThat(pili.Attachments[0].Position.IsEqualApprox(shared)).IsTrue();
         session.Select("Lophotrichous");
+        CheckColours();
         AssertThat(flagellum.Motors.Count).IsEqual(3);
         foreach (var motor in flagellum.Motors)
             AssertThat(pili.Attachments[0].Position.DistanceTo(motor.Position)).IsGreater(0.3f);
 
         session.Close();
         AssertThat(session.Component.Edits).IsEqual(0);
+
+        void CheckColours()
+        {
+            var fibre = (ShaderMaterial)pili.Attachments[0].MaterialOverride;
+            var motor = (ShaderMaterial)flagellum.Motors[0].MaterialOverride;
+            AssertThat(fibre.GetShaderParameter("tint").AsColor()).IsEqual(species.VisualTraits.PilusColour);
+            AssertThat(motor.GetShaderParameter("tint").AsColor()).IsEqual(species.VisualTraits.FlagellumColour);
+        }
     }
 
     [TestCase]
@@ -425,6 +437,7 @@ public class OrganelleUpgradeTreeTests
 
     public class EditorProxy : DispatchProxy
     {
+        public ICellDefinition? Cell { get; set; }
         public OrganelleLayout<OrganelleTemplate>? Systems { get; set; }
         public bool FreeBuild { get; set; }
         public WorldAndPlayerDataSource? Source { get; set; }
@@ -436,6 +449,8 @@ public class OrganelleUpgradeTreeTests
         {
             switch (targetMethod!.Name)
             {
+                case "get_EditedCellProperties":
+                    return Cell;
                 case "get_EditedCellOrganelles":
                     return Systems;
                 case "get_FreeBuilding":

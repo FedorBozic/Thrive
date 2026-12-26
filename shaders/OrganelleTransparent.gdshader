@@ -17,6 +17,7 @@ uniform vec4 growColor : source_color = vec4(0.1, 0.1, 0.1, 1.0);
 
 uniform vec3 pigmentReflection = vec3(0.0);
 uniform vec4 tint : source_color = vec4(1, 1, 1, 1);
+uniform bool appendage = false;
 
 uniform float jiggleAmount = 0.0005f;
 global uniform float microbeFluorescence;
@@ -185,7 +186,11 @@ void fragment(){
     }
 
     if (wireframeMode) {
-        applyOrganelleWireframe(NORMAL, VIEW, ALBEDO, EMISSION, ALPHA);
+        if (appendage) {
+            applyAppendageWireframe(NORMAL, VIEW, ALBEDO, EMISSION, ALPHA, tint.rgb);
+        } else {
+            applyOrganelleWireframe(NORMAL, VIEW, ALBEDO, EMISSION, ALPHA);
+        }
         SPECULAR = 0.0;
     }
 }

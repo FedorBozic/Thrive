@@ -111,7 +111,7 @@ public partial class OrganelleUpgradeGUI : Control
                     instance.GetNodeOrNull<Node>("Preview") is AppendagePreview preview &&
                     editorData.EditedCellOrganelles is { } systems)
                 {
-                    preview.IncludeCompanion(organelle, systems);
+                    preview.ApplyCell(organelle, systems, editorData.EditedCellProperties);
                 }
             }
         }

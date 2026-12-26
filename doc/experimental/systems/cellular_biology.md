@@ -521,7 +521,7 @@ change of destination before committing cannot change the source. A player who
 removes and later reinstalls a known system retains its pattern. A completed
 endosymbiosis takes the origin of the donor system that unlocked the organelle.
 
-The save payload adds 16 bytes per clade or cell type and four per template. The player's
+The patterns use 16 bytes per clade or cell type and four per template. The player's
 unlock history also remembers origins for developed systems. Earlier archives cannot
 recover individual discovery events and use a common starting pattern per definition.
 Only visual cache keys include these seeds. No simulation random stream, per-cell state
@@ -589,6 +589,28 @@ epipelagic daylight and in dark hydrothermal vents with Wireframe Mode enabled.
 in morphology, expression, view and preview species. All 44 biological snapshots from
 the four seeded worlds above matched `c4c5e415d`. How well can the four arrangements be
 distinguished at ordinary play zoom?
+
+### Flagellum and pilus colours
+
+**After `55bc227dbc`.** Each clade carries two hues. Founders start with teal flagella
+(160°) and amber pili (30°). At each split, [ConservedVisualTraits](../../../src/microbe_stage/ConservedVisualTraits.cs)
+shifts each hue from its immediate parent's value by 1–24° in either direction, wrapping
+at 360°. Each draw uses the world seed, permanent child ID and a separate key for the
+appendage. The cap is a visual choice. Ordinary births and edits within a clade keep both hues.
+
+The two offsets occupy four bytes per clade or cell type. They drift even when a system
+is absent. A transferred coil or shaft keeps the donor's profile and uses the recipient's
+colour. All motors share one tint and all fibres share the other. Body pigments, individual
+variation, expression and upgrades leave the tints alone. The editor, photos and live cells
+use the same colours, including in Wireframe Mode.
+
+The Godot 4.8 captures in `reports/lab/appendage-colours/` compare two lines from founder 3
+in world seed 101. The first children use IDs 6 and 7, followed by alternating IDs through
+28 and 29. After 12 splits, the flagellum and pilus hues are 187° and 12° in line A and
+218° and 334° in line B. `OrganelleDiscoveryTests` checks 64 consecutive splits and
+replays. `WaterOpticsTests` and `OrganelleUpgradeTreeTests` check the material colours
+when switching cells or editing either system. How well do small shifts distinguish
+neighbouring clades at normal swimming distance?
 
 ### Inherited bacterial flagella
 

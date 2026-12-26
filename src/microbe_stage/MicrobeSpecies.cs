@@ -10,7 +10,7 @@ using Vector3 = Godot.Vector3;
 /// </summary>
 public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 {
-    public const ushort SERIALIZATION_VERSION = 13;
+    public const ushort SERIALIZATION_VERSION = 14;
 
     // One biomass unit is the construction budget of an ancestral sphere with one cytoplasm.
     private const float ReferenceCellCost = Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
@@ -49,15 +49,11 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         MembraneType = withCellDefinition.MembraneType;
         MembraneRigidity = withCellDefinition.MembraneRigidity;
         Morphology = (withCellDefinition as MicrobeSpecies)?.Morphology ?? default;
+        VisualTraits = ConservedVisualTraits.ForCell(withCellDefinition);
         if (withCellDefinition is MicrobeSpecies microbe)
         {
-            VisualTraits = microbe.VisualTraits;
             ColonySize = microbe.ColonySize;
             CompactColony = microbe.CompactColony;
-        }
-        else if (withCellDefinition is CellType type)
-        {
-            VisualTraits = type.VisualTraits;
         }
 
         IsBacteria = withCellDefinition.IsBacteria;
@@ -286,7 +282,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
             instance.CellTypeSpecializationBonus = 1;
         }
 
-        instance.VisualTraits = version >= 12 ? ConservedVisualTraits.Read(reader) :
+        instance.VisualTraits = version >= 12 ? ConservedVisualTraits.Read(reader, version >= 14) :
             ConservedVisualTraits.ForFounder(0, 0);
 
         return instance;
@@ -739,7 +735,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
             // stuff here
             unchecked
             {
-                hash += list[i].GetVisualHashCode() * 13;
+                hash += VisualTraits.OrganelleVisualHash(list[i]) * 13;
             }
         }
 

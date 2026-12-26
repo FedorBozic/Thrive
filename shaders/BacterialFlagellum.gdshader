@@ -5,7 +5,7 @@ render_mode depth_prepass_alpha, diffuse_lambert_wrap;
 
 uniform sampler2D dissolveTexture : source_color;
 uniform float dissolveValue = 0.0;
-uniform vec4 tint : source_color = vec4(1.0);
+uniform vec4 tint : source_color = vec4(0.38, 1.0, 0.793, 1.0);
 
 // Initial and final coil radii, axial distance per turn and tube radius.
 uniform vec4 coil = vec4(0.39, 0.39, 2.68, 0.058);
@@ -39,7 +39,7 @@ void vertex() {
         VERTEX = vec3(radial * profile.y, -profile.x);
         NORMAL = normalize(vec3(radial * slope.x, slope.y));
         float rim = smoothstep(0.115, 0.18, profile.y);
-        pigment = mix(vec3(0.09, 0.25, 0.23), vec3(0.56, 0.87, 0.64), rim);
+        pigment = mix(0.24 * tint.rgb, mix(tint.rgb, vec3(1.0), 0.42) * 0.90, rim);
     } else {
         vec2 centre;
         vec2 slope;
@@ -53,7 +53,7 @@ void vertex() {
             slope = bend * (0.059 * TAU / 0.45 * sin(TAU * t));
             radius = mix(0.08, coil.w, t);
             distanceOut = 0.25 + 0.45 * t;
-            pigment = mix(vec3(0.83, 0.54, 0.17), vec3(0.80, 0.87, 0.46), t);
+            pigment = mix(tint.rgb, vec3(1.0), 0.58) * mix(0.60, 0.95, t);
         } else {
             // Use distance, not a fixed number of waves. Increasing reach adds complete
             // and partial turns without stretching the spacing or the motor assembly.
@@ -69,7 +69,7 @@ void vertex() {
             slope = direction * dr + vec2(-direction.y, direction.x) * (TAU / coil.z * r * ramp);
             radius = coil.w;
             distanceOut = 0.70 + s;
-            pigment = mix(vec3(0.20, 0.64, 0.54), vec3(0.50, 0.93, 0.72), t);
+            pigment = mix(0.67 * tint.rgb, mix(tint.rgb, vec3(1.0), 0.30), t);
             depth = direction.y * ramp;
         }
 
@@ -93,14 +93,14 @@ void vertex() {
 void fragment() {
     float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
     float grain = texture(dissolveTexture, vec2(along * 0.45, UV.x)).r;
-    vec3 colour = pigment * tint.rgb * (0.88 + 0.22 * grain);
+    vec3 colour = pigment * (0.88 + 0.22 * grain);
     ALBEDO = colour * (0.76 + 0.23 * depth);
     EMISSION = colour * (0.10 + 0.14 * facing + 0.06 * depth);
     ROUGHNESS = 0.35;
     ALPHA = smoothstep(dissolveValue - 0.03, dissolveValue + 0.03, 0.04 + 0.92 * grain);
 
     if (wireframeMode) {
-        applyOrganelleWireframe(NORMAL, VIEW, ALBEDO, EMISSION, ALPHA);
+        applyAppendageWireframe(NORMAL, VIEW, ALBEDO, EMISSION, ALPHA, tint.rgb);
         SPECULAR = 0.0;
     }
 }

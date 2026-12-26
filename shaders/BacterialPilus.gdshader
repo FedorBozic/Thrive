@@ -6,7 +6,7 @@ render_mode depth_prepass_alpha, diffuse_lambert_wrap;
 
 uniform sampler2D dissolveTexture : source_color;
 uniform float dissolveValue = 0.0;
-uniform vec4 tint : source_color = vec4(1.0);
+uniform vec4 tint : source_color = vec4(1.0, 0.675, 0.35, 1.0);
 
 uniform float shaftLength = 1.6;
 // Family, signed bend, fibre radius and rib pitch in model units.
@@ -34,7 +34,8 @@ void vertex() {
         // Keep the lip wider than the fibre while narrowing the socket at the membrane.
         VERTEX = vec3(radial * (0.66 * p.y), -p.x);
         NORMAL = normalize(vec3(radial * slope.x, 0.66 * slope.y));
-        pigment = mix(vec3(0.23, 0.085, 0.045), vec3(0.94, 0.54, 0.21), smoothstep(0.14, 0.24, p.y));
+        float rim = smoothstep(0.14, 0.24, p.y);
+        pigment = mix(0.23 * tint.rgb, mix(tint.rgb, vec3(1.0), 0.15), rim);
         along = p.x;
     } else {
         float t = min(float(ring - 12) / 56.0, 1.0);
@@ -72,7 +73,7 @@ void vertex() {
         vec3 normal = vec3(radial.x * tangent.y, radial.y, radial.x * tangent.x);
         VERTEX = vec3(centre.x, 0.0, -centre.y);
         along = 0.30 + shaftLength * t;
-        pigment = mix(vec3(0.77, 0.30, 0.095), vec3(1.0, 0.67, 0.33), t);
+        pigment = mix(0.77 * tint.rgb, mix(tint.rgb, vec3(1.0), 0.26), t);
         if (ring <= 68) {
             VERTEX += normal * radius;
             NORMAL = normal;
@@ -84,7 +85,7 @@ void vertex() {
             float offset = height * (sin(angle) + sin(neck));
             VERTEX += axis * offset + normal * (radius * pad * cos(angle));
             NORMAL = normalize(normal * (height * cos(angle)) + axis * (radius * pad * sin(angle)));
-            pigment = mix(vec3(0.84, 0.32, 0.085), vec3(1.0, 0.88, 0.57), smoothstep(0.0, 0.21, offset));
+            pigment = mix(0.84 * tint.rgb, mix(tint.rgb, vec3(1.0), 0.56), smoothstep(0.0, 0.21, offset));
             along += offset;
         }
     }
@@ -101,14 +102,14 @@ void fragment() {
     float relief = ribs * (1.0 - smoothstep(0.15, 0.50, fwidth(turn)));
     float ridge = cos(TAU * (turn - UV.x));
     float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-    vec3 colour = pigment * tint.rgb * (0.9 + 0.20 * grain + 0.19 * ridge * relief);
+    vec3 colour = pigment * (0.9 + 0.20 * grain + 0.19 * ridge * relief);
     ALBEDO = colour * 0.86;
     EMISSION = colour * (0.12 + 0.12 * facing);
     ROUGHNESS = 0.36;
     ALPHA = smoothstep(dissolveValue - 0.03, dissolveValue + 0.03, 0.04 + 0.92 * grain);
 
     if (wireframeMode) {
-        applyOrganelleWireframe(NORMAL, VIEW, ALBEDO, EMISSION, ALPHA);
+        applyAppendageWireframe(NORMAL, VIEW, ALBEDO, EMISSION, ALPHA, tint.rgb);
         SPECULAR = 0.0;
     }
 }

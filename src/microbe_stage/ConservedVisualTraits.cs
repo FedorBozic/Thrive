@@ -1,16 +1,34 @@
 ﻿using System;
+using Godot;
 using SharedBase.Archive;
 
 /// <summary>
 ///   Cellular patterns are conserved from the founder onward. A zero override means the founder's
 ///   pattern is still in use. System patterns travel with the corresponding organelle templates.
+///   Appendage colours belong to the clade even while the corresponding system is absent.
 /// </summary>
 internal readonly record struct ConservedVisualTraits(uint Founder, uint NucleoidOrigin = 0, uint EnvelopeOrigin = 0,
-    uint CytoplasmOrigin = 0)
+    uint CytoplasmOrigin = 0, ushort FlagellumHueOffset = 0, ushort PilusHueOffset = 0)
 {
+    public const int MaximumHueShiftDegrees = 24;
+
     public uint NucleoidSeed => NucleoidOrigin == 0 ? Pattern(1) : NucleoidOrigin;
     public uint EnvelopeSeed => EnvelopeOrigin == 0 ? Pattern(2) : EnvelopeOrigin;
     public uint CytoplasmSeed => CytoplasmOrigin == 0 ? Pattern(3) : CytoplasmOrigin;
+
+    // Store whole degrees relative to the founder's teal flagella and amber pili.
+    public Color FlagellumColour => Color.FromHsv((160 + FlagellumHueOffset) % 360 / 360.0f, 0.62f, 1);
+    public Color PilusColour => Color.FromHsv((30 + PilusHueOffset) % 360 / 360.0f, 0.65f, 1);
+
+    public static ConservedVisualTraits ForCell(ICellDefinition? cell)
+    {
+        return cell switch
+        {
+            MicrobeSpecies microbe => microbe.VisualTraits,
+            CellType type => type.VisualTraits,
+            _ => default,
+        };
+    }
 
     public static ConservedVisualTraits ForFounder(long worldSeed, uint id)
     {
@@ -33,6 +51,7 @@ internal readonly record struct ConservedVisualTraits(uint Founder, uint Nucleoi
     /// <summary>
     ///   Called once at a split, after assigning the child's permanent ID. Each inherited pattern has an
     ///   independent one in 24 chance of changing. A new variant is itself conserved by subsequent branches.
+    ///   Both appendage hues drift at every split.
     /// </summary>
     public static void Branch(long worldSeed, MicrobeSpecies parent, MicrobeSpecies child)
     {
@@ -45,6 +64,8 @@ internal readonly record struct ConservedVisualTraits(uint Founder, uint Nucleoi
             NucleoidOrigin = ChangedOrigin(branch, -1, inherited.NucleoidSeed) ?? inherited.NucleoidOrigin,
             EnvelopeOrigin = ChangedOrigin(branch, -2, inherited.EnvelopeSeed) ?? inherited.EnvelopeOrigin,
             CytoplasmOrigin = ChangedOrigin(branch, -3, inherited.CytoplasmSeed) ?? inherited.CytoplasmOrigin,
+            FlagellumHueOffset = ShiftHue(branch, -4, inherited.FlagellumHueOffset),
+            PilusHueOffset = ShiftHue(branch, -5, inherited.PilusHueOffset),
         };
 
         for (int i = 0; i < child.Organelles.Count; ++i)
@@ -62,10 +83,11 @@ internal readonly record struct ConservedVisualTraits(uint Founder, uint Nucleoi
         }
     }
 
-    public static ConservedVisualTraits Read(ISArchiveReader reader)
+    public static ConservedVisualTraits Read(ISArchiveReader reader, bool hasAppendageColours)
     {
         return new ConservedVisualTraits(reader.ReadUInt32(), reader.ReadUInt32(), reader.ReadUInt32(),
-            reader.ReadUInt32());
+            reader.ReadUInt32(), hasAppendageColours ? reader.ReadUInt16() : (ushort)0,
+            hasAppendageColours ? reader.ReadUInt16() : (ushort)0);
     }
 
     public void Write(ISArchiveWriter writer)
@@ -74,11 +96,46 @@ internal readonly record struct ConservedVisualTraits(uint Founder, uint Nucleoi
         writer.Write(NucleoidOrigin);
         writer.Write(EnvelopeOrigin);
         writer.Write(CytoplasmOrigin);
+        writer.Write(FlagellumHueOffset);
+        writer.Write(PilusHueOffset);
     }
 
     public ulong GetVisualHashCode()
     {
         return Founder * 5779UL ^ NucleoidOrigin * 5821UL ^ EnvelopeOrigin * 5843UL ^ CytoplasmOrigin * 5851UL;
+    }
+
+    /// <summary>
+    ///   Only include a hue in the photo cache key when the corresponding appendage is visible.
+    /// </summary>
+    public ulong OrganelleVisualHash(OrganelleTemplate organelle)
+    {
+        var hash = organelle.GetVisualHashCode();
+        if (organelle.Definition.HasMovementComponent)
+            return hash ^ ((ulong)FlagellumHueOffset << 32);
+
+        if (organelle.Definition.HasPilusComponent)
+            return hash ^ ((ulong)PilusHueOffset << 48);
+
+        return hash;
+    }
+
+    public Color OrganelleTint(OrganelleDefinition definition, Color fallback)
+    {
+        if (definition.HasMovementComponent)
+            return FlagellumColour;
+
+        return definition.HasPilusComponent ? PilusColour : fallback;
+    }
+
+    private static ushort ShiftHue(long branch, long trait, ushort inherited)
+    {
+        var draw = unchecked((ulong)WorldSeed.Derive(branch, WorldSeed.Domain.VisualBranch, trait));
+        int degrees = 1 + (int)((draw >> 1) % MaximumHueShiftDegrees);
+        if ((draw & 1) != 0)
+            degrees = -degrees;
+
+        return (ushort)((inherited + degrees + 360) % 360);
     }
 
     private static uint? ChangedOrigin(long branch, long trait, uint current)

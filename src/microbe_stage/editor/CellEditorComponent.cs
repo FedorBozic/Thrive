@@ -1860,7 +1860,7 @@ public partial class CellEditorComponent :
         IReadOnlyOrganelleUpgrades? upgrades)
     {
         OrganelleModelPresentation.ApplySceneAndMaterialPriority(organelleModel, displayScene, renderPriority,
-            temporaryDisplayerFetchList, definition, upgrades);
+            temporaryDisplayerFetchList, definition, upgrades, Editor.EditedCellProperties);
     }
 
     protected override float CalculateEditorArrowZPosition()
@@ -3211,7 +3211,8 @@ public partial class CellEditorComponent :
 
                 organelleModel.Visible = !MicrobePreviewMode;
                 OrganelleModelPresentation.ApplyPlacedModel(organelleModel, organelle, modelInfo,
-                    temporaryDisplayerFetchList, Membrane, editedMicrobeOrganelles.Organelles);
+                    temporaryDisplayerFetchList, Membrane, editedMicrobeOrganelles.Organelles,
+                    Editor.EditedCellProperties);
             }
         }
 

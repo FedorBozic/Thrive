@@ -9,7 +9,7 @@ using SharedBase.Archive;
 /// </summary>
 public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 4;
+    public const ushort SERIALIZATION_VERSION = 5;
 
     public CellType(OrganelleLayout<OrganelleTemplate> organelles, MembraneType membraneType)
     {
@@ -130,7 +130,7 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
         }
 
         if (version >= 4)
-            result.VisualTraits = ConservedVisualTraits.Read(reader);
+            result.VisualTraits = ConservedVisualTraits.Read(reader, version >= 5);
 
         return result;
     }
@@ -418,7 +418,7 @@ public class CellType : ICellDefinition, IReadOnlyCellTypeDefinition, ICloneable
             // stuff here
             unchecked
             {
-                hash += list[i].GetVisualHashCode() * 13;
+                hash += VisualTraits.OrganelleVisualHash(list[i]) * 13;
             }
         }
 

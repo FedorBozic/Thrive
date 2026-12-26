@@ -419,6 +419,64 @@ public class WaterOpticsTests
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task AppendageColoursSurvivePreviewReuseWithoutRecolouringTheCell(bool nucleated)
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var root = new Node3D();
+        tree.Root.AddChild(root);
+        try
+        {
+            using var simulation = new MicrobeVisualOnlySimulation();
+            simulation.Init(root);
+            var founder = SimulationCacheTestFixtures.CreateMicrobe(1, "pair", "single", "cytoplasm",
+                "flagellum", "pilus", nucleated ? "nucleus" : "rhodopsin");
+            AssertThat(founder.IsBacteria).IsEqual(!nucleated);
+            var original = simulation.CreateVisualisationMicrobe(founder);
+            var preview = simulation.CreateVisualisationMicrobe(founder);
+            await RefreshVisuals(simulation, tree);
+
+            foreach (var traits in new[]
+            {
+                founder.VisualTraits with { FlagellumHueOffset = 125 },
+                founder.VisualTraits with { PilusHueOffset = 200 },
+            })
+            {
+                var child = founder.Clone(true);
+                child.VisualTraits = traits;
+                AssertThat(child.GetVisualHashCode()).IsNotEqual(founder.GetVisualHashCode());
+                simulation.WireframeMode = !simulation.WireframeMode;
+                simulation.ApplyNewVisualisationMicrobeSpecies(preview, child);
+                await RefreshVisuals(simulation, tree);
+
+                AssertThat(preview.Get<CellProperties>().Colour).IsEqual(original.Get<CellProperties>().Colour);
+                CheckColours(original, founder.VisualTraits);
+                CheckColours(preview, traits);
+            }
+        }
+        finally
+        {
+            root.Free();
+        }
+
+        void CheckColours(Entity entity, ConservedVisualTraits traits)
+        {
+            var systems = entity.Get<OrganelleContainer>().Organelles!;
+            for (int i = 1; i <= 2; ++i)
+            {
+                var system = systems[i];
+                var materials = new List<ShaderMaterial>();
+                AssertThat(system.OrganelleGraphics!.GetMaterial(materials, system.LoadedGraphicsSceneInfo.ModelPath))
+                    .IsTrue();
+                var expected = i == 1 ? traits.FlagellumColour : traits.PilusColour;
+                AssertThat(materials[0].GetShaderParameter("tint").AsColor()).IsEqual(expected);
+                if (nucleated)
+                    AssertThat(materials[0].GetShaderParameter("appendage").AsBool()).IsTrue();
+            }
+        }
+    }
+
     [TestCase]
     public async Task BacterialPiliKeepTheirInheritedProfileAcrossDistributionsAndPreviews()
     {
@@ -446,6 +504,7 @@ public class WaterOpticsTests
             for (uint family = 0; family < 4; ++family)
             {
                 var descendant = parent.Clone(true);
+                descendant.VisualTraits = parent.VisualTraits with { PilusHueOffset = (ushort)(family * 60) };
                 descendant.Morphology = new MorphologySettings(-60, 40, 35);
                 var system = descendant.Organelles[1];
                 system.VisualOrigin += family;
@@ -477,8 +536,10 @@ public class WaterOpticsTests
                     AssertThat(profile).IsEqual(inherited);
 
                 OrganelleModelPresentation.ApplyPlacedModel(displayer, system, model, [], descendant.MembraneType,
-                    descendant.Organelles.Organelles);
+                    descendant.Organelles.Organelles, descendant);
                 var displayed = (BacterialPilus)displayer.InstancedNode!;
+                var material = (ShaderMaterial)displayed.Attachments[0].MaterialOverride;
+                AssertThat(material.GetShaderParameter("tint").AsColor()).IsEqual(descendant.VisualTraits.PilusColour);
                 AssertThat(Profile(displayed)).IsEqual(profile);
                 AssertThat(displayed.Attachments.Count).IsEqual(settings.Abundance);
                 AssertThat(displayed.RestPoses.Span.SequenceEqual(pilus.RestPoses.Span)).IsTrue();

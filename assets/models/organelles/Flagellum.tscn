@@ -18,6 +18,7 @@ shader_parameter/fresnelActive = false
 shader_parameter/outlineWidth = 0.0
 shader_parameter/growColor = Color(0.5, 0.5, 0.5, 1)
 shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/appendage = true
 shader_parameter/jiggleAmount = 0.0
 
 [node name="Flagellum" unique_id=205095281 instance=ExtResource("1")]

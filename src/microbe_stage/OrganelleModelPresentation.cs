@@ -13,7 +13,7 @@ public static class OrganelleModelPresentation
 {
     public static void ApplyPlacedModel(SceneDisplayer organelleModel, OrganelleTemplate organelle,
         LoadedSceneWithModelInfo displayScene, List<ShaderMaterial> temporaryDataHolder, MembraneType membrane,
-        IReadOnlyList<OrganelleTemplate> systems)
+        IReadOnlyList<OrganelleTemplate> systems, ICellDefinition? cell)
     {
         if (organelle.BacterialGeometry != null && organelle.Definition.UsesBacterialLayout)
         {
@@ -26,7 +26,7 @@ public static class OrganelleModelPresentation
         }
 
         ApplySceneAndMaterialPriority(organelleModel, displayScene, Hex.GetRenderPriority(organelle.Position),
-            temporaryDataHolder, organelle.Definition, organelle.Upgrades);
+            temporaryDataHolder, organelle.Definition, organelle.Upgrades, cell);
 
         if (organelleModel.InstancedNode is BacterialAppendage appendage)
         {
@@ -50,7 +50,7 @@ public static class OrganelleModelPresentation
     /// </summary>
     public static void ApplySceneAndMaterialPriority(SceneDisplayer organelleModel,
         LoadedSceneWithModelInfo displayScene, int renderPriority, List<ShaderMaterial> temporaryDataHolder,
-        OrganelleDefinition definition, IReadOnlyOrganelleUpgrades? upgrades)
+        OrganelleDefinition definition, IReadOnlyOrganelleUpgrades? upgrades, ICellDefinition? cell)
     {
         organelleModel.Scene = displayScene.LoadedScene;
 
@@ -66,6 +66,12 @@ public static class OrganelleModelPresentation
 
         foreach (var shaderMaterial in temporaryDataHolder)
         {
+            if (definition.UsesBacterialLayout)
+            {
+                var traits = ConservedVisualTraits.ForCell(cell);
+                shaderMaterial.SetShaderParameter("tint", traits.OrganelleTint(definition, Colors.White));
+            }
+
             if (first)
             {
                 Photosynthesis.ApplyPigment(shaderMaterial, definition, upgrades);

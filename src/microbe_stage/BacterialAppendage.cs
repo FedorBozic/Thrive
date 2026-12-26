@@ -22,6 +22,11 @@ public abstract partial class BacterialAppendage : Node3D
     internal abstract void Apply(MembranePointData data, uint origin, IReadOnlyOrganelleUpgrades? upgrades,
         IReadOnlyList<IReadOnlyPositionedOrganelle> systems, Membrane? membrane = null);
 
+    internal void SetColour(Color colour)
+    {
+        Material.SetShaderParameter("tint", colour);
+    }
+
     protected void SetBounds(Aabb bounds)
     {
         prototype.CustomAabb = bounds;

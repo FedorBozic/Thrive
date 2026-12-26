@@ -438,22 +438,21 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
             cellProperties.IsBacteria ? cellProperties.Morphology : null)
             .WithHueVariation(cellProperties.AppearanceSample);
 
-        OrganelleLayout<OrganelleTemplate>? templates = null;
+        ICellDefinition? cellDefinition = null;
+        if (entity.TryGet<MicrobeSpeciesMember>(out var member))
+        {
+            cellDefinition = member.Species;
+        }
+        else if (entity.TryGet<MulticellularSpeciesMember>(out var multicellular))
+        {
+            cellDefinition = multicellular.MulticellularCellType;
+        }
+
+        var traits = ConservedVisualTraits.ForCell(cellDefinition);
+        var templates = cellDefinition?.ModifiableOrganelles;
         if (cellProperties.IsBacteria)
         {
             // The mesh cache is shared across lineages. Apply inherited patterns to this material only.
-            ConservedVisualTraits traits = default;
-            if (entity.TryGet<MicrobeSpeciesMember>(out var member))
-            {
-                traits = member.Species.VisualTraits;
-                templates = member.Species.Organelles;
-            }
-            else if (entity.TryGet<MulticellularSpeciesMember>(out var multicellular))
-            {
-                traits = multicellular.MulticellularCellType.VisualTraits;
-                templates = multicellular.MulticellularCellType.ModifiableOrganelles;
-            }
-
             membraneMaterial.SetShaderParameter(nucleoidParameter, InheritedPattern(traits.NucleoidSeed));
 
             // A cell can begin accumulating either mineral long after the material is created.
@@ -480,7 +479,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
         // The calling method ensures graphical instance is not null
         CreateOrganelleVisuals(spatialInstance.GraphicalInstance!, ref organelleContainer, ref cellProperties,
-            membraneMaterial, templates);
+            membraneMaterial, templates, traits);
 
         materialStorage.Materials = tempMaterialsList.ToArray();
         if (WireframeMode)
@@ -675,7 +674,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     /// </remarks>
     private void CreateOrganelleVisuals(Node3D parentNode, ref OrganelleContainer organelleContainer,
         ref CellProperties cellProperties, ShaderMaterial membraneMaterial,
-        OrganelleLayout<OrganelleTemplate>? templates)
+        OrganelleLayout<OrganelleTemplate>? templates, in ConservedVisualTraits traits)
     {
         organelleContainer.CreatedOrganelleVisuals ??= new Dictionary<PlacedOrganelle, Node3D>();
 
@@ -832,11 +831,12 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                     placedOrganelle.Upgrades);
             }
 
-            // Apply tint (again) to make sure it is up-to-date
+            // Refresh reused materials too. Only flagella and pili have their own inherited colours.
+            var tint = traits.OrganelleTint(placedOrganelle.Definition, organelleColour);
             int count = tempMaterialsList.Count;
             for (int i = start; i < count; ++i)
             {
-                tempMaterialsList[i].SetShaderParameter(tintParameterName, organelleColour);
+                tempMaterialsList[i].SetShaderParameter(tintParameterName, tint);
             }
         }
 

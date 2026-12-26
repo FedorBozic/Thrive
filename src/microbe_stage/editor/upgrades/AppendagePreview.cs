@@ -8,6 +8,7 @@ using Godot;
 public partial class AppendagePreview : SubViewportContainer
 {
 #pragma warning disable CA2213
+    private BacterialAppendage? selected;
     private BacterialAppendage? companion;
     private MembranePointData? membrane;
 #pragma warning restore CA2213
@@ -15,10 +16,13 @@ public partial class AppendagePreview : SubViewportContainer
     private PilusUpgrades? installedPili;
     private FlagellarDistribution? installedMotors;
 
-    public void IncludeCompanion(OrganelleTemplate edited, IReadOnlyList<OrganelleTemplate> systems)
+    public void ApplyCell(OrganelleTemplate edited, IReadOnlyList<OrganelleTemplate> systems, ICellDefinition? cell)
     {
-        if (membrane == null)
+        if (membrane == null || selected == null)
             return;
+
+        var traits = ConservedVisualTraits.ForCell(cell);
+        selected.SetColour(traits.OrganelleTint(edited.Definition, Colors.White));
 
         foreach (var system in systems)
         {
@@ -31,6 +35,7 @@ public partial class AppendagePreview : SubViewportContainer
             }
 
             companion = scene.LoadedScene.Instantiate<BacterialAppendage>();
+            companion.SetColour(traits.OrganelleTint(definition, Colors.White));
             GetNode<SubViewport>("Viewport").AddChild(companion);
             if (companion is BacterialFlagellum flagellum)
             {
@@ -51,6 +56,7 @@ public partial class AppendagePreview : SubViewportContainer
 
     public void Display(MembranePointData surface, BacterialAppendage model)
     {
+        selected = model;
         membrane = surface;
         var viewport = GetNode<SubViewport>("Viewport");
         viewport.Msaa3D = Settings.Instance.MSAAResolution;

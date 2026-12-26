@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using AutoEvo;
@@ -12,6 +13,44 @@ using static OrganelleDiscoveries;
 public class OrganelleDiscoveryTests
 {
     private readonly OrganelleDefinition hydrogenase = SimulationParameters.Instance.GetOrganelleType("hydrogenase");
+
+    [TestCase]
+    public void AppendageColoursDriftIndependentlyFromTheImmediateParent()
+    {
+        var world = CreateWorld();
+        var parent = (MicrobeSpecies)world.PlayerSpecies;
+        var directions = new HashSet<(int Flagellum, int Pilus)>();
+        for (int i = 0; i < 64; ++i)
+        {
+            var inherited = parent.VisualTraits;
+            var child = parent.Clone(true);
+            AssertThat(child.VisualTraits == inherited).IsTrue();
+            world.RegisterAutoEvoCreatedSpecies(child, parent);
+            AssertThat(parent.VisualTraits == inherited).IsTrue();
+
+            var traits = child.VisualTraits;
+            int motor = Shift(inherited.FlagellumHueOffset, traits.FlagellumHueOffset);
+            int fibre = Shift(inherited.PilusHueOffset, traits.PilusHueOffset);
+            directions.Add((Math.Sign(motor), Math.Sign(fibre)));
+
+            // A repeated draw for the same seed and permanent ID must give the same two colours.
+            var replay = parent.Clone(true);
+            replay.OnBecomePartOfWorld(child.ID);
+            ConservedVisualTraits.Branch(world.WorldSettings.Seed, parent, replay);
+            AssertThat(replay.VisualTraits == traits).IsTrue();
+            parent = child;
+        }
+
+        AssertThat(directions.Count).IsEqual(4);
+
+        static int Shift(ushort before, ushort after)
+        {
+            AssertThat((int)after).IsBetween(0, 359);
+            int degrees = (after - before + 540) % 360 - 180;
+            AssertThat(Math.Abs(degrees)).IsBetween(1, ConservedVisualTraits.MaximumHueShiftDegrees);
+            return degrees;
+        }
+    }
 
     [TestCase]
     public void RegisteredBranchesCanChangeAnAlreadyConservedPatternAgain()
@@ -123,6 +162,13 @@ public class OrganelleDiscoveryTests
     {
         var world = CreateWorld();
         var founder = (MicrobeSpecies)world.PlayerSpecies;
+        var originalHash = founder.GetVisualHashCode();
+        founder.VisualTraits = founder.VisualTraits with { FlagellumHueOffset = 45 };
+
+        // The founder only has pili. Its latent flagellum colour travels with it without changing its photo.
+        AssertThat(founder.GetVisualHashCode()).IsEqual(originalHash);
+        founder.VisualTraits = founder.VisualTraits with { PilusHueOffset = 90 };
+        AssertThat(founder.GetVisualHashCode()).IsNotEqual(originalHash);
         var type = new CellType(founder, new(), new());
         var copy = (CellType)type.Clone();
         var preview = new MicrobeSpecies(founder, copy, new(), new());
