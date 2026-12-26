@@ -11,6 +11,8 @@ uniform vec3 poolOrigin;
 uniform vec2 cameraXZ;
 uniform float cameraHeight;
 
+#include "res://shaders/TidePoolSurf.gdshaderinc"
+
 varying vec3 stone;
 varying vec3 slope;
 varying vec2 occlusion;
@@ -119,22 +121,24 @@ vec3 poolSurface(vec3 bed, vec2 point, vec2 view, float edge, float drift, float
     vec2 scale = 1.0 / (poolOrigin.z * vec2(textureSize(poolBanks, 0)));
     vec2 uv = (point - poolOrigin.xy + 0.5 * poolOrigin.z) * scale;
     float bank = bankReflection(uv, scale, ray);
-    float fresnel = 0.031 + 0.72 * pow(1.0 - clamp(dot(normal, eye), 0.0, 1.0), 4.0);
+    float fresnel = 0.026 + 0.68 * pow(1.0 - clamp(dot(normal, eye), 0.0, 1.0), 4.0);
     float opening = dot(ray, normalize(vec3(-0.47, 0.64, -0.76)));
     float cloud = textureLod(noiseTex1, ray.xz * 1.24 + 0.011 * drift, 3.0).r;
-    vec3 sky = vec3(0.13, 0.43, 0.64) + vec3(1.77, 2.05, 2.13) *
+    vec3 sky = vec3(0.16, 0.42, 0.86) + vec3(1.27, 1.76, 2.29) *
         smoothstep(0.68, 1.04, opening + 0.47 * (cloud - 0.5));
     float sun = max(0.0, dot(ray, normalize(vec3(-0.76, 0.64, -0.46))));
     float daylight = smoothstep(0.12, 0.93, lightLevel);
     float glint = (pow(sun, 420.0) + 0.13 * pow(sun, 44.0)) * daylight *
         (1.0 - 0.82 * smoothstep(0.05, 0.22, pixel));
-    vec3 reflection = sky * fresnel + vec3(1.0, 0.96, 0.82) * glint;
-    reflection = mix(reflection, vec3(0.009, 0.025, 0.032), bank);
+    vec3 reflection = mix(sky, vec3(0.024, 0.039, 0.052), bank);
 
     // Keep glare low around the swimming target. The whole surface draws in the bed
     // pass so no distortion or foam is applied to the cells themselves.
     float strength = mix(0.34, 1.0, smoothstep(0.14, 0.92, length(view)));
-    vec3 colour = bed * (1.0 - strength * (0.15 + 0.29 * bank)) + strength * reflection;
+
+    // Flat water transmits the bed. Steeper ripples pick up blue sky or the dark bank.
+    vec3 colour = mix(bed, reflection, strength * fresnel);
+    colour += vec3(1.0, 0.96, 0.87) * (strength * glint * (1.0 - bank));
     if (edge > -3.6) {
         float foam = shoreFoam(point, ripple, edge, drift, pixel, waveExposure(uv, scale));
         colour += vec3(0.68, 0.93, 0.95) * foam;
@@ -280,30 +284,42 @@ void fragment() {
         film *= 0.86 + 0.42 * smoothstep(0.27, 0.68, grain + dot(fine, sun));
         colour = ambient * (diffuse * flecks + film * exposed * (1.0 - 0.77 * fracture));
     }
+    // Intersect the camera ray with the swimming plane. Ripples cross the
+    // basin without bending around the underlying relief or sliding with zoom.
+    vec2 ray = (SCREEN_UV * 2.0 - 1.0) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
+    vec2 point = cameraXZ + ray * cameraHeight;
+    float pixel = 2.0 * cameraHeight / VIEWPORT_SIZE.y;
     if (water > 0.0) {
         WaterLight light = sampleWaterLight(p, 0.26 + depth * 0.10, TIME);
         float focus = light.caustics * (0.53 - 0.27 * smoothstep(0.06, 0.22, filterWidth));
-        vec3 submerged = rock * mix(vec3(0.52, 0.84, 0.75), vec3(0.16, 0.48, 0.54), deep);
+        // The short path through a pool leaves the mineral colours visible. Let the
+        // shared water transmission filter the light and deepen the cooler pockets.
+        vec3 submerged = rock * mix(vec3(0.91, 0.98, 1.0), vec3(0.46, 0.69, 0.81), deep);
         submerged *= ambient * (0.21 + 0.32 * sky + 0.91 * lit + 0.32 * light.shafts);
-        submerged += (vec3(0.14, 0.24, 0.23) + rock) * focus * (0.42 + 1.64 * lit);
+        submerged += (vec3(0.14, 0.16, 0.17) + rock) * focus * (0.42 + 1.64 * lit);
         submerged *= light.transmission;
-        submerged += mix(vec3(0.003, 0.072, 0.066), vec3(0.004, 0.060, 0.093), deep);
+        submerged += vec3(0.018, 0.063, 0.122) * (1.0 - light.transmission);
         submerged *= 1.0 - 0.51 * shade;
         submerged = mix(submerged, submerged * (vec3(0.30) + plankton.rgb), 0.83 * plankton.a);
 
-        // Intersect the camera ray with the swimming plane. Ripples cross the
-        // basin without bending around the underlying relief or sliding with zoom.
-        vec2 view = (SCREEN_UV * 2.0 - 1.0) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
-        vec2 point = cameraXZ + view * cameraHeight;
-        vec3 waterTop = poolSurface(submerged, point, view, edge, drift, 2.0 * cameraHeight / VIEWPORT_SIZE.y);
+        vec3 waterTop = poolSurface(submerged, point, ray, edge, drift, pixel);
         submerged = mix(waterTop, submerged, shadow);
         colour = mix(colour, submerged, water);
     }
     colour += vec3(0.56, 0.72, 0.64) * rim * (0.17 + 0.56 * grain) * (1.0 - 0.53 * shade);
+    if (overhead < 0.5 && shadow < 1.0 && layerAnimateSpeed > 0.0) {
+        // The background clock normally runs at 0.4. Keep surf in step with it.
+        vec3 surf = breakingWave(colour, mix(p, point, water), max(0.0, stone.y), edge, surface, drift * 2.5, pixel);
+        float glare = water * (1.0 - smoothstep(0.07, 0.63, length(ray)));
+        colour = mix(colour, surf, (1.0 - shadow) * (1.0 - 0.42 * glare));
+    }
     colour = mix(colour, vec3(0.005, 0.023, 0.035), 0.67 * shadow);
 
-    // Retain part of the moving water column above the bed, including its suspended pigment.
-    float alpha = 1.0 - water * (0.24 + 0.17 * deep + 0.32 * plankton.a) * (1.0 - 0.75 * shadow);
+    // Alpha belongs to the bed. Admit less of the ocean backdrop in clear water,
+    // retaining the moving column when sediment or a bloom obscures the rock.
+    float suspension = max(ironPrecipitate, plankton.a);
+    float column = mix(0.06 + 0.11 * deep, 0.24 + 0.17 * deep, suspension) + 0.32 * plankton.a;
+    float alpha = 1.0 - water * column * (1.0 - 0.75 * shadow);
     if (overhead > 0.5) {
         // Peel back the centre over swimmers. Both buttresses and the shaded throat remain visible.
         float opening = smoothstep(-3.6, 0.8, edge);

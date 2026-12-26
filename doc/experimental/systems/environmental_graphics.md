@@ -50,6 +50,130 @@ steers the body directly. AI navigation remains untested. A ray along a section 
 leading face of a Jolt hull. Tests compare the exposed contour with rays just to either side
 and push a finite cylinder into the bank along the seam.
 
+### Clearer water and reflected sky
+
+[TidePoolRock](../../../shaders/TidePoolRock.gdshader) shows the bed through flatter
+water and reflects blue sky or the bank on steeper ripples. The bed draws over the ocean
+backdrop. In clear, unshadowed water the backdrop now contributes 6–17% depending on
+depth, down from 24–41%. The remaining blue scatter follows the light lost along the
+path to the bed. Blooms and precipitated iron bring the suspended layer back into view.
+The swimming cut, bed elevations, surface queries and wave timing are unchanged.
+
+Local `reports/lab/tidepool-sheen/compare.html` has 54 matched trios across calm water,
+the crest and runoff. The original includes the larger breaker and spray. Blue sheen is
+the selected version. Near-clear is a preview with even less tint, which made some
+shallow routes harder to distinguish from exposed stone at full zoom. Check readability
+while swimming through unfamiliar narrow passages. `sheen.mp4` shows the selected
+version at heights 15, 33 and 80. The observer paused gameplay, moved the camera and
+set the bed and spray clocks together. Other background layers continued to drift.
+
+The fresh start used seed 2404, Sasrogon patch 8, *Primum thrivium* #1 at 100 cells/µL.
+The 500 Myr view controlled *Conium eralonea* #34 among 20 genuine residents totalling
+10,199.87 cells/µL. The midnight run set the day fraction to zero. No changes to
+eligibility, density or pigment. Low uses the same shader at 75% scale without blur,
+distortion, background particles or bloom post-processing.
+
+Whole-view GPU ms, original → blue sheen, fresh start at 1600 × 900 on an RX 7800 XT,
+Godot 4.8 .NET Forward+. Each value is the median of four interleaved 41-frame medians
+after 13 warm-up frames, including both blur viewports on High. Calm samples −5 s
+and crest +0.52 s from nominal arrival at the camera. Differences were small relative
+to run-to-run variation.
+
+| Camera | High calm | High crest | Low calm | Low crest |
+| --- | --- | --- | --- | --- |
+| 14 · Starting pool | 0.844 → 0.847 | 0.894 → 0.898 | 0.263 → 0.263 | 0.294 → 0.297 |
+| 33 · Starting pool | 1.092 → 1.096 | 1.198 → 1.197 | 0.447 → 0.449 | 0.514 → 0.515 |
+| 80 · Starting maze | 1.246 → 1.252 | 1.360 → 1.344 | 0.574 → 0.573 | 0.648 → 0.652 |
+| 80 · Lagoon centre | 0.945 → 0.943 | 0.981 → 0.976 | 0.425 → 0.426 | 0.457 → 0.458 |
+
+### Occasional breakers, spray and runoff
+
+[TidePoolSurf](../../../shaders/TidePoolSurf.gdshaderinc) carries a crest towards the
+southeast at 36 units per second. A fixed spot sees one roughly every 16–24 seconds at
+the default background speed. Arrival follows world position across tiles and zoom levels.
+The bank mask upstream weakens the wave behind ridges. Local height and slope determine
+which faces it overtops. As the crest passes, the upper stone clears first. Highlights run
+towards lower elevations and the edge, where the remaining water spreads into a broken
+arc of foam. The wash usually clears within five seconds.
+
+The larger breaker raises the nominal run-up from 6.8 to 8.5 units, widens the lip
+and deepens the trough. [TidePoolSpray](../../../shaders/TidePoolSpray.gdshader) shares
+the local arrival time with the bed shader. Spray bursts on the exposed side of a bank.
+Fine droplets disperse into mist. Heavier drops follow parabolic arcs and turn into
+expanding rings on landing. The rings use the water plane's depth to stop at rock.
+
+Each streamed shore tile builds one batch of quads from intersections with the swimming
+cut. The tile checks the roof at launch and checks the bank and roof halfway along each
+flight and at its endpoint. These are discrete samples. A drop can clear a sliver of
+rock between samples. The Godot test checks shoreline launch positions, water landings
+and repeatability after streaming. The GPU animates the batch without per-drop entities.
+
+The bed shader estimates drainage from height and distance to the swimming cut. It
+stores no fluid. The physical shore, attachment queries, Jolt, currents and dissolved
+resources are unchanged. Surf fades under the tunnel roof and glare eases around the
+camera target. Low retains spray and rings at 75% render scale without blur, distortion,
+background particles or bloom.
+
+Local `reports/lab/tidepool-spray/compare.html` compares the previous breaker and the
+larger crest at the same instant, with eight more phases per camera. `spray.mp4` shows
+the starting pool, the south ridge and full zoom at normal speed. The observer froze
+the stage and set the camera and shader clock for matched views. The clock resets
+between angles. A separate run sampled the ordinary shader clock.
+
+The fresh run used seed 2404, Sasrogon patch 8, *Primum thrivium* #1 at 100 cells/µL.
+For the 500 Myr view the observer switched control to *Conium eralonea* #34, the most
+abundant of 20 genuine residents totalling 10,199.87 cells/µL. The midnight view set
+the day fraction to zero. Neither run changed eligibility, populations or pigment.
+
+Whole-view GPU ms at 1600 × 900 on the RX 7800 XT with Godot 4.8 .NET Forward+.
+Each entry is the median of four interleaved 41-frame medians after 13 warm-up frames,
+including both blur viewports on High. Previous and larger crests both sample +0.52 s
+relative to nominal arrival at the camera. The previous material hides the spray batch.
+Quiet samples −4 s and returning drops sample +1.54 s. A wide view spans several phases.
+The comparison measures rendering and excludes tile construction.
+
+| Camera height and position | Quality | Previous crest | Quiet | Larger crest | Returning drops |
+| --- | --- | --- | --- | --- | --- |
+| 14 · Starting pool | High | 0.891 | 0.856 | 0.906 | 0.921 |
+| 14 · Starting pool | Low | 0.289 | 0.265 | 0.297 | 0.310 |
+| 33 · Starting pool | High | 1.158 | 1.092 | 1.201 | 1.231 |
+| 33 · Starting pool | Low | 0.483 | 0.446 | 0.517 | 0.538 |
+| 80 · Starting maze | High | 1.303 | 1.239 | 1.341 | 1.363 |
+| 80 · Starting maze | Low | 0.601 | 0.572 | 0.646 | 0.661 |
+| 22 · South ridge | High | 1.029 | 0.988 | 1.067 | 1.084 |
+| 22 · South ridge | Low | 0.368 | 0.335 | 0.384 | 0.399 |
+
+#### Earlier breaker without spray
+
+Local `reports/lab/tidepool-breakers/compare.html` compares 34 sets of views against
+`40b586a5c`. Each set has a prior frame and nine phases of the same breaker. The observer
+paused the stage, moved the camera and controlled the shader clock to align the phases.
+`breakers.mp4` replays the wave at normal speed from heights 33, 16 and 80. The three
+views reset the clock between cuts. A separate run sampled the ordinary shader clock.
+At seed 2404, patch 8, *Primum thrivium* #1 starts at 100 cells/µL. The 500 Myr preview
+controlled *Conium eralonea* #34 among 20 genuine residents totalling 10,199.87 cells/µL.
+The night preview set the clock to midnight. No eligibility, population or pigment overrides.
+
+Median whole-view GPU ms at 1600 × 900, Godot 4.8 .NET Forward+, RX 7800 XT, fresh start.
+High includes both blur viewports. At each camera the observer interleaved four runs of
+each material or phase. Each entry is the median of four 41-frame medians after 13 warm-up
+frames. Crest and runoff sample 0.45 s and 2.15 s after nominal arrival at the view centre.
+A wide view can contain both. Individual frames can take longer.
+
+| Camera height and position | Quality | Before | Quiet | Crest | Runoff |
+| --- | --- | --- | --- | --- | --- |
+| 14 · Starting pool | High | 0.831 | 0.837 | 0.877 | 0.871 |
+| 14 · Starting pool | Low | 0.262 | 0.264 | 0.290 | 0.287 |
+| 33 · Starting pool | High | 1.059 | 1.075 | 1.146 | 1.162 |
+| 33 · Starting pool | Low | 0.392 | 0.423 | 0.470 | 0.483 |
+| 80 · Starting maze | High | 1.281 | 1.301 | 1.364 | 1.381 |
+| 80 · Starting maze | Low | 0.586 | 0.597 | 0.648 | 0.662 |
+| 22 · South ridge | High | 0.963 | 0.976 | 1.023 | 1.049 |
+| 22 · South ridge | Low | 0.324 | 0.330 | 0.364 | 0.382 |
+
+Check whether the cadence suits longer swims and whether the briefly washed ledges can
+be mistaken for new routes, especially in narrow crevices.
+
 ### Moving water surface
 
 [TidePoolRock](../../../shaders/TidePoolRock.gdshader) projects ripples onto the swimming

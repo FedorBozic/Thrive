@@ -613,6 +613,7 @@ public partial class BackgroundPlane : Node3D
                 SetPoolBanks((ShaderMaterial)suspendedDebris.MaterialOverride, null);
                 SetPoolBanks((ShaderMaterial)foregroundDebris.MaterialOverride, null);
                 waterMaterials.Remove(poolRocks.Material);
+                waterMaterials.Remove(poolRocks.SprayMaterial);
                 poolRocks.DetachAndQueueFree();
                 poolRocks = null;
             }
@@ -630,6 +631,7 @@ public partial class BackgroundPlane : Node3D
                 poolRocks = new TidePoolRocks { Name = "TidePoolRocks" };
                 backgroundPlane.AddChild(poolRocks);
                 RegisterWaterMaterial(poolRocks.Material, true);
+                RegisterWaterMaterial(poolRocks.SprayMaterial, true);
             }
         }
 
@@ -1095,8 +1097,9 @@ public partial class BackgroundPlane : Node3D
         currentBackgroundMaterial.SetShaderParameter(worldPositionParameter, position);
         if (poolRocks?.UpdateView(position, Math.Max(1, -PlaneOffset - 15), BackgroundCameraOffset) == true)
         {
-            // Reflected banks and the two debris layers share the same streamed swimming cut.
+            // Reflections, spray and the two debris layers share the same streamed swimming cut.
             SetPoolBanks(poolRocks.Material, poolRocks);
+            SetPoolBanks(poolRocks.SprayMaterial, poolRocks);
             SetPoolBanks((ShaderMaterial)suspendedDebris.MaterialOverride, poolRocks);
             SetPoolBanks((ShaderMaterial)foregroundDebris.MaterialOverride, poolRocks);
         }

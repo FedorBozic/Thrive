@@ -42,6 +42,12 @@ internal sealed partial class TidePoolRocks : Node3D
         RenderPriority = -95,
     };
 
+    public ShaderMaterial SprayMaterial { get; } = new()
+    {
+        Shader = GD.Load<Shader>("res://shaders/TidePoolSpray.gdshader"),
+        RenderPriority = -94,
+    };
+
     public ImageTexture? Banks { get; private set; }
 
     public Vector3 BankOrigin => new(window.Position.X * Size, window.Position.Y * Size, Step);
@@ -64,12 +70,15 @@ internal sealed partial class TidePoolRocks : Node3D
     {
         Material.SetShaderParameter("cameraXZ", camera);
         Material.SetShaderParameter("cameraHeight", height);
+        SprayMaterial.SetShaderParameter("cameraXZ", camera);
+        SprayMaterial.SetShaderParameter("cameraHeight", height);
         Position = new Vector3(-camera.X, offset + 15, -camera.Y);
 
         // The camera has a 90 degree vertical field of view. Allow for the submerged foot and
-        // keep a margin for reversals, especially at the origin where four tiles meet.
+        // spray arcing in from just beyond the screen. Keep a margin for camera reversals.
         var viewport = GetViewport().GetVisibleRect().Size;
         var extent = new Vector2(viewport.X / Math.Max(1, viewport.Y), 1) * (height + 10);
+        extent = extent.Max(Vector2.One * (height + 16));
         var min = (Vector2I)((camera - extent) / Size).Floor();
         var max = (Vector2I)((camera + extent) / Size).Floor();
         var visible = new Rect2I(min, max - min + Vector2I.One);
@@ -105,6 +114,7 @@ internal sealed partial class TidePoolRocks : Node3D
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                     ExtraCullMargin = 12,
                 };
+                AddSpray(tile, key * Size);
                 AddChild(tile);
                 tiles.Add(key, (tile, cut));
             }
@@ -222,7 +232,9 @@ internal sealed partial class TidePoolRocks : Node3D
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
-        arrays[(int)Mesh.ArrayType.Normal] = normals.ToArray();
+        if (normals.Count > 0)
+            arrays[(int)Mesh.ArrayType.Normal] = normals.ToArray();
+
         arrays[(int)Mesh.ArrayType.TexUV] = uv;
         arrays[(int)Mesh.ArrayType.TexUV2] = shade.ToArray();
         arrays[(int)Mesh.ArrayType.Index] = indices.ToArray();
@@ -369,7 +381,120 @@ internal sealed partial class TidePoolRocks : Node3D
         shade.Add(new Vector2(light, 0));
     }
 
+    // Build once while the tile's padded cut is available. The shader expands each point into a
+    // moving drop and then a ripple, so the spray follows the tile without per-frame particle work.
+    private void AddSpray(MeshInstance3D tile, Vector2I origin)
+    {
+        vertices.Clear();
+        normals.Clear();
+        shade.Clear();
+        indices.Clear();
+        for (int z = 0; z < Size; z += Step)
+        {
+            for (int x = 0; x < Size; x += Step)
+            {
+                int a = z * Stride + x;
+                int d = a + Step * (Stride + 1);
+                uint seed = geology.Hash(origin.X + x, origin.Y + z);
+                AddShoreSpray(a, a + Step, d, seed);
+                AddShoreSpray(a, a + Step * Stride, d, ~seed);
+            }
+        }
+
+        if (vertices.Count == 0)
+            return;
+
+        var mesh = new ArrayMesh();
+        using var spray = MakeSurface(outcropData.ToArray());
+        outcropData.Clear();
+        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, spray);
+        tile.AddChild(new MeshInstance3D
+        {
+            Mesh = mesh,
+            MaterialOverride = SprayMaterial,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            ExtraCullMargin = 22,
+        });
+    }
+
+    private void AddShoreSpray(int a, int b, int c, uint seed)
+    {
+        // Put the lone corner on one side of the swimming level first. Intersect both of
+        // its edges using the same triangle split as the physical bank, including across tiles.
+        if (distances[a].X * distances[b].X > 0)
+        {
+            if (distances[a].X * distances[c].X > 0)
+                return;
+
+            (a, c) = (c, a);
+        }
+        else if (distances[a].X * distances[c].X > 0)
+        {
+            (a, b) = (b, a);
+        }
+
+        var corner = new Vector2(a % Stride, a / Stride);
+        var start = Crossing(b);
+        var end = Crossing(c);
+        var tangent = (end - start).Normalized();
+        var water = tangent.Orthogonal();
+        if (water.Dot(corner - start) * distances[a].X > 0)
+            water = -water;
+
+        int count = (int)(start.DistanceTo(end) * 0.48f + Next());
+        for (int i = 0; i < count; ++i)
+        {
+            var point = start.Lerp(end, (i + 0.15f + 0.7f * Next()) / count);
+            if (BankProfile(point).Y > -1.4f)
+                continue;
+
+            const int heavy = 4;
+            const int fine = 13;
+            const int mist = 2;
+            for (int j = 0; j < heavy + fine + mist; ++j)
+            {
+                // Heavy drops, fine spatter and mist. Keep the entire fan inside the sampled margin.
+                int kind = j < heavy ? 0 : j < heavy + fine ? 1 : 2;
+                var offset = water * (2.5f + 8 * Next()) + tangent * (10 * Next() - 5);
+                var landing = BankProfile(point + offset);
+                var middle = BankProfile(point + 0.5f * offset);
+                if (landing.X > -0.6f || landing.Y > -1.4f || middle.X > -0.25f || middle.Y > -1.4f)
+                    continue;
+
+                // Pack the kind and a stable variation into the unused height. UV carries the
+                // billboard corners and UV2 carries the horizontal flight all the way to impact.
+                int first = vertices.Count;
+                var launch = new Vector3(point.X, kind + Next(), point.Y);
+                for (int k = 0; k < 4; ++k)
+                {
+                    vertices.Add(launch);
+                    outcropData.Add(new Vector2((k & 1) * 2 - 1, (k & 2) - 1));
+                    shade.Add(offset);
+                }
+
+                Quad(first, first + 1, first + 2, first + 3);
+            }
+        }
+
+        Vector2 Crossing(int index)
+        {
+            float t = distances[a].X / (distances[a].X - distances[index].X);
+            return corner.Lerp(new Vector2(index % Stride, index / Stride), t);
+        }
+
+        float Next()
+        {
+            seed = unchecked(1664525 * seed + 1013904223);
+            return (seed >> 16) / 65536.0f;
+        }
+    }
+
     private float BankDistance(Vector2 point)
+    {
+        return BankProfile(point).X;
+    }
+
+    private Vector2 BankProfile(Vector2 point)
     {
         float u = point.X / Step + Margin;
         float v = point.Y / Step + Margin;
@@ -378,8 +503,8 @@ internal sealed partial class TidePoolRocks : Node3D
         u -= x;
         v -= z;
         int i = z * Samples + x;
-        return lattice[i].X * (1 - Math.Max(u, v)) + lattice[i + Samples + 1].X * Math.Min(u, v) +
-            lattice[i + (u > v ? 1 : Samples)].X * Math.Abs(u - v);
+        return lattice[i] * (1 - Math.Max(u, v)) + lattice[i + Samples + 1] * Math.Min(u, v) +
+            lattice[i + (u > v ? 1 : Samples)] * Math.Abs(u - v);
     }
 
     private void AddVertex(int x, int z, int layer)

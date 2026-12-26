@@ -197,6 +197,9 @@ public class WaterOpticsTests
             AssertThat(debris.GetShaderParameter("poolBanks").As<Texture2D>()).IsSame(rocks.Banks);
             AssertThat(foreground.GetShaderParameter("poolOrigin").AsVector3()).IsEqual(rocks.BankOrigin);
             AssertThat(rocks.Material.GetShaderParameter("poolBanks").As<Texture2D>()).IsSame(rocks.Banks);
+            AssertThat(rocks.SprayMaterial.GetShaderParameter("poolBanks").As<Texture2D>()).IsSame(rocks.Banks);
+            AssertThat(rocks.SprayMaterial.GetShaderParameter("layerAnimateSpeed").AsSingle())
+                .IsEqual(rocks.Material.GetShaderParameter("layerAnimateSpeed").AsSingle());
             var origin = rocks.Material.GetShaderParameter("poolOrigin").AsVector3();
             AssertThat(origin).IsEqual(rocks.BankOrigin);
             var stoneNormal = rocks.Material.GetShaderParameter("stoneNormal").As<Texture2D>();
@@ -221,6 +224,9 @@ public class WaterOpticsTests
             plane._Process(0);
             AssertThat(rocks.BankOrigin).IsNotEqual(origin);
             AssertThat(rocks.Material.GetShaderParameter("poolOrigin").AsVector3()).IsEqual(rocks.BankOrigin);
+            AssertThat(rocks.SprayMaterial.GetShaderParameter("poolOrigin").AsVector3()).IsEqual(rocks.BankOrigin);
+            AssertThat(rocks.SprayMaterial.GetShaderParameter("cameraXZ").AsVector2())
+                .IsEqual(rocks.Material.GetShaderParameter("cameraXZ").AsVector2());
             AssertThat(rocks.Material.GetShaderParameter("poolBanks").As<Texture2D>()).IsSame(rocks.Banks);
             blur.Value = 2;
             AssertThat(result.GetShaderParameter("blurAmount").AsSingle()).IsEqual(poolBlur);
@@ -2079,6 +2085,52 @@ public class WaterOpticsTests
         }
 
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+    }
+
+    [TestCase]
+    public async Task TidePoolSprayLeavesTheShoreAndReturnsToWaterAfterStreaming()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var pool = new TidePoolGeology(7600486686816729012L);
+        var rocks = new TidePoolRocks();
+        try
+        {
+            tree.Root.AddChild(rocks);
+            rocks.SetSeed(pool.Seed);
+            rocks.UpdateView(Vector2.Zero, 9, 0);
+            using var spray = OriginSpray();
+            var launches = spray[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var offsets = spray[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+            AssertThat(launches.Length).IsEqual(offsets.Length);
+            AssertThat(launches.Any(v => v.Y < 1)).IsTrue();
+            for (int i = 0; i < launches.Length; i += 4)
+            {
+                var launch = launches[i];
+                var landing = launch + new Vector3(offsets[i].X, 0, offsets[i].Y);
+                AssertThat(Math.Abs(pool.HeightAt(launch) - TidePoolGeology.SwimmingLevel)).IsLess(0.002f);
+                AssertThat(pool.HeightAt(landing)).IsLess(TidePoolGeology.SwimmingLevel);
+            }
+
+            rocks.UpdateView(new Vector2(256, -256), 9, 0);
+            rocks.UpdateView(Vector2.Zero, 33, 0);
+            using var rebuilt = OriginSpray();
+            AssertThat(rebuilt[(int)Mesh.ArrayType.Vertex].AsVector3Array().SequenceEqual(launches)).IsTrue();
+            AssertThat(rebuilt[(int)Mesh.ArrayType.TexUV2].AsVector2Array().SequenceEqual(offsets)).IsTrue();
+        }
+        finally
+        {
+            rocks.Free();
+        }
+
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+
+        Godot.Collections.Array OriginSpray()
+        {
+            var tile = rocks.GetChildren().OfType<MeshInstance3D>().Single(t => t.Position == Vector3.Zero);
+            var spray = tile.GetChild<MeshInstance3D>(0);
+            AssertThat(spray.MaterialOverride).IsSame(rocks.SprayMaterial);
+            return spray.Mesh.SurfaceGetArrays(0);
+        }
     }
 
     [TestCase]
