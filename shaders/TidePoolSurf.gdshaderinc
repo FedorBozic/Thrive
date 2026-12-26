@@ -2,6 +2,7 @@
 // time is measured on the free surface in water and on the actual ledge over land.
 const vec2 SURF_DIRECTION = vec2(0.46, 0.888);
 const float SURF_SPEED = 36.0;
+const float SURF_SHELTER_DELAY = 0.17;
 
 float surfNoise(vec2 p, float footprint) {
     return textureLod(detailNoise, p, max(1.0, log2(1024.0 * footprint))).r;
@@ -77,10 +78,11 @@ float surfDelay(vec2 coordinates, float wave, float shelter, float pixel) {
     vec2 front = coordinates + vec2(wave * 19.0, 0.0);
     float curl = surfNoise(front * vec2(0.0018, 0.00048), 0.002 * pixel);
     float fingers = surfNoise(front * vec2(0.008, 0.003), 0.008 * pixel);
-    return 0.87 * (curl - 0.5) + 0.38 * (fingers - 0.5) + 0.17 * shelter;
+    return 0.87 * (curl - 0.5) + 0.38 * (fingers - 0.5) + SURF_SHELTER_DELAY * shelter;
 }
 
-vec3 breakingWave(vec3 colour, vec2 p, float height, float edge, vec3 normal, float seconds, float pixel) {
+vec3 breakingWave(vec3 colour, vec2 p, float height, float edge, vec3 normal, float seconds, float pixel,
+        bool separateCrest) {
     float wave;
     float age = surfAge(p, seconds, wave);
     if (age < -1.6 || age > 7.0)
@@ -113,6 +115,14 @@ vec3 breakingWave(vec3 colour, vec2 p, float height, float edge, vec3 normal, fl
         float wash = smoothstep(-0.15, 0.15, t) * (1.0 - smoothstep(0.42, 2.05, t));
         float trough = 1.0 - smoothstep(0.0, 0.26, abs(t + 0.29));
         float face = 1.0 - smoothstep(0.0, 0.18, abs(t + 0.095));
+        if (separateCrest) {
+            // Leave the wash and run-up on the bed. The curling sheet casts a shadow
+            // into the trough and supplies the white lip out in open water.
+            float sheet = 1.0 - smoothstep(-2.0, 1.5, edge);
+            lip *= 1.0 - 0.88 * sheet;
+            face *= 1.0 - sheet;
+            result *= 1.0 - 0.48 * sheet * (1.0 - smoothstep(0.02, 0.22, abs(age + 0.08)));
+        }
         result *= 1.0 - 0.56 * trough;
         result = mix(result, vec3(0.021, 0.24, 0.26), wash * mix(0.42, 0.24, water));
         result += vec3(0.028, 0.26, 0.25) * face * (0.45 + foam);

@@ -16,6 +16,9 @@ internal sealed partial class TidePoolRocks : Node3D
     private const int Samples = CutSize + 2 * Margin;
     private const int Padded = Stride + 2 * Step;
 
+    private static readonly StringName CameraPositionParameter = new("cameraXZ");
+    private static readonly StringName CameraHeightParameter = new("cameraHeight");
+
     private readonly Dictionary<Vector2I, (MeshInstance3D Mesh, byte[] Cut)> tiles = new();
     private readonly Vector2[] lattice = new Vector2[Samples * Samples];
     private readonly Vector2[] elevations = new Vector2[Padded * Padded];
@@ -45,7 +48,7 @@ internal sealed partial class TidePoolRocks : Node3D
     public ShaderMaterial SprayMaterial { get; } = new()
     {
         Shader = GD.Load<Shader>("res://shaders/TidePoolSpray.gdshader"),
-        RenderPriority = -94,
+        RenderPriority = -93,
     };
 
     public ImageTexture? Banks { get; private set; }
@@ -66,12 +69,13 @@ internal sealed partial class TidePoolRocks : Node3D
     }
 
     // Return true when reflections and drifting debris need the new swimming cut.
-    public bool UpdateView(Vector2 camera, float height, float offset)
+    public bool UpdateView(Vector2 camera, float height, float offset, ShaderMaterial? breaker = null)
     {
-        Material.SetShaderParameter("cameraXZ", camera);
-        Material.SetShaderParameter("cameraHeight", height);
-        SprayMaterial.SetShaderParameter("cameraXZ", camera);
-        SprayMaterial.SetShaderParameter("cameraHeight", height);
+        SetView(Material, camera, height);
+        SetView(SprayMaterial, camera, height);
+        if (breaker != null)
+            SetView(breaker, camera, height);
+
         Position = new Vector3(-camera.X, offset + 15, -camera.Y);
 
         // The camera has a 90 degree vertical field of view. Allow for the submerged foot and
@@ -105,7 +109,7 @@ internal sealed partial class TidePoolRocks : Node3D
                 if (tiles.ContainsKey(key))
                     continue;
 
-                var cut = new byte[CutSize * CutSize];
+                var cut = new byte[2 * CutSize * CutSize];
                 var tile = new MeshInstance3D
                 {
                     Position = new Vector3(key.X * Size, 0, key.Y * Size),
@@ -138,19 +142,26 @@ internal sealed partial class TidePoolRocks : Node3D
     }
 
     // Assemble the shared bank mask from existing coarse triangle samples only when tiles
-    // change, including the far edge. The water surface and debris use separate cameras.
+    // change, including the far edge. Red holds the swimming cut, green the roof above it.
+    // The water surface and debris use separate cameras.
     internal Image CreateBankMask()
     {
         var size = window.Size * (CutSize - 1) + Vector2I.One;
-        var pixels = new byte[size.X * size.Y];
+        var pixels = new byte[2 * size.X * size.Y];
         foreach (var (key, tile) in tiles)
         {
             var start = (key - window.Position) * (CutSize - 1);
             for (int row = 0; row < CutSize; ++row)
-                Array.Copy(tile.Cut, row * CutSize, pixels, (start.Y + row) * size.X + start.X, CutSize);
+                Array.Copy(tile.Cut, 2 * row * CutSize, pixels, 2 * ((start.Y + row) * size.X + start.X), 2 * CutSize);
         }
 
-        return Image.CreateFromData(size.X, size.Y, false, Image.Format.R8, pixels);
+        return Image.CreateFromData(size.X, size.Y, false, Image.Format.Rg8, pixels);
+    }
+
+    private static void SetView(ShaderMaterial material, Vector2 camera, float height)
+    {
+        material.SetShaderParameter(CameraPositionParameter, camera);
+        material.SetShaderParameter(CameraHeightParameter, height);
     }
 
     private ArrayMesh Build(Vector2I origin, byte[] cut)
@@ -556,7 +567,11 @@ internal sealed partial class TidePoolRocks : Node3D
                 {
                     byte height = geology.Sample(origin.X + x - Margin, origin.Y + z - Margin, out byte cover);
                     if (x >= Margin && x < Margin + CutSize && z >= Margin && z < Margin + CutSize)
-                        cut[(z - Margin) * CutSize + x - Margin] = height;
+                    {
+                        int index = 2 * ((z - Margin) * CutSize + x - Margin);
+                        cut[index] = height;
+                        cut[index + 1] = cover;
+                    }
 
                     lattice[z * Samples + x] =
                         (new Vector2(height, cover) - Vector2.One * TidePoolGeology.SwimmingLevel) / 8;

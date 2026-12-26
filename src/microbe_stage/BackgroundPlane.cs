@@ -51,6 +51,8 @@ public partial class BackgroundPlane : Node3D
     private Node3D? iceShelf;
     private ShaderMaterial? iceMaterial;
     private TidePoolRocks? poolRocks;
+    private MeshInstance3D? poolBreaker;
+    private ShaderMaterial? breakerMaterial;
     private Node3D? ventBed;
     private ShaderMaterial? ventMaterial;
     private ShaderMaterial? detritusMaterial;
@@ -196,6 +198,9 @@ public partial class BackgroundPlane : Node3D
             UpdateVirusDensity();
 
             // Presets are inferred from multiple options. Check once they have all been applied.
+            if (poolRocks != null)
+                UpdatePoolBreaker();
+
             if (ventMats != null && VentMicrobialMats.UseModels(Settings.Instance) != (matModels != null))
                 RefreshVentMats();
 
@@ -366,6 +371,50 @@ public partial class BackgroundPlane : Node3D
     {
         material.SetShaderParameter("poolBanks", rocks?.Banks is { } banks ? banks : default(Variant));
         material.SetShaderParameter("poolOrigin", rocks?.BankOrigin ?? Vector3.Zero);
+    }
+
+    private void UpdatePoolBreaker()
+    {
+        bool enabled = poolRocks != null && GraphicsPresets.GetPreset(Settings.Instance) is
+            GraphicsPresets.Preset.High or GraphicsPresets.Preset.VeryHigh;
+        if (enabled == (poolBreaker != null))
+            return;
+
+        poolRocks?.Material.SetShaderParameter("raisedBreaker", enabled);
+        if (!enabled)
+        {
+            waterMaterials.Remove(breakerMaterial!);
+            poolBreaker!.DetachAndQueueFree();
+            poolBreaker = null;
+            breakerMaterial = null;
+            return;
+        }
+
+        breakerMaterial = new ShaderMaterial
+        {
+            Shader = GD.Load<Shader>("res://shaders/TidePoolBreaker.gdshader"),
+            RenderPriority = -94,
+        };
+        RegisterWaterMaterial(breakerMaterial, true);
+
+        // Quality can change while the camera is stationary, without streaming another tile.
+        if (poolRocks!.Banks != null)
+        {
+            SetPoolBanks(breakerMaterial, poolRocks);
+            breakerMaterial.SetShaderParameter("cameraXZ", poolRocks.Material.GetShaderParameter("cameraXZ"));
+            breakerMaterial.SetShaderParameter("cameraHeight", poolRocks.Material.GetShaderParameter("cameraHeight"));
+        }
+
+        // One strip across the view. The shader places the rows around the moving crest, including
+        // the underside of the curl. Keep the undeformed mesh centred on the background camera.
+        poolBreaker = new MeshInstance3D
+        {
+            Name = "TidePoolBreaker",
+            Mesh = new PlaneMesh { SubdivideWidth = 767, SubdivideDepth = 31 },
+            MaterialOverride = breakerMaterial,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        };
+        backgroundPlane.AddChild(poolBreaker);
     }
 
     private void ApplyLoadedBackground()
@@ -635,6 +684,7 @@ public partial class BackgroundPlane : Node3D
             }
         }
 
+        UpdatePoolBreaker();
         appliedBackground = background;
         ApplyBlurEffect();
         ApplyWaterHaze(haze);
@@ -1095,11 +1145,15 @@ public partial class BackgroundPlane : Node3D
     private void SetWorldPosition(Vector2 position)
     {
         currentBackgroundMaterial.SetShaderParameter(worldPositionParameter, position);
-        if (poolRocks?.UpdateView(position, Math.Max(1, -PlaneOffset - 15), BackgroundCameraOffset) == true)
+        if (poolRocks?.UpdateView(position, Math.Max(1, -PlaneOffset - 15), BackgroundCameraOffset,
+                breakerMaterial) == true)
         {
-            // Reflections, spray and the two debris layers share the same streamed swimming cut.
+            // Reflections, surf and the two debris layers share the same streamed swimming cut.
             SetPoolBanks(poolRocks.Material, poolRocks);
             SetPoolBanks(poolRocks.SprayMaterial, poolRocks);
+            if (breakerMaterial != null)
+                SetPoolBanks(breakerMaterial, poolRocks);
+
             SetPoolBanks((ShaderMaterial)suspendedDebris.MaterialOverride, poolRocks);
             SetPoolBanks((ShaderMaterial)foregroundDebris.MaterialOverride, poolRocks);
         }

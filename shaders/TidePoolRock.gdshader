@@ -10,6 +10,7 @@ uniform sampler2D poolBanks : filter_linear, repeat_disable;
 uniform vec3 poolOrigin;
 uniform vec2 cameraXZ;
 uniform float cameraHeight;
+uniform bool raisedBreaker = false;
 
 #include "res://shaders/TidePoolSurf.gdshaderinc"
 
@@ -309,7 +310,8 @@ void fragment() {
     colour += vec3(0.56, 0.72, 0.64) * rim * (0.17 + 0.56 * grain) * (1.0 - 0.53 * shade);
     if (overhead < 0.5 && shadow < 1.0 && layerAnimateSpeed > 0.0) {
         // The background clock normally runs at 0.4. Keep surf in step with it.
-        vec3 surf = breakingWave(colour, mix(p, point, water), max(0.0, stone.y), edge, surface, drift * 2.5, pixel);
+        vec3 surf = breakingWave(colour, mix(p, point, water), max(0.0, stone.y), edge, surface, drift * 2.5,
+            pixel, raisedBreaker);
         float glare = water * (1.0 - smoothstep(0.07, 0.63, length(ray)));
         colour = mix(colour, surf, (1.0 - shadow) * (1.0 - 0.42 * glare));
     }

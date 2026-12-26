@@ -120,6 +120,50 @@ to run-to-run variation.
 | 80 · Starting maze | 1.246 → 1.252 | 1.360 → 1.344 | 0.574 → 0.573 | 0.648 → 0.652 |
 | 80 · Lagoon centre | 0.945 → 0.943 | 0.981 → 0.976 | 0.425 → 0.426 | 0.457 → 0.458 |
 
+### Curling breaker on High and Very High
+
+The experiment on `codex/tidepool-3d-breakers` (base `6de1175ccf`) gives the incoming wave a
+[moving mesh](../../../shaders/TidePoolBreaker.gdshader). The vertex shader bends one strip
+across the view. Four cubic curves describe the back, overhanging lip, hollow and trough.
+The lip pitches forward as it approaches a bank. The sheet writes depth behind the cells
+and ahead of the bed, with the spray above it. The bed still draws the shadow, wash and
+runoff. The bank texture now carries the roof in its second channel so the crest fades
+in covered passages. Other presets, including Custom, retain the previous surf and spray.
+
+The first pass used the fine arrival noise to displace the mesh and produced sharp spikes.
+Filtering arrival over seven world units and letting the foam break up at a finer scale
+keeps the crest together. The spray still uses the local impact time, so some droplets
+can lead or trail the visible edge. The water clock, swimming cut, Jolt, currents and
+resource budgets are unchanged. This is a visual surface with no fluid simulation.
+The Godot tests check live preset changes, camera movement, lighting, draw order,
+unloading on a biome change and both channels of the streamed mask.
+
+Local `reports/lab/tidepool-3d/compare.html` pairs 144 Godot captures at nine wave phases.
+It includes `breakers.mp4` at normal speed and an oblique inspection of the same vertex
+displacement with grid shading and a cut through the crest. The observer paused gameplay,
+moved the camera and aligned the bed, crest and spray clocks. The video resets the clock
+at each cut. The middle shot pans along the south bank. The fresh start used seed 2404,
+Sasrogon patch 8, *Primum thrivium* #1 at 100 cells/µL. The midnight diagnostic set the day
+fraction to zero. The 500 Myr view controlled *Conium eralonea* #34 among 20 residents
+totalling 10,199.87 cells/µL. No changes to population, eligibility or pigment.
+
+Whole-view GPU ms, previous → experiment, fresh start at 1600 × 900 on the RX 7800 XT,
+Godot 4.8 .NET Forward+. The observer alternated the previous bed shader with the mesh
+hidden and the new rendering in the same scene. Each entry is the median of four 41-frame
+medians after 13 warm-up frames. Calm samples −5 s and crest +0.15 s relative to nominal
+arrival at the camera. High includes both blur viewports. Low runs at 75% scale without
+blur, distortion, background particles or bloom. Timings exclude tile generation.
+
+| Height and view | High calm | High crest | Low calm | Low crest |
+| --- | --- | --- | --- | --- |
+| 14 · Starting pool | 0.825 → 0.829 | 0.871 → 0.957 | 0.268 → 0.267 | 0.295 → 0.294 |
+| 33 · Starting pool | 1.012 → 1.014 | 1.081 → 1.121 | 0.394 → 0.394 | 0.444 → 0.441 |
+| 80 · Starting maze | 1.200 → 1.207 | 1.299 → 1.324 | 0.560 → 0.556 | 0.628 → 0.629 |
+| 80 · Lagoon centre | 0.845 → 0.849 | 0.889 → 0.918 | 0.350 → 0.349 | 0.380 → 0.382 |
+
+Check whether the crest obscures approaching cells during longer swims, especially at
+close zoom where the moving sheet covers the most pixels. Measure on slower GPUs too.
+
 ### Occasional breakers, spray and runoff
 
 [TidePoolSurf](../../../shaders/TidePoolSurf.gdshaderinc) carries a crest towards the

@@ -249,6 +249,69 @@ public class WaterOpticsTests
     }
 
     [TestCase]
+    public async Task TidePoolBreakerFollowsPresetChangesAndStreamedBanks()
+    {
+        using var scene = GD.Load<PackedScene>("res://src/microbe_stage/BackgroundPlane.tscn");
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var plane = scene.Instantiate<BackgroundPlane>();
+        var settings = Settings.Instance;
+        var original = settings.Clone();
+        try
+        {
+            GraphicsPresets.ApplyPreset(GraphicsPresets.Preset.Medium, settings);
+            tree.Root.AddChild(plane);
+            var parameters = SimulationParameters.Instance;
+            plane.SetBackground(parameters.GetBackground("tidepool"));
+            plane.PlaneOffset = -48;
+            plane._Process(0);
+            var rocks = (TidePoolRocks)plane.FindChild("TidePoolRocks", true, false);
+            AssertThat(plane.FindChild("TidePoolBreaker", true, false)).IsNull();
+
+            // Enabling the crest while stationary must pick up the existing cut and clock.
+            GraphicsPresets.ApplyPreset(GraphicsPresets.Preset.High, settings);
+            plane._Process(1.1);
+            var mesh = (MeshInstance3D)plane.FindChild("TidePoolBreaker", true, false);
+            var material = (ShaderMaterial)mesh.MaterialOverride;
+            AssertThat(rocks.Material.GetShaderParameter("raisedBreaker").AsBool()).IsTrue();
+            AssertThat(material.GetShaderParameter("poolBanks").As<Texture2D>()).IsSame(rocks.Banks);
+            AssertThat(material.GetShaderParameter("poolOrigin").AsVector3()).IsEqual(rocks.BankOrigin);
+            AssertThat(material.GetShaderParameter("layerAnimateSpeed").AsSingle())
+                .IsEqual(rocks.SprayMaterial.GetShaderParameter("layerAnimateSpeed").AsSingle());
+            AssertThat(material.RenderPriority).IsGreater(rocks.Material.RenderPriority)
+                .IsLess(rocks.SprayMaterial.RenderPriority);
+
+            GraphicsPresets.ApplyPreset(GraphicsPresets.Preset.VeryHigh, settings);
+            plane.Position += new Vector3(-320, 0, 256);
+            plane.PlaneOffset = -95;
+            plane._Process(1.1);
+            plane.UpdateLightLevel(0.25f);
+            AssertThat(plane.FindChild("TidePoolBreaker", true, false)).IsSame(mesh);
+            AssertThat(material.GetShaderParameter("lightLevel").AsSingle()).IsEqual(0.25f);
+            AssertThat(material.GetShaderParameter("cameraXZ").AsVector2())
+                .IsEqual(rocks.Material.GetShaderParameter("cameraXZ").AsVector2());
+            AssertThat(material.GetShaderParameter("cameraHeight").AsSingle()).IsEqual(80.0f);
+            AssertThat(material.GetShaderParameter("poolOrigin").AsVector3()).IsEqual(rocks.BankOrigin);
+
+            GraphicsPresets.ApplyPreset(GraphicsPresets.Preset.Low, settings);
+            plane._Process(1.1);
+            AssertThat(plane.FindChild("TidePoolBreaker", true, false)).IsNull();
+            AssertThat(rocks.Material.GetShaderParameter("raisedBreaker").AsBool()).IsFalse();
+            GraphicsPresets.ApplyPreset(GraphicsPresets.Preset.High, settings);
+            plane._Process(1.1);
+            AssertThat(plane.FindChild("TidePoolBreaker", true, false)).IsNotNull();
+            plane.SetBackground(parameters.GetBackground("ocean"));
+            AssertThat(plane.FindChild("TidePoolBreaker", true, false)).IsNull();
+        }
+        finally
+        {
+            plane.Free();
+            settings.LoadFromObject(original);
+        }
+
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+    }
+
+    [TestCase]
     public async Task IceShelfFocusResetsWhenOpenWaterReturns()
     {
         using var scene = GD.Load<PackedScene>("res://src/microbe_stage/BackgroundPlane.tscn");
@@ -2143,7 +2206,7 @@ public class WaterOpticsTests
             using var repeated = rebuilt.Mesh.SurfaceGetArrays(1);
             AssertThat(repeated[(int)Mesh.ArrayType.Vertex].AsVector3Array().SequenceEqual(vertices)).IsTrue();
 
-            // The debris mask must move with the mesh window, including its negative coordinates.
+            // The debris and breaker masks must move with the mesh window, including its negative coordinates.
             using var mask = rocks.CreateBankMask();
             var origin = rocks.BankOrigin;
             for (int z = 0; z < mask.GetHeight(); z += 7)
@@ -2152,7 +2215,10 @@ public class WaterOpticsTests
                 {
                     int i = x + (int)(origin.X / origin.Z);
                     int j = z + (int)(origin.Y / origin.Z);
-                    AssertThat(mask.GetPixel(x, z).R8).IsEqual((int)pool.Sample(i, j, out _));
+                    var bank = pool.Sample(i, j, out var roof);
+                    var pixel = mask.GetPixel(x, z);
+                    AssertThat(pixel.R8).IsEqual((int)bank);
+                    AssertThat(pixel.G8).IsEqual((int)roof);
                 }
             }
         }
