@@ -155,6 +155,63 @@ public class WaterOpticsTests
     }
 
     [TestCase]
+    public void TidePoolSharesOceanLightingWithLessMineralHaze()
+    {
+        var parameters = SimulationParameters.Instance;
+        var pool = CreatePatch("tidepool", BiomeType.Tidepool, 1);
+        var ocean = CreatePatch("default", BiomeType.Epipelagic, 2);
+        var shallows = parameters.GetBackground(pool.Background);
+        var surface = parameters.GetBackground(ocean.Background);
+        AssertThat(pool.BiomeTemplate.Terrain).IsNull();
+        AssertThat(shallows.Textures.SequenceEqual(surface.Textures)).IsTrue();
+        AssertThat(pool.BiomeTemplate.Sunlight.Colour).IsEqual(ocean.BiomeTemplate.Sunlight.Colour);
+        AssertThat(pool.BiomeTemplate.EnvironmentColour).IsEqual(ocean.BiomeTemplate.EnvironmentColour);
+        AssertThat(shallows.CausticStrength).IsGreater(surface.CausticStrength);
+        AssertThat(Background.CalculateWaterHaze(pool).Minerals).IsGreater(0.0f)
+            .IsLess(Background.CalculateWaterHaze(ocean).Minerals);
+        SetOxygen(pool, 0.21f);
+        AssertThat(Background.CalculateWaterHaze(pool).Minerals).IsEqual(0.0f);
+    }
+
+    [TestCase]
+    public async Task TidePoolFocusFollowsBlurSettingsAndResetsInOpenWater()
+    {
+        var parameters = SimulationParameters.Instance;
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var plane = GD.Load<PackedScene>("res://src/microbe_stage/BackgroundPlane.tscn").Instantiate<BackgroundPlane>();
+        var blur = Settings.Instance.MicrobeBackgroundBlurStrength;
+        float original = blur.Value;
+        try
+        {
+            blur.Value = 2;
+            tree.Root.AddChild(plane);
+            var result = (ShaderMaterial)plane.GetNode<MeshInstance3D>("BlurResultPlane").MaterialOverride;
+            var viewport = plane.GetNode<SubViewport>("BackgroundViewport");
+            var water = (ShaderMaterial)viewport.GetNode<MeshInstance3D>("BackgroundPlane").MaterialOverride;
+            plane.SetBackground(parameters.GetBackground("tidepool"));
+            float poolBlur = result.GetShaderParameter("blurAmount").AsSingle();
+            AssertThat(poolBlur).IsGreater(0.0f).IsLess(blur.Value);
+            AssertThat(water.GetShaderParameter("backgroundCameraOffset").AsSingle())
+                .IsEqual(viewport.GetCamera3D().Position.Z);
+            blur.Value = 0;
+            AssertThat(water.GetShaderParameter("backgroundCameraOffset").AsSingle()).IsEqual(0.0f);
+            AssertThat(water.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.Tidepool);
+            blur.Value = 2;
+            AssertThat(result.GetShaderParameter("blurAmount").AsSingle()).IsEqual(poolBlur);
+            plane.SetBackground(parameters.GetBackground("ocean"));
+            AssertThat(water.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.Epipelagic);
+            AssertThat(result.GetShaderParameter("blurAmount").AsSingle()).IsEqual(blur.Value);
+        }
+        finally
+        {
+            plane.Free();
+            blur.Value = original;
+        }
+
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+    }
+
+    [TestCase]
     public async Task IceShelfFocusResetsWhenOpenWaterReturns()
     {
         using var scene = GD.Load<PackedScene>("res://src/microbe_stage/BackgroundPlane.tscn");

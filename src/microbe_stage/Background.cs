@@ -92,6 +92,8 @@ public class Background : IRegistryType
         var bloom = Photosynthesis.CalculateBloom(patch);
         float influence = patch.BiomeType switch
         {
+            // The same suspended minerals colour a much shorter column in a pool.
+            BiomeType.Tidepool => 0.28f,
             BiomeType.Epipelagic => 1.0f,
             BiomeType.Mesopelagic => 0.65f,
             BiomeType.Bathypelagic => 0.3f,

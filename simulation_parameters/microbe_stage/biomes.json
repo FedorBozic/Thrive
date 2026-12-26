@@ -922,13 +922,13 @@
     "Icon": "res://assets/textures/gui/bevel/PatchTidepool.svg",
     "Sunlight": {
       "Colour": {
-        "r": 0.972,
-        "g": 0.96,
-        "b": 0.788,
+        "r": 1,
+        "g": 1,
+        "b": 1,
         "a": 1
       },
       "Energy": 1,
-      "Specular": 0.6,
+      "Specular": 0.5,
       "Shadows": true,
       "Direction": {
         "x": 0.25,
@@ -937,9 +937,9 @@
       }
     },
     "EnvironmentColour": {
-      "r": 0.569,
-      "g": 0.78,
-      "b": 0.788,
+      "r": 0.6,
+      "g": 0.7,
+      "b": 0.75,
       "a": 1
     },
     "WaterCurrents": {
@@ -958,7 +958,7 @@
     "ActiveMusicContexts": [
       "PatchTidepool"
     ],
-    "CompoundCloudBrightness": 2,
+    "CompoundCloudBrightness": 1.3,
     "GasVolume": 1,
     "TemperatureVarianceScale": 20,
     "MixingPerDay": 0.04,
@@ -1137,29 +1137,6 @@
               "Amount": 150
             }
           }
-        },
-        "googlyEyeCell": {
-          "Name": "GOOGLY_EYE_CELL",
-          "Meshes": [
-            {
-              "ScenePath": "res://assets/models/easter_eggs/GooglyEyeCell.tscn",
-              "SceneModelPath": "Armature/Skeleton/Cube",
-              "SceneAnimationPath": "AnimationPlayer",
-              "PlayAnimation": true,
-              "MissingDefaultShaderSupport": true
-            }
-          ],
-          "Density": 1e-7,
-          "ChunkScale": 1,
-          "Size": 10,
-          "PhysicsDensity": 2000,
-          "Radius": 2,
-          "EasterEgg": true,
-          "Compounds": {
-            "glucose": {
-              "Amount": 1
-            }
-          }
         }
       },
       "Compounds": {
@@ -1192,161 +1169,6 @@
           "Ambient": 23
         }
       }
-    },
-    "Terrain": {
-      "MinClusters": 1,
-      "MaxClusters": 5,
-      "PotentialClusters": [
-        {
-          "RelativeChance": 3,
-          "TerrainGroups": [
-            {
-              "RelativePosition": {
-                "x": 0,
-                "y": 0,
-                "z": 0
-              },
-              "Chunks": [
-                {
-                  "Visuals": "ClayTerrain1",
-                  "CollisionShapePath": "res://assets/models/microbe_terrain/ClayTerrainChunk1.shape",
-                  "Radius": 13,
-                  "RelativePosition": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 0
-                  },
-                  "RandomRotation": "Slight"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "RelativeChance": 3,
-          "TerrainGroups": [
-            {
-              "RelativePosition": {
-                "x": 0,
-                "y": 0,
-                "z": 0
-              },
-              "Chunks": [
-                {
-                  "Visuals": "ClayTerrain2",
-                  "CollisionShapePath": "res://assets/models/microbe_terrain/ClayTerrainChunk2.shape",
-                  "Radius": 13,
-                  "RelativePosition": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 0
-                  },
-                  "RandomRotation": "Slight"
-                },
-                {
-                  "Visuals": "ClayTerrain1",
-                  "CollisionShapePath": "res://assets/models/microbe_terrain/ClayTerrainChunk1.shape",
-                  "Radius": 13,
-                  "RelativePosition": {
-                    "x": 15,
-                    "y": 0,
-                    "z": 0
-                  },
-                  "RandomRotation": "Slight"
-                }
-              ],
-              "RandomRotation": "Yaw"
-            }
-          ]
-        },
-        {
-          "RelativeChance": 2,
-          "TerrainGroups": [
-            {
-              "RelativePosition": {
-                "x": 0,
-                "y": 0,
-                "z": 0
-              },
-              "Chunks": [
-                {
-                  "Visuals": "QuartzTerrain1",
-                  "CollisionShapePath": "res://assets/models/microbe_terrain/QuartzTerrainChunk1.shape",
-                  "Radius": 12,
-                  "RelativePosition": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 0
-                  },
-                  "RandomRotation": "Full"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "RelativeChance": 2,
-          "TerrainGroups": [
-            {
-              "RelativePosition": {
-                "x": 0,
-                "y": 0,
-                "z": 0
-              },
-              "Chunks": [
-                {
-                  "Visuals": "QuartzTerrain2",
-                  "CollisionShapePath": "res://assets/models/microbe_terrain/QuartzTerrainChunk2.shape",
-                  "Radius": 20,
-                  "RelativePosition": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 0
-                  },
-                  "RandomRotation": "Full"
-                },
-                {
-                  "Visuals": "QuartzTerrain1",
-                  "CollisionShapePath": "res://assets/models/microbe_terrain/QuartzTerrainChunk1.shape",
-                  "Radius": 20,
-                  "RelativePosition": {
-                    "x": 15,
-                    "y": 0,
-                    "z": 0
-                  },
-                  "RandomRotation": "Full"
-                }
-              ],
-              "RandomRotation": "Yaw"
-            }
-          ]
-        },
-        {
-          "RelativeChance": 1,
-          "TerrainGroups": [
-            {
-              "RelativePosition": {
-                "x": 0,
-                "y": 0,
-                "z": 0
-              },
-              "Chunks": [
-                {
-                  "Visuals": "QuartzTerrain3",
-                  "CollisionShapePath": "res://assets/models/microbe_terrain/QuartzTerrainChunk3.shape",
-                  "Radius": 15,
-                  "RelativePosition": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 0
-                  },
-                  "RandomRotation": "Full"
-                }
-              ]
-            }
-          ]
-        }
-      ]
     }
   },
   "bathypelagic": {

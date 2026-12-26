@@ -160,20 +160,20 @@
   "tidepool": {
     "VisualBiome": "Tidepool",
     "WaterColour": {
-      "r": 0.46,
-      "g": 0.95,
-      "b": 0.84,
+      "r": 0.38,
+      "g": 0.78,
+      "b": 1,
       "a": 1
     },
-    "LightShaftStrength": 0.73,
-    "CausticStrength": 0.95,
+    "LightShaftStrength": 0.56,
+    "Turbidity": 0.04,
+    "CausticStrength": 1,
     "Textures": [
-      "res://assets/textures/background/Thrive_tidepool0.png",
-      "res://assets/textures/background/Thrive_tidepool1.png",
-      "res://assets/textures/background/Thrive_tidepool2.png",
-      "res://assets/textures/background/Thrive_tidepool3.png"
-    ],
-    "ParticleEffect": "res://src/microbe_stage/particles/background/Epipelagic_Coast.tscn"
+      "res://assets/textures/background/Thrive_ocean0.png",
+      "res://assets/textures/background/Thrive_ocean1.png",
+      "res://assets/textures/background/Thrive_ocean2.png",
+      "res://assets/textures/background/Thrive_ocean3.png"
+    ]
   },
   "vent": {
     "VisualBiome": "Vents",

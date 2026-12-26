@@ -1227,6 +1227,7 @@ public partial class BackgroundPlane : Node3D
             return;
 
         blurEnabledLastTime = enabled;
+        currentBackgroundMaterial.SetShaderParameter("backgroundCameraOffset", BackgroundCameraOffset);
 
         if (matModels != null)
             matModels.Position = Vector3.Up * BackgroundCameraOffset;
@@ -1255,9 +1256,15 @@ public partial class BackgroundPlane : Node3D
 
     private void SetBlurStrength(float value)
     {
-        // Set the base blur for fine frost branches. Both passes increase blur in deeper ice.
         if (appliedBackground?.VisualBiome == BiomeType.IceShelf)
+        {
+            // Set the base blur for fine frost branches. Both passes increase blur in deeper ice.
             value *= 0.27f;
+        }
+        else if (appliedBackground?.VisualBiome == BiomeType.Tidepool)
+        {
+            value *= 0.42f;
+        }
 
         canvasBlurMaterial.SetShaderParameter(blurAmountParameter, value);
         spatialBlurMaterial.SetShaderParameter(blurAmountParameter, value);

@@ -16,28 +16,18 @@ float relief(float height, vec2 position) {
     return clamp(0.5f - dot(slope, vec2(1.7f, 2.3f)), 0.0f, 1.0f);
 }
 
-vec3 rockShelf(vec3 water, vec2 position, float caustics) {
-    vec2 bed = position;
-    if (visualBiome == CAVE)
-        bed = vec2(position.x * 0.57f + position.y * 0.24f, position.y * 0.29f);
+vec3 caveWall(vec3 water, vec2 position) {
+    vec2 bed = vec2(position.x * 0.57f + position.y * 0.24f, position.y * 0.29f);
     float stone = mineralNoise(bed);
     float face = relief(stone, position);
-    float edge = smoothstep(0.45f, 0.63f, stone);
     float grain = texture(detailNoise, position * 0.026f).r;
     float glints = smoothstep(0.61f, 0.84f, grain) * face;
-
-    if (visualBiome == TIDEPOOL) {
-        // Pale mineral grains collect in the shallow hollows between ledges.
-        vec3 ochre = mix(vec3(0.064f, 0.067f, 0.025f), vec3(0.32f, 0.24f, 0.085f), grain);
-        vec3 rock = ochre * (0.23f + 1.15f * face + caustics) + 0.22f * glints;
-        return mix(water * vec3(0.96f, 1.08f, 0.89f), rock, 0.45f * edge);
-    }
 
     // Broken mineral veins trace the walls. Leave the deeper clefts dark.
     float fracture = texture(detailNoise, bed * 0.0017f + vec2(0.29f, 0.83f)).r;
     float fault = texture(noiseTex2, bed * 0.015f + vec2(fracture, stone) * 0.27f).r;
     float seam = 1.0f - smoothstep(0.0f, 0.025f, abs(fault + 0.18f * stone - 0.61f));
-    edge = smoothstep(0.42f, 0.58f, stone * 0.6f + fault * 0.4f);
+    float edge = smoothstep(0.42f, 0.58f, stone * 0.6f + fault * 0.4f);
     vec3 wall = vec3(0.023f, 0.019f, 0.052f) * (0.12f + face * grain);
     wall += vec3(0.049f, 0.104f, 0.129f) * (1.4f * seam + glints) * face;
     return mix(water * 0.42f, wall, edge);
@@ -59,8 +49,8 @@ vec3 sedimentBed(vec3 water, vec2 position, float drift) {
 
 vec3 biomeScenery(vec3 water, vec2 position, vec2 viewSlope, float depth, WaterLight light, float time) {
     float drift = time * layerAnimateSpeed;
-    if (visualBiome == TIDEPOOL || visualBiome == CAVE)
-        return rockShelf(water, position, light.caustics);
+    if (visualBiome == CAVE)
+        return caveWall(water, position);
 
     if (visualBiome == SEAFLOOR)
         return sedimentBed(water, position, drift);
@@ -85,8 +75,15 @@ vec3 biomeScenery(vec3 water, vec2 position, vec2 viewSlope, float depth, WaterL
 
     // Successive open-water zones lose direct light, then diffuse skylight.
     float overhead = (1.0f - depth) * (1.0f - depth);
-    if (visualBiome == EPIPELAGIC)
+    if (visualBiome == EPIPELAGIC || visualBiome == TIDEPOOL) {
+        // In a pool even the far edge receives skylight and a warm return from the sunlit bottom.
+        if (visualBiome == TIDEPOOL) {
+            overhead = mix(0.43f, 1.0f, overhead);
+            water += vec3(0.022f, 0.135f, 0.095f) * (0.17f + light.shafts);
+            water += vec3(0.31f, 0.27f, 0.17f) * light.caustics;
+        }
         return water * vec3(0.61f, 0.98f, 1.26f) + vec3(0.016f, 0.105f, 0.16f) * overhead * (0.26f + light.shafts);
+    }
     if (visualBiome == MESOPELAGIC)
         return water * vec3(0.67f, 0.78f, 1.15f) + vec3(0.001f, 0.027f, 0.071f) * overhead;
     if (visualBiome == BATHYPELAGIC)

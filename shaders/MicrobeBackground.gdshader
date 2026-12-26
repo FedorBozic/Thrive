@@ -23,6 +23,7 @@ uniform float distortionSpeed : hint_range(0.0, 0.01, 0.0001) = 0.001f;
 #include "res://shaders/HydrothermalVents.gdshaderinc"
 
 uniform vec2 worldPos;
+uniform float backgroundCameraOffset = 0.0f;
 
 const vec2 speed0 = vec2(3300.0f);
 const vec2 speed1 = vec2(2550.0f);
@@ -42,6 +43,10 @@ void vertex(){
     waterPosition = worldPos + VERTEX.xz;
     // Ray displacement per unit of height above the background, including the blur camera.
     viewSlope = -VERTEX.xz / max(1.0f, -MODELVIEW_MATRIX[3].z);
+    // The pool's attachment plane lies 10 units below the cells, five above the backdrop.
+    // Intersect it in both views so switching blur does not move the light across the bed.
+    if (visualBiome == TIDEPOOL)
+        waterPosition += viewSlope * (5.0f + backgroundCameraOffset);
     vec2 offset = (repeats - 1.0f) / 2.0f;
 
     UV = (UV + worldPos / (speed0 * repeats)) * repeats - offset;
@@ -107,6 +112,11 @@ void fragment(){
         // The distant backdrop loses contrast first. Keep the nearer parallax layers
         // distinct, including the faint first layer between the backdrop and the motes.
         WaterLight water = sampleWaterLight(waterPosition, 1.0f, TIME);
+
+        // Soften fine folds as they approach pixel size at wide zoom.
+        if (visualBiome == TIDEPOOL)
+            water.caustics *= 1.0f - 0.58f * smoothstep(0.06f, 0.22f, fwidth(waterPosition.y));
+
         vec3 distant = colour0.rgb * 0.5f + colour1.rgb * colour1.a * 0.18f;
         vec3 nearby = (colour2.rgb * colour2.a + colour3.rgb * colour3.a) * 0.25f;
         vec3 composition = distant * water.transmission + nearby * sqrt(water.transmission);
@@ -127,6 +137,14 @@ void fragment(){
         else
             composition = biomeScenery(composition, waterPosition, viewSlope, SCREEN_UV.y, water, TIME);
 
+        // The short, clear column exposes the repeating tiles of a dense bloom. Carry both
+        // layers through broad eddies in world space, keeping their independent drift.
+        if (visualBiome == TIDEPOOL && plankton.a > 0.0f) {
+            vec2 flow = (waterPosition - vec2(1.8f, 0.7f) * TIME * layerAnimateSpeed) * 0.00071f;
+            vec2 eddy = vec2(texture(detailNoise, flow).r, texture(detailNoise, flow.yx * 0.76f + 0.37f).r);
+            distortedUV1 += eddy * 0.045f;
+            distortedUV2 += eddy * 0.09f;
+        }
         ALBEDO.rgb = applyWaterHaze(composition, max(colour2.a, colour3.a), distortedUV1, distortedUV2, noise1);
     }
     ALPHA = 1.0f;

@@ -18,6 +18,46 @@ particle layers, current motion, depth of field, zoom and quality settings when 
   and curtains are scenery. Exclude those instances from simulated individuals, consumption, AI and
   secondary population counts. An empty community can be correct. Record any forced eligibility in previews.
 
+## Tide pool baseline
+
+Tide pools now use the four epipelagic background layers, water colour, sunlight, ambient light
+and cloud brightness. The shorter optical path (28% of the equivalent open water path), reduced
+mineral tint and shallower debris keep the bottom in focus. Crossing ripples concentrate sunlight
+into moving caustics. The background projects them onto the existing flat attachment plane ten
+units below the cells, including when background blur changes. Broad eddies break up visible
+repetition in dense blooms. Pigment and density still come from the residents.
+
+The old clay and quartz clusters and their collisions, painted ledges, extra particle scene
+and rare googly eye model are gone. Seed 2404 went from 171 loaded terrain entities to zero.
+There are no maze walls yet. Vent walls and exposed surface queries are unchanged. Saves that
+reference the removed terrain have no migration.
+
+### Godot captures and cost
+
+The matched pond starts used seed 2404, patch 8, Sasrogon Tidepool, with *Primum thrivium* #1
+at 100 cells/µL. The separate epipelagic reference used seed 101, patch 10, Imesastasic
+Epipelagic, with the same starter and density. A fresh 500 Myr PondOrigin run (2404, ten steps,
+combined, `--dynamics=both --hydrogen=1 --no-heat`) gave a pink bloom with 20 resident species
+at 10,199.87 cells/µL. The preview controlled *Conium eralonea* #34 at 10,193.80 cells/µL.
+No population, stock or eligibility overrides.
+
+Local captures in `reports/lab/tidepool-optics` used Godot 4.8 .NET Forward+, RX 7800 XT,
+1600 × 900, XZ (0, 0) near noon. The stage was frozen with shaders advancing at 60 fps,
+prompts, HUD and guidance hidden. Low retained caustics at 75% render scale with blur,
+distortion, background particles and bloom post-processing off. Separate diagnostics set
+the clock to midnight (no caustics) or added four temporary ellipsoids to check illumination
+on curved surfaces. Neither diagnostic contributed to the timings.
+
+Median GPU time in ms over 41 frames per view, summing the root and active background
+viewports per frame. These measure the whole scene including changes in visible geometry.
+
+| Height | High old / new | Low old / new | 500 Myr High / Low |
+| --- | --- | --- | --- |
+| 7 | 0.643 / 0.585 | 0.237 / 0.227 | 0.751 / 0.294 |
+| 14 | 0.627 / 0.634 | 0.247 / 0.229 | 0.773 / 0.346 |
+| 33 | 0.675 / 0.613 | 0.262 / 0.244 | 1.013 / 0.410 |
+| 80 | 0.713 / 0.622 | 0.309 / 0.263 | 1.366 / 0.536 |
+
 ## Wireframe Mode
 
 On `codex/vent-wireframe` (base `ce500d085a`), patches with zero maximum sunlight always use
@@ -281,7 +321,8 @@ the debug build with cached wall crossings. This excludes streaming into a new s
 
 Test sparse and dense scenes, uneven cellular distribution, damaged EPS, occasional heavy crystal
 growth and biologically meaningful attachment. Coordinate real encrusters with biology and ecology.
-Next large biome opportunities are shallow tide pools, sedimentary seafloor, caves, coasts, estuaries
+The next tide pool step is a 3D maze with physical walls. Coordinate exposed surface attachment
+with biology and ecology. Other opportunities include sedimentary seafloor, caves, coasts, estuaries
 and life associated with ice. The [Integration 1 sample](../verification.md) includes a dense tide pool.
 
 Use matched Godot captures with recorded patch, phenotype, camera, quality and lighting. Check GPU cost

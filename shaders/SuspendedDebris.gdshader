@@ -31,9 +31,6 @@ void shapeDebris(float age, float grainSize, float phase, inout float kind, inou
         centre.xz += travel * vec2(19.0f, 3.0f);
         tint = vec3(1.52f, 0.84f, 0.29f);
         visibility *= 1.45f;
-    } else if (visualBiome == TIDEPOOL) {
-        centre.xz += vec2(2.1f, 0.72f) * sin(TIME * 0.85f + centre.z * 0.046f);
-        tint = vec3(1.32f, 1.06f, 0.64f);
     } else if (visualBiome == ICE_SHELF) {
         kind = 0.47f + 0.53f * kind;
         tint = vec3(0.84f, 1.52f, 1.95f);
@@ -51,7 +48,7 @@ void shapeDebris(float age, float grainSize, float phase, inout float kind, inou
             visibility *= 0.6f;
             tint = vec3(0.83f, 0.91f, 1.33f);
         }
-    } else if (visualBiome == EPIPELAGIC) {
+    } else if (visualBiome == EPIPELAGIC || visualBiome == TIDEPOOL) {
         visibility *= 0.69f;
         tint = vec3(0.61f, 1.04f, 1.27f);
     } else if (visualBiome == MESOPELAGIC || visualBiome == BATHYPELAGIC || visualBiome == ABYSSOPELAGIC) {
@@ -98,6 +95,8 @@ void vertex() {
         float depth = variation.x;
         if (visualBiome == VENTS)
             depth = mix(1.0f - age, depth, 0.52f);
+        if (visualBiome == TIDEPOOL)
+            depth *= 0.48f;
         centre.y = -0.8f - 11.0f * depth;
         blur = smoothstep(0.24f, 1.0f, depth);
         float size = 0.19f + 0.55f * variation.y * variation.y;
