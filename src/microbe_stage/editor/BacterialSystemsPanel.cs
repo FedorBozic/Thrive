@@ -12,12 +12,12 @@ using UnlockConstraints;
 public partial class BacterialSystemsPanel : VBoxContainer
 {
     private const int PanelGap = 12;
+    private const string CytoplasmName = "cytoplasm";
 
     private static readonly Color TransportColour = new("f5ad68");
     private static readonly Color OrganicTransportColour = new("c69aff");
 
     private readonly List<SystemRow> rows = new();
-    private readonly List<OrganelleCard> placedCards = new();
 
 #pragma warning disable CA2213 // Children are owned and freed by the panel.
     private readonly ScrollContainer membraneDetails = new() { Name = "MembraneDetails" };
@@ -42,7 +42,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private UndiscoveredOrganellesTooltip requirements = null!;
 #pragma warning restore CA2213
 
-    private IReadOnlyList<OrganelleTemplate>? currentSystems;
     private MorphologySettings shape;
     private double scrollTarget;
     private double scrollPosition;
@@ -57,6 +56,16 @@ public partial class BacterialSystemsPanel : VBoxContainer
     public CapacityRings Capacity { get; } = new();
 
     public bool HexMode { get; private set; }
+
+    internal OrganelleTemplate? Cytoplasm =>
+        CurrentSystems?.FirstOrDefault(system => system.Definition.InternalName == CytoplasmName);
+
+    /// <summary>
+    ///   Statistics aggregate all copies even when the player is inspecting a particular upgrade.
+    /// </summary>
+    internal List<(OrganelleCard Card, List<OrganelleTemplate> Copies)> Installed { get; } = new();
+
+    private IReadOnlyList<OrganelleTemplate>? CurrentSystems { get; set; }
 
     public override void _Process(double delta)
     {
@@ -157,7 +166,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         explanation.AddThemeFontSizeOverride("font_size", 14);
         shares.AddChild(explanation);
 
-        var definitions = selections.Keys.Where(d => d.InternalName != "cytoplasm" && !d.RequiresNucleus &&
+        var definitions = selections.Keys.Where(d => d.InternalName != CytoplasmName && !d.RequiresNucleus &&
                 d.EditorButtonGroup is not (OrganelleDefinition.OrganelleGroup.Multicellular or
                     OrganelleDefinition.OrganelleGroup.Macroscopic))
             .OrderBy(d => d.EditorButtonGroup);
@@ -289,9 +298,10 @@ public partial class BacterialSystemsPanel : VBoxContainer
             "+   " + Localization.Translate("STRUCTURE_ADD_NEW");
         allocation.Text = Localization.Translate("BACTERIAL_ALLOCATION");
         help.Text = Localization.Translate("BACTERIAL_SYSTEMS_HELP");
-        currentSystems = systems;
+        CurrentSystems = systems;
         shape = morphology;
         UpdateBudget();
+        Installed.Clear();
 
         foreach (var row in rows)
         {
@@ -319,6 +329,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             if (!active)
                 continue;
 
+            Installed.Add((row.Container, items));
             int previous = row.Container.Copies.Selected;
             row.Container.Copies.Clear();
             for (int i = 0; i < items.Count; ++i)
@@ -339,8 +350,10 @@ public partial class BacterialSystemsPanel : VBoxContainer
         if (!HexMode)
         {
             HexMode = true;
+            CurrentSystems = null;
             Capacity.Hide();
             management.Hide();
+            Installed.Clear();
             foreach (var row in rows)
                 row.Container.Hide();
 
@@ -351,7 +364,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         foreach (var group in placed.GroupBy(o => o.Definition))
         {
             var definition = group.Key;
-            if (definition.InternalName == "cytoplasm")
+            if (definition.InternalName == CytoplasmName)
                 continue;
 
             var card = new OrganelleCard();
@@ -361,7 +374,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
                 (slider, level, preview) => change(selected, slider, level, preview), () => actions(selected),
                 bacterial: selected.BacterialGeometry != null);
             systemsGrid.AddChild(card);
-            placedCards.Add(card);
+            Installed.Add((card, copies));
             card.Title.ThriveTooltip = definition.Description;
             card.ShowCopy(selected);
             card.Copies.Visible = copies.Count > 1;
@@ -381,7 +394,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
     public void PreviewAllocation(MorphologySettings requested)
     {
-        if (currentSystems != null)
+        if (CurrentSystems != null)
             UpdateBudget(requested: requested);
     }
 
@@ -422,10 +435,10 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
     private void ClearPlacedCards()
     {
-        foreach (var card in placedCards)
-            card.DetachAndQueueFree();
+        foreach (var entry in Installed)
+            entry.Card.DetachAndQueueFree();
 
-        placedCards.Clear();
+        Installed.Clear();
     }
 
     private void OnStackInput(InputEvent input)
@@ -489,16 +502,16 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private void UpdateBudget(OrganelleTemplate? preview = null, float level = 1,
         OrganelleSlider? slider = null, MorphologySettings? requested = null)
     {
-        if (currentSystems == null || HexMode)
+        if (CurrentSystems == null || HexMode)
             return;
 
         var morphology = requested ?? shape;
-        var totals = BacterialPhysiology.Calculate(currentSystems, morphology, preview, level, slider);
+        var totals = BacterialPhysiology.Calculate(CurrentSystems, morphology, preview, level, slider);
         bool overloaded = totals.CytoplasmLoad > 1 || totals.MembraneLoad > 1 || totals.ProteinLoad > 1;
         allocation.Modulate = overloaded ? Colors.Orange : Colors.White;
 
         Capacity.BeginUpdate(totals);
-        foreach (var system in currentSystems)
+        foreach (var system in CurrentSystems)
         {
             var definition = system.Definition;
             var demand = BacterialPhysiology.SystemDemand(system, morphology.RelativeVolume, preview, level, slider);

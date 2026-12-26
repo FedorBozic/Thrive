@@ -32,6 +32,16 @@ public class CompoundBalance
         ProductionOrganelles = new Dictionary<string, float>();
     }
 
+    /// <summary>
+    ///   A blocked reaction can have an entry with a zero rate. Conversely, active production
+    ///   and consumption can cancel out in the net balance.
+    /// </summary>
+    public (float Produced, float Consumed) GetContributions(string organelleName)
+    {
+        return (ProductionOrganelles?.GetValueOrDefault(organelleName) ?? 0,
+            ConsumptionOrganelles?.GetValueOrDefault(organelleName) ?? 0);
+    }
+
     public void AddConsumption(string organelleName, float amount)
     {
         if (ConsumptionOrganelles != null)

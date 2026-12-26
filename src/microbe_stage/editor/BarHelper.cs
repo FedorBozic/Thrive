@@ -13,9 +13,9 @@ public static class BarHelper
             {
                 switch (name)
                 {
-                    case "baseMovement":
+                    case EnergyBalanceInfoFull.BASE_MOVEMENT_KEY:
                         return new Color(1, 0.33f, 0.14f);
-                    case "osmoregulation":
+                    case EnergyBalanceInfoFull.OSMOREGULATION_KEY:
                         return new Color(1, 0.84f, 0.24f);
                 }
 
@@ -48,9 +48,9 @@ public static class BarHelper
             {
                 switch (name)
                 {
-                    case "baseMovement":
+                    case EnergyBalanceInfoFull.BASE_MOVEMENT_KEY:
                         return GD.Load<Texture2D>("res://assets/textures/gui/bevel/baseMovementIcon.png");
-                    case "osmoregulation":
+                    case EnergyBalanceInfoFull.OSMOREGULATION_KEY:
                         return GD.Load<Texture2D>("res://assets/textures/gui/bevel/osmoregulationIcon.png");
                 }
 

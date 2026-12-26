@@ -180,6 +180,51 @@ Godot 4.8 .NET previews on seed 101 covered the starting pair, two extra systems
 yield and keyboard focus. Temporary one- and three-setting definitions exercised the other
 layouts. Check controller navigation and long translations in a full session.
 
+## Hover links
+
+[EditorHoverLinks](../../../src/microbe_stage/editor/EditorHoverLinks.cs) connects the installed
+cards and visible statistics in both directions. Hover a reading, a comparison curve or an ATP
+segment to find its contributors. A chevron points towards a card outside the scroll area.
+Hover a card or focus a control on it to see its readings. On the membrane card, the volume
+and fluidity dials narrow the selection. The capacity rings keep their individual segments,
+percentages and contributor highlights.
+
+**Directional links after `10489abb0`.** Arrows point towards a reading when a system
+increases it and towards the system when it decreases it. Hovering the other end keeps
+the direction. Blue shows a benefit to the cell and red shows a drawback. For example,
+a wall adds to both armor (blue) and ammonia cost (red). Using ATP raises the consumption
+bar, while using glucose lowers its net balance. Both are red and their arrows run in
+opposite directions. With GUI light effects disabled, the arrows stand still.
+
+Larger contributions give thicker, brighter lines. For compound estimates, divide each
+amount by total production plus consumption before filtering by hover or visibility.
+Opposing flows on one card take separate curves. ATP uses the common bar scale, with
+maintenance divided by system upkeep. Capacity uses the occupied fraction of the ring,
+and construction uses each copy's cost before rounding. Speed uses the body and motor
+thrusts before mass and drag apply. Use a fixed stroke for effects without an additive
+breakdown, including motor types when several definitions share the combined thrust.
+
+Use the same data as the reading when adding a link. The editor groups installed copies by
+definition. Components, wall thickness and `InitialComposition` supply the links for movement,
+digestion, armor and construction. Bacterial size and storage depend on cell volume. In the
+nucleated layout, specialised storage does not count towards the nominal storage reading.
+
+The two ATP bars use their own contributor keys. Compound rows use nonzero production and
+consumption from the editor's resolved processes, including upgrades and the selected balance
+mode. A zero net balance can have contributors on both sides. A blocked process contributes
+nothing. Storage duration uses the night drain or the same fallback balance as the displayed
+time. The volume dial represents the cardless cytoplasm's `ScalesWithCytoplasm` reaction.
+These links show estimated contributions for the edited cell. They do not measure transfers or
+imply that environmental products enter storage.
+
+Godot 4.8 .NET previews on seed 101 covered the starter cell at 1280 × 720 in German and an
+expanded cell at 1600 × 900. Removing the wall cleared the armor link and undo restored it.
+The HP curve kept its tooltip while paused. Moving from a focused dial to a blocked reaction
+cleared the previous link. With directional links the expanded cell's glucose row traced
+two producers and one consumer. The card and row agreed on direction with GUI light effects
+on and the same arrows remained visible with effects off. Check the nucleated layout and
+controller navigation in a campaign.
+
 ## Reliable readings
 
 - The [clade forecast](../../../src/microbe_stage/editor/CladePredictionChart.cs) in the cell editor

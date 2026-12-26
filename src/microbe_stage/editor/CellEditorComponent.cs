@@ -1599,8 +1599,10 @@ public partial class CellEditorComponent :
     {
         var specialization = CalculateEditedCellTotalSpecialization(editedMicrobeOrganelles.Organelles);
 
-        return MicrobeInternalCalculations.CalculateSpeed(editedMicrobeOrganelles.Organelles, Membrane, Rigidity,
-            !HasNucleus, specialization, morphology: morphology);
+        var speed = MicrobeInternalCalculations.CalculateSpeed(editedMicrobeOrganelles.Organelles, Membrane, Rigidity,
+            !HasNucleus, specialization, out var thrust, morphology: morphology);
+        readoutStyle?.UpdateThrust(thrust);
+        return speed;
     }
 
     public float CalculateRotationSpeed()
@@ -2543,6 +2545,7 @@ public partial class CellEditorComponent :
             dayDependentCompounds);
 
         HandleProcessList(energyBalanceInfo, conditionsData, supplyLimits);
+        readoutStyle?.InvalidateLinks();
     }
 
     /// <summary>
@@ -2958,6 +2961,7 @@ public partial class CellEditorComponent :
 
     private void RefreshSystems()
     {
+        readoutStyle?.InvalidateLinks();
         if (EditingSystems)
         {
             structureTabButton.Text = Localization.Translate("BACTERIAL_SYSTEMS_TAB");

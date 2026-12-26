@@ -42,6 +42,9 @@ public partial class MembraneCard : PanelContainer
     };
 #pragma warning restore CA2213
 
+    internal OrganelleDial Volume => volume;
+    internal OrganelleDial Fluidity => fluidity;
+
     public void Initialize(Slider rigidity, BacterialFormSelector form, Action<int, bool> changeVolume)
     {
         Name = "Membrane";

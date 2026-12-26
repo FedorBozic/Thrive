@@ -21,6 +21,9 @@ public partial class CompoundStorageStatistics : VBoxContainer
 
     private string valueSuffix = Localization.Translate("STORAGE_STATISTICS_SECONDS_OF_COMPOUND");
 
+    // Keep the actual drain behind each estimate, including the fallback when there is no night deficit.
+    internal List<(CompoundAmount Row, CompoundBalance Balance)> Readings { get; } = new();
+
     public override void _Ready()
     {
         childCache = new ChildObjectCache<Compound, CompoundAmount>(compoundListContainer,
@@ -46,6 +49,7 @@ public partial class CompoundStorageStatistics : VBoxContainer
         HashSet<Compound> compoundsThatWarnFillTime, CustomRichTextLabel notEnoughStorageWarning)
     {
         childCache.UnMarkAll();
+        Readings.Clear();
 
         storageWarningBuilder.Clear();
 
@@ -66,6 +70,7 @@ public partial class CompoundStorageStatistics : VBoxContainer
             if (nightBalance.TryGetValue(entry.Key, out var nightEntry) && nightEntry.Balance < 0)
             {
                 var compoundControl = childCache.GetChild(entry.Key);
+                Readings.Add((compoundControl, nightEntry));
 
                 // The balance is negated here to get a positive result for how long the storage lasts
                 var lastingTime = storage / -nightEntry.Balance;
@@ -124,6 +129,7 @@ public partial class CompoundStorageStatistics : VBoxContainer
                 if (entry.Value.Balance < 0)
                 {
                     var compoundControl = childCache.GetChild(entry.Key);
+                    Readings.Add((compoundControl, entry.Value));
 
                     var lastingTime = storage / -entry.Value.Balance;
                     compoundControl.Amount = lastingTime;

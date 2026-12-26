@@ -12,7 +12,9 @@ internal sealed class EditorReadoutStyle : IDisposable
     private readonly EditorProjection projection;
 
 #pragma warning disable CA2213 // Owned by the editor scene
-    private readonly CapacityRings capacity;
+    private readonly EditorHoverLinks links = new();
+    private readonly BacterialSystemsPanel systems;
+    private readonly OrganismStatisticsPanel statistics;
     private readonly CellStatDistribution health = new();
     private readonly CellStatDistribution speed = new();
 #pragma warning restore CA2213
@@ -33,12 +35,15 @@ internal sealed class EditorReadoutStyle : IDisposable
     private readonly StyleBoxFlat reaction = new() { BgColor = new Color("193e538c") };
     private readonly List<Action> restoreTooltip = new();
     private Control? activeTooltip;
+    private bool linksDirty = true;
+    private (float Body, float Motors) thrust;
 
     private (Vector2 Direction, Vector4 Pane) reflection;
 
     public EditorReadoutStyle(CellEditorComponent editor, OrganismStatisticsPanel statistics,
         EditorAutoEvoPredictionPanel prediction)
     {
+        this.statistics = statistics;
         const string fonts = "res://src/gui_common/fonts/";
         var heading = GD.Load<LabelSettings>(fonts + "Title-SemiBold-AlmostSmaller.tres");
         var section = GD.Load<LabelSettings>(fonts + "Title-SemiBold-Tiny.tres");
@@ -110,8 +115,7 @@ internal sealed class EditorReadoutStyle : IDisposable
             editor.GetNode<Control>("TopPanel"), editor.GetNode<Control>("MarginContainer"),
         };
         StyleControls(left, track, thumb);
-        var systems = (BacterialSystemsPanel)left.FindChild("BacterialSystems", true, false);
-        capacity = systems.Capacity;
+        systems = (BacterialSystemsPanel)left.FindChild("BacterialSystems", true, false);
         var cardStack = systems.GetNode<ScrollContainer>("Scroll");
         cardStack.Material = glass;
         var rail = cardStack.GetVScrollBar();
@@ -256,7 +260,10 @@ internal sealed class EditorReadoutStyle : IDisposable
         var right = statistics.GetParent<Container>();
         right.AddChild(systems.Capacity);
         right.MoveChild(systems.Capacity, 0);
-        systems.Capacity.Initialize(editor, panels[0], panels[1], glass, surface);
+        editor.AddChild(links);
+        links.Initialize(panels[0], panels[1], cardStack,
+            statistics.GetNode<ScrollContainer>("VBoxContainer/Body/ScrollContainer"), systems.Capacity);
+        systems.Capacity.Initialize(links, panels[1], glass, surface);
         projection = new EditorProjection(editor, panels, cardStack);
     }
 
@@ -309,11 +316,31 @@ internal sealed class EditorReadoutStyle : IDisposable
         projection.AlignControls(point);
     }
 
+    public void InvalidateLinks()
+    {
+        linksDirty = true;
+    }
+
+    public void UpdateThrust((float Body, float Motors) value)
+    {
+        thrust = value;
+        InvalidateLinks();
+    }
+
     public void Update(Control panel, double delta)
     {
         HudGlassReflection.Update(panel, glass, ref reflection);
         projection.Update(panel, delta);
-        capacity.UpdateSourceHover();
+        if (linksDirty)
+        {
+            links.Clear();
+            statistics.AddContributorLinks(links, systems, thrust);
+            links.AddAlias(health, health.Indicator);
+            links.AddAlias(speed, speed.Indicator);
+            linksDirty = false;
+        }
+
+        links.Update(delta);
         UpdateTooltip(panel.IsVisibleInTree() ? ToolTipManager.Instance.MainToolTip?.ToolTipNode : null);
     }
 

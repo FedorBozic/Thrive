@@ -14,6 +14,16 @@
 public class EnergyBalanceInfoFull : EnergyBalanceInfoSimple
 {
     /// <summary>
+    ///   Consumption group for moving the whole cell, separate from individual motor costs.
+    /// </summary>
+    public const string BASE_MOVEMENT_KEY = "baseMovement";
+
+    /// <summary>
+    ///   Consumption group for membrane and system maintenance.
+    /// </summary>
+    public const string OSMOREGULATION_KEY = "osmoregulation";
+
+    /// <summary>
     ///   The amount values are being multiplied by due to specialization.
     /// </summary>
     public float SpecializationFactor;

@@ -603,6 +603,130 @@ public class MicrobeEditorTests
     }
 
     [TestCase]
+    public void HoverLinksRecognizeNestedControlsAndForgetReplacedReadings()
+    {
+        var links = new EditorHoverLinks();
+        var card = new PanelContainer();
+        var heading = new Button();
+        var dial = new OrganelleDial();
+        var otherDial = new OrganelleDial();
+        var row = new HBoxContainer();
+        var shared = new Control();
+        var otherRow = new Control();
+        var value = new Label();
+        var graph = new Control();
+        try
+        {
+            card.AddChild(heading);
+            card.AddChild(dial);
+            card.AddChild(otherDial);
+            row.AddChild(value);
+            links.Add(card, row, 1, dial);
+            links.AddModifier(card, otherRow, false, otherDial);
+            links.Add(card, shared, 1);
+            links.AddAlias(graph, row);
+            AssertThat(links.FindEndpoint(heading)).IsSame(card);
+            AssertThat(links.FindEndpoint(dial)).IsSame(dial);
+            AssertThat(links.FindEndpoint(value)).IsSame(row);
+            AssertThat(links.FindEndpoint(graph)).IsSame(graph);
+
+            var selected = new List<EditorHoverLinks.Link>();
+            links.CollectLinks(card, selected);
+            AssertThat(selected.Count).IsEqual(3);
+            links.CollectLinks(dial, selected);
+            AssertThat(selected.Count).IsEqual(2);
+            AssertThat(selected.Exists(link => link.Reading == row)).IsTrue();
+            AssertThat(selected.Exists(link => link.Reading == shared)).IsTrue();
+            links.CollectLinks(graph, selected);
+            AssertThat(selected.Single().Source).IsSame(card);
+            AssertThat(selected.Single().Reading).IsSame(graph);
+            AssertThat(links.GetFlow(selected.Single()).Share).IsEqual(1.0f);
+
+            links.Clear();
+            links.CollectLinks(card, selected);
+            AssertThat(selected.Count).IsEqual(0);
+            AssertThat(links.FindEndpoint(heading)).IsNull();
+            AssertThat(links.FindEndpoint(value)).IsNull();
+            AssertThat(links.FindEndpoint(graph)).IsNull();
+        }
+        finally
+        {
+            links.Free();
+            card.Free();
+            row.Free();
+            otherRow.Free();
+            shared.Free();
+            graph.Free();
+        }
+    }
+
+    [TestCase]
+    public void HoverFlowUsesGrossSharesAndKeepsDirectionFromEitherEndpoint()
+    {
+        var links = new EditorHoverLinks();
+        var card = new Control();
+        var other = new Control();
+        var row = new Control();
+        var blocked = new Control();
+        try
+        {
+            var selected = new List<EditorHoverLinks.Link>();
+            links.Add(card, row, 4);
+            links.Add(card, row, 4);
+            links.Add(card, row, -1);
+            links.Add(other, row, -3);
+            links.Add(blocked, row, 0);
+            AssertThat(links.FindEndpoint(blocked)).IsNull();
+
+            // Equal production and consumption, with both directions on a single card.
+            links.CollectLinks(row, selected);
+            AssertThat(selected.Count).IsEqual(3);
+            var supply = links.GetFlow(selected.Single(l => l.Amount > 0));
+            var use = links.GetFlow(selected.Single(l => l.Source == other));
+            AssertThat(supply.Share).IsEqual(0.5f);
+            AssertThat(supply.ToCard).IsFalse();
+            AssertThat(supply.Colour.B).IsGreater(supply.Colour.R);
+            AssertThat(use.Share).IsEqual(-0.375f);
+            AssertThat(use.ToCard).IsTrue();
+            AssertThat(use.Colour.R).IsGreater(use.Colour.B);
+            AssertThat(supply.Strength).IsGreater(use.Strength);
+
+            links.CollectLinks(card, selected);
+            AssertThat(selected.Count).IsEqual(2);
+            AssertThat(links.GetFlow(selected.Single(l => l.Amount > 0)).Share).IsEqual(supply.Share);
+            AssertThat(links.GetFlow(selected.Single(l => l.Amount < 0)).Share).IsEqual(-0.125f);
+
+            // Adding to a cost has the same direction as production but the opposite colour.
+            links.Clear();
+            links.Add(card, row, 3, scale: 0.5f, lowerIsBetter: true);
+            links.Add(other, row, 1, scale: 0.5f, lowerIsBetter: true);
+            links.AddModifier(card, blocked, false);
+            links.CollectLinks(card, selected);
+            var cost = links.GetFlow(selected.Single(l => l.Reading == row));
+            AssertThat(cost.Share).IsEqual(0.375f);
+            AssertThat(cost.ToCard).IsFalse();
+            AssertThat(cost.Colour).IsEqual(use.Colour);
+            var penalty = links.GetFlow(selected.Single(l => l.Reading == blocked));
+            AssertThat(penalty.Colour).IsEqual(use.Colour);
+            AssertThat(penalty.ToCard).IsTrue();
+
+            links.AddModifier(other, row, false, lowerIsBetter: true);
+            links.CollectLinks(row, selected);
+            var saving = links.GetFlow(selected.Single(l => l.Modifier));
+            AssertThat(saving.ToCard).IsTrue();
+            AssertThat(saving.Colour).IsEqual(supply.Colour);
+        }
+        finally
+        {
+            links.Free();
+            card.Free();
+            other.Free();
+            row.Free();
+            blocked.Free();
+        }
+    }
+
+    [TestCase]
     public void ArmorAndDigestionStatsTrackWallRemoval()
     {
         var panel = GD.Load<PackedScene>("res://src/microbe_stage/OrganismStatisticsPanel.tscn")

@@ -418,10 +418,10 @@ public partial class ProcessSystem : BaseSystem<World, float>
         // so using that would lead to double counting.
         if (includeMovementCost)
         {
-            result.Consumption["baseMovement"] = result.BaseMovement;
+            result.Consumption[EnergyBalanceInfoFull.BASE_MOVEMENT_KEY] = result.BaseMovement;
         }
 
-        result.Consumption["osmoregulation"] = result.Osmoregulation;
+        result.Consumption[EnergyBalanceInfoFull.OSMOREGULATION_KEY] = result.Osmoregulation;
 
         result.SpecializationFactor = specializationFactor;
     }
@@ -442,18 +442,10 @@ public partial class ProcessSystem : BaseSystem<World, float>
     public static void ComputeCompoundBalance(IEnumerable<IReadOnlyPositionedOrganelle> organelles,
         IBiomeConditions biome, ResolvedMicrobeTolerances environmentTolerances, float specializationFactor,
         CompoundAmountType amountType, bool requireInputCompoundsInBiome, SelfSupplyLimits? supplyLimits,
-        Dictionary<Compound, CompoundBalance> result)
+        Dictionary<Compound, CompoundBalance> result, bool trackOrganelles = false)
     {
         if (specializationFactor <= 0)
             throw new ArgumentException("Specialization factor must be positive", nameof(specializationFactor));
-
-        void MakeSureResultExists(Compound compound)
-        {
-            if (!result.ContainsKey(compound))
-            {
-                result[compound] = new CompoundBalance();
-            }
-        }
 
         float speedModifier = environmentTolerances.ProcessSpeedModifier * specializationFactor;
 
@@ -469,14 +461,12 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
                 foreach (var input in speedAdjusted.Inputs)
                 {
-                    MakeSureResultExists(input.Key);
-                    result[input.Key].AddConsumption(organelleName, input.Value);
+                    GetBalance(result, input.Key, trackOrganelles).AddConsumption(organelleName, input.Value);
                 }
 
                 foreach (var output in speedAdjusted.Outputs)
                 {
-                    MakeSureResultExists(output.Key);
-                    result[output.Key].AddProduction(organelleName, output.Value);
+                    GetBalance(result, output.Key, trackOrganelles).AddProduction(organelleName, output.Value);
                 }
             }
         }
@@ -551,18 +541,10 @@ public partial class ProcessSystem : BaseSystem<World, float>
     public static void ComputeCompoundBalanceAtEquilibrium(IEnumerable<IReadOnlyPositionedOrganelle> organelles,
         IBiomeConditions biome, ResolvedMicrobeTolerances environmentTolerances, float specializationFactor,
         CompoundAmountType amountType, SelfSupplyLimits? supplyLimits, EnergyBalanceInfoSimple energyBalance,
-        Dictionary<Compound, CompoundBalance> result)
+        Dictionary<Compound, CompoundBalance> result, bool trackOrganelles = false)
     {
         if (specializationFactor <= 0)
             throw new ArgumentException("Specialization factor must be positive", nameof(specializationFactor));
-
-        void MakeSureResultExists(Compound compound)
-        {
-            if (!result.ContainsKey(compound))
-            {
-                result[compound] = new CompoundBalance();
-            }
-        }
 
         float consumptionProductionRatio = energyBalance.TotalConsumption / energyBalance.TotalProduction;
         float speedModifier = environmentTolerances.ProcessSpeedModifier * specializationFactor;
@@ -590,8 +572,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
                     if (useRatio)
                         amount *= consumptionProductionRatio;
 
-                    MakeSureResultExists(input.Key);
-                    result[input.Key].AddConsumption(organelleName, amount);
+                    GetBalance(result, input.Key, trackOrganelles).AddConsumption(organelleName, amount);
                 }
 
                 foreach (var output in speedAdjusted.Outputs)
@@ -604,8 +585,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
                     if (useRatio)
                         amount *= consumptionProductionRatio;
 
-                    MakeSureResultExists(output.Key);
-                    result[output.Key].AddProduction(organelleName, amount);
+                    GetBalance(result, output.Key, trackOrganelles).AddProduction(organelleName, amount);
                 }
             }
         }
@@ -1120,6 +1100,20 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
             return result;
         });
+    }
+
+    private static CompoundBalance GetBalance(Dictionary<Compound, CompoundBalance> balances, Compound compound,
+        bool trackOrganelles)
+    {
+        if (balances.TryGetValue(compound, out var balance))
+            return balance;
+
+        balance = new CompoundBalance();
+        if (trackOrganelles)
+            balance.SetupForOrganelleDataTracking();
+
+        balances.Add(compound, balance);
+        return balance;
     }
 
     private static void CalculateSimplePartOfEnergyBalance(IReadOnlyList<OrganelleTemplate> organelles,

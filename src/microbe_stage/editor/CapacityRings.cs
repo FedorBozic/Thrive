@@ -15,10 +15,9 @@ public partial class CapacityRings : Control
     private readonly Vector2[] readingCentres = new Vector2[3];
 
 #pragma warning disable CA2213 // Scene controls and shared resources
-    private readonly Control overlay = new() { MouseFilter = MouseFilterEnum.Ignore };
     private readonly Font digits = GD.Load<Font>("res://assets/fonts/variants/RobotoMono-Regular.tres");
     private readonly Font font = GD.Load<Font>("res://assets/fonts/Lato-Bold.ttf");
-    private Control left = null!;
+    private EditorHoverLinks overlay = null!;
     private Control right = null!;
     private ScrollContainer stack = null!;
     private ScrollContainer allocation = null!;
@@ -32,20 +31,17 @@ public partial class CapacityRings : Control
     private float elapsed;
     private string? hoveredSource;
 
-    public void Initialize(Control editor, Control leftPanel, Control rightPanel, Material glass, StyleBox surface)
+    public void Initialize(EditorHoverLinks links, Control rightPanel, Material glass, StyleBox surface)
     {
         Name = "Capacity";
         Visible = false;
-        left = leftPanel;
+        overlay = links;
         right = rightPanel;
         CustomMinimumSize = new Vector2(0, 103);
         var backing = new Panel { Material = glass, MouseFilter = MouseFilterEnum.Ignore, ShowBehindParent = true };
         backing.AddThemeStyleboxOverride("panel", surface);
         AddChild(backing);
         backing.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        editor.AddChild(overlay);
-        overlay.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        overlay.Draw += DrawLink;
         MouseExited += ClearSelection;
         VisibilityChanged += ClearSelection;
         SetProcess(false);
@@ -113,34 +109,6 @@ public partial class CapacityRings : Control
 
         Show();
         QueueRedraw();
-    }
-
-    // Buttons and sliders consume their own mouse events. Check the hovered descendant so that
-    // moving between controls on the same card doesn't restart the animation or steal input.
-    public void UpdateSourceHover()
-    {
-        if (!IsVisibleInTree())
-            return;
-
-        var hovered = GetViewport().GuiGetHoveredControl();
-        string? key = null;
-        if (hovered != null && left.IsAncestorOf(hovered))
-        {
-            foreach (var source in sources)
-            {
-                if (source.Target != null && (hovered == source.Target || source.Target.IsAncestorOf(hovered)))
-                {
-                    key = source.Key;
-                    break;
-                }
-            }
-        }
-
-        if (key == hoveredSource)
-            return;
-
-        ClearSelection();
-        hoveredSource = key;
     }
 
     public override void _GuiInput(InputEvent input)
@@ -228,32 +196,35 @@ public partial class CapacityRings : Control
         }
     }
 
-    private static Vector2 Flat(Control panel, Control item)
-    {
-        return panel.Position + panel.GetGlobalTransform().AffineInverse() * item.GlobalPosition;
-    }
-
-    private Vector2 Centre(int index)
-    {
-        return new Vector2(Size.X * (index + 0.5f) / 3, 42);
-    }
-
-    private void ClearSelection()
-    {
-        selected = -1;
-        hoveredSource = null;
-        elapsed = 0;
-        SetProcess(true);
-        overlay.QueueRedraw();
-        QueueRedraw();
-    }
-
-    private void DrawLink()
+    internal void UpdateSourceHover(Control? hovered)
     {
         if (!IsVisibleInTree())
             return;
 
-        var origin = Flat(right, this);
+        string? key = null;
+        if (hovered != null)
+        {
+            foreach (var source in sources)
+            {
+                if (source.Weight != Vector3.Zero && source.Target != null &&
+                    (hovered == source.Target || source.Target.IsAncestorOf(hovered)))
+                {
+                    key = source.Key;
+                    break;
+                }
+            }
+        }
+
+        if (key == hoveredSource)
+            return;
+
+        ClearSelection();
+        hoveredSource = key;
+    }
+
+    internal void DrawLinks()
+    {
+        var origin = overlay.ReadingPosition(this);
         var size = overlay.Size;
         for (int i = 0; i < readingCentres.Length; ++i)
             readingCentres[i] = CockpitPanel.ProjectPoint(origin + Centre(i), size);
@@ -272,14 +243,41 @@ public partial class CapacityRings : Control
         }
     }
 
+    internal bool OverReading(Vector2 position)
+    {
+        foreach (var centre in readingCentres)
+        {
+            var offset = (centre - position).Abs();
+            if (offset.X < 22 && offset.Y < 10)
+                return true;
+        }
+
+        return false;
+    }
+
+    private Vector2 Centre(int index)
+    {
+        return new Vector2(Size.X * (index + 0.5f) / 3, 42);
+    }
+
+    private void ClearSelection()
+    {
+        selected = -1;
+        hoveredSource = null;
+        elapsed = 0;
+        SetProcess(true);
+        overlay.QueueRedraw();
+        QueueRedraw();
+    }
+
     private void DrawConnection(Slice arc, bool fromCard)
     {
         var source = arc.Source;
         var tint = source.Colour.Lightened(0.2f);
         var size = overlay.Size;
         var angle = (arc.Start + arc.End - 0.5f) * MathF.PI;
-        var start = CockpitPanel.ProjectPoint(Flat(right, this) + Centre(arc.Ring) + Vector2.FromAngle(angle) * 29,
-            size);
+        var centre = overlay.ReadingPosition(this) + Centre(arc.Ring);
+        var start = CockpitPanel.ProjectPoint(centre + Vector2.FromAngle(angle) * 29, size);
         var target = source.Target;
         if (target?.IsVisibleInTree() != true)
             target = source.Fallback;
@@ -287,43 +285,9 @@ public partial class CapacityRings : Control
         var scroll = stack.IsVisibleInTree() ? stack : allocation;
         if (target?.IsVisibleInTree() == true && scroll.IsVisibleInTree())
         {
-            var top = Flat(left, scroll);
-            var end = Flat(left, target) + new Vector2(target.Size.X - 4, Math.Min(22, target.Size.Y / 2));
-            float originalY = end.Y;
-            end.Y = Math.Clamp(end.Y, top.Y + 7, top.Y + Math.Max(7, scroll.Size.Y - 7));
-            int direction = Math.Sign(originalY - end.Y);
-            end = CockpitPanel.ProjectPoint(end, size);
-            if (fromCard)
-            {
-                (start, end) = (end, start);
-                direction = 0;
-            }
-
-            var bend = new Vector2((start.X - end.X) * 0.42f, 0);
-            float progress = Math.Min(1, elapsed * 4);
-            var last = start;
-            for (int i = 1; i <= 48; ++i)
-            {
-                var next = start.BezierInterpolate(start - bend, end + bend, end, progress * i / 48);
-
-                // Keep the percentages legible when the lines fan out across adjacent rings.
-                if (!OverReading(next))
-                    overlay.DrawLine(last, next, tint with { A = fromCard ? 0.34f : 0.44f }, 1.2f, true);
-
-                last = next;
-            }
-
-            if (direction != 0 && progress >= 1)
-            {
-                var tip = last + Vector2.Down * direction * 4;
-                overlay.DrawLine(last + Vector2.Left * 5, tip, tint, 1.5f, true);
-                overlay.DrawLine(last + Vector2.Right * 5, tip, tint, 1.5f, true);
-            }
-            else
-            {
-                overlay.DrawCircle(last, 3, tint);
-                overlay.DrawCircle(last, 6 + MathF.Sin(elapsed * 5), tint with { A = 0.48f }, false, 1, true);
-            }
+            // Using space increases the displayed load. Arc length includes the ring's overload scaling.
+            var flow = new EditorHoverLinks.Flow(arc.End - arc.Start, LowerIsBetter: true);
+            overlay.DrawConnection(start, target, scroll, flow, fromCard, elapsed);
         }
 
         if (fromCard)
@@ -337,18 +301,6 @@ public partial class CapacityRings : Control
             width - 85, 15, Colors.White);
         overlay.DrawString(digits, origin + new Vector2(width - 77, 23), arc.Value,
             HorizontalAlignment.Right, 66, 14, new Color("cbecff"));
-    }
-
-    private bool OverReading(Vector2 position)
-    {
-        foreach (var centre in readingCentres)
-        {
-            var offset = (centre - position).Abs();
-            if (offset.X < 22 && offset.Y < 10)
-                return true;
-        }
-
-        return false;
     }
 
     private readonly record struct Source(string Key, string Title, Color Colour, Control? Target,

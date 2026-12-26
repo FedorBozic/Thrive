@@ -42,6 +42,8 @@ public partial class CellStatDistribution : Control
     private string low = string.Empty;
     private string high = string.Empty;
 
+    internal CellStatsIndicator Indicator => indicator;
+
     public static void Populate(PatchMap map, Patch currentPatch, CellStatDistribution health,
         CellStatDistribution speed)
     {
