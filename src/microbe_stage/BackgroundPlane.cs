@@ -1095,6 +1095,8 @@ public partial class BackgroundPlane : Node3D
         currentBackgroundMaterial.SetShaderParameter(worldPositionParameter, position);
         if (poolRocks?.UpdateView(position, Math.Max(1, -PlaneOffset - 15), BackgroundCameraOffset) == true)
         {
+            // Reflected banks and the two debris layers share the same streamed swimming cut.
+            SetPoolBanks(poolRocks.Material, poolRocks);
             SetPoolBanks((ShaderMaterial)suspendedDebris.MaterialOverride, poolRocks);
             SetPoolBanks((ShaderMaterial)foregroundDebris.MaterialOverride, poolRocks);
         }

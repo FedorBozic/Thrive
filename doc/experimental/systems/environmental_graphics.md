@@ -50,6 +50,48 @@ steers the body directly. AI navigation remains untested. A ray along a section 
 leading face of a Jolt hull. Tests compare the exposed contour with rays just to either side
 and push a finite cylinder into the bank along the seam.
 
+### Moving water surface
+
+[TidePoolRock](../../../shaders/TidePoolRock.gdshader) projects ripples onto the swimming
+plane along the camera ray. The shafts and softer caustics still follow the uneven floor.
+Crossing wave fronts reflect an approximate sky and sun. Two samples of the streamed bank
+mask along the reflected ray stand in for the lip and higher ridge. These are silhouettes.
+There is no second scene render or reflection of individual cells. Glare eases towards the
+camera target and under arches. The material draws behind the microbes, so surface motion
+leaves their outlines and contents in focus.
+
+Foam follows the wet side of the same cut as the banks. Four samples around a ledge estimate
+how much room waves have to build. This limits the wash in the narrow passage at (−80.25, 26).
+The Godot focus test checks that the reflection map and its origin follow a camera move across
+tiles after disabling blur. No change to Jolt, attachments, currents or the water budget.
+
+Local `reports/lab/tidepool-surface/compare.html` has 87 pairs against the wet stone phase
+at `d958bdc23`. The 15-second `tide-pool.mp4` shows animated water over a paused stage at
+heights 15, 9 and 33. Seed 2404, Sasrogon patch 8, starts with *Primum thrivium* #1 at
+100 cells/µL. The 500 Myr preview controls *Conium eralonea* #34 among 20 resident species
+totalling 10,199.87 cells/µL. The preview moved the camera, set the clock for midnight and
+used height 165 for a survey. Eligibility, density and pigment stayed intact. Low retains
+ripples, reflections and foam at 75% scale with background particles, distortion, blur and
+bloom post-processing off.
+
+Median whole-view GPU ms on the fresh start, Godot 4.8 .NET Forward+, RX 7800 XT, 1600 × 900.
+At each camera position the observer switched between the previous and new shaders in the
+same scene, twice in order A, B, B, A. Each entry takes the median of four 41-frame medians
+after 18 warm-up frames per switch. High includes the two blur viewports.
+
+| Camera height and position | High before | High surface | Low before | Low surface |
+| --- | --- | --- | --- | --- |
+| 14 · Starting pool | 0.823 | 0.861 | 0.246 | 0.329 |
+| 33 · Starting pool | 1.061 | 1.122 | 0.409 | 0.523 |
+| 80 · Starting maze | 1.173 | 1.286 | 0.533 | 0.674 |
+| 80 · Lagoon centre | 0.852 | 0.922 | 0.356 | 0.485 |
+| 9 · Waterline | 0.797 | 0.822 | 0.227 | 0.302 |
+
+Low varied more between runs. At height 80 the new shader's four Low medians ranged from
+0.555 to 0.783 ms. A separate 500 Myr run at the same position took 1.905 ms on High and
+0.911 ms on Low. The fresh debug stage still spent 38 ms updating the background for an
+instant jump from height 33 to 80. Check the cost and stability of highlights on slower GPUs.
+
 ### Wet rock surfaces
 
 [TidePoolRock](../../../shaders/TidePoolRock.gdshader) samples the existing

@@ -6,6 +6,8 @@ render_mode unshaded, skip_vertex_transform, cull_back, depth_draw_always;
 
 uniform sampler2D detailNoise : filter_linear_mipmap, repeat_enable;
 uniform sampler2D stoneNormal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D poolBanks : filter_linear, repeat_disable;
+uniform vec3 poolOrigin;
 uniform vec2 cameraXZ;
 uniform float cameraHeight;
 
@@ -46,6 +48,98 @@ vec3 filmReflection(vec3 normal, vec3 eye, vec3 sun, float wet, float polish, fl
     vec3 reflection = fresnel * mix(pool, sky, horizon) * (0.27 + 0.8 * polish);
     reflection += vec3(1.0, 0.97, 0.92) * gloss * (0.06 + 1.1 * polish * polish);
     return reflection * wet * (1.0 - 0.86 * shade);
+}
+
+// Ripple slopes on the free surface. Shear the shorter wave trains over the swell and
+// filter their peaks with distance. The long fronts travel faster than the small ripples.
+vec2 rippleSlope(vec2 point, float drift, float pixel) {
+    vec2 swell = vec2(textureLod(noiseTex1, point * 0.016 + drift * vec2(0.013, -0.019), 1.0).r,
+        textureLod(noiseTex2, point.yx * 0.026 - drift * 0.017, 1.0).r) - 0.5;
+    vec2 p = point + 2.6 * swell;
+    vec2 wind = vec2(0.35, 0.94);
+    vec2 crosswind = vec2(wind.y, -wind.x);
+    vec2 flow = vec2(dot(p, crosswind), dot(p, wind));
+    vec2 warp = sin(flow.yx * vec2(0.64, 0.83) + drift * vec2(0.62, -0.91));
+    float broad = textureLod(detailNoise, flow * vec2(0.003, 0.010) - drift * vec2(0.005, 0.027), 3.0).r;
+    vec2 crest = flow + 0.37 * warp + 0.78 * (broad - 0.5);
+    float waves = textureLod(detailNoise, crest * vec2(0.008, 0.032) - drift * vec2(0.007, 0.062), 2.7).r;
+    float crossing = textureLod(detailNoise, (p.yx - 0.32 * warp) * vec2(0.011, 0.025) + drift * 0.031, 2.5).r;
+    float fine = textureLod(detailNoise, crest * vec2(0.023, 0.081) - drift * vec2(0.021, 0.093), 2.2).r;
+    float chop = textureLod(detailNoise, (p - 0.4 * crest.yx) * 0.053 + drift * vec2(0.034, -0.052), 2.4).r;
+    float distant = smoothstep(0.055, 0.21, pixel);
+    return 0.23 * swell + wind * (0.65 * (broad - 0.5) + (0.60 - 0.27 * distant) * (waves - 0.5)) +
+        vec2(0.59, -0.16) * (crossing - 0.5) + (1.0 - distant) *
+        (wind * 0.40 * (fine - 0.5) + crosswind * 0.34 * (chop - 0.5));
+}
+
+// Sample the bank silhouette a short distance along the reflected ray at two heights.
+// The filtered cut softens the reflected edge without shifting the actual waterline.
+float bankReflection(vec2 uv, vec2 scale, vec3 ray) {
+    vec2 along = ray.xz * scale / max(0.46, ray.y);
+    float lip = textureLod(poolBanks, uv + 2.8 * along, 0.0).r;
+    float ridge = textureLod(poolBanks, uv + 7.2 * along, 0.0).r;
+    return max(smoothstep(0.47, 0.62, lip), smoothstep(0.54, 0.78, ridge));
+}
+
+// A ledge facing open water catches more wash than a sheltered crack. Look for
+// deep water on any side of the ledge so opposite fronts cannot fill the passage.
+float waveExposure(vec2 uv, vec2 scale) {
+    vec2 span = scale * 4.5;
+    float west = textureLod(poolBanks, uv - vec2(span.x, 0.0), 0.0).r;
+    float east = textureLod(poolBanks, uv + vec2(span.x, 0.0), 0.0).r;
+    float north = textureLod(poolBanks, uv - vec2(0.0, span.y), 0.0).r;
+    float south = textureLod(poolBanks, uv + vec2(0.0, span.y), 0.0).r;
+    return 1.0 - smoothstep(0.29, 0.47, min(min(west, east), min(north, south)));
+}
+
+// A moving wash trapped at the foot of the ledge. A broken front rolls back into
+// the water, leaving small islands of froth where the rest of the film has drained.
+float shoreFoam(vec2 point, vec2 ripple, float edge, float drift, float pixel, float exposed) {
+    vec2 p = point + ripple * 0.42;
+    float surge = textureLod(detailNoise, p * 0.004 + drift * vec2(0.004, -0.006), 2.0).r;
+    vec2 shift = vec2(0.013, -0.009) * drift;
+    float eddy = textureLod(detailNoise, p * 0.019 + shift, 1.8).r;
+    vec2 q = p + 0.32 * (eddy - 0.5);
+    float froth = textureLod(detailNoise, q * 0.077 - shift, max(1.0, log2(80.0 * pixel))).r;
+    float bubbles = textureLod(detailNoise, q * 0.23 + shift * 1.8, max(0.0, log2(230.0 * pixel))).r;
+    float splash = smoothstep(0.23, 0.77, surge + 0.19 * sin(2.7 * drift + 6.0 * eddy));
+    float wash = (0.3 + 1.51 * splash) * (0.47 + eddy) * (0.23 + 0.77 * exposed);
+    float reach = -edge + 0.68 * (froth - 0.5) + 0.35 * (bubbles - 0.5);
+    float front = 1.0 - smoothstep(0.03, 0.21 + pixel, abs(reach - wash));
+    float cover = 1.0 - smoothstep(0.04, wash + 0.33, reach);
+    float lace = smoothstep(0.33, 0.62, 0.67 * froth + 0.58 * bubbles - 0.18 * eddy);
+    return (cover + 0.45 * front) * (0.06 + 0.94 * lace) * (0.26 + 0.84 * splash) * (0.32 + 0.68 * exposed);
+}
+
+vec3 poolSurface(vec3 bed, vec2 point, vec2 view, float edge, float drift, float pixel) {
+    vec2 ripple = rippleSlope(point, drift, pixel);
+    vec3 normal = normalize(vec3(ripple.x, 1.0, ripple.y));
+    vec3 eye = normalize(vec3(0.15 - 0.29 * view.x, 1.0, 0.46 - 0.29 * view.y));
+    vec3 ray = reflect(-eye, normal);
+    vec2 scale = 1.0 / (poolOrigin.z * vec2(textureSize(poolBanks, 0)));
+    vec2 uv = (point - poolOrigin.xy + 0.5 * poolOrigin.z) * scale;
+    float bank = bankReflection(uv, scale, ray);
+    float fresnel = 0.031 + 0.72 * pow(1.0 - clamp(dot(normal, eye), 0.0, 1.0), 4.0);
+    float opening = dot(ray, normalize(vec3(-0.47, 0.64, -0.76)));
+    float cloud = textureLod(noiseTex1, ray.xz * 1.24 + 0.011 * drift, 3.0).r;
+    vec3 sky = vec3(0.13, 0.43, 0.64) + vec3(1.77, 2.05, 2.13) *
+        smoothstep(0.68, 1.04, opening + 0.47 * (cloud - 0.5));
+    float sun = max(0.0, dot(ray, normalize(vec3(-0.76, 0.64, -0.46))));
+    float daylight = smoothstep(0.12, 0.93, lightLevel);
+    float glint = (pow(sun, 420.0) + 0.13 * pow(sun, 44.0)) * daylight *
+        (1.0 - 0.82 * smoothstep(0.05, 0.22, pixel));
+    vec3 reflection = sky * fresnel + vec3(1.0, 0.96, 0.82) * glint;
+    reflection = mix(reflection, vec3(0.009, 0.025, 0.032), bank);
+
+    // Keep glare low around the swimming target. The whole surface draws in the bed
+    // pass so no distortion or foam is applied to the cells themselves.
+    float strength = mix(0.34, 1.0, smoothstep(0.14, 0.92, length(view)));
+    vec3 colour = bed * (1.0 - strength * (0.15 + 0.29 * bank)) + strength * reflection;
+    if (edge > -3.6) {
+        float foam = shoreFoam(point, ripple, edge, drift, pixel, waveExposure(uv, scale));
+        colour += vec3(0.68, 0.93, 0.95) * foam;
+    }
+    return colour;
 }
 
 void vertex() {
@@ -165,7 +259,6 @@ void fragment() {
     float wet = clamp(0.38 + 0.31 * spray + 0.41 * retained + 0.19 * surface.y, 0.0, 1.0);
     float polish = smoothstep(0.23, 0.82, 0.30 * wet + 0.37 * grit + 0.33 * weather);
     float rim = (1.0 - overhead) * (1.0 - smoothstep(0.025, 0.22, abs(level)));
-    float foam = (1.0 - smoothstep(0.21, 0.96, abs(level + 0.25))) * smoothstep(0.54, 0.72, grit + 0.23 * swell.y);
     float filterWidth = fwidth(p.y);
     vec3 colour = vec3(0.0);
     if (water < 1.0) {
@@ -189,7 +282,7 @@ void fragment() {
     }
     if (water > 0.0) {
         WaterLight light = sampleWaterLight(p, 0.26 + depth * 0.10, TIME);
-        float focus = light.caustics * (1.0 - 0.58 * smoothstep(0.06, 0.22, filterWidth));
+        float focus = light.caustics * (0.53 - 0.27 * smoothstep(0.06, 0.22, filterWidth));
         vec3 submerged = rock * mix(vec3(0.52, 0.84, 0.75), vec3(0.16, 0.48, 0.54), deep);
         submerged *= ambient * (0.21 + 0.32 * sky + 0.91 * lit + 0.32 * light.shafts);
         submerged += (vec3(0.14, 0.24, 0.23) + rock) * focus * (0.42 + 1.64 * lit);
@@ -197,9 +290,16 @@ void fragment() {
         submerged += mix(vec3(0.003, 0.072, 0.066), vec3(0.004, 0.060, 0.093), deep);
         submerged *= 1.0 - 0.51 * shade;
         submerged = mix(submerged, submerged * (vec3(0.30) + plankton.rgb), 0.83 * plankton.a);
+
+        // Intersect the camera ray with the swimming plane. Ripples cross the
+        // basin without bending around the underlying relief or sliding with zoom.
+        vec2 view = (SCREEN_UV * 2.0 - 1.0) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
+        vec2 point = cameraXZ + view * cameraHeight;
+        vec3 waterTop = poolSurface(submerged, point, view, edge, drift, 2.0 * cameraHeight / VIEWPORT_SIZE.y);
+        submerged = mix(waterTop, submerged, shadow);
         colour = mix(colour, submerged, water);
     }
-    colour += vec3(0.56, 0.72, 0.64) * (rim * (0.31 + grain) + 0.57 * foam * water) * (1.0 - 0.53 * shade);
+    colour += vec3(0.56, 0.72, 0.64) * rim * (0.17 + 0.56 * grain) * (1.0 - 0.53 * shade);
     colour = mix(colour, vec3(0.005, 0.023, 0.035), 0.67 * shadow);
 
     // Retain part of the moving water column above the bed, including its suspended pigment.

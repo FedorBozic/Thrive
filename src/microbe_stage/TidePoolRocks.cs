@@ -59,7 +59,7 @@ internal sealed partial class TidePoolRocks : Node3D
         geology = new TidePoolGeology(seed);
     }
 
-    // Return true when the swimming cut used to mask drifting debris needs rebinding.
+    // Return true when reflections and drifting debris need the new swimming cut.
     public bool UpdateView(Vector2 camera, float height, float offset)
     {
         Material.SetShaderParameter("cameraXZ", camera);
@@ -127,8 +127,8 @@ internal sealed partial class TidePoolRocks : Node3D
         return true;
     }
 
-    // Debris is drawn separately from the defocused background. Assemble its mask from
-    // the existing coarse triangle samples only when tiles change, including the far edge.
+    // Assemble the shared bank mask from existing coarse triangle samples only when tiles
+    // change, including the far edge. The water surface and debris use separate cameras.
     internal Image CreateBankMask()
     {
         var size = window.Size * (CutSize - 1) + Vector2I.One;

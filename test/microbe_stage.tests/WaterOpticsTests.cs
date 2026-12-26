@@ -196,6 +196,9 @@ public class WaterOpticsTests
             var foreground = (ShaderMaterial)plane.GetNode<GpuParticles3D>("ForegroundDebris").MaterialOverride;
             AssertThat(debris.GetShaderParameter("poolBanks").As<Texture2D>()).IsSame(rocks.Banks);
             AssertThat(foreground.GetShaderParameter("poolOrigin").AsVector3()).IsEqual(rocks.BankOrigin);
+            AssertThat(rocks.Material.GetShaderParameter("poolBanks").As<Texture2D>()).IsSame(rocks.Banks);
+            var origin = rocks.Material.GetShaderParameter("poolOrigin").AsVector3();
+            AssertThat(origin).IsEqual(rocks.BankOrigin);
             var stoneNormal = rocks.Material.GetShaderParameter("stoneNormal").As<Texture2D>();
             AssertThat(stoneNormal).IsNotNull();
             AssertThat(stoneNormal.GetWidth()).IsGreater(0);
@@ -214,6 +217,11 @@ public class WaterOpticsTests
             AssertThat(rocks.Material.GetShaderParameter("stoneNormal").As<Texture2D>()).IsSame(stoneNormal);
             AssertThat(water.GetShaderParameter("backgroundCameraOffset").AsSingle()).IsEqual(0.0f);
             AssertThat(water.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.Tidepool);
+            plane.Position += new Vector3(320, 0, -192);
+            plane._Process(0);
+            AssertThat(rocks.BankOrigin).IsNotEqual(origin);
+            AssertThat(rocks.Material.GetShaderParameter("poolOrigin").AsVector3()).IsEqual(rocks.BankOrigin);
+            AssertThat(rocks.Material.GetShaderParameter("poolBanks").As<Texture2D>()).IsSame(rocks.Banks);
             blur.Value = 2;
             AssertThat(result.GetShaderParameter("blurAmount").AsSingle()).IsEqual(poolBlur);
             plane.SetBackground(parameters.GetBackground("ocean"));
