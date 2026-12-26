@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 15:39+0100\n"
+"POT-Creation-Date: 2026-12-26 14:51+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Checo09 <noreply+291@revolutionarygamesstudio.com>\n"
 "Language-Team: Italian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/it/>\n"
@@ -893,6 +893,9 @@ msgstr ""
 "Le cellule con un'elevata capacità di immagazzinamento possono adottare una strategia in cui non possono muoversi all'infinito, ma devono fermarsi per un po' a ricaricare le proprie riserve di ATP prima di riprendere a muoversi.\n"
 "Tieni presente che una capacità di immagazzinamento ridotta può causare carenze di ATP anche se il bilancio dell'ATP è positivo. Questi problemi possono aggravarsi a causa di picchi di latenza o delle prestazioni generalmente ridotte del gioco. Aumentare la capacità di immagazzinamento aiuta ad attenuarli."
 
+msgid "CELL_STAT_NO_RESIDENTS"
+msgstr ""
+
 #, fuzzy
 msgid "CELL_STAT_PATCH"
 msgstr "Seleziona una zona per visualizzarne i dettagli qui"
@@ -930,6 +933,12 @@ msgstr ""
 #, fuzzy
 msgid "CELL_STAT_TIED"
 msgstr "Cellule"
+
+msgid "CELL_STAT_WORLD_BELOW"
+msgstr ""
+
+msgid "CELL_STAT_WORLD_TIED"
+msgstr ""
 
 msgid "CELL_TYPE_NAME"
 msgstr "Nome del tipo di cellula"
@@ -1089,6 +1098,9 @@ msgstr ""
 msgid "CLADE_HOST"
 msgstr ""
 
+msgid "CLADE_LIGHT_REQUIRES_CARBON"
+msgstr ""
+
 msgid "CLADE_LIMITED_BY"
 msgstr ""
 
@@ -1099,6 +1111,9 @@ msgstr "Cercare..."
 #, fuzzy
 msgid "CLADE_NO_AMMONIA"
 msgstr "Genera ammoniaca"
+
+msgid "CLADE_NO_CARBON_SOURCE"
+msgstr ""
 
 #, fuzzy
 msgid "CLADE_NO_ENERGY_SOURCE"

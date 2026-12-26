@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 15:39+0100\n"
+"POT-Creation-Date: 2026-12-26 14:51+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Finnish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fi/>\n"
@@ -898,6 +898,9 @@ msgstr "Solun täyttävä limainen aines. Solulima on sekoite ioneita, proteiine
 msgid "CELL_STAT_LOWER_HP"
 msgstr "Laita peli tauolle"
 
+msgid "CELL_STAT_NO_RESIDENTS"
+msgstr ""
+
 #, fuzzy
 msgid "CELL_STAT_PATCH"
 msgstr "Valitse alue nähdäksesi sen tiedot tässä"
@@ -925,6 +928,12 @@ msgstr "Laita peli tauolle"
 #, fuzzy
 msgid "CELL_STAT_TIED"
 msgstr "Solut"
+
+msgid "CELL_STAT_WORLD_BELOW"
+msgstr ""
+
+msgid "CELL_STAT_WORLD_TIED"
+msgstr ""
 
 msgid "CELL_TYPE_NAME"
 msgstr "Solutyypin Nimi"
@@ -1084,6 +1093,9 @@ msgstr ""
 msgid "CLADE_HOST"
 msgstr ""
 
+msgid "CLADE_LIGHT_REQUIRES_CARBON"
+msgstr ""
+
 msgid "CLADE_LIMITED_BY"
 msgstr ""
 
@@ -1094,6 +1106,9 @@ msgstr "sukupuuttoon planeetalta"
 #, fuzzy
 msgid "CLADE_NO_AMMONIA"
 msgstr "Luo ammoniakkia"
+
+msgid "CLADE_NO_CARBON_SOURCE"
+msgstr ""
 
 #, fuzzy
 msgid "CLADE_NO_ENERGY_SOURCE"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 15:39+0100\n"
+"POT-Creation-Date: 2026-12-26 14:51+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Nozt <alib.athq@gmail.com>\n"
 "Language-Team: Indonesian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/id/>\n"
@@ -918,6 +918,9 @@ msgstr "Vakuola adalah organel ber-membran internal yang digunakan untuk peyimpa
 msgid "CELL_STAT_LOWER_HP"
 msgstr "Lanjutkan"
 
+msgid "CELL_STAT_NO_RESIDENTS"
+msgstr ""
+
 #, fuzzy
 msgid "CELL_STAT_PATCH"
 msgstr "Pilih daerah untuk menampilkan rincian"
@@ -945,6 +948,12 @@ msgstr "Lanjutkan"
 #, fuzzy
 msgid "CELL_STAT_TIED"
 msgstr "Sel-sel"
+
+msgid "CELL_STAT_WORLD_BELOW"
+msgstr ""
+
+msgid "CELL_STAT_WORLD_TIED"
+msgstr ""
 
 msgid "CELL_TYPE_NAME"
 msgstr ""
@@ -1105,6 +1114,9 @@ msgstr ""
 msgid "CLADE_HOST"
 msgstr ""
 
+msgid "CLADE_LIGHT_REQUIRES_CARBON"
+msgstr ""
+
 msgid "CLADE_LIMITED_BY"
 msgstr ""
 
@@ -1115,6 +1127,9 @@ msgstr "telah punah dari planet"
 #, fuzzy
 msgid "CLADE_NO_AMMONIA"
 msgstr "Munculkan amonia"
+
+msgid "CLADE_NO_CARBON_SOURCE"
+msgstr ""
 
 msgid "CLADE_NO_ENERGY_SOURCE"
 msgstr ""

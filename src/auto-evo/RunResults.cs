@@ -1844,7 +1844,22 @@ public class RunResults : IArchivable
 
     // Persist the supplying lineage itself. Names can collide and founders receive their IDs after allocation.
     internal readonly record struct FoodSource(FoodKind Kind, Compound Compound = Compound.Invalid,
-        Species? Provider = null);
+        Species? Provider = null)
+    {
+        public string GetDisplayName()
+        {
+            return Kind switch
+            {
+                FoodKind.Dissolved => Localization.Translate("DISSOLVED_ORGANIC_MATTER_ABBREVIATION"),
+                FoodKind.Particulate => Localization.Translate("PARTICULATE_ORGANIC_MATTER_ABBREVIATION"),
+                FoodKind.Prey => Localization.Translate("PREDATION_FOOD_SOURCE").FormatSafe(Provider!.GetDisplayName()),
+                FoodKind.Host => Localization.Translate("CLADE_HOST").FormatSafe(Provider!.GetDisplayName()),
+                FoodKind.Chunk => Localization.Translate("FLOATING_CHUNKS_COLON") + " " +
+                    SimulationParameters.GetCompound(Compound).Name,
+                _ => SimulationParameters.GetCompound(Compound).Name,
+            };
+        }
+    }
 
     internal readonly record struct FounderAlternative(MicrobeSpecies Parent, MicrobeSpecies Cell,
         NewSpeciesType AddType, Random Random, PopulationAccounting.PhototrophyTrial? Trace);

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 15:39+0100\n"
+"POT-Creation-Date: 2026-12-26 14:51+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: tyttgdnz <noreply+286@revolutionarygamesstudio.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hans/>\n"
@@ -902,6 +902,9 @@ msgstr ""
 "需要注意的是，即使 ATP 平衡为正值，较低的存储容量也可能导致 ATP 短缺。这些问题可能因游戏卡顿\n"
 "或游戏整体性能欠佳而加重。增加存储容量有助于解决这些问题。"
 
+msgid "CELL_STAT_NO_RESIDENTS"
+msgstr ""
+
 #, fuzzy
 msgid "CELL_STAT_PATCH"
 msgstr "选择一个地区以显示详细"
@@ -941,6 +944,12 @@ msgstr ""
 #, fuzzy
 msgid "CELL_STAT_TIED"
 msgstr "细胞大小"
+
+msgid "CELL_STAT_WORLD_BELOW"
+msgstr ""
+
+msgid "CELL_STAT_WORLD_TIED"
+msgstr ""
 
 msgid "CELL_TYPE_NAME"
 msgstr "细胞类型名称"
@@ -1100,6 +1109,9 @@ msgstr ""
 msgid "CLADE_HOST"
 msgstr ""
 
+msgid "CLADE_LIGHT_REQUIRES_CARBON"
+msgstr ""
+
 msgid "CLADE_LIMITED_BY"
 msgstr ""
 
@@ -1110,6 +1122,9 @@ msgstr "搜索..."
 #, fuzzy
 msgid "CLADE_NO_AMMONIA"
 msgstr "生成氨"
+
+msgid "CLADE_NO_CARBON_SOURCE"
+msgstr ""
 
 #, fuzzy
 msgid "CLADE_NO_ENERGY_SOURCE"

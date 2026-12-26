@@ -76,6 +76,9 @@ public partial class CladePredictionChart : Control
         if (budget.Failure != CladeBudget.Barrier.None)
         {
             text.AppendLine(FailureReason(budget.Failure));
+            if (budget.Failure == CladeBudget.Barrier.Carbon)
+                text.AppendLine(Localization.Translate("CLADE_LIGHT_REQUIRES_CARBON"));
+
             return;
         }
 
@@ -136,7 +139,7 @@ public partial class CladePredictionChart : Control
 
         var text = new StringBuilder();
         Describe(text, species, patch, false);
-        this.ThriveTooltip = text.ToString().TrimEnd();
+        this.ThriveTooltip = text.ToString().TrimEnd().ReplaceLineEndings("\n");
         QueueRedraw();
     }
 
@@ -165,6 +168,7 @@ public partial class CladePredictionChart : Control
             CladeBudget.Barrier.Maintenance => Localization.Translate("CLADE_ATP_DEFICIT"),
             CladeBudget.Barrier.Ammonia => Localization.Translate("CLADE_NO_AMMONIA"),
             CladeBudget.Barrier.Phosphate => Localization.Translate("CLADE_NO_PHOSPHATE"),
+            CladeBudget.Barrier.Carbon => Localization.Translate("CLADE_NO_CARBON_SOURCE"),
             CladeBudget.Barrier.NoSource => Localization.Translate("CLADE_NO_ENERGY_SOURCE"),
             _ => Localization.Translate("CLADE_NO_REPRODUCTION"),
         };
@@ -195,18 +199,7 @@ public partial class CladePredictionChart : Control
             if (value <= 0)
                 continue;
 
-            string name = source.Kind switch
-            {
-                RunResults.FoodKind.Dissolved => Localization.Translate("DISSOLVED_ORGANIC_MATTER_ABBREVIATION"),
-                RunResults.FoodKind.Particulate => Localization.Translate("PARTICULATE_ORGANIC_MATTER_ABBREVIATION"),
-                RunResults.FoodKind.Prey => Localization.Translate("PREDATION_FOOD_SOURCE").FormatSafe(
-                    source.Provider!.GetDisplayName()),
-                RunResults.FoodKind.Host => Localization.Translate("CLADE_HOST").FormatSafe(
-                    source.Provider!.GetDisplayName()),
-                RunResults.FoodKind.Chunk => Localization.Translate("FLOATING_CHUNKS_COLON") + " " +
-                    SimulationParameters.GetCompound(source.Compound).Name,
-                _ => SimulationParameters.GetCompound(source.Compound).Name,
-            };
+            string name = source.GetDisplayName();
             string compact = source.Compound switch
             {
                 Compound.Hydrogen => "H₂",
@@ -224,6 +217,7 @@ public partial class CladePredictionChart : Control
         {
             CladeBudget.Barrier.Ammonia => Compound.Ammonia,
             CladeBudget.Barrier.Phosphate => Compound.Phosphates,
+            CladeBudget.Barrier.Carbon => Compound.Glucose,
             CladeBudget.Barrier.Maintenance or CladeBudget.Barrier.NoSource => Compound.ATP,
             _ => Compound.Invalid,
         };

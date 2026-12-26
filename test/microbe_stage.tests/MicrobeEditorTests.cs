@@ -102,6 +102,69 @@ public class MicrobeEditorTests
     }
 
     [TestCase]
+    public void EmptyDestinationKeepsWorldComparisonAndExplainsMissingResidents()
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var empty = world.Map.Patches.Values.First(p => p.SpeciesInPatch.Count == 0);
+        var list = new VBoxContainer();
+        try
+        {
+            var hp = new CellStatDistribution();
+            var speed = new CellStatDistribution();
+            var theme = GD.Load<Theme>("res://src/gui_common/thrive_theme.tres");
+            var healthRow = new CellStatsIndicator { Name = "HP", Description = "HP_COLON", Value = 100 };
+            var speedRow = new CellStatsIndicator { Name = "Speed", Description = "SPEED_COLON", Value = 0 };
+            list.AddChild(healthRow);
+            list.AddChild(speedRow);
+            hp.Attach(healthRow, theme, true);
+            speed.Attach(speedRow, theme, false);
+            CellStatDistribution.Populate(world.Map, empty, hp, speed);
+            var worldwide = Localization.Translate("CELL_STAT_WORLD_BELOW");
+            AssertThat(hp.AccessibilityName).Contains(worldwide.FormatSafe($"{1:P1}"));
+            AssertThat(speed.AccessibilityName).Contains(worldwide.FormatSafe($"{0:P1}"));
+            foreach (var chart in new[] { hp, speed })
+            {
+                string missing = Localization.Translate("CELL_STAT_NO_RESIDENTS");
+                AssertThat(chart.ThriveTooltip).Contains(missing);
+                AssertThat(chart.ThriveTooltip).Contains(Localization.Translate("WORLD"));
+                AssertThat(chart.ThriveTooltip.Split(missing).Length).IsEqual(2);
+                chart.SelectPatch(patch);
+                AssertThat(chart.ThriveTooltip.Contains(missing, System.StringComparison.Ordinal)).IsFalse();
+            }
+        }
+        finally
+        {
+            list.Free();
+        }
+    }
+
+    [TestCase]
+    public void SurveyLabelsUseFundedCompoundsAndGroupHunting()
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var species = world.PlayerSpecies;
+        var global = world.AutoEvoGlobalCache;
+        var results = new RunResults();
+        results.AddTrackedEnergyForSpecies(species, patch, global.SunlightCompoundPressure, 1, 1, 4, 100);
+        results.AddTrackedEnergyForSpecies(species, patch, global.HydrogenPressure, 1, 1, 1, 100);
+        foreach (var prey in new[] { world.NewMicrobeSpecies("Test", "one"), world.NewMicrobeSpecies("Test", "two") })
+        {
+            results.AddTrackedEnergyForSpecies(species, patch, new PredationEffectivenessPressure(prey), 1, 1, 1, 100);
+        }
+
+        var sources = new List<(string Name, double Energy)>();
+        var total = SpeciesSampleReport.ReadEnergy(results.GetPatchEnergyResults(species)[patch], sources);
+        AssertThat(total).IsEqual(7.0);
+        AssertThat(sources.Count).IsEqual(3);
+        AssertThat(sources[0].Name).IsEqual(SimulationParameters.GetCompound(Compound.Sunlight).Name);
+        AssertThat(sources[1].Name).IsEqual(Localization.Translate("SURVEY_HUNTING"));
+        AssertThat(sources[1].Energy).IsEqual(2.0);
+        AssertThat(sources[2].Name).IsEqual(SimulationParameters.GetCompound(Compound.Hydrogen).Name);
+    }
+
+    [TestCase]
     public async Task FoodChainShowsFundedResourcesAndClearsOnPatchChange()
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 }).GameWorld;
@@ -134,6 +197,9 @@ public class MicrobeEditorTests
             button.EmitSignal(SpeciesResultButton.SignalName.SpeciesSelected, species.ID);
             var details = viewer.GetNode<SpeciesDetailsPanel>("Popup/HBoxContainer/VBoxContainer/SpeciesDetailsPanel");
             AssertThat(details.PreviewSpecies).IsSame(species);
+            var hexes = (CellHexesPreview)details.FindChild("CellHexPreview");
+            AssertThat(hexes.Visible).IsFalse();
+            AssertThat(hexes.PreviewSpecies).IsNull();
 
             viewer.ShowResults(patch.Adjacent.First(), results, world.WorldSettings);
             await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);

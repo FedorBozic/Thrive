@@ -125,6 +125,57 @@ public partial class SpeciesSampleReport : Control
         }
     }
 
+    internal static double ReadEnergy(RunResults.SpeciesPatchEnergyResults? result,
+        List<(string Name, double Energy)> sources)
+    {
+        sources.Clear();
+        if (result == null)
+            return 0;
+
+        double total = 0;
+        double hunting = 0;
+        if (result.FoodEnergy.Count > 0)
+        {
+            // Use the compound's own name. The full niche description can clip the name off the end.
+            foreach (var (source, amount) in result.FoodEnergy)
+            {
+                bool prey = source.Kind == RunResults.FoodKind.Prey;
+                Add(prey ? null : source.GetDisplayName(), amount);
+            }
+        }
+        else
+        {
+            // Older reports only stored the translated niche descriptions.
+            foreach (var (description, niche) in result.PerNicheEnergy)
+            {
+                bool prey = description.TranslationKey == "PREDATION_FOOD_SOURCE";
+                Add(prey ? null : description.ToString(), niche.CurrentSpeciesEnergy);
+            }
+        }
+
+        if (hunting > 0)
+            sources.Add((Localization.Translate("SURVEY_HUNTING"), hunting));
+
+        sources.Sort(static (a, b) => b.Energy.CompareTo(a.Energy));
+        return total;
+
+        void Add(string? label, double amount)
+        {
+            if (amount <= 0 || !double.IsFinite(amount))
+                return;
+
+            total += amount;
+            if (label == null)
+            {
+                hunting += amount;
+            }
+            else
+            {
+                sources.Add((label, amount));
+            }
+        }
+    }
+
     internal void Inspect(GameWorld world, Entity entity, SpeciesSurvey survey)
     {
         bool changed = !Visible || target != entity;
@@ -189,7 +240,7 @@ public partial class SpeciesSampleReport : Control
                 patches.Add(other.Name.ToString());
         }
 
-        ReadEnergy(survey.GetEnergy(world, species));
+        totalEnergy = ReadEnergy(survey.GetEnergy(world, species), sources);
         energyTitle = survey.Estimated ? Localization.Translate("SURVEY_ENERGY_ESTIMATE") :
             Localization.Translate("SURVEY_ENERGY_LAST");
         CustomMinimumSize = new Vector2(Width, 192 + RowHeight *
@@ -213,37 +264,6 @@ public partial class SpeciesSampleReport : Control
             return ">" + 99.9.ToString(CultureInfo.CurrentCulture) + "%";
 
         return (fraction * 100).ToString("0.#", CultureInfo.CurrentCulture) + "%";
-    }
-
-    private void ReadEnergy(RunResults.SpeciesPatchEnergyResults? result)
-    {
-        sources.Clear();
-        totalEnergy = 0;
-        if (result == null)
-            return;
-
-        double hunting = 0;
-        foreach (var (description, niche) in result.PerNicheEnergy)
-        {
-            double amount = niche.CurrentSpeciesEnergy;
-            if (amount <= 0 || !double.IsFinite(amount))
-                continue;
-
-            totalEnergy += amount;
-            if (description.TranslationKey == "PREDATION_FOOD_SOURCE")
-            {
-                hunting += amount;
-            }
-            else
-            {
-                sources.Add((description.ToString(), amount));
-            }
-        }
-
-        if (hunting > 0)
-            sources.Add((Localization.Translate("SURVEY_HUNTING"), hunting));
-
-        sources.Sort(static (a, b) => b.Energy.CompareTo(a.Energy));
     }
 
     private int PageStart(int count)

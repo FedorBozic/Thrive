@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 15:39+0100\n"
+"POT-Creation-Date: 2026-12-26 14:51+0100\n"
 "PO-Revision-Date: 2026-11-13 17:46+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Serbian (Cyrillic script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sr_Cyrl/>\n"
@@ -935,6 +935,9 @@ msgstr "Вакуола је унутрашња мембранска органе
 msgid "CELL_STAT_LOWER_HP"
 msgstr "Наставити"
 
+msgid "CELL_STAT_NO_RESIDENTS"
+msgstr ""
+
 #, fuzzy
 msgid "CELL_STAT_PATCH"
 msgstr "Изаберите зону да бисте овде приказали детаље"
@@ -962,6 +965,12 @@ msgstr "Наставити"
 #, fuzzy
 msgid "CELL_STAT_TIED"
 msgstr "Целулоза"
+
+msgid "CELL_STAT_WORLD_BELOW"
+msgstr ""
+
+msgid "CELL_STAT_WORLD_TIED"
+msgstr ""
 
 msgid "CELL_TYPE_NAME"
 msgstr ""
@@ -1127,6 +1136,9 @@ msgstr ""
 msgid "CLADE_HOST"
 msgstr ""
 
+msgid "CLADE_LIGHT_REQUIRES_CARBON"
+msgstr ""
+
 msgid "CLADE_LIMITED_BY"
 msgstr ""
 
@@ -1137,6 +1149,9 @@ msgstr "изумро на планети"
 #, fuzzy
 msgid "CLADE_NO_AMMONIA"
 msgstr "Поставите амонијак"
+
+msgid "CLADE_NO_CARBON_SOURCE"
+msgstr ""
 
 msgid "CLADE_NO_ENERGY_SOURCE"
 msgstr ""

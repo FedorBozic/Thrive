@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 15:39+0100\n"
+"POT-Creation-Date: 2026-12-26 14:51+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kelvin2500 <georgkostov6@gmail.com>\n"
 "Language-Team: Bulgarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/bg/>\n"
@@ -899,6 +899,9 @@ msgstr "Позволява разграждането на целулознат�
 msgid "CELL_STAT_LOWER_HP"
 msgstr "Идентификаторът трябва да е положително цяло число"
 
+msgid "CELL_STAT_NO_RESIDENTS"
+msgstr ""
+
 #, fuzzy
 msgid "CELL_STAT_PATCH"
 msgstr "Изберете зона"
@@ -926,6 +929,12 @@ msgstr "Идентификаторът трябва да е положителн
 #, fuzzy
 msgid "CELL_STAT_TIED"
 msgstr "Клетки"
+
+msgid "CELL_STAT_WORLD_BELOW"
+msgstr ""
+
+msgid "CELL_STAT_WORLD_TIED"
+msgstr ""
 
 msgid "CELL_TYPE_NAME"
 msgstr "Наименование на клетката"
@@ -1097,6 +1106,9 @@ msgstr ""
 msgid "CLADE_HOST"
 msgstr ""
 
+msgid "CLADE_LIGHT_REQUIRES_CARBON"
+msgstr ""
+
 msgid "CLADE_LIMITED_BY"
 msgstr ""
 
@@ -1107,6 +1119,9 @@ msgstr "{0} флот"
 #, fuzzy
 msgid "CLADE_NO_AMMONIA"
 msgstr "Създаване на амоняк"
+
+msgid "CLADE_NO_CARBON_SOURCE"
+msgstr ""
 
 #, fuzzy
 msgid "CLADE_NO_ENERGY_SOURCE"

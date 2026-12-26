@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 15:39+0100\n"
+"POT-Creation-Date: 2026-12-26 14:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -262,7 +262,7 @@ msgstr ""
 
 #: ../simulation_parameters/microbe_stage/compounds.json:35
 #: ../src/gui_common/menus/PlanetStatistics.tscn:264
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:184
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:188
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:400
 msgid "AMMONIA"
 msgstr ""
@@ -1164,19 +1164,24 @@ msgstr ""
 msgid "CELL_STAT_ARMOR_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellStatDistribution.cs:297
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:306
 msgid "CELL_STAT_DISTRIBUTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellStatDistribution.cs:290
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:299
 msgid "CELL_STAT_LOWER_HP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellStatDistribution.cs:278
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:163
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:285
+msgid "CELL_STAT_NO_RESIDENTS"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:281
 msgid "CELL_STAT_PATCH"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellStatDistribution.cs:162
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:165
 msgid "CELL_STAT_RANK"
 msgstr ""
 
@@ -1185,7 +1190,7 @@ msgstr ""
 msgid "CELL_STAT_ROTATION_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellStatDistribution.cs:291
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:300
 msgid "CELL_STAT_SLOWER"
 msgstr ""
 
@@ -1199,8 +1204,16 @@ msgstr ""
 msgid "CELL_STAT_STORAGE_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellStatDistribution.cs:286
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:295
 msgid "CELL_STAT_TIED"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:291
+msgid "CELL_STAT_WORLD_BELOW"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:290
+msgid "CELL_STAT_WORLD_TIED"
 msgstr ""
 
 #: ../src/microbe_stage/editor/CellEditorComponent.cs:605
@@ -1373,16 +1386,16 @@ msgstr ""
 msgid "CITY_SHORT_STATISTICS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:165
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:168
 msgid "CLADE_ATP_DEFICIT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:176
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:180
 msgid "CLADE_DIVISION_TIME"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:101
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:313
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:104
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:307
 msgid "CLADE_ENERGY_MIX"
 msgstr ""
 
@@ -1394,15 +1407,19 @@ msgstr ""
 msgid "CLADE_FORECAST_HELP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:91
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:94
 msgid "CLADE_FORECAST_SUPPORT"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:204
+#: ../src/auto-evo/RunResults.cs:1856
 msgid "CLADE_HOST"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:132
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:80
+msgid "CLADE_LIGHT_REQUIRES_CARBON"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:135
 msgid "CLADE_LIMITED_BY"
 msgstr ""
 
@@ -1410,31 +1427,35 @@ msgstr ""
 msgid "CLADE_NAME_PLACEHOLDER"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:166
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:169
 msgid "CLADE_NO_AMMONIA"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:168
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:171
+msgid "CLADE_NO_CARBON_SOURCE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:172
 msgid "CLADE_NO_ENERGY_SOURCE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:86
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:89
 msgid "CLADE_NO_EXTERNAL_SUPPLY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:167
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:170
 msgid "CLADE_NO_PHOSPHATE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:169
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:173
 msgid "CLADE_NO_REPRODUCTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:164
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:167
 msgid "CLADE_OUTSIDE_TOLERANCE"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:97
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:100
 msgid "CLADE_PLAYER_ADJUSTMENT"
 msgstr ""
 
@@ -2817,7 +2838,7 @@ msgstr ""
 msgid "DISSOLVED_ORGANIC_MATTER"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:200
+#: ../src/auto-evo/RunResults.cs:1853
 #: ../src/microbe_stage/editor/FoodChainResource.cs:60
 msgid "DISSOLVED_ORGANIC_MATTER_ABBREVIATION"
 msgstr ""
@@ -3696,7 +3717,7 @@ msgstr ""
 msgid "FLEET_UNITS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:206
+#: ../src/auto-evo/RunResults.cs:1857
 #: ../src/microbe_stage/editor/FoodChainResource.cs:46
 #: ../src/microbe_stage/MicrobeHUD.cs:191
 msgid "FLOATING_CHUNKS_COLON"
@@ -7719,10 +7740,8 @@ msgid "NO_COMPATIBLE_MODS_TO_ENABLE"
 msgstr ""
 
 #: ../src/gui_common/charts/line/LineChart.cs:665
-#: ../src/microbe_stage/editor/CellStatDistribution.cs:160
-#: ../src/microbe_stage/editor/CellStatDistribution.cs:282
 #: ../src/microbe_stage/editor/CladePredictionChart.cs:72
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:122
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:125
 #: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:391
 #: ../src/microbe_stage/editor/FoodChainDisplay.cs:175
 #: ../src/microbe_stage/gui/SpeciesSampleReport.cs:92
@@ -8253,7 +8272,7 @@ msgstr ""
 msgid "PARTICULATE_ORGANIC_MATTER"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:201
+#: ../src/auto-evo/RunResults.cs:1854
 #: ../src/microbe_stage/editor/FoodChainResource.cs:59
 msgid "PARTICULATE_ORGANIC_MATTER_ABBREVIATION"
 msgstr ""
@@ -8488,7 +8507,7 @@ msgstr ""
 #: ../src/gui_common/tooltip/ToolTipManager.cs:843
 #: ../src/gui_common/tooltip/ToolTipManager.cs:886
 #: ../src/gui_common/tooltip/ToolTipManager.cs:900
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:150
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:153
 #: ../src/microbe_stage/editor/FoodChainDisplay.cs:123
 #: ../src/microbe_stage/editor/MicrobeEditorReportComponent.cs:593
 #: ../src/microbe_stage/editor/MutationPointsBar.cs:101
@@ -8551,7 +8570,7 @@ msgstr ""
 
 #: ../simulation_parameters/microbe_stage/compounds.json:64
 #: ../src/gui_common/menus/PlanetStatistics.tscn:314
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:186
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:190
 #: ../src/microbe_stage/gui/PatchDetailsPanel.tscn:450
 msgid "PHOSPHATE"
 msgstr ""
@@ -8720,7 +8739,7 @@ msgstr ""
 msgid "PLANET_STATISTICS"
 msgstr ""
 
-#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:138
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:189
 #: ../src/microbe_stage/MicrobeHUD.cs:997
 msgid "PLAYER"
 msgstr ""
@@ -8843,8 +8862,8 @@ msgstr ""
 msgid "POSITION_NUMBER"
 msgstr ""
 
+#: ../src/auto-evo/RunResults.cs:1855
 #: ../src/auto-evo/selection_pressure/PredationEffectivenessPressure.cs:142
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:202
 #: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:254
 #: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:256
 msgid "PREDATION_FOOD_SOURCE"
@@ -9395,7 +9414,7 @@ msgid "RESOURCE_AMOUNT_SHORT"
 msgstr ""
 
 #: ../simulation_parameters/awakening_stage/world_resources.json:18
-#: ../src/microbe_stage/editor/CladePredictionChart.cs:182
+#: ../src/microbe_stage/editor/CladePredictionChart.cs:186
 msgid "RESOURCE_ENERGY"
 msgstr ""
 
@@ -10617,15 +10636,15 @@ msgstr ""
 msgid "SURVEY_ENERGY"
 msgstr ""
 
-#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:193
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:244
 msgid "SURVEY_ENERGY_ESTIMATE"
 msgstr ""
 
-#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:194
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:245
 msgid "SURVEY_ENERGY_LAST"
 msgstr ""
 
-#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:244
+#: ../src/microbe_stage/gui/SpeciesSampleReport.cs:157
 msgid "SURVEY_HUNTING"
 msgstr ""
 
@@ -14280,7 +14299,7 @@ msgid "WORKSHOP_VISIBILITY_TOOLTIP"
 msgstr ""
 
 #: ../src/auto-evo/AutoEvoExploringTool.tscn:102
-#: ../src/microbe_stage/editor/CellStatDistribution.cs:279
+#: ../src/microbe_stage/editor/CellStatDistribution.cs:282
 #: ../src/microbe_stage/editor/EditorAutoEvoPredictionPanel.cs:371
 msgid "WORLD"
 msgstr ""

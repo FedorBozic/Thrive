@@ -71,5 +71,6 @@ public partial class SpeciesPreviewTooltip : PanelContainer, ICustomToolTip
         Description = DisplayName;
 
         hexesPreview.PreviewSpecies = PreviewSpecies;
+        ResetSize();
     }
 }

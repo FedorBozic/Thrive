@@ -32,17 +32,19 @@ speciesPreview = NodePath("HBoxContainer/SpeciesPreview")
 hexesPreview = NodePath("HBoxContainer/CellHexPreview")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1153282705]
-custom_minimum_size = Vector2(332, 200)
+custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="SpeciesPreview" parent="HBoxContainer" unique_id=179190352 instance=ExtResource("2")]
+custom_minimum_size = Vector2(164, 50)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("4")
 Priority = -100
 
 [node name="CellHexPreview" parent="HBoxContainer" unique_id=1036319211 instance=ExtResource("2")]
+custom_minimum_size = Vector2(164, 50)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("3")

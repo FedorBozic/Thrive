@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 15:39+0100\n"
+"POT-Creation-Date: 2026-12-26 14:51+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ProtoDevGames <noreply+280@revolutionarygamesstudio.com>\n"
 "Language-Team: Czech <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/cs/>\n"
@@ -871,6 +871,9 @@ msgstr "Celuláza umožnuje buňce rozkládat celulózovou membránu. Každá da
 msgid "CELL_STAT_LOWER_HP"
 msgstr "Hodnota použita pro generování světa, která musí být pozitivní celé číslo"
 
+msgid "CELL_STAT_NO_RESIDENTS"
+msgstr ""
+
 #, fuzzy
 msgid "CELL_STAT_PATCH"
 msgstr "Vyberte prostředí, abyste zde o něm zobrazili detaily"
@@ -901,6 +904,12 @@ msgstr "Hodnota použita pro generování světa, která musí být pozitivní c
 #, fuzzy
 msgid "CELL_STAT_TIED"
 msgstr "Velikost buňky"
+
+msgid "CELL_STAT_WORLD_BELOW"
+msgstr ""
+
+msgid "CELL_STAT_WORLD_TIED"
+msgstr ""
 
 msgid "CELL_TYPE_NAME"
 msgstr "Název typu buňky"
@@ -1048,6 +1057,9 @@ msgstr ""
 msgid "CLADE_HOST"
 msgstr ""
 
+msgid "CLADE_LIGHT_REQUIRES_CARBON"
+msgstr ""
+
 msgid "CLADE_LIMITED_BY"
 msgstr ""
 
@@ -1058,6 +1070,9 @@ msgstr "{0} Flotila"
 #, fuzzy
 msgid "CLADE_NO_AMMONIA"
 msgstr "Spawnout Amoniak"
+
+msgid "CLADE_NO_CARBON_SOURCE"
+msgstr ""
 
 #, fuzzy
 msgid "CLADE_NO_ENERGY_SOURCE"

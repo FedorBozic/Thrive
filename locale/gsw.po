@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 15:39+0100\n"
+"POT-Creation-Date: 2026-12-26 14:51+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Argakyan <andrinmueller@hotmail.ch>\n"
 "Language-Team: Alemannic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/gsw/>\n"
@@ -915,6 +915,9 @@ msgstr ""
 "Beachte, dass e niedriges Fassvermöge zu ATP-Knappheite führe chann au wenn d'ATP Balance positiv isch. Die Problem chönnd schlimmer werde wegge Lag\n"
 "oder generell niedrigere Performance vom Spiel. Meh Spiicherkapazität hilft mit dene Problem."
 
+msgid "CELL_STAT_NO_RESIDENTS"
+msgstr ""
+
 #, fuzzy
 msgid "CELL_STAT_PATCH"
 msgstr ""
@@ -957,6 +960,12 @@ msgstr ""
 #, fuzzy
 msgid "CELL_STAT_TIED"
 msgstr "Zelle"
+
+msgid "CELL_STAT_WORLD_BELOW"
+msgstr ""
+
+msgid "CELL_STAT_WORLD_TIED"
+msgstr ""
 
 msgid "CELL_TYPE_NAME"
 msgstr "Zelletypname"
@@ -1110,6 +1119,9 @@ msgstr ""
 msgid "CLADE_HOST"
 msgstr ""
 
+msgid "CLADE_LIGHT_REQUIRES_CARBON"
+msgstr ""
+
 msgid "CLADE_LIMITED_BY"
 msgstr ""
 
@@ -1120,6 +1132,9 @@ msgstr "{0} Flotte"
 #, fuzzy
 msgid "CLADE_NO_AMMONIA"
 msgstr "Ammoniak"
+
+msgid "CLADE_NO_CARBON_SOURCE"
+msgstr ""
 
 #, fuzzy
 msgid "CLADE_NO_ENERGY_SOURCE"

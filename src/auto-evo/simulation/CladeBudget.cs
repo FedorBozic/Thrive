@@ -17,6 +17,8 @@ internal sealed class CladeBudget
     public readonly HashSet<string> Niches = new();
     public readonly Dictionary<EcologicalNiche.Source, double> Energy = new();
 
+    private readonly Barrier missingSource = Barrier.NoSource;
+
     public CladeBudget(Species identity, Species design, Patch patch, SimulationCache cache, CladeRules rules,
         PatchResources resources)
     {
@@ -100,6 +102,7 @@ internal sealed class CladeBudget
 
         bool canUseGlucose = available.Contains(Compound.Glucose) && catabolicATP > 0;
 
+        bool lightPumping = false;
         var limits = cache.GetSelfSupplyLimits(design, biome);
         foreach (var process in processes)
         {
@@ -137,9 +140,12 @@ internal sealed class CladeBudget
             var source = donor;
             if (data.Inputs.ContainsKey(SimulationParameters.GetCompound(Compound.Sunlight)))
             {
-                // A light-driven pump alone cannot make biomass.
+                // A working pump contributes to NetATP, but supplies no carbon for new biomass.
                 if (!fixes)
+                {
+                    lightPumping = true;
                     continue;
+                }
 
                 source = Compound.Sunlight;
             }
@@ -159,10 +165,13 @@ internal sealed class CladeBudget
             Routes.Add(new Route(source, donor, need, rate));
         }
 
+        if (lightPumping && Routes.Count == 0)
+            missingSource = Barrier.Carbon;
+
         if (Routes.Count == 0 && !canFeed && !canUseGlucose)
         {
             Fitness = 0;
-            Failure = Barrier.NoSource;
+            Failure = missingSource;
         }
     }
 
@@ -175,6 +184,7 @@ internal sealed class CladeBudget
         Phosphate,
         Reproduction,
         NoSource,
+        Carbon,
     }
 
     public Barrier Failure { get; }
@@ -202,6 +212,21 @@ internal sealed class CladeBudget
     // exposure and opponents, so attack strength and handling must still be evaluated each time.
     public bool? CanForage { get; set; }
     public bool? CanHunt { get; set; }
+
+    public Barrier GetSupportBarrier()
+    {
+        if (Failure != Barrier.None)
+            return Failure;
+
+        // An opening food source may still yield no share in the final allocation.
+        if (Primary + Food <= 0)
+            return missingSource;
+
+        if (NitrogenLimit <= 0)
+            return Barrier.Ammonia;
+
+        return PhosphorusLimit <= 0 ? Barrier.Phosphate : Barrier.None;
+    }
 
     public bool Uses(Compound compound)
     {

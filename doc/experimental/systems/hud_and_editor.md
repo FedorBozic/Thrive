@@ -252,8 +252,16 @@ controller navigation in a campaign.
   can limit a process without being a stored molecular reserve.
 - [SpeciesSampleReport](../../../src/microbe_stage/gui/SpeciesSampleReport.cs) and
   [CellStatDistribution](../../../src/microbe_stage/editor/CellStatDistribution.cs) use local
-  densities. Curves compare HP or estimated speed. Percentiles are weighted by residents.
-  Compare the candidate marker with the local and equal-sample global distributions.
+  densities. The inspection energy mix reads funded sources from the last Auto-Evo run or
+  a labelled patch estimate. Compound names come from the translated
+  [compound definitions](../../../simulation_parameters/microbe_stage/compounds.json).
+  Hunting combines prey shares. The HP and speed curves weight resident microbes by
+  gameplay density, with equal volumes from each patch in the world sample. When the
+  destination has no resident microbes, the gold caption ranks the edit against the
+  world curve and the tooltip explains why there is no local curve.
+- [Species previews](../../../src/microbe_stage/CellHexesPreview.cs) show the cell alone
+  for bacteria. System coordinates are inventory addresses. Only nucleated cells and
+  multicellular species have a physical layout to draw alongside the portrait.
 - [BacterialSystemsPanel](../../../src/microbe_stage/editor/BacterialSystemsPanel.cs) shares
   size-dependent demand with the simulation. The cytoplasm, membrane and protein charts use
   each organelle's `IconColour` for its segments, independent of installation order. Transport

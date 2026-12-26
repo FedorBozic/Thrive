@@ -205,6 +205,78 @@ public class CladeFluxTests
     }
 
     [TestCase]
+    public void EditorDistinguishesLightATPFromCarbonForGrowth()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        patch.Biome.ModifyLongTermCondition(Compound.Sunlight, new BiomeCompoundProperties { Ambient = 1 });
+        patch.Biome.CurrentCompoundAmounts[Compound.Sunlight] = default;
+        var pump = Design(25, "rhodopsin");
+        var cache = new SimulationCache(world.WorldSettings);
+        var budget = new CladeBudget(pump, pump, patch, cache, CladeRules.For(world)!,
+            new PatchResources(patch, cache, world.AutoEvoGlobalCache));
+        AssertThat(budget.NetATP).IsGreater(0.0);
+        var unfed = Forecast(pump);
+        AssertThat(unfed.Forecast!.Failure == CladeBudget.Barrier.Carbon).IsTrue();
+        AssertThat(unfed.Forecast.Capacity).IsEqual(0.0);
+        AssertThat(unfed.FoodEnergy.Count).IsEqual(0);
+
+        // At this expression the small cell can't cover maintenance on glycolysis alone. Either
+        // a larger cytoplasm or a light pump can make the carbon-fixing pathway viable.
+        var crowded = Forecast(Design(0, "chromatophore"));
+        AssertThat(crowded.Forecast!.Failure == CladeBudget.Barrier.Maintenance).IsTrue();
+        foreach (var design in new[] { Design(100, "chromatophore"), Design(0, "rhodopsin", "chromatophore") })
+        {
+            var photosynthesis = Forecast(design);
+            AssertThat(photosynthesis.Forecast!.Capacity).IsGreater(0.0);
+            AssertThat(photosynthesis.FoodEnergy.Keys.Single().Compound).IsEqual(Compound.Sunlight);
+        }
+
+        patch.Biome.ModifyLongTermCondition(Compound.Sunlight, default);
+        AssertThat(Forecast(pump).Forecast!.Failure == CladeBudget.Barrier.Maintenance).IsTrue();
+
+        patch.Biome.ModifyLongTermCondition(Compound.Sunlight, new BiomeCompoundProperties { Ambient = 1 });
+        patch.Biome.ModifyLongTermCondition(Compound.Glucose, new BiomeCompoundProperties { Amount = 1, Density = 1 });
+        var fed = Forecast(pump);
+        AssertThat(fed.Forecast!.Capacity).IsGreater(0.0);
+        AssertThat(fed.FoodEnergy.Keys.Single().Compound).IsEqual(Compound.Glucose);
+
+        MicrobeSpecies Design(int volumeChange, params string[] systems)
+        {
+            var cell = player.Clone(true);
+            cell.Morphology = cell.Morphology with { VolumeChange = volumeChange };
+            cell.Organelles.Remove(cell.Organelles.Single(o => o.Definition.InternalName == "acetogenesis"));
+            cell.Organelles.Remove(cell.Organelles.Single(o => o.Definition.HasPilusComponent));
+            foreach (var name in systems)
+            {
+                var definition = SimulationParameters.Instance.GetOrganelleType(name);
+                var upgrades = new OrganelleUpgrades();
+                upgrades.SetSlider(definition.ExpressionSlider!, 31);
+                if (definition.Sliders.TryGetValue("energyEfficiency", out var efficiency))
+                    upgrades.SetSlider(efficiency, 2);
+
+                var system = new OrganelleTemplate(definition, default, 0) { ModifiableUpgrades = upgrades };
+                AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, system)).IsTrue();
+                cell.Organelles.Add(system);
+            }
+
+            cell.OnEdited();
+            return cell;
+        }
+
+        RunResults.SpeciesPatchEnergyResults Forecast(MicrobeSpecies design)
+        {
+            var run = new EditorAutoEvoRun(world, world.AutoEvoGlobalCache, player, design, patch);
+            for (int i = 0; i < 100 && !run.Finished; ++i)
+                run.OneStep();
+
+            AssertThat(run.WasSuccessful).IsTrue();
+            return run.Results!.GetPatchEnergyResults(design)[patch];
+        }
+    }
+
+    [TestCase]
     public void IndependentMigrationTrialsShareOpeningResourcesWithoutSpendingThem()
     {
         var world = Vent();

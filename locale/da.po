@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 15:39+0100\n"
+"POT-Creation-Date: 2026-12-26 14:51+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -909,6 +909,9 @@ msgstr ""
 "Vær opmærksom på at små lagre kan skabe ATP mangler, selv hvis ATP balancen er positiv. Disse problemer kan forværres af lag spikes\n"
 "eller hvis spillet generelt kører langsomt. Tilføjelse af mere lager afhjælper problemet."
 
+msgid "CELL_STAT_NO_RESIDENTS"
+msgstr ""
+
 #, fuzzy
 msgid "CELL_STAT_PATCH"
 msgstr "Vælg en patch for at vise detaljerne her"
@@ -948,6 +951,12 @@ msgstr ""
 #, fuzzy
 msgid "CELL_STAT_TIED"
 msgstr "Celler"
+
+msgid "CELL_STAT_WORLD_BELOW"
+msgstr ""
+
+msgid "CELL_STAT_WORLD_TIED"
+msgstr ""
 
 msgid "CELL_TYPE_NAME"
 msgstr "Celletype navn"
@@ -1107,6 +1116,9 @@ msgstr ""
 msgid "CLADE_HOST"
 msgstr ""
 
+msgid "CLADE_LIGHT_REQUIRES_CARBON"
+msgstr ""
+
 msgid "CLADE_LIMITED_BY"
 msgstr ""
 
@@ -1117,6 +1129,9 @@ msgstr "Søg..."
 #, fuzzy
 msgid "CLADE_NO_AMMONIA"
 msgstr "Skab ammoniak"
+
+msgid "CLADE_NO_CARBON_SOURCE"
+msgstr ""
 
 #, fuzzy
 msgid "CLADE_NO_ENERGY_SOURCE"

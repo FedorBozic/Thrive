@@ -201,7 +201,7 @@ internal static class CladeCensus
                 // If nothing survived, the editor has room for one explanation. Use the
                 // largest habitat's barrier, including a viable design with no funded route.
                 largestArea = area;
-                failure = local.Failure == CladeBudget.Barrier.None ? CladeBudget.Barrier.NoSource : local.Failure;
+                failure = local.GetSupportBarrier();
             }
 
             results.Accounting?.RecordClade(patch.ID, habitat.Name, local,

@@ -15,6 +15,11 @@ public partial class CellHexesPreview : PhotographablePreview
         get => previewSpecies;
         set
         {
+            // Bacterial system positions are inventory slots, not a physical layout.
+            if (value is MicrobeSpecies { IsBacteria: true })
+                value = null;
+
+            Visible = value != null;
             var newHash = GetVisualHash(value);
 
             if (newHash == speciesVisualHash && !PreviewFailed)

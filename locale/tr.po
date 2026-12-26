@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 15:39+0100\n"
+"POT-Creation-Date: 2026-12-26 14:51+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: punctdan <yunusemredilek@hotmail.com>\n"
 "Language-Team: Turkish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tr/>\n"
@@ -896,6 +896,9 @@ msgstr ""
 "Yüksek depolu hücreler, sürekli hareket edemediği ama ATP depolarını bir süre doldurduktan sonra hareket edeceği bir strateji izleyebilir.\n"
 "Unutmayın, düşük depolama kapasitesi, ATP dengesi pozitif olsa bile ATP kıtlığına yol açabilir. Bu sorunlar, ani gecikmeler veya oyun genelindeki düşük performans nedeniyle daha da kötüleşebilir. Daha fazla depo eklemek bu sorunlara yardımcı olur."
 
+msgid "CELL_STAT_NO_RESIDENTS"
+msgstr ""
+
 #, fuzzy
 msgid "CELL_STAT_PATCH"
 msgstr "Detayları görmek için bir arazi seçin"
@@ -933,6 +936,12 @@ msgstr ""
 #, fuzzy
 msgid "CELL_STAT_TIED"
 msgstr "Hücre büyüklüğü"
+
+msgid "CELL_STAT_WORLD_BELOW"
+msgstr ""
+
+msgid "CELL_STAT_WORLD_TIED"
+msgstr ""
 
 msgid "CELL_TYPE_NAME"
 msgstr "Hücre Türü İsmi"
@@ -1092,6 +1101,9 @@ msgstr ""
 msgid "CLADE_HOST"
 msgstr ""
 
+msgid "CLADE_LIGHT_REQUIRES_CARBON"
+msgstr ""
+
 msgid "CLADE_LIMITED_BY"
 msgstr ""
 
@@ -1102,6 +1114,9 @@ msgstr "Ara..."
 #, fuzzy
 msgid "CLADE_NO_AMMONIA"
 msgstr "Amonyak oluştur"
+
+msgid "CLADE_NO_CARBON_SOURCE"
+msgstr ""
 
 #, fuzzy
 msgid "CLADE_NO_ENERGY_SOURCE"

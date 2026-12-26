@@ -126,7 +126,8 @@ public partial class CellStatDistribution : Control
         if (width < 25)
             return;
 
-        DrawString(font, new Vector2(0, 18), localLabel, HorizontalAlignment.Left, start - 5, 12, patchTint);
+        DrawString(font, new Vector2(0, 18), localLabel, HorizontalAlignment.Left, start - 5, 12,
+            hasLocalCells ? patchTint : patchTint with { A = 0.45f });
         DrawString(font, new Vector2(0, 42), worldLabel, HorizontalAlignment.Left, start - 5, 12, worldTint);
         for (int i = 0; i <= 4; ++i)
         {
@@ -159,7 +160,7 @@ public partial class CellStatDistribution : Control
     private static string Summary(string label, double below, double equal, double total)
     {
         if (total <= 0)
-            return label + "  " + Localization.Translate("NO_DATA_TO_SHOW");
+            return label + "  " + Localization.Translate("CELL_STAT_NO_RESIDENTS");
 
         return Localization.Translate("CELL_STAT_RANK").FormatSafe(label, $"{below / total:P1}",
             $"{equal / total:P1}", $"{Math.Max(0, total - below - equal) / total:P1}");
@@ -217,7 +218,7 @@ public partial class CellStatDistribution : Control
         player = indicator.Value;
         if (!float.IsFinite(player))
         {
-            this.ThriveTooltip = string.Empty;
+            AccessibilityName = this.ThriveTooltip = string.Empty;
             QueueRedraw();
             return;
         }
@@ -279,9 +280,15 @@ public partial class CellStatDistribution : Control
 
         localLabel = Localization.Translate("CELL_STAT_PATCH");
         worldLabel = Localization.Translate("WORLD");
-        if (local <= 0)
+        if (world <= 0)
         {
-            comparison = Localization.Translate("NO_DATA_TO_SHOW");
+            comparison = Localization.Translate("CELL_STAT_NO_RESIDENTS");
+        }
+        else if (!hasLocalCells)
+        {
+            // A migration destination can be empty. Rank against the visible curve in that case.
+            comparison = worldEqual == world ? Localization.Translate("CELL_STAT_WORLD_TIED") :
+                Localization.Translate("CELL_STAT_WORLD_BELOW").FormatSafe($"{worldBelow / world:P1}");
         }
         else if (localEqual == local)
         {
@@ -299,6 +306,7 @@ public partial class CellStatDistribution : Control
         this.ThriveTooltip = Localization.Translate("CELL_STAT_DISTRIBUTION") + "\n" +
             Summary(localLabel, localBelow, localEqual, local) + "\n" +
             Summary(worldLabel, worldBelow, worldEqual, world);
+        AccessibilityName = Localization.Translate(indicator.Description) + " " + comparison;
         QueueRedraw();
     }
 

@@ -66,6 +66,14 @@ A failed viability check replaces the bars with its cause. The headline uses the
 density after catches and player adjustments. The world mean uses the mapped patch count
 including empty patches, independently of whether a run built miche trees.
 
+The forecast uses average patch light for the edited phenotype. The editor's current,
+day and night ATP readings can differ from that budget. A working rhodopsin pump
+contributes ATP to maintenance and division. Only a light-driven process that fixes
+carbon can earn a primary sunlight share. With surplus pump ATP, no primary route
+and no usable food award, the forecast reports **No carbon for growth**. A cell
+that cannot cover maintenance still gets the ATP warning. If it wins energy but
+gets no nutrient supply, the forecast identifies the missing nutrient.
+
 ## Patch resources
 
 **Microbiomes M3.** The [habitat partition](../integration_contracts.md#evolutionary-habitat-budgets)
