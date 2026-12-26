@@ -192,6 +192,13 @@ public class WaterOpticsTests
             plane._Process(0);
             var rocks = plane.FindChild("TidePoolRocks", true, false) as TidePoolRocks;
             AssertThat(rocks!.GetChildCount()).IsGreater(0);
+            var debris = (ShaderMaterial)plane.GetNode<GpuParticles3D>("SuspendedDebris").MaterialOverride;
+            var foreground = (ShaderMaterial)plane.GetNode<GpuParticles3D>("ForegroundDebris").MaterialOverride;
+            AssertThat(debris.GetShaderParameter("poolBanks").As<Texture2D>()).IsSame(rocks.Banks);
+            AssertThat(foreground.GetShaderParameter("poolOrigin").AsVector3()).IsEqual(rocks.BankOrigin);
+            var stoneNormal = rocks.Material.GetShaderParameter("stoneNormal").As<Texture2D>();
+            AssertThat(stoneNormal).IsNotNull();
+            AssertThat(stoneNormal.GetWidth()).IsGreater(0);
             AssertThat(rocks.Material.GetShaderParameter("causticStrength").AsSingle()).IsGreater(0.0f);
             AssertThat(water.GetShaderParameter("causticStrength").AsSingle()).IsEqual(0.0f);
             var bank = rocks.GetChild<MeshInstance3D>(0);
@@ -204,12 +211,15 @@ public class WaterOpticsTests
             plane._Process(0);
             AssertThat(rocks.Position.Y).IsEqual(15.0f);
             AssertThat(rocks.GetChild<MeshInstance3D>(0)).IsSame(bank);
+            AssertThat(rocks.Material.GetShaderParameter("stoneNormal").As<Texture2D>()).IsSame(stoneNormal);
             AssertThat(water.GetShaderParameter("backgroundCameraOffset").AsSingle()).IsEqual(0.0f);
             AssertThat(water.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.Tidepool);
             blur.Value = 2;
             AssertThat(result.GetShaderParameter("blurAmount").AsSingle()).IsEqual(poolBlur);
             plane.SetBackground(parameters.GetBackground("ocean"));
             AssertThat(plane.FindChild("TidePoolRocks", true, false)).IsNull();
+            AssertThat(debris.GetShaderParameter("poolBanks").As<Texture2D>()).IsNull();
+            AssertThat(foreground.GetShaderParameter("poolOrigin").AsVector3()).IsEqual(Vector3.Zero);
             AssertThat(water.GetShaderParameter("visualBiome").AsInt32()).IsEqual((int)BiomeType.Epipelagic);
             AssertThat(water.GetShaderParameter("causticStrength").AsSingle())
                 .IsEqual(parameters.GetBackground("ocean").CausticStrength);
@@ -1966,8 +1976,10 @@ public class WaterOpticsTests
             rocks.UpdateView(Vector2.Zero, 9, 0);
             var tiles = rocks.GetChildren().OfType<MeshInstance3D>();
             var east = tiles.Single(t => t.Position == Vector3.Zero);
-            int size = (int)east.Mesh.GetAabb().Size.X;
-            var west = tiles.Single(t => t.Position == Vector3.Left * size);
+
+            // A slab can project beyond its tile, so the bounding box no longer gives the grid pitch.
+            var west = tiles.Where(t => t.Position.X < 0 && t.Position.Z == 0).MaxBy(t => t.Position.X)!;
+            int size = (int)-west.Position.X;
             using var left = west.Mesh.SurfaceGetArrays(0);
             using var right = east.Mesh.SurfaceGetArrays(0);
             var leftVertices = left[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -1997,6 +2009,68 @@ public class WaterOpticsTests
         {
             rocks.Free();
         }
+    }
+
+    [TestCase]
+    public async Task TidePoolOutcropsStayOnSolidBanksAndRepeatAfterStreaming()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var pool = new TidePoolGeology(7600486686816729012L);
+        var rocks = new TidePoolRocks();
+        try
+        {
+            tree.Root.AddChild(rocks);
+            rocks.SetSeed(pool.Seed);
+            rocks.UpdateView(Vector2.Zero, 9, 0);
+            var tile = rocks.GetChildren().OfType<MeshInstance3D>().Single(t => t.Position == Vector3.Zero);
+            AssertThat(tile.Mesh.GetSurfaceCount()).IsEqual(2);
+            using var surface = tile.Mesh.SurfaceGetArrays(1);
+            var vertices = surface[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var indices = surface[(int)Mesh.ArrayType.Index].AsInt32Array();
+            AssertThat(vertices.Min(v => v.Y)).IsEqual(0.0f);
+            AssertThat(vertices.Max(v => v.Y)).IsGreater(8.0f);
+            AssertThat(vertices.All(v => pool.HeightAt(v) > TidePoolGeology.SwimmingLevel)).IsTrue();
+            bool steepFace = false;
+            float minimum = float.MaxValue;
+            for (int i = 0; i < indices.Length; i += 3)
+            {
+                var a = vertices[indices[i]];
+                var b = vertices[indices[i + 1]];
+                var c = vertices[indices[i + 2]];
+                minimum = Math.Min(minimum, pool.HeightAt((a + b + c) / 3));
+                var normal = (b - a).Cross(c - a);
+                if (normal.LengthSquared() > 1 && Math.Abs(normal.Normalized().Y) < 0.2f)
+                    steepFace = true;
+            }
+
+            AssertThat(minimum).IsGreater(TidePoolGeology.SwimmingLevel);
+            AssertThat(steepFace).IsTrue();
+
+            rocks.UpdateView(new Vector2(-256, 256), 9, 0);
+            rocks.UpdateView(Vector2.Zero, 33, 0);
+            var rebuilt = rocks.GetChildren().OfType<MeshInstance3D>().Single(t => t.Position == Vector3.Zero);
+            using var repeated = rebuilt.Mesh.SurfaceGetArrays(1);
+            AssertThat(repeated[(int)Mesh.ArrayType.Vertex].AsVector3Array().SequenceEqual(vertices)).IsTrue();
+
+            // The debris mask must move with the mesh window, including its negative coordinates.
+            using var mask = rocks.CreateBankMask();
+            var origin = rocks.BankOrigin;
+            for (int z = 0; z < mask.GetHeight(); z += 7)
+            {
+                for (int x = 0; x < mask.GetWidth(); x += 7)
+                {
+                    int i = x + (int)(origin.X / origin.Z);
+                    int j = z + (int)(origin.Y / origin.Z);
+                    AssertThat(mask.GetPixel(x, z).R8).IsEqual((int)pool.Sample(i, j, out _));
+                }
+            }
+        }
+        finally
+        {
+            rocks.Free();
+        }
+
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
     }
 
     [TestCase]

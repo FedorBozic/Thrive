@@ -6,6 +6,8 @@ render_mode diffuse_lambert_wrap, specular_disabled, depth_draw_never, skip_vert
 #include "res://shaders/WireframeModeVirus.gdshaderinc"
 
 uniform bool foreground = false;
+uniform sampler2D poolBanks : filter_nearest, repeat_disable;
+uniform vec3 poolOrigin;
 
 varying float bloom;
 varying float rust;
@@ -230,5 +232,18 @@ void fragment() {
         // Light scattered towards the camera by the flake itself.
         EMISSION = vec3(0.71, 1.37, 1.67) * iceGlint * (1.0 - 0.67 * blur);
         ALPHA = debris.a;
+        if (visualBiome == TIDEPOOL && poolOrigin.z > 0.0) {
+            // Intersect the view ray with the swimming plane. Use the same diagonal as the
+            // physical bank and fade out the suspended grains on the water side of the cut.
+            vec2 ray = (SCREEN_UV * 2.0 - 1.0) * vec2(VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, 1.0);
+            vec2 p = (CAMERA_POSITION_WORLD.xz + ray * CAMERA_POSITION_WORLD.y - poolOrigin.xy) / poolOrigin.z;
+            ivec2 cell = ivec2(floor(p));
+            vec2 f = fract(p);
+            ivec2 corner = f.x > f.y ? ivec2(1, 0) : ivec2(0, 1);
+            float edge = texelFetch(poolBanks, cell, 0).r * (1.0 - max(f.x, f.y));
+            edge += texelFetch(poolBanks, cell + corner, 0).r * abs(f.x - f.y);
+            edge += texelFetch(poolBanks, cell + ivec2(1), 0).r * min(f.x, f.y);
+            ALPHA *= 1.0 - smoothstep(0.45, 0.5, edge);
+        }
     }
 }

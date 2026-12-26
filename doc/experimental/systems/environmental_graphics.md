@@ -37,7 +37,7 @@ the same banks at every zoom, resolution and quality. The player camera limit is
 
 [TidePoolRocks](../../../src/microbe_stage/TidePoolRocks.cs) subdivides the same four-unit triangles
 used for Jolt into one-unit facets. The wet mineral line follows the swimming cut. A continuous
-rock bed slopes down into each pool. A second mesh surface roofs selected channels. An arch
+rock bed slopes down into each pool. A second layer of triangles roofs selected channels. An arch
 casts a shadow and fades in the centre as the camera approaches. Swimming remains on the existing
 XZ plane. Exposed edges and outward normals come from the clipped banks only. Equal clipped
 profiles share Jolt hulls within a simulation. No change to vent heights, heat or chimneys.
@@ -50,16 +50,105 @@ steers the body directly. AI navigation remains untested. A ray along a section 
 leading face of a Jolt hull. Tests compare the exposed contour with rays just to either side
 and push a finite cylinder into the bank along the seam.
 
+### Wet rock surfaces
+
+[TidePoolRock](../../../shaders/TidePoolRock.gdshader) samples the existing
+`Terrain_02_Normals.png` on three axes at two scales. The rock's diffuse light follows the
+fine pits. A smoother film reflects a bright patch of sky and a dimmer band of water at the
+horizon. The shader estimates both from the viewing angle, light direction and surface normal.
+These are local lighting approximations. They do not reflect individual cells or other meshes.
+Water darkens low ledges and collects on upward faces. Fissures, shelter from neighbouring
+crests and the cutaway over a swimmer reduce the reflection. Distant highlights broaden as
+the pits become smaller than a pixel.
+
+Large slabs now have a curved shoulder between the cap and the chipped edge. At the origin
+at height 80, the streamed outcrops including the margin had 113,322 vertices and 194,828
+triangles. The tallest reached 15.10 units above the water. All vertices and triangle centres
+sampled on the solid side of the swimming cut, including the projected centres for this
+camera. Neither the Jolt shapes nor the exposed edges and bed attachment queries changed.
+
+Local `reports/lab/tidepool-wet/compare.html` compares 82 pairs of Godot captures against
+the first outcrops, including the south ridge at height 22 and a close view at XZ (39, 2)
+at height 8. Four separate oblique views inspect the mesh with an opaque bed. The matched
+views use the frozen stage, seed 2404, patch 8. The fresh start has *Primum thrivium* #1 at
+100 cells/µL. The 500 Myr preview controls resident *Conium eralonea* #34 among 20 species
+at 10,199.87 cells/µL. The observer moved the camera, set midnight for the night diagnostic
+and exceeded the gameplay limit for the survey at 165. It left eligibility, population,
+stocks and pigment unchanged. Low keeps the same geometry and normal maps at 75% scale,
+without background particles, distortion, blur or bloom post-processing.
+
+Median whole-view GPU ms over 41 frozen frames including the active blur viewports, Godot
+4.8 .NET Forward+, RX 7800 XT, 1600 × 900. The left column of timings is the preceding run.
+
+| Height | Fresh previous High / Low | Fresh wet High / Low | 500 Myr wet High / Low |
+| --- | --- | --- | --- |
+| 7 | 0.728 / 0.286 | 0.807 / 0.316 | 0.939 / 0.364 |
+| 14 | 0.746 / 0.308 | 0.826 / 0.351 | 1.121 / 0.464 |
+| 33 | 0.916 / 0.438 | 1.119 / 0.610 | 1.402 / 0.716 |
+| 80 | 1.008 / 0.403 | 1.302 / 0.680 | 1.914 / 0.828 |
+
+At the south ridge the fresh view took 0.961 / 0.455 ms, up from 0.801 / 0.352 ms.
+The fresh lagoon centre at 80 took 0.852 / 0.422 ms. The fresh debug background update
+took about 39 ms for a single jump from height 33 to 80. Timings vary between runs.
+Check moving highlights and frame pacing on slower GPUs.
+
+### Raised outcrops
+
+The exposed rock has a second draw surface on each occupied 64-unit tile. The patch seed
+locates tilted slabs and smaller chips along the same folded strata. Their feet sink into the
+bank. Each large slab has an inclined cap, broken bevel, recessed seam, projecting lip and
+steep walls. A small chip omits the seam and lip. The tile containing the centre owns the
+whole model. Neighbouring crests contribute to the bed's short shadows across tile boundaries.
+The shader projects mineral grain along all three axes. It shows a little of the southern faces
+from the overhead camera, limiting the displacement as the shoreline approaches. The existing
+triangle samples also mask suspended debris over dry rock, including when blur is enabled.
+
+These meshes are scenery. Swimming collisions, exposed edges, attachment queries, the water
+level and the playable camera are unchanged. In the first outcrop pass at the origin at
+height 80 the loaded tiles, including the streaming margin, held 102,654 outcrop vertices
+and 173,492 triangles. The highest point was 15.43 units above the water. All vertices and
+triangle centres sampled as solid, as did the projected centres in this view. The Godot tests unload and
+regenerate a tile and compare its vertices. The projection check covers this camera and seed.
+
+Local `reports/lab/tidepool-outcrops/compare.html` pairs 74 Godot views with the previous
+banks. The two additional fresh views show the east slabs at XZ (31, 0) at height 19 and
+the south ridge at (0, 26) at 22. Four separate oblique inspections show the same meshes
+with ordinary orthographic projection, an opaque bed and no stage overlays. They are excluded
+from the timings. Matched gameplay captures use seed 2404, patch 8, with *Primum thrivium* #1
+at 100 cells/µL or the 500 Myr community of 20 species at 10,199.87 cells/µL. The observer
+controlled resident *Conium eralonea* #34 in that community. It changed no population, stocks,
+pigment or eligibility. Cameras moved over a frozen stage. The survey uses height 165 and
+the night view sets the clock to midnight. Low retains all meshes, wet highlights, short
+shadows and the roof cutaway at 75% scale without background particles, distortion, blur
+or bloom post-processing.
+
+Whole-view GPU medians in ms over 41 frozen frames including active blur viewports,
+Godot 4.8 .NET Forward+, RX 7800 XT, 1600 × 900.
+
+| Height | Fresh High / Low | 500 Myr High / Low |
+| --- | --- | --- |
+| 7 | 0.728 / 0.286 | 0.987 / 0.334 |
+| 14 | 0.746 / 0.308 | 1.273 / 0.391 |
+| 33 | 0.916 / 0.438 | 1.306 / 0.565 |
+| 80 | 1.008 / 0.403 | 1.761 / 0.734 |
+
+The fresh lagoon centre at height 80 cost 0.768 / 0.374 ms on High / Low. A single jump
+from height 33 to 80 took 44–45 ms in the fresh debug background update, including new mesh
+generation. Splitting coarse sampling across workers brought that to 35–40 ms in a repeat,
+versus 26–28 ms before outcrops. Rapid zoom can still hitch. The repeat also checked the
+uploaded debris mask against the CPU image. All eight camera positions on both presets
+matched byte for byte. GPU timings varied between runs, reaching 1.016 / 0.637 ms at 80.
+
 ### Submerged bed and dry banks
 
 The swimming cut still supplies the shoreline. `TidePoolGeology.RockElevation` gives the mesh
 and bed attachments a common seeded height profile. Three scales of rock relief continue across
 the saturated interior of a lagoon. Away from shore the floor is 3.2–10 units below swimming
-level. The dry ledges can rise 7.9 units above it. The shader limits projected relief near
+level. The base ledges can rise 7.9 units above it before outcrops. The shader limits projected relief near
 contact to keep narrow routes readable. This leaves XZ controls and wall attachment unchanged.
 
-Lighting each triangle separately exposed a square grid in close views. Each tile now samples
-one extra row of coarse cells on every side and derives smooth normals, local shading and
+Lighting each triangle separately exposed a square grid in close views. Each tile samples
+extra rows of coarse cells on every side and derives smooth normals, local shading and
 short shadows from the same neighbouring heights. Godot tests compare shared vertices on
 opposite sides of a tile boundary and check attachment depths across the bed. The material
 adds fine grain to the interpolated normals. Caustics follow the floor and fade under arches.

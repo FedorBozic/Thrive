@@ -362,6 +362,12 @@ public partial class BackgroundPlane : Node3D
         base.Dispose(disposing);
     }
 
+    private static void SetPoolBanks(ShaderMaterial material, TidePoolRocks? rocks)
+    {
+        material.SetShaderParameter("poolBanks", rocks?.Banks is { } banks ? banks : default(Variant));
+        material.SetShaderParameter("poolOrigin", rocks?.BankOrigin ?? Vector3.Zero);
+    }
+
     private void ApplyLoadedBackground()
     {
         if (pendingBackground == null || pendingBackgroundTextures == null)
@@ -604,6 +610,8 @@ public partial class BackgroundPlane : Node3D
             }
             else if (poolRocks != null)
             {
+                SetPoolBanks((ShaderMaterial)suspendedDebris.MaterialOverride, null);
+                SetPoolBanks((ShaderMaterial)foregroundDebris.MaterialOverride, null);
                 waterMaterials.Remove(poolRocks.Material);
                 poolRocks.DetachAndQueueFree();
                 poolRocks = null;
@@ -1085,7 +1093,12 @@ public partial class BackgroundPlane : Node3D
     private void SetWorldPosition(Vector2 position)
     {
         currentBackgroundMaterial.SetShaderParameter(worldPositionParameter, position);
-        poolRocks?.UpdateView(position, Math.Max(1, -PlaneOffset - 15), BackgroundCameraOffset);
+        if (poolRocks?.UpdateView(position, Math.Max(1, -PlaneOffset - 15), BackgroundCameraOffset) == true)
+        {
+            SetPoolBanks((ShaderMaterial)suspendedDebris.MaterialOverride, poolRocks);
+            SetPoolBanks((ShaderMaterial)foregroundDebris.MaterialOverride, poolRocks);
+        }
+
         if (iceShelf != null && iceMaterial != null)
         {
             iceMaterial.SetShaderParameter(worldPositionParameter, position);
@@ -1282,8 +1295,8 @@ public partial class BackgroundPlane : Node3D
         }
         else if (appliedBackground?.VisualBiome == BiomeType.Tidepool)
         {
-            // Keep narrow rock cuts legible at the swimming plane.
-            value *= 0.19f;
+            // Keep the broken edges of the sunlit slabs in focus with the narrow swimming cut.
+            value *= 0.13f;
         }
 
         canvasBlurMaterial.SetShaderParameter(blurAmountParameter, value);

@@ -121,6 +121,17 @@ internal readonly struct TidePoolGeology(long seed)
         return a * (1 - Math.Max(f.X, f.Y)) + b * Math.Abs(f.X - f.Y) + d * Math.Min(f.X, f.Y);
     }
 
+    internal uint Hash(int x, int z)
+    {
+        unchecked
+        {
+            uint h = (uint)(Seed ^ (Seed >> 32)) ^ ((uint)x * 0x9E3779B9 + (uint)z * 0x85EBCA6B);
+            h = (h ^ (h >> 16)) * 0x7FEB352D;
+            h = (h ^ (h >> 15)) * 0x846CA68B;
+            return h ^ (h >> 16);
+        }
+    }
+
     private static byte Encode(float value)
     {
         // Quantize before either meshing or clipping. A bounded set of profiles lets thousands of
@@ -186,17 +197,6 @@ internal readonly struct TidePoolGeology(long seed)
         float top = float.Lerp(Hash(i, j), Hash(i + 1, j), u);
         float bottom = float.Lerp(Hash(i, j + 1), Hash(i + 1, j + 1), u);
         return float.Lerp(top, bottom, v) / uint.MaxValue;
-    }
-
-    private uint Hash(int x, int z)
-    {
-        unchecked
-        {
-            uint h = (uint)(Seed ^ (Seed >> 32)) ^ ((uint)x * 0x9E3779B9 + (uint)z * 0x85EBCA6B);
-            h = (h ^ (h >> 16)) * 0x7FEB352D;
-            h = (h ^ (h >> 15)) * 0x846CA68B;
-            return h ^ (h >> 16);
-        }
     }
 
     // Every non-root basin drains to one neighbour strictly closer to its group's root.
