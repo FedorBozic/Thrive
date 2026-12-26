@@ -84,6 +84,88 @@ amounts of rock and water. The former pinch at (−80.25, 26) is now on land.
 | 33 · Starting pool | 1.146 → 1.119 | 0.477 → 0.485 |
 | 80 · Starting maze | 1.251 → 1.285 | 0.632 → 0.631 |
 
+### Foam around receding breakers
+
+Starting with the [heavier breakers](#heavier-breakers-and-whitewater), the
+[backwash](../../../shaders/TidePoolSurf.gdshaderinc) now follows the banks on all
+presets. Four samples of the swimming cut give the local bank direction. Foam draws
+away from the ledge and turns along it, curling into eddies that drift with the wash.
+Rotating the finest bubbles with the larger patches stretched them into smooth
+streaks. They now drift separately as the dense foam breaks into thin strands.
+
+Open water clears first. The last strands at a bank fade out by ten seconds after
+local impact, up from 6.8. The bed keeps the previous wave for three extra seconds
+before selecting the next one. The crest and spray still use the original clock so
+the next wave can enter a wide view on time. Swimming currents, collision and the
+timing and strength of the impact are unchanged.
+
+Local `reports/lab/tidepool-eddies/compare.html` has 165 matched pairs with the same
+seed, scenes and presets as the heavy surf comparison below. `eddies.mp4` follows
+three waves for 13 seconds each. `pair.mp4` shows the previous wash on the left and
+the new one on the right. Check the exposed rock tips on the right of the starting
+pool and the shallow pocket along the south bank. Gameplay was paused for capture.
+
+In the first shot, bright pixels covered 4.01% → 9.25% of the frame at +4 s and
+0.29% → 3.91% at +5.5 s. These half-second averages use the brightness threshold
+below and include reflections. Check visibility of moving cells near the ledges.
+
+Whole-view GPU ms, heavy surf → longer backwash. Same hardware, viewports and
+sampling method as below. Times are relative to nominal arrival at the camera.
+
+| Preset and view | Backwash +2.36 s | Late foam +6.45 s |
+| --- | --- | --- |
+| High · Starting pool 33 | 1.185 → 1.194 | 1.128 → 1.140 |
+| High · Maze 80 | 1.468 → 1.506 | 1.398 → 1.423 |
+| High · Lagoon 80 | 1.021 → 1.021 | 0.951 → 0.971 |
+| Low · Starting pool 33 | 0.501 → 0.506 | 0.464 → 0.472 |
+| Low · Maze 80 | 0.740 → 0.747 | 0.678 → 0.704 |
+| Low · Lagoon 80 | 0.463 → 0.464 | 0.435 → 0.454 |
+
+### Heavier breakers and whitewater
+
+The comparison starts at `2c2858a723`. In the [overhead reference at 4:50–5:10](https://www.youtube.com/watch?v=osbLac3to2g&t=290s),
+water surges around the outcrop, pours back down the faces and leaves webs of foam
+between clear pockets. [TidePoolSurf](../../../shaders/TidePoolSurf.gdshaderinc) now
+varies arrival and strength along the front and between waves. The stronger sections
+overtop more stone and drive clusters of [spray](../../../shaders/TidePoolSpray.gdshader).
+The [3D crest](../../../shaders/TidePoolBreaker.gdshader) on High and Very High rises
+higher, broadens and pitches further forward. It becomes more transparent near the
+player. Other presets retain the flat crest and share the new wash, spray and runoff.
+
+The first pass used local impact time for both foam motion and coverage. Small
+differences in arrival stretched the foam into streaks across the ledges. The wash
+now moves on the surface clock, slows down and draws back near the shore. Local
+impact controls when the foam appears and clears. In this pass foam lingered around
+banks for nearly seven seconds. The quiet palette and reflections, nominal wave speed and
+interval, swimming plane, currents, collision and resource budgets are unchanged.
+
+Local `reports/lab/tidepool-whitewater/compare.html` has 165 matched pairs. The
+observer used seed 2404, Sasrogon patch 8, with the fresh start, midnight and
+500 Myr community described under [Overcast tide pool palette](#overcast-tide-pool-palette).
+It repeated the daytime comparison on Low. The stage was paused and the bed, crest
+and spray clocks aligned. Other layers could drift. `whitewater.mp4` shows three
+waves at heights 33, 16 and 80 on High. Each cut resets the clock to a different
+breaker. `pair.mp4` puts the previous surf on the left and the experiment on the right.
+
+In the first shot the peak share of bright pixels rose from 6.2% to 23.8%. It stayed
+above 10% for 3.1 seconds. This counts highlights as well as foam, using luma of at
+least 180 out of 255 after area averaging each frame to 320 × 180. Check whether the
+longer wash makes approaching cells hard to follow during active play at close zoom.
+
+Whole-view GPU ms, previous → heavy surf at 1600 × 900, Godot 4.8 .NET Forward+,
+RX 7800 XT. Each entry is the median of four interleaved 41-frame medians after
+13 warm-up frames. Samples are relative to nominal arrival at the camera. High includes
+both blur viewports. Low runs at 75% scale. Timings exclude tile generation.
+
+| Preset and view | Calm −5 s | Crest +0.15 s | Backwash +2.36 s |
+| --- | --- | --- | --- |
+| High · Starting pool 33 | 1.029 → 1.029 | 1.140 → 1.172 | 1.128 → 1.149 |
+| High · Maze 80 | 1.342 → 1.342 | 1.449 → 1.501 | 1.449 → 1.490 |
+| High · Lagoon 80 | 0.899 → 0.903 | 0.981 → 1.038 | 0.956 → 1.010 |
+| Low · Starting pool 33 | 0.394 → 0.396 | 0.444 → 0.454 | 0.460 → 0.472 |
+| Low · Maze 80 | 0.563 → 0.564 | 0.627 → 0.652 | 0.651 → 0.678 |
+| Low · Lagoon 80 | 0.380 → 0.380 | 0.411 → 0.438 | 0.406 → 0.445 |
+
 ### Reflections on the ripples
 
 Starting from the overcast palette at `9429063bfd`, [TidePoolRock](../../../shaders/TidePoolRock.gdshader)

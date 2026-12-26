@@ -24,20 +24,24 @@ void vertex() {
     float age = surfAge(start, TIME * layerAnimateSpeed * 2.5, wave);
     // Clip dormant quads before sampling any textures.
     POSITION = vec4(2.0, 2.0, 2.0, 1.0);
-    if (layerAnimateSpeed > 0.0 && age > -0.7 && age < 4.0) {
+    if (layerAnimateSpeed > 0.0 && age > -1.0 && age < 4.7) {
         float pixel = 2.0 * cameraHeight / VIEWPORT_SIZE.y;
         float shelter = surfShelter(start);
-        age -= surfDelay(surfCoordinates(start), wave, shelter, pixel);
+        float surge;
+        age -= surfDelay(surfCoordinates(start), wave, shelter, pixel, surge);
         float facing = smoothstep(-0.58, 0.85, -dot(normalize(UV2), SURF_DIRECTION));
-        float force = (0.58 + 0.42 * facing) * (1.0 - 0.53 * shelter);
+        float force = (0.42 + 0.58 * facing) * (0.58 + 0.76 * surge) * (1.0 - 0.62 * shelter);
+        // Neighbouring jets burst together, with gaps along the same exposed ledge.
+        float burst = surfNoise(start * 0.0035 + vec2(0.17 * wave, 0.0), 0.004);
+        force *= 0.43 + 0.57 * smoothstep(0.34, 0.60, burst);
         kind = floor(VERTEX.y);
         variation = fract(VERTEX.y + wave * 0.38197);
         float scatter = fract(variation * 37.19);
         // Only the heaviest drops survive the full flight on the sheltered side.
         if (kind < 0.5 && fract(variation * 5.317) > 0.65 * force)
             kind = 1.0;
-        float t = age - 0.035 - 0.42 * scatter * scatter;
-        float life = (1.0 + 0.58 * variation) * sqrt(force);
+        float t = age - 0.018 - 0.51 * scatter * scatter;
+        float life = (1.08 + 0.63 * variation) * sqrt(force);
         if (kind > 0.5)
             life *= 0.78;
 
@@ -47,7 +51,7 @@ void vertex() {
             vec2 centre = start + UV2 * progress;
             vec2 quad;
             float depth = 1.0;
-            opacity = force * (0.76 + 0.24 * scatter);
+            opacity = min(1.0, force * (0.79 + 0.29 * scatter));
             if (sinceImpact < 0.0) {
                 // Project a ballistic arc with the same oblique view as the raised rock faces. Stretch along
                 // the projected velocity, including the reversal as the drop falls back.
@@ -63,8 +67,8 @@ void vertex() {
                     axis = jet / max(0.01, length(jet));
                     float release = smoothstep(0.31, 0.79, progress);
                     centre = start + jet * (0.53 + 0.47 * release);
-                    extent = vec2(0.67 + 3.7 * progress, 0.66 + 0.62 * length(jet));
-                    opacity *= 0.91 * (1.0 - smoothstep(0.12, 0.82, progress));
+                    extent = vec2(0.84 + 5.6 * progress * force, 0.83 + 0.73 * length(jet));
+                    opacity *= 1.0 - smoothstep(0.18, 0.92, progress);
                 } else {
                     float radius = (0.135 + 0.097 * scatter) * (kind > 0.5 ? 0.40 : 1.0);
                     radius = max(radius, pixel * (kind > 0.5 ? 0.62 : 1.05));

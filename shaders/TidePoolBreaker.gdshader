@@ -48,17 +48,19 @@ void vertex() {
     float aspect = VIEWPORT_SIZE.x / VIEWPORT_SIZE.y;
     float reach = cameraHeight * (aspect * SURF_DIRECTION.x + SURF_DIRECTION.y);
     POSITION = vec4(2.0, 2.0, 2.0, 1.0);
-    if (layerAnimateSpeed > 0.0 && poolOrigin.z > 0.0 && abs(distance) < reach + 58.0) {
+    // Allow for the offset between neighbouring peaks and the long back of a high wave.
+    if (layerAnimateSpeed > 0.0 && poolOrigin.z > 0.0 && abs(distance) < reach + 104.0) {
         // Snap columns to world coordinates so a pan never resamples the curl.
         vec2 across = vec2(SURF_DIRECTION.y, -SURF_DIRECTION.x);
         vec2 centre = surfCoordinates(cameraXZ);
-        float extent = cameraHeight * (aspect * across.x - across.y) + 10.0;
+        float extent = cameraHeight * (aspect * across.x - across.y) + 16.0;
         float spacing = max(0.5, extent / 384.0);
         float column = (floor(centre.x / spacing) + (UV.x - 0.5) * 768.0) * spacing;
         vec2 front = vec2(column, centre.y + distance);
         // Filter the impact times over a few units of crest. Small variations
         // break up the foam without pulling the whole sheet into spikes.
-        front.y -= SURF_SPEED * surfDelay(front, wave, 0.0, 7.0);
+        float surge;
+        front.y -= SURF_SPEED * surfDelay(front, wave, 0.0, 11.0, surge);
         vec2 crest = (across * front.x + SURF_DIRECTION * front.y) / dot(SURF_DIRECTION, SURF_DIRECTION);
         float shelter = 0.5 * (surfShelter(crest) + surfShelter(crest - SURF_DIRECTION * 5.0));
         crest -= SURF_DIRECTION * (SURF_SPEED * SURF_SHELTER_DELAY * shelter);
@@ -66,20 +68,24 @@ void vertex() {
         // The lip pitches forward as it shoals, then collapses into the existing
         // run-up. Neighbouring sections of the same wave can break at different times.
         float shore = smoothstep(0.22, 0.62, bankAndRoof(crest + 4.0 * SURF_DIRECTION).r);
-        float swell = surfNoise(front * vec2(0.0031, 0.0015), 0.011);
-        float chop = surfNoise(front * vec2(0.017, 0.0036), 0.027) - 0.5;
-        float pitch = 0.14 * sin(front.y * 0.154 + 0.18 * column + 3.6 * swell);
-        breaking = smoothstep(0.23, 0.84, swell + 0.39 * shore + 0.23 * chop + pitch);
-        float height = (5.4 + 1.1 * cos(wave * (TAU * 2.0 / 9.0)) + 1.6 * shore) *
-            (0.68 + 0.64 * swell + 0.26 * chop) * (1.0 - 0.58 * shelter);
+        float swell = surfNoise(front * vec2(0.0021, 0.0011), 0.013);
+        float chop = surfNoise(front * vec2(0.012, 0.0036), 0.035) - 0.5;
+        float pitch = 0.18 * sin(front.y * 0.12 + 0.18 * column + 3.6 * swell);
+        breaking = smoothstep(0.37, 0.93, swell + 0.49 * shore + 0.23 * chop + pitch + 0.21 * surge);
+        float height = (5.8 + 5.8 * surge + 1.9 * shore) *
+            (0.69 + 0.62 * swell + 0.24 * chop) * (1.0 - 0.63 * shelter);
         float toss = surfNoise(front * vec2(0.057, 0.008), 0.032) - 0.5;
-        vec2 tip = vec2(-0.7 + 2.1 * breaking + 1.5 * toss, 0.85 - 0.55 * breaking);
+        vec2 tip = vec2(-0.82 + 2.9 * breaking + 1.75 * toss, 0.91 - 0.73 * breaking);
         vec2 curve = profile(UV.y * 4.0, tip);
+        float width = 1.12 + 0.62 * surge + 0.21 * swell;
+        curve.x *= width;
+        tip.x *= width;
         lipDistance = dot(curve - tip, vec2(1.0, -0.61 * height));
         vec2 p = crest + SURF_DIRECTION * curve.x;
         float rise = height * curve.y;
         surface = vec3(p.x, rise, p.y);
-        flow = vec2(column, dot(p, SURF_DIRECTION) - (centre.y + distance) * 0.69 - 0.38 * rise);
+        flow = vec2(column + wave * SURF_WAVE_OFFSET,
+            dot(p, SURF_DIRECTION) - (centre.y + distance) * 0.69 - 0.38 * rise);
 
         // Look across the crest from the same angle as the banks. Compress the
         // perspective at close zoom so a tall crest cannot reach the camera.
@@ -128,11 +134,11 @@ void fragment() {
     // Tear holes in the falling sheet and throw flecks of foam out across its shadow.
     float lace = smoothstep(0.19, 0.84, foam + 0.63 * (froth - 0.5) + 0.42 * (specks - 0.5));
     float fringe = lipDistance + 2.6 * (0.5 - lace) + 1.4 * ripple;
-    float cap = smoothstep(-5.2, -1.0, fringe + 1.7 * foam) * (1.0 - smoothstep(1.84, 2.35, row));
-    float white = cap * (0.21 + 1.07 * lace) * (0.64 + 0.74 * breaking);
-    white += (1.0 - cap) * (1.0 - hollow) * pow(lace, 3.0) * 0.42;
-    float burst = 1.0 - smoothstep(0.0, 1.6 + 2.8 * breaking, abs(fringe));
-    white += burst * (0.22 + 0.93 * lace) * (0.48 + 0.67 * breaking);
+    float cap = smoothstep(-9.0, -1.4, fringe + 3.4 * foam) * (1.0 - smoothstep(1.84, 2.35, row));
+    float white = cap * (0.36 + 1.07 * lace) * (0.77 + 0.68 * breaking);
+    white += (1.0 - cap) * (1.0 - hollow) * pow(lace, 2.0) * (0.58 + 0.34 * breaking);
+    float burst = 1.0 - smoothstep(0.0, 2.1 + 5.6 * breaking, abs(fringe));
+    white += burst * (0.32 + 0.96 * lace) * (0.58 + 0.67 * breaking);
     vec3 bubbles = POOL_FOAM * (0.28 + 0.56 * max(0.0, dot(sun, n)) + 0.55 * froth + 0.4 * specks);
     vec3 colour = mix(water, bubbles, min(1.0, white));
     float fade = smoothstep(0.0, 0.84, row) * (1.0 - smoothstep(2.84, 3.92, row));
@@ -142,5 +148,5 @@ void fragment() {
         discard;
     float glare = smoothstep(0.05, 0.52, length(view));
     ALBEDO = colour * LightInfluence(lightLevel);
-    ALPHA = open * fade * (0.66 + 0.34 * glare) * min(1.0, 0.67 + 0.48 * white + 0.18 * hollow);
+    ALPHA = open * fade * (0.54 + 0.46 * glare) * min(1.0, 0.67 + 0.48 * white + 0.18 * hollow);
 }
