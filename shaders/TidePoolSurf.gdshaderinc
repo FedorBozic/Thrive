@@ -4,6 +4,12 @@ const vec2 SURF_DIRECTION = vec2(0.46, 0.888);
 const float SURF_SPEED = 36.0;
 const float SURF_SHELTER_DELAY = 0.17;
 
+// Cloudy skylight on the pool, the lip of the breaker and the wet stone.
+const vec3 POOL_SKY = vec3(0.33, 0.42, 0.57);
+const vec3 POOL_FOAM = vec3(0.88, 0.85, 0.76);
+const vec3 POOL_WASH = vec3(0.051, 0.085, 0.09);
+const vec3 POOL_TROUGH = vec3(0.016, 0.024, 0.025);
+
 float surfNoise(vec2 p, float footprint) {
     return textureLod(detailNoise, p, max(1.0, log2(1024.0 * footprint))).r;
 }
@@ -39,15 +45,15 @@ vec3 drainLedge(vec3 colour, vec2 p, vec3 normal, float height, float edge, floa
     float film = trailing * (0.14 + 0.86 * ribbons);
     float froth = surfNoise(bend * 0.123 + 0.047 * travel, 0.14 * pixel);
     float sparkle = smoothstep(0.48, 0.77, runoff + 0.29 * (stream - 0.5) + 0.47 * (froth - 0.5));
-    vec3 sheet = mix(colour, vec3(0.035, 0.16, 0.19), 0.5 * film);
-    sheet += vec3(0.54, 0.8, 0.86) * (film * (0.095 + 0.68 * sparkle) + lip * froth * 0.38);
+    vec3 sheet = mix(colour, POOL_WASH, 0.5 * film);
+    sheet += vec3(0.63, 0.68, 0.74) * (film * (0.095 + 0.68 * sparkle) + lip * froth * 0.38);
 
     // On entering the pool the streams fan out into a broken line of bubbles.
     float foam = smoothstep(0.32, 0.68, 0.62 * stream + 0.38 * froth);
     float pulse = age + 0.49 * edge - 1.63 + 1.68 * (channel - 0.5) + 0.73 * (foam - 0.5);
     float arc = 1.0 - smoothstep(0.0, 0.35, abs(pulse));
     float churn = 1.0 - smoothstep(0.2, 1.48, abs(pulse - 0.33));
-    vec3 bubbles = vec3(0.66, 0.9, 0.92) * (foam * (0.42 * arc + 0.26 * churn) + 0.06 * arc);
+    vec3 bubbles = POOL_FOAM * (foam * (0.42 * arc + 0.26 * churn) + 0.06 * arc);
     return mix(colour + bubbles, sheet, smoothstep(-0.9, 0.42, edge));
 }
 
@@ -124,10 +130,10 @@ vec3 breakingWave(vec3 colour, vec2 p, float height, float edge, vec3 normal, fl
             result *= 1.0 - 0.48 * sheet * (1.0 - smoothstep(0.02, 0.22, abs(age + 0.08)));
         }
         result *= 1.0 - 0.56 * trough;
-        result = mix(result, vec3(0.021, 0.24, 0.26), wash * mix(0.42, 0.24, water));
-        result += vec3(0.028, 0.26, 0.25) * face * (0.45 + foam);
+        result = mix(result, POOL_WASH, wash * mix(0.42, 0.24, water));
+        result += vec3(0.13, 0.21, 0.16) * face * (0.45 + foam);
         float white = lip * (0.28 + 1.06 * foam) + wash * smoothstep(0.42, 0.8, foam) * 0.72;
-        result += vec3(0.71, 0.92, 0.97) * white * (0.49 + 0.68 * impact);
+        result += POOL_FOAM * white * (0.49 + 0.68 * impact);
     }
     return mix(colour, result, reach);
 }

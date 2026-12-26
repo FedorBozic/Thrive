@@ -84,17 +84,60 @@ amounts of rock and water. The former pinch at (−80.25, 26) is now on land.
 | 33 · Starting pool | 1.146 → 1.119 | 0.477 → 0.485 |
 | 80 · Starting maze | 1.251 → 1.285 | 0.632 → 0.631 |
 
+### Overcast tide pool palette
+
+The colour experiment starts from the 3D breaker at `903b17c00c`.
+[TidePoolRock](../../../shaders/TidePoolRock.gdshader) uses the existing grain and seams
+to colour the exposed crowns ash grey, the wet band dark plum and the shallows ochre
+and olive. The colours fade towards slate with depth and distance from the bank. The
+first pass left yellow and green patches equally strong across the open lagoon, which
+made the bed compete with the surface when zoomed out. No algae or scenery were added.
+
+Clear water shows 2.5–9.5% of the moving backdrop in daylight outside arch shadows.
+At night this rises to 8.5–20.5% and the amber rim cools to keep the channels visible.
+Blooms and precipitated iron still obscure the bed. The [surf](../../../shaders/TidePoolSurf.gdshaderinc),
+[raised crest](../../../shaders/TidePoolBreaker.gdshader) and [spray](../../../shaders/TidePoolSpray.gdshader)
+share the same grey-blue reflections, dark wash and ivory foam. Wave timing, geometry,
+the swimming cut and other biomes are unchanged.
+
+Local `reports/lab/tidepool-palette/compare.html` compares the original, Overcast
+(selected) and Brighter shallows in 60 matched views. The observer paused gameplay
+and aligned the bed, breaker and spray clocks for calm, crest, wash and runoff.
+Other layers could still drift. `palette.mp4` shows High at heights 33, 16 and 80.
+Each cut restarts the wave. The middle shot follows the south bank.
+
+Seed 2404, Sasrogon patch 8, started with *Primum thrivium* #1 at 100 cells/µL.
+The midnight view set the day fraction to zero. The 500 Myr view controlled
+*Conium eralonea* #34 among 20 residents totalling 10,199.87 cells/µL. The pink
+bloom comes from the saved community with no changes to eligibility, pigment or density.
+
+Whole-view GPU ms, original → Overcast, fresh start at 1600 × 900 on an RX 7800 XT
+with Godot 4.8 .NET Forward+. The observer swapped shaders in the same scene. Each
+value is the median of four interleaved 41-frame medians after 13 warm-up frames.
+Calm samples −5 s and crest +0.15 s from nominal arrival. High includes both blur
+viewports. Low runs at 75% scale with the flat breaker. Timings exclude tile generation.
+
+| Camera | High calm | High crest | Low calm | Low crest |
+| --- | --- | --- | --- | --- |
+| 14 · Starting pool | 0.842 → 0.849 | 0.961 → 0.975 | 0.267 → 0.270 | 0.294 → 0.302 |
+| 33 · Starting pool | 1.051 → 1.063 | 1.167 → 1.177 | 0.422 → 0.430 | 0.472 → 0.478 |
+| 80 · Starting maze | 1.245 → 1.261 | 1.363 → 1.381 | 0.583 → 0.593 | 0.650 → 0.665 |
+| 80 · Lagoon centre | 0.890 → 0.898 | 0.968 → 0.975 | 0.406 → 0.410 | 0.436 → 0.440 |
+
+Check whether the darker covered bends remain easy to navigate at night during a
+longer swim. Static views show the rim but give little sense of speed or reaction time.
+
 ### Clearer water and reflected sky
 
 [TidePoolRock](../../../shaders/TidePoolRock.gdshader) shows the bed through flatter
 water and reflects blue sky or the bank on steeper ripples. The bed draws over the ocean
-backdrop. In clear, unshadowed water the backdrop now contributes 6–17% depending on
+backdrop. In this earlier version the backdrop contributed 6–17% in clear water depending on
 depth, down from 24–41%. The remaining blue scatter follows the light lost along the
 path to the bed. Blooms and precipitated iron bring the suspended layer back into view.
 The swimming cut, bed elevations, surface queries and wave timing are unchanged.
 
 Local `reports/lab/tidepool-sheen/compare.html` has 54 matched trios across calm water,
-the crest and runoff. The original includes the larger breaker and spray. Blue sheen is
+the crest and runoff. The original includes the larger breaker and spray. Blue sheen was
 the selected version. Near-clear is a preview with even less tint, which made some
 shallow routes harder to distinguish from exposed stone at full zoom. Check readability
 while swimming through unfamiliar narrow passages. `sheen.mp4` shows the selected

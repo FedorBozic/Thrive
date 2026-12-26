@@ -45,11 +45,11 @@ vec3 filmReflection(vec3 normal, vec3 eye, vec3 sun, float wet, float polish, fl
     float horizon = smoothstep(0.01, 0.32, ray.y);
     float fresnel = 0.025 + 0.65 * pow(1.0 - clamp(dot(eye, normal), 0.0, 1.0), 5.0);
     float opening = smoothstep(0.52, 0.94, dot(ray, normalize(vec3(-0.47, 0.64, -0.76))));
-    vec3 sky = vec3(0.23, 0.49, 0.73) + opening * vec3(4.6, 5.6, 6.4);
-    vec3 pool = vec3(0.06, 0.20, 0.24) * (1.0 - smoothstep(0.0, 0.70, abs(ray.y + 0.28)));
+    vec3 sky = POOL_SKY + opening * vec3(2.3, 2.5, 2.9);
+    vec3 pool = POOL_WASH * (1.0 - smoothstep(0.0, 0.70, abs(ray.y + 0.28)));
     float gloss = pow(max(0.0, dot(ray, sun)), mix(10.0, 56.0, polish));
     vec3 reflection = fresnel * mix(pool, sky, horizon) * (0.27 + 0.8 * polish);
-    reflection += vec3(1.0, 0.97, 0.92) * gloss * (0.06 + 1.1 * polish * polish);
+    reflection += vec3(1.0, 0.97, 0.92) * gloss * (0.06 + 0.65 * polish * polish);
     return reflection * wet * (1.0 - 0.86 * shade);
 }
 
@@ -125,24 +125,24 @@ vec3 poolSurface(vec3 bed, vec2 point, vec2 view, float edge, float drift, float
     float fresnel = 0.026 + 0.68 * pow(1.0 - clamp(dot(normal, eye), 0.0, 1.0), 4.0);
     float opening = dot(ray, normalize(vec3(-0.47, 0.64, -0.76)));
     float cloud = textureLod(noiseTex1, ray.xz * 1.24 + 0.011 * drift, 3.0).r;
-    vec3 sky = vec3(0.16, 0.42, 0.86) + vec3(1.27, 1.76, 2.29) *
-        smoothstep(0.68, 1.04, opening + 0.47 * (cloud - 0.5));
+    vec3 sky = POOL_SKY + vec3(1.86, 2.22, 2.7) *
+        smoothstep(0.82, 1.04, opening + 0.47 * (cloud - 0.5));
     float sun = max(0.0, dot(ray, normalize(vec3(-0.76, 0.64, -0.46))));
     float daylight = smoothstep(0.12, 0.93, lightLevel);
     float glint = (pow(sun, 420.0) + 0.13 * pow(sun, 44.0)) * daylight *
         (1.0 - 0.82 * smoothstep(0.05, 0.22, pixel));
-    vec3 reflection = mix(sky, vec3(0.024, 0.039, 0.052), bank);
+    vec3 reflection = mix(sky, vec3(0.029, 0.022, 0.025), bank);
 
     // Keep glare low around the swimming target. The whole surface draws in the bed
     // pass so no distortion or foam is applied to the cells themselves.
     float strength = mix(0.34, 1.0, smoothstep(0.14, 0.92, length(view)));
 
-    // Flat water transmits the bed. Steeper ripples pick up blue sky or the dark bank.
+    // Flat water transmits the bed. Steeper ripples pick up the cloud cover or the dark bank.
     vec3 colour = mix(bed, reflection, strength * fresnel);
     colour += vec3(1.0, 0.96, 0.87) * (strength * glint * (1.0 - bank));
     if (edge > -3.6) {
         float foam = shoreFoam(point, ripple, edge, drift, pixel, waveExposure(uv, scale));
-        colour += vec3(0.68, 0.93, 0.95) * foam;
+        colour += POOL_FOAM * foam * 0.54;
     }
     return colour;
 }
@@ -216,11 +216,23 @@ void fragment() {
         smoothstep(0.17, 0.50, grain + 0.19 * (weather - 0.5));
     float vein = smoothstep(0.80, 0.98, layers) * smoothstep(0.37, 0.70, 0.55 * weather + 0.45 * grit) *
         (1.0 - smoothstep(0.8, 3.2, fwidth(fold)));
-    float stain = smoothstep(0.29, 0.71, 0.53 * block + 0.28 * weather + 0.19 * grain);
-    vec3 rock = mix(vec3(0.042, 0.044, 0.043), vec3(0.33, 0.267, 0.18), stain);
-    rock = mix(rock, vec3(0.048, 0.059, 0.067), 0.87 * smoothstep(0.35, 0.71, slate - 0.08 * weather));
-    rock *= (0.09 + grain * 0.67 + grit * 0.76 + layers * 0.14) * (1.0 - 0.73 * fracture);
-    rock += vec3(0.10, 0.088, 0.066) * vein;
+
+    // Dark, weathered crowns and a plum-black wet band above the waterline.
+    // The same mineral seams continue into ochre and olive patches on the bed.
+    float spray = 1.0 - smoothstep(0.5, 6.2, stone.y + 2.1 * (grain - 0.5));
+    float mottling = 0.48 * weather + 0.32 * grain + 0.2 * grit;
+    float stain = smoothstep(0.27, 0.73, 0.53 * block + 0.47 * mottling);
+    vec3 bankRock = mix(vec3(0.029, 0.017, 0.024), vec3(0.31, 0.29, 0.25), stain * (1.0 - 0.74 * spray));
+    float ochre = smoothstep(0.51, 0.69, block + 0.86 * (mottling - 0.5));
+    float olive = smoothstep(0.56, 0.73, slate + 0.96 * (mottling - 0.5));
+    vec3 bedRock = mix(vec3(0.092, 0.054, 0.055), vec3(0.30, 0.203, 0.056), ochre);
+    bedRock = mix(bedRock, vec3(0.192, 0.187, 0.039), olive);
+    bedRock = mix(bedRock, vec3(0.29, 0.246, 0.21), smoothstep(0.57, 0.71, mottling));
+    // Let the warmer seams recede into quieter slate across the open lagoon.
+    bedRock = mix(bedRock, vec3(0.086, 0.078, 0.073), (0.22 + 0.42 * deep) * smoothstep(5.0, 16.0, -edge));
+    vec3 rock = mix(bankRock, bedRock, water);
+    rock *= (grain * 0.72 + grit * 0.78 + layers * 0.14) * (1.0 - 0.73 * fracture);
+    rock += vec3(0.14, 0.113, 0.105) * vein;
 
     // Measure the grain along the actual surface. An XZ gradient becomes singular on
     // vertical faces. Round the shoulders but keep the chipped edges below the lip.
@@ -259,8 +271,7 @@ void fragment() {
     // Spray darkens the ledge. Water lingers in pits and on upward-facing surfaces,
     // with a thinner film on high, steep faces. The meniscus follows the swimming cut.
     float level = edge + 0.56 * (grain - 0.5) + 0.35 * swell.x;
-    float spray = 1.0 - smoothstep(0.5, 6.2, stone.y + 2.1 * (grain - 0.5));
-    float retained = smoothstep(0.24, 0.74, 0.48 * weather + 0.32 * grain + 0.2 * grit);
+    float retained = smoothstep(0.24, 0.74, mottling);
     float wet = clamp(0.38 + 0.31 * spray + 0.41 * retained + 0.19 * surface.y, 0.0, 1.0);
     float polish = smoothstep(0.23, 0.82, 0.30 * wet + 0.37 * grit + 0.33 * weather);
     float rim = (1.0 - overhead) * (1.0 - smoothstep(0.025, 0.22, abs(level)));
@@ -269,8 +280,8 @@ void fragment() {
     if (water < 1.0) {
         vec2 view = (cameraXZ - p) / max(1.0, cameraHeight);
         vec3 eye = normalize(vec3(0.09 + 0.31 * view.x, 1.0, 0.46 + 0.31 * view.y));
-        vec3 diffuse = rock * (vec3(0.21, 0.26, 0.32) * sky + vec3(1.10, 1.02, 0.95) * lit);
-        diffuse *= mix(0.70, 1.0, max(slab, overhead)) * (1.0 - 0.79 * wet);
+        vec3 diffuse = rock * (vec3(0.25, 0.25, 0.27) * sky + vec3(1.02, 1.0, 0.96) * lit);
+        diffuse *= mix(0.70, 1.0, max(slab, overhead)) * (1.0 - 0.71 * wet);
 
         // A film of water fills the finest pores. Broaden the reflection as the pits
         // become smaller than a pixel and suppress it in the cutaway above a swimmer.
@@ -281,8 +292,8 @@ void fragment() {
         float exposed = 1.0 - overhead * (1.0 - smoothstep(0.0, 1.4, edge));
         exposed *= 1.0 - 0.74 * smoothstep(0.03, 0.88, occlusion.y);
         float flecks = max(0.1, 0.56 + 0.87 * grit + 0.84 * dot(fine, sun));
-        diffuse += vec3(0.25, 0.13, 0.05) * smoothstep(0.69, 0.85, grit + 0.08 * grain) * lit;
-        film *= 0.86 + 0.42 * smoothstep(0.27, 0.68, grain + dot(fine, sun));
+        diffuse += vec3(0.24, 0.18, 0.17) * smoothstep(0.69, 0.85, grit + 0.08 * grain) * lit;
+        film *= 0.64 + 0.42 * smoothstep(0.27, 0.68, grain + dot(fine, sun));
         colour = ambient * (diffuse * flecks + film * exposed * (1.0 - 0.77 * fracture));
     }
     // Intersect the camera ray with the swimming plane. Ripples cross the
@@ -295,11 +306,11 @@ void fragment() {
         float focus = light.caustics * (0.53 - 0.27 * smoothstep(0.06, 0.22, filterWidth));
         // The short path through a pool leaves the mineral colours visible. Let the
         // shared water transmission filter the light and deepen the cooler pockets.
-        vec3 submerged = rock * mix(vec3(0.91, 0.98, 1.0), vec3(0.46, 0.69, 0.81), deep);
-        submerged *= ambient * (0.21 + 0.32 * sky + 0.91 * lit + 0.32 * light.shafts);
-        submerged += (vec3(0.14, 0.16, 0.17) + rock) * focus * (0.42 + 1.64 * lit);
+        vec3 submerged = rock * mix(vec3(0.92, 0.87, 0.77), vec3(0.42, 0.54, 0.57), deep);
+        submerged *= ambient * (0.14 + 0.22 * sky + 0.87 * lit + 0.32 * light.shafts);
+        submerged += (vec3(0.14, 0.12, 0.085) + rock) * focus * (0.42 + 1.64 * lit);
         submerged *= light.transmission;
-        submerged += vec3(0.018, 0.063, 0.122) * (1.0 - light.transmission);
+        submerged += vec3(0.025, 0.038, 0.046) * (1.0 - light.transmission);
         submerged *= 1.0 - 0.51 * shade;
         submerged = mix(submerged, submerged * (vec3(0.30) + plankton.rgb), 0.83 * plankton.a);
 
@@ -307,7 +318,10 @@ void fragment() {
         submerged = mix(waterTop, submerged, shadow);
         colour = mix(colour, submerged, water);
     }
-    colour += vec3(0.56, 0.72, 0.64) * rim * (0.17 + 0.56 * grain) * (1.0 - 0.53 * shade);
+    // At night keep the rim and open water distinct from the black ledges.
+    float daylight = smoothstep(0.0, 0.5, lightLevel);
+    vec3 rimColour = mix(vec3(0.56, 0.72, 0.64), vec3(0.50, 0.38, 0.21), daylight);
+    colour += rimColour * rim * (0.17 + 0.56 * grain) * (1.0 - 0.53 * shade);
     if (overhead < 0.5 && shadow < 1.0 && layerAnimateSpeed > 0.0) {
         // The background clock normally runs at 0.4. Keep surf in step with it.
         vec3 surf = breakingWave(colour, mix(p, point, water), max(0.0, stone.y), edge, surface, drift * 2.5,
@@ -315,12 +329,13 @@ void fragment() {
         float glare = water * (1.0 - smoothstep(0.07, 0.63, length(ray)));
         colour = mix(colour, surf, (1.0 - shadow) * (1.0 - 0.42 * glare));
     }
-    colour = mix(colour, vec3(0.005, 0.023, 0.035), 0.67 * shadow);
+    colour = mix(colour, vec3(0.012, 0.014, 0.019), 0.67 * shadow);
 
-    // Alpha belongs to the bed. Admit less of the ocean backdrop in clear water,
-    // retaining the moving column when sediment or a bloom obscures the rock.
+    // Alpha belongs to the bed. Clear daylight reveals the warm minerals. Bring
+    // back the moving column at night or when sediment or a bloom obscures the rock.
     float suspension = max(ironPrecipitate, plankton.a);
-    float column = mix(0.06 + 0.11 * deep, 0.24 + 0.17 * deep, suspension) + 0.32 * plankton.a;
+    float clearColumn = mix(0.085 + 0.12 * deep, 0.025 + 0.07 * deep, daylight);
+    float column = mix(clearColumn, 0.24 + 0.17 * deep, suspension) + 0.32 * plankton.a;
     float alpha = 1.0 - water * column * (1.0 - 0.75 * shadow);
     if (overhead > 0.5) {
         // Peel back the centre over swimmers. Both buttresses and the shaded throat remain visible.

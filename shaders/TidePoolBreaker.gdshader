@@ -117,11 +117,11 @@ void fragment() {
     float row = UV.y * 4.0;
     float hollow = smoothstep(1.55, 2.14, row) * (1.0 - smoothstep(2.64, 3.27, row));
     float light = smoothstep(0.0, 6.6, surface.y) * (0.34 + 0.62 * ripple + 0.7 * max(0.0, dot(sun, n)));
-    vec3 water = mix(vec3(0.003, 0.048, 0.071), vec3(0.009, 0.32, 0.33), light);
+    vec3 water = mix(POOL_TROUGH, POOL_WASH, light);
     water *= mix(vec3(1.0), 0.30 + plankton.rgb, 0.64 * plankton.a);
-    water += vec3(0.18, 0.48, 0.86) * fresnel + vec3(0.87, 0.97, 1.0) * glint;
+    water += POOL_SKY * fresnel + vec3(0.94, 0.93, 0.89) * glint;
     // Sunlight through the thin crest. The thicker hollow below receives much less.
-    water += vec3(0.014, 0.17, 0.15) * smoothstep(0.34, 0.89, row) * (1.0 - smoothstep(0.90, 1.58, row)) *
+    water += vec3(0.084, 0.116, 0.073) * smoothstep(0.34, 0.89, row) * (1.0 - smoothstep(0.90, 1.58, row)) *
         (0.67 + ripple) * (1.0 - 0.54 * max(plankton.a, ironPrecipitate));
     water *= 1.0 - 0.72 * hollow;
 
@@ -133,7 +133,7 @@ void fragment() {
     white += (1.0 - cap) * (1.0 - hollow) * pow(lace, 3.0) * 0.42;
     float burst = 1.0 - smoothstep(0.0, 1.6 + 2.8 * breaking, abs(fringe));
     white += burst * (0.22 + 0.93 * lace) * (0.48 + 0.67 * breaking);
-    vec3 bubbles = vec3(0.76, 0.94, 1.0) * (0.28 + 0.56 * max(0.0, dot(sun, n)) + 0.55 * froth + 0.4 * specks);
+    vec3 bubbles = POOL_FOAM * (0.28 + 0.56 * max(0.0, dot(sun, n)) + 0.55 * froth + 0.4 * specks);
     vec3 colour = mix(water, bubbles, min(1.0, white));
     float fade = smoothstep(0.0, 0.84, row) * (1.0 - smoothstep(2.84, 3.92, row));
     float holes = smoothstep(-2.8, -0.12, lipDistance + 1.46 * (0.52 - lace));

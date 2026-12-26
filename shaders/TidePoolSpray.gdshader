@@ -94,7 +94,7 @@ void vertex() {
 }
 
 void fragment() {
-    vec3 colour = vec3(0.81, 0.96, 1.0);
+    vec3 colour = POOL_FOAM;
     float alpha;
     float r = length(UV);
     if (kind > 2.5) {
@@ -111,7 +111,7 @@ void fragment() {
         float facing = abs(dot(UV, vec2(0.58, 0.815))) / max(r, 0.01);
         float sky = smoothstep(0.37, 1.18, facing + chop);
         float light = max(dimple, (ridge * 0.67 + echo * 0.36) * (0.14 + 0.86 * sky));
-        colour = mix(vec3(0.004, 0.028, 0.039), colour, smoothstep(0.0, 0.39, light));
+        colour = mix(POOL_TROUGH, colour, smoothstep(0.0, 0.39, light));
         alpha = max(light, trough * (0.21 + 0.46 * sky)) * min(1.0, 0.079 / width);
     } else if (kind > 1.5) {
         vec2 p = UV * vec2(0.11, 0.047) + vec2(variation, -progress * 0.095);
@@ -126,7 +126,7 @@ void fragment() {
         r = length(glass);
         float glint = 1.0 - smoothstep(0.08, 0.56, length((glass - vec2(-0.24, 0.39)) * vec2(0.76, 1.32)));
         float rim = smoothstep(0.43, 0.91, r) + smoothstep(0.12, 0.65, -glass.y + 0.43 * glass.x);
-        colour = mix(vec3(0.015, 0.095, 0.13), colour, 0.64 * kind + 0.60 * rim + 1.85 * glint);
+        colour = mix(POOL_WASH, colour, 0.64 * kind + 0.60 * rim + 1.85 * glint);
         alpha = 1.0 - smoothstep(0.63, 1.0, r);
     }
     ALBEDO = colour * LightInfluence(lightLevel);
