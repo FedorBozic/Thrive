@@ -8,7 +8,9 @@ using Godot;
 internal readonly struct TidePoolGeology(long seed)
 {
     public const float SwimmingLevel = 127.5f;
-    private const int Pitch = 76;
+
+    // Leave a ridge between adjacent bends even when both carry large swimmers.
+    private const int Pitch = 100;
     private const int Group = 3;
     private const int LagoonWidth = 9 * Pitch;
     private const int LagoonHeight = 6 * Pitch;
@@ -49,8 +51,10 @@ internal readonly struct TidePoolGeology(long seed)
             for (int i = column - 1; i <= column + 1; ++i)
             {
                 float xOffset = along - i * Pitch;
-                bool east = xOffset >= -32 && Math.Abs(zOffset) < 59;
-                bool south = zOffset >= -32 && Math.Abs(xOffset) < 59;
+
+                // Include the flared mouth behind an offset basin centre and the roof above each bend.
+                bool east = xOffset >= -Pitch / 2 && Math.Abs(zOffset) < 62;
+                bool south = zOffset >= -Pitch / 2 && Math.Abs(xOffset) < 62;
                 if (!east && !south && xOffset * xOffset + zOffset * zOffset > 90 * 90)
                     continue;
 
@@ -271,7 +275,7 @@ internal readonly struct TidePoolGeology(long seed)
         // In the frame of the line between centres, bends are transverse displacements in world units.
         float along = (x * dx + z * dz) / length;
         float across = (z * dx - x * dz) / length;
-        if (along < -26 || along > length + 26 || Math.Abs(across) > 44)
+        if (along < -26 || along > length + 26 || Math.Abs(across) > 46)
             return 16;
 
         bool open = Connected(i, j, horizontal);
@@ -297,22 +301,25 @@ internal readonly struct TidePoolGeology(long seed)
         Segment(0.68f * length, turn, length, 0, 2);
         float distance = MathF.Sqrt(nearest);
 
-        // Some fractures lead to a tiny pocket beyond the pinch, others peter out in solid rock.
-        // Neither a fissure nor a narrow shortcut is needed to reach a neighbouring basin.
+        // Blind fissures admit larger swimmers at the mouth but still taper towards the tip.
+        // Some end in a scoured pocket. None is required to reach the next basin.
         if (blind)
         {
-            float crack = distance - (5.0f - 3.65f * progress);
+            float crack = distance - (9.0f - 5.0f * progress);
             if ((key & 0x30000) == 0)
-                crack = Math.Min(crack, Length(along - length, across) - (5 + (key & 3)));
+                crack = Math.Min(crack, Length(along - length, across) - (7 + (key & 3)));
 
             return crack;
         }
 
         float neck = Math.Abs(progress - 0.5f);
+        float flare = 8 * neck * neck;
         if (!open)
-            return distance - (2.7f + (key & 3) * 0.33f + 8 * neck * neck);
+            return distance - (10.0f + (key & 3) * 0.75f + flare);
 
-        float width = 5.6f + ((key >> 16) & 7) * 0.43f + 8 * neck * neck;
+        // This is a half-width before warping and erosion. Leave turning space for
+        // a radius-eight cell even where the warp compresses a bend in the main route.
+        float width = 14.5f + ((key >> 16) & 7) * 0.5f + flare;
         if (((key >> 12) & 3) == 0)
         {
             float cover = 0.22f + ((key >> 9) & 7) * 0.017f;

@@ -23,14 +23,15 @@ particle layers, current motion, depth of field, zoom and quality settings when 
 ## Tide pool maze
 
 [TidePoolGeology](../../../src/microbe_stage/TidePoolGeology.cs) uses the patch's dynamic data seed.
-Ordinary basins lie on a rotated drainage grid with 76-unit spacing. Each centre can move by
+Ordinary basins lie on a rotated drainage grid with 100-unit spacing. Each centre can move by
 about 14 units on each axis before the banks warp. Oriented bowls with radii of 7–36 units
 overlap asymmetric hollows. The starting bowl stays between 18 and 23. Every group of nine
-has a spanning tree and a crossing to each neighbouring group. The main channels bend twice
-and narrow to 11–17 units before erosion. Some thinner cracks connect as shortcuts. Others
-end in rock or a small pocket. Large cells and colonies can have fewer routes.
+has a spanning tree and a crossing to each neighbouring group. The main channels bend twice.
+Their nominal throats are 29–36 units wide, up from 11–17. Optional shortcuts narrow to
+20–24.5 units. Blind fissures taper from 18 to 8 units and can end in a pocket. Local warping,
+erosion and the clipped triangles change the actual clearance, especially on tight bends.
 
-Each 684 × 456 region expands one existing basin into a lagoon. The largest carve spans
+Each 900 × 600 region expands one existing basin into a lagoon. The largest carve spans
 about 427 × 240 units, 1.5 times the width and height of a fully zoomed-out 16∶9 view.
 Inlets and overlapping pools can extend the water beyond those axes. The same patch has
 the same banks at every zoom, resolution and quality. The player camera limit is unchanged.
@@ -42,13 +43,46 @@ casts a shadow and fades in the centre as the camera approaches. Swimming remain
 XZ plane. Exposed edges and outward normals come from the clipped banks only. Equal clipped
 profiles share Jolt hulls within a simulation. No change to vent heights, heat or chimneys.
 
-The Godot tests flood the sampled bed with a clearance margin and reach all 36 basin centres
-on each of three seeds, including negative coordinates. On seed 2404 a radius-1.25 Jolt cylinder
-swam 171 units from the origin through a 54-unit covered bend, past (−52, 54) and through a
-3.5-unit gap at (−80.25, 26) to (−100, 24). Radius 2 overlaps the bank in the gap. The test
-steers the body directly. AI navigation remains untested. A ray along a section seam can miss the
-leading face of a Jolt hull. Tests compare the exposed contour with rays just to either side
-and push a finite cylinder into the bank along the seam.
+### Clearance for larger swimmers
+
+Widening the channels at the old 76-unit spacing merged neighbouring pools. Rock covered
+27–31% of the sampled area on three seeds. Increasing the spacing retained more dividers
+and lengthened the bends. The same seed now places banks and lagoons at different positions.
+Dead ends can still exclude large cells.
+
+Use a radius-eight disc as a provisional large-cell footprint. The Godot test floods a
+four-unit grid using distances to the streamed exposed edges. It reserves clearance between
+successive points and reaches the nearest grid point to each of 36 basin centres on terrain
+seeds 1, 101 and 7600486686816729012. A separate two-unit survey of the clipped contours
+added seeds 1000–1020. It reached all 864 sampled centres and measured 41–47% rock in
+the 1,000-unit square around the origin. Other seeds and routes may have tighter bends.
+
+On world seed 2404 a radius-ten Jolt cylinder travelled 221 units from the origin through a
+covered bend and on to (5, 140). A radius-eight cylinder travelled 111 units along a shortcut
+from (−13, −141) to (59, −75). The smallest recorded gaps from the body to the bank were
+1.20 and 0.21 units respectively. The test steers each body directly. Check turning and AI
+navigation again with actual eukaryotic shapes and colonies. A ray along a section seam can
+miss the leading face of a Jolt hull. Tests compare the exposed contour with rays just to either
+side and push a finite cylinder into the bank along the seam.
+
+Local `reports/lab/tidepool-passages/compare.html` replays both trajectories and compares
+19 pairs of Godot views against `d5919100a`. The observer paused the stage, moved the camera
+and aligned the water clock. Sasrogon patch 8 starts with *Primum thrivium* #1 at 100 cells/µL.
+The 500 Myr preview switched control to *Conium eralonea* #34 among 20 genuine residents
+totalling 10,199.87 cells/µL. No changes to eligibility, density or pigment. Low keeps the same
+layout at 75% scale without blur, distortion, background particles or bloom post-processing.
+
+Whole-view GPU ms before → after, fresh start at 1600 × 900, Godot 4.8 .NET Forward+,
+RX 7800 XT. Each value is the median of four 41-frame medians after 13 warm-up frames.
+High includes both blur viewports. Separate runs at the same coordinates now see different
+amounts of rock and water. The former pinch at (−80.25, 26) is now on land.
+
+| Height and view | High | Low |
+| --- | --- | --- |
+| 12 · Former pinch | 0.920 → 0.949 | 0.292 → 0.356 |
+| 17 · Covered bend | 1.007 → 1.059 | 0.339 → 0.412 |
+| 33 · Starting pool | 1.146 → 1.119 | 0.477 → 0.485 |
+| 80 · Starting maze | 1.251 → 1.285 | 0.632 → 0.631 |
 
 ### Clearer water and reflected sky
 
@@ -185,7 +219,7 @@ camera target and under arches. The material draws behind the microbes, so surfa
 leaves their outlines and contents in focus.
 
 Foam follows the wet side of the same cut as the banks. Four samples around a ledge estimate
-how much room waves have to build. This limits the wash in the narrow passage at (−80.25, 26).
+how much room waves have to build. This limits the wash in narrow passages.
 The Godot focus test checks that the reflection map and its origin follow a camera move across
 tiles after disabling blur. No change to Jolt, attachments, currents or the water budget.
 

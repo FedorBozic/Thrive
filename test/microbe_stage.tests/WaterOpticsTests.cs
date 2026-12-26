@@ -1879,24 +1879,37 @@ public class WaterOpticsTests
     [TestCase]
     public void TidePoolBasinsConnectAcrossGroupsWithClearance()
     {
-        // Flood the rasterized bed, including the quantization and bending of the passages.
-        // Four complete groups straddle the origin. Leave a margin around their outermost banks.
-        const int half = 190;
+        // Four complete groups straddle the origin. Keep the search and its clearance
+        // inside the streamed sections, including at negative coordinates.
+        const int half = 125;
         const int width = 2 * half + 1;
+        const int step = VentGeology.Spacing;
+        const float radius = 8;
+
+        // A bank nearest to the midpoint of a step is up to half a step along the
+        // path from either endpoint. Reserve enough room for the entire swept disc.
+        float clearance = MathF.Sqrt(radius * radius + step * step * 0.25f);
+        using var simulation = new MicrobeWorldSimulation();
+        simulation.ResolveNodeReferences();
+        var walls = simulation.MicrobeTerrainSystem.Walls;
         foreach (long seed in new[] { 1L, 101L, 7600486686816729012L })
         {
             var pool = new TidePoolGeology(seed);
+            walls.Update(simulation, Vector3.Zero, true, pool);
             var water = new bool[width * width];
             int solid = 0;
             for (int z = -half; z <= half; ++z)
             {
                 for (int x = -half; x <= half; ++x)
                 {
-                    var h = pool.HeightAt(new Vector3(2 * x, 0, 2 * z));
-                    if (h > TidePoolGeology.SwimmingLevel)
+                    var point = new Vector3(step * x, 0, step * z);
+                    if (walls.IsSolid(point))
+                    {
                         ++solid;
+                        continue;
+                    }
 
-                    water[(z + half) * width + x + half] = h < TidePoolGeology.SwimmingLevel - 12;
+                    water[(z + half) * width + x + half] = !walls.TryFindSurface(point, clearance, out _, out _);
                 }
             }
 
@@ -1921,8 +1934,8 @@ public class WaterOpticsTests
                 for (int i = -3; i < 3; ++i)
                 {
                     var center = pool.BasinCenter(i, j);
-                    int x = (int)MathF.Round(center.X / 2);
-                    int z = (int)MathF.Round(center.Y / 2);
+                    int x = (int)MathF.Round(center.X / step);
+                    int z = (int)MathF.Round(center.Y / step);
                     AssertThat(visited[(z + half) * width + x + half]).IsTrue();
                 }
             }
@@ -1942,11 +1955,14 @@ public class WaterOpticsTests
     public void TidePoolPocketsAndLagoonsSpanDifferentScales()
     {
         var pool = new TidePoolGeology(7600486686816729012L);
-        var pocket = pool.BasinCenter(1, 0);
+
+        // This blind fissure opens into a small hollow at its western tip.
+        var pocket = new Vector2(-47, -42);
         var lagoon = pool.BasinCenter(5, 0);
         AssertThat(IsWater(pocket)).IsTrue();
-        AssertThat(IsWater(pocket + Vector2.Right * 14)).IsFalse();
-        AssertThat(IsWater(pocket + Vector2.Up * 14)).IsFalse();
+        AssertThat(IsWater(pocket + Vector2.Right * 14)).IsTrue();
+        AssertThat(IsWater(pocket + Vector2.Left * 14)).IsFalse();
+        AssertThat(IsWater(pocket + Vector2.Down * 14)).IsFalse();
 
         // Trace the two diameters through the actual swimming cut, including the warped shore.
         const float halfHeight = Constants.MICROBE_CAMERA_MAX_HEIGHT;
@@ -2145,7 +2161,7 @@ public class WaterOpticsTests
         var patch = new Patch(new LocalizedString("Tide pool"), 8, biome, BiomeType.Tidepool,
             new PatchSnapshot((BiomeConditions)biome.Conditions.Clone(), biome.Background), 7600486686816729012L);
         terrain.SetPatch(patch);
-        var rock = new Vector3(-36, 0, 0);
+        var rock = new Vector3(-48, 0, 0);
         var cell = simulation.EntitySystem.Create(new WorldPosition(rock), default(CellProperties),
             PhysicsHelpers.CreatePhysicsForMicrobe());
         terrain.PrepareWalls(simulation, Vector3.Zero);
@@ -2161,36 +2177,22 @@ public class WaterOpticsTests
             AssertThat(roof > TidePoolGeology.SwimmingLevel).IsTrue();
         }
 
-        var pinch = new Vector3(-80.25f, 0, 26);
-        AssertThat(walls.Overlaps(pinch, 1.25f)).IsFalse();
-        AssertThat(walls.Overlaps(pinch, 2)).IsTrue();
-
-        // Follow the winding tunnel to the second basin, then squeeze through a shortcut to the third.
-        using var shape = PhysicsShape.CreateCylinder(0.5f, 1.25f);
-        var body = simulation.CreateMovingBodyWithAxisLock(shape, Vector3.Zero, Quaternion.Identity, Vector3.Up, true);
-        Vector3[] course =
+        // A broad swimmer can take the covered bend, then turn into the next channel.
+        Swim(10, Vector3.Zero,
         [
-            new(-20, 0, 6), new(-30, 0, 16), new(-27, 0, 32), new(-23, 0, 43), new(-38, 0, 49), new(-52, 0, 54),
-            new(-69, 0, 49), new(-78, 0, 40), new(-83, 0, 40), new(-83, 0, 32), pinch,
-            new(-80, 0, 18), new(-86, 0, 18), new(-100, 0, 24),
-        ];
-        foreach (var target in course)
-        {
-            for (int step = 0; step < 110; ++step)
-            {
-                var here = physics.ReadBodyPosition(body).Position;
-                AssertThat(walls.IsSolid(here)).IsFalse();
-                if (here.DistanceSquaredTo(target) < 0.25f)
-                    break;
+            new(-32, 0, 11), new(-34, 0, 35), new(-36, 0, 59), new(-67, 0, 73),
+            new(-38, 0, 85), new(-31, 0, 105), new(-24, 0, 125), new(5, 0, 140),
+        ]);
 
-                physics.SetOnlyBodyVelocity(body, (target - here).Normalized() * 16);
-                physics.ProcessPhysics(1.0f / 60);
-            }
+        // A narrower shortcut still admits a radius-eight body.
+        var pinch = new Vector3(8, 0, -112);
+        AssertThat(walls.Overlaps(pinch, 8)).IsFalse();
+        AssertThat(walls.Overlaps(pinch, 9)).IsTrue();
+        Swim(8, new Vector3(-13, 0, -141),
+        [
+            new(-4, 0, -114), pinch, new(22, 0, -109), new(45, 0, -105), new(59, 0, -75),
+        ]);
 
-            AssertThat(physics.ReadBodyPosition(body).Position.DistanceTo(target)).IsLess(0.5f);
-        }
-
-        simulation.DestroyBody(body);
         var hits = new PhysicsRayWithUserData[32];
 
         // A ray coplanar with the shared face of two Jolt hulls can skip their leading edge.
@@ -2211,7 +2213,8 @@ public class WaterOpticsTests
         }
 
         AssertThat(walls.CrossesSurface(Vector2.Zero, new Vector2(rock.X, rock.Z))).IsTrue();
-        var probe = simulation.CreateMovingBodyWithAxisLock(shape, new Vector3(-26, 0, 0), Quaternion.Identity,
+        using var shape = PhysicsShape.CreateCylinder(0.5f, 1.25f);
+        var probe = simulation.CreateMovingBodyWithAxisLock(shape, new Vector3(-36, 0, 0), Quaternion.Identity,
             Vector3.Up, true);
         for (int step = 0; step < 60; ++step)
         {
@@ -2235,6 +2238,29 @@ public class WaterOpticsTests
         terrain.SetPatch(CreatePatch("default", BiomeType.Epipelagic, 2));
         terrain.PrepareWalls(simulation, Vector3.Zero);
         AssertThat(walls.TryFindSurface(point, 100, out _, out _)).IsFalse();
+
+        void Swim(float radius, Vector3 start, Vector3[] course)
+        {
+            using var swimmer = PhysicsShape.CreateCylinder(0.5f, radius);
+            var body = simulation.CreateMovingBodyWithAxisLock(swimmer, start, Quaternion.Identity, Vector3.Up, true);
+            foreach (var target in course)
+            {
+                for (int step = 0; step < 180; ++step)
+                {
+                    var here = physics.ReadBodyPosition(body).Position;
+                    AssertThat(walls.IsSolid(here)).IsFalse();
+                    if (here.DistanceSquaredTo(target) < 0.25f)
+                        break;
+
+                    physics.SetOnlyBodyVelocity(body, (target - here).Normalized() * 16);
+                    physics.ProcessPhysics(1.0f / 60);
+                }
+
+                AssertThat(physics.ReadBodyPosition(body).Position.DistanceTo(target)).IsLess(0.5f);
+            }
+
+            simulation.DestroyBody(body);
+        }
     }
 
     [TestCase]
