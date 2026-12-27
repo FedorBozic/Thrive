@@ -22,6 +22,7 @@ internal sealed class MutationPlan
         ImproveEfficiency,
         RepairATPDeficit,
         AdjustTolerance,
+        AdjustActivity,
         ReduceActivity,
         IncreaseAggression,
         IncreaseOrganicTransport,
@@ -34,10 +35,17 @@ internal sealed class MutationPlan
         AdjustPili,
         AdjustWallThickness,
         RemoveSystem,
+        ChangeForaging,
+        TuneReceptor,
     }
 
     public Operation Type { get; init; }
     public string? System { get; init; }
+    public ForagingStrategy? Strategy { get; init; }
+    public string? ReceptorUpgrade { get; init; }
+    public int? AmmoniaBias { get; init; }
+    public int? PhosphateBias { get; init; }
+    public int? OtherNutrientBias { get; init; }
     public double Weight { get; init; } = 1;
     public bool Optional { get; init; }
     public MutationPlan[] Steps { get; init; } = [];
@@ -47,6 +55,11 @@ internal sealed class MutationPlan
         return plans is { Length: > 0 } && plans.All(p => p != null && p.Validate(false));
     }
 
+    private static bool ValidBias(int? bias)
+    {
+        return bias is null or (>= -NutrientUptake.MaximumBias and <= NutrientUptake.MaximumBias);
+    }
+
     private bool Validate(bool step)
     {
         if (Type == Operation.Invalid || !Enum.IsDefined(Type) || Steps == null ||
@@ -54,6 +67,28 @@ internal sealed class MutationPlan
         {
             return false;
         }
+
+        bool tunesTransport = AmmoniaBias != null || PhosphateBias != null || OtherNutrientBias != null;
+        if (Type == Operation.TuneReceptor)
+        {
+            return System == null && Steps.Length == 0 && Strategy == null && !tunesTransport &&
+                ReceptorUpgrade is Constants.ORGANELLE_UPGRADE_SPECIAL_NONE or "ammonia" &&
+                SimulationParameters.Instance.GetOrganelleType("chemoreceptor").AvailableUpgrades
+                    .ContainsKey(ReceptorUpgrade);
+        }
+
+        if (ReceptorUpgrade != null)
+            return false;
+
+        if (Type == Operation.ChangeForaging)
+        {
+            return System == null && Steps.Length == 0 && (Strategy != null || tunesTransport) &&
+                (Strategy is not { } strategy || Enum.IsDefined(strategy)) &&
+                ValidBias(AmmoniaBias) && ValidBias(PhosphateBias) && ValidBias(OtherNutrientBias);
+        }
+
+        if (Strategy != null || tunesTransport)
+            return false;
 
         if (Type == Operation.Sequence)
         {

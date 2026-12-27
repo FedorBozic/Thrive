@@ -12,6 +12,35 @@ using static GdUnit4.Assertions;
 public class OrganelleUpgradeTreeTests
 {
     [TestCase]
+    public void ChemoreceptorChoicesAreExclusiveAndInherited()
+    {
+        var definition = SimulationParameters.Instance.GetOrganelleType("chemoreceptor");
+        var receptor = new OrganelleTemplate(definition, default, 0);
+        var layout = new OrganelleLayout<OrganelleTemplate>();
+        AssertThat(Chemoreception.Target(layout.Organelles)).IsEqual(Compound.Invalid);
+        layout.Add(receptor);
+        layout.SetBacterialShape(default(MorphologySettings));
+        AssertThat(BacterialSystemLayout.FindSpace(layout, receptor.Clone())).IsFalse();
+        AssertThat(BacterialExpression.Maintenance(receptor)).IsGreater(0.0f);
+        AssertThat(Chemoreception.Target(layout.Organelles)).IsEqual(Compound.Phosphates);
+        var upgrades = new OrganelleUpgrades();
+        receptor.ModifiableUpgrades = upgrades;
+        var choices = OrganelleUpgradeChoice.Features(receptor).ToArray();
+        AssertThat(choices.Length).IsEqual(6);
+        foreach (var option in choices.Where(o => !o.Installed))
+        {
+            option.Configure(upgrades);
+            var target = Chemoreception.Target(layout.Organelles);
+            AssertThat(SimulationParameters.GetCompound(target).InternalName).IsEqual(option.Id);
+            AssertThat(upgrades.UnlockedFeatures.Count).IsEqual(1);
+            AssertThat(Chemoreception.Target([receptor.Clone()])).IsEqual(target);
+        }
+
+        choices.Single(o => o.Installed).Configure(upgrades);
+        AssertThat(Chemoreception.Target(layout.Organelles)).IsEqual(Compound.Phosphates);
+    }
+
+    [TestCase]
     public void CardsAndTreesDiscoverAllUpgrades()
     {
         using var session = new Session();

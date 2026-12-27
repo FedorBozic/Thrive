@@ -697,19 +697,9 @@ public static class Constants
     public const float AI_SHOOT_TOXIN_AFTER = 0.15f;
 
     /// <summary>
-    ///   The time (in seconds) it takes a cloud being absorbed to halve its compounds.
-    /// </summary>
-    public const float CLOUD_ABSORPTION_HALF_LIFE = 0.02291666666f;
-
-    /// <summary>
     ///   How much of a compound is actually given to a cell when absorbed
     /// </summary>
     public const float ABSORPTION_RATIO = 0.0000125f;
-
-    /// <summary>
-    ///   Should be greater than ABSORPTION_RATIO
-    /// </summary>
-    public const float SKIP_TRYING_TO_ABSORB_RATIO = 0.0002f;
 
     /// <summary>
     ///   How many compounds a cell can vent per second
@@ -1221,22 +1211,14 @@ public static class Constants
 
     public const float HUD_BAR_FLASH_DURATION = 0.67f;
 
-    // Live events affect a share of the opening local density. The same event in a dilute habitat
-    // must neither add a dense bloom nor wipe out the entire species in a single encounter.
-    public const double CREATURE_DEATH_DENSITY_FRACTION = -0.30;
-    public const double CREATURE_REPRODUCE_DENSITY_FRACTION = 0.50;
-    public const double CREATURE_REPRODUCE_SEXUAL_DENSITY_FRACTION = CREATURE_REPRODUCE_DENSITY_FRACTION * 3;
-    public const double CREATURE_PRODUCE_GAMETE_DENSITY_FRACTION = 0.05;
-
     /// <summary>
     ///   How often a microbe can get the engulf escape population bonus
     /// </summary>
     public const float CREATURE_ESCAPE_INTERVAL = 5;
 
+    // The controlled player's death and local extinction penalties use the opening patch density.
     public const double PLAYER_DEATH_DENSITY_FRACTION = -0.20;
     public const float PLAYER_DEATH_POPULATION_LOSS_COEFFICIENT = 1 / 1.5f;
-    public const double PLAYER_REPRODUCTION_DENSITY_FRACTION = 0.50;
-    public const float PLAYER_REPRODUCTION_POPULATION_GAIN_COEFFICIENT = 1.2f;
     public const double PLAYER_PATCH_EXTINCTION_DENSITY_FRACTION = -0.35;
     public const float PLAYER_PATCH_EXTINCTION_POPULATION_LOSS_COEFFICIENT = 1 / 1.2f;
 
@@ -1742,7 +1724,6 @@ public static class Constants
     public const float OPEN_MICROBE_BECOME_MULTICELLULAR_TUTORIAL_AFTER = 30;
     public const float MICROBE_EDITOR_BUTTON_TUTORIAL_DELAY = 20;
     public const float HIDE_MICROBE_RESOURCE_SPLIT_TUTORIAL_AFTER = 60;
-    public const float HIDE_MICROBE_SPECIES_MEMBER_DIED_AFTER = 60;
 
     public const float DAY_NIGHT_TUTORIAL_LIGHT_MIN = 0.01f;
 

@@ -81,7 +81,8 @@ internal sealed class CladeTrials(GameWorld world, AutoEvoGlobalCache global, Cl
         for (int i = 0; i < patches.Length; ++i)
         {
             var target = patches[i];
-            var site = new CladeCommunity(target, Cache, rules, global, migration: migration);
+            var site = new CladeCommunity(target, Cache, rules, global, migration: migration,
+                distribution: MarineChemistry.Distribute(world, target));
             sites[i] = site;
             communities.Add(target, (site, i));
             foreach (var (resident, density) in target.SpeciesInPatch.OrderBy(p => p.Key.ID))

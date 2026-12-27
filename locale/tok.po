@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2023-02-06 07:13+0000\n"
 "Last-Translator: jan-sopi <jansopi303@genocide.fun>\n"
 "Language-Team: Toki Pona <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/tok/>\n"
@@ -991,6 +991,26 @@ msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
 #, fuzzy
+msgid "CHEMORECEPTOR"
+msgstr "pali pi wawa sike"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "(nanpa ni: sike ante li kama ante kepeken tenpo seme)"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "pali pi kon ilo kepeken kon ala"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "PALI PI WAWA SIKE LI LILI!"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "PALI PI WAWA SIKE LI LILI!"
+
+#, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "kama ante pi sike ante"
 
@@ -1827,9 +1847,6 @@ msgid "DEADZONE_CALIBRATION_IS_RESET"
 msgstr ""
 
 msgid "DEADZONE_CONFIGURATION"
-msgstr ""
-
-msgid "DEATH"
 msgstr ""
 
 msgid "DEBUG_CONSOLE"
@@ -2984,10 +3001,6 @@ msgstr ""
 
 msgid "GAMETE_CELL_TYPE_B"
 msgstr ""
-
-#, fuzzy
-msgid "GAMETE_PRODUCED"
-msgstr "pali pi wawa sike"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -5683,6 +5696,13 @@ msgstr ""
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "open e lipu pi ante lili"
 
+msgid "NUTRIENT_PEAK_RATE"
+msgstr ""
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "open e lipu pi ante lili"
+
 msgid "N_A"
 msgstr ""
 
@@ -6376,9 +6396,6 @@ msgstr ""
 msgid "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 msgstr "open e lipu pi ante mute"
 
-msgid "PLAYER_REPRODUCED"
-msgstr ""
-
 msgid "PLAYER_SPEED"
 msgstr ""
 
@@ -6739,9 +6756,6 @@ msgstr ""
 #, fuzzy
 msgid "REPRODUCE"
 msgstr "PALI PI WAWA SIKE LI LILI!"
-
-msgid "REPRODUCED"
-msgstr ""
 
 msgid "REPRODUCTION"
 msgstr ""
@@ -7462,13 +7476,6 @@ msgstr ""
 
 msgid "SPECIES_LIST"
 msgstr ""
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr ""
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(nanpa ni: sike ante li kama ante kepeken tenpo seme)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr ""
@@ -8333,10 +8340,6 @@ msgstr ""
 
 msgid "TUTORIAL_MICROBE_STAGE_LEAVE_COLONY_TEXT"
 msgstr ""
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr "pali pi kon ilo kepeken kon ala"
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
@@ -9970,6 +9973,26 @@ msgstr "(nanpa ni: sike ante li kama ante kepeken tenpo seme)"
 msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "pali pi kon ilo kepeken kon ala"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "pali pi kon ilo kepeken kon ala"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "pali pi kon ilo kepeken kon ala"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr "pali pi kon ilo kepeken kon ala"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "pali pi kon ilo kepeken kon ala"
+
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr ""
 
@@ -10033,6 +10056,10 @@ msgstr "pali pi kon ilo kepeken kon"
 
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOPLAST"
+msgstr "(nanpa ni: sike ante li kama ante kepeken tenpo seme)"
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
 msgstr "(nanpa ni: sike ante li kama ante kepeken tenpo seme)"
 
 #, fuzzy
@@ -10712,6 +10739,18 @@ msgid "ZOOM_OUT"
 msgstr ""
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr "pali pi kon ilo kepeken kon ala"
+
+#, fuzzy
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "pali pi wawa sike"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(nanpa ni: sike ante li kama ante kepeken tenpo seme)"
+
+#, fuzzy
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 #~ msgstr "PALI PI WAWA SIKE LI LILI!"
 
@@ -10720,24 +10759,12 @@ msgstr ""
 #~ msgstr "open e lipu pi ante lili"
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "PALI PI WAWA SIKE LI LILI!"
-
-#, fuzzy
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "pali pi kon ilo kepeken kon ala"
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-#~ msgstr "(nanpa ni: sike ante li kama ante kepeken tenpo seme)"
-
-#, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "kama ante pi sike ante"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "pali pi wawa sike"
 
 #, fuzzy
 #~ msgid "WIKI_PAGE_SLIME_JET"

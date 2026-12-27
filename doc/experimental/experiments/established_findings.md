@@ -5,6 +5,770 @@ and 239 additional headless Godot runs. The new runs covered 500 Myr without Hea
 migration and settling, 1× hydrogen. The comparison included seeds 101–112 and 2401–2412 with
 51001–51024 added for open water. There were 2,629 new snapshots and 76,453 checked energy sources.
 
+## Swimming and activity
+
+On `codex/granular-uptake` at `8dc0f1321` plus pending changes, repeat the ordinary
+starts after [relocation from depleted water](#relocation-from-depleted-water).
+The only model change lets an explicit [swimming proposal](../systems/auto_evo.md#bacterial-foraging)
+raise activity to 40 in the same step. Use seeds 101–106 per origin, the same Godot
+4.8 lab driver, ordinary competition and 20 turns of 50 Myr. All 18 opening censuses
+and turn seeds matched. The strategy, niche, Auto-Evo, reaction and compound JSON
+files were byte-identical. These trials have no pre-equipped test strains.
+
+Count a swimmer anywhere in the world once it has propulsion and activity of at
+least 40. For population shares, exclude the player and average the percentage
+of wild bacterial density in each starting patch, weighting each world equally.
+The final two columns count unique flagellated clades across the entire map
+with activity below 40, irrespective of density.
+
+| Origin | Worlds ever swimming by G20 | G20 swimmers before | G20 swimmers after | Inactive before | Inactive after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Vents | 6 → 6 | 15.04% | 19.02% | 59/166 | 49/176 |
+| Tide pools | 5 → 6 | 2.75% | 5.59% | 104/153 | 98/168 |
+| Epipelagic, Heat off | 2 → 6 | 5.34% | 33.66% | 223/299 | 93/307 |
+| All | 13 → 18 | 7.71% | 19.42% | 386/618 | 240/651 |
+
+By G10 the count rose from 12 worlds to 17. All 18 had produced swimmers by G13.
+The first swimmer appeared on the same turn as before in the 13 previously
+successful worlds. In the other five it appeared on G4–10. Across the paired starts
+the G20 share rose in 15 worlds. The median paired gain was 2.87 percentage points.
+Offshore seeds 103 and 106 went from zero to 65.75% and 76.77%. Excluding those
+two pairs leaves a mean gain of 4.27 points. All six offshore worlds logged blank
+player results in both runs, which could affect competition.
+
+At G20, waiting for depletion rose from 5.23% to 11.75% of starting patch density,
+hybrid from 1.73% to 6.07% and immediate following from 0.06% to 0.16%. The
+three together rose from 7.02% to 17.99%. The remaining swimmers inherited drift.
+These shares measure effective policies. Time spent moving in live play was not measured.
+
+Compare each surviving wild clade to its preceding record or the previous record of
+its parent at a split. With flagella present in both records, upward crossings of 40
+rose from 5 to 71. Of the latter, 62 landed exactly on 40. Another 40 crossed to
+exactly 40 while gaining flagella. At G20, 203 of the 413 swimmers had activity
+exactly 40. Whether these lineages sustain higher activity remains open.
+
+**One-turn control.** Reload the original G20 worlds in both builds. Follow the same
+386 inactive flagellated IDs through a normal turn. Previously 382 stayed inactive,
+three lost the flagellum and one disappeared. With the change, 359 stayed inactive,
+three lost the flagellum, one disappeared and 23 became swimmers at activity 40.
+Eighteen chose depletion and five chose hybrid. Separately, repeat mutation search
+ten times on each frozen G20 community. In 804 of 3,860 clade and draw combinations,
+the shortlist included both an upward threshold crossing and a new swimming policy
+in one candidate, up from zero. A shortlist does not guarantee selection.
+
+See `reports/lab/granular-uptake/swimming-activation/` for the paired censuses,
+searches and checks against `motility-survey/` and `flagella-audit/`.
+
+## Relocation from depleted water
+
+On `codex/granular-uptake` at `8dc0f1321` plus pending changes, repeat the
+[120 higher-density trials](#foraging-at-higher-population-densities) with the same
+five designs, seeds 101–103, controllers and parameter files. Change only the
+[depletion search calculation](../systems/auto_evo.md#bacterial-foraging). For waiting
+and hybrid cells the origin now represents water below the departure threshold.
+Incoming water can still be partly depleted.
+
+All 120 initial whole-patch division counts were unchanged. The maximum change
+in growth progress over 540 seconds was 0.066 of a division. Initial fitness
+remained higher for the mixed drifter than for either depletion strategy on all
+12 combinations of map and starting density. Initial movement, ATP surplus and
+shortage probabilities were identical. Drift and immediate following retained
+all their initial predictions.
+
+| Cells/µL | Auto-Evo before and after | Free live before | Free live after | Held live before | Held live after |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 500 | 37 | 68 | 68 | 83 | 83 |
+| 750 | 30 | 47 | 47 | 61 | 58 |
+| 1,000 | 24 | 54 | 59 | 57 | 57 |
+| 2,000 | 19 | 0 | 0 | 0 | 0 |
+
+Count readiness through 540 seconds, with the original stopping rules. Each column
+combines five designs and three seeds per density. Both series have the same opening
+forecast. Against the original trajectories, mean absolute error stayed at 2.22
+divisions per lineage. Against the rerun, both sets of predictions had an error of
+2.25. Five live counts changed, including one signal follower whose path already
+differed before its first editor return. The rerun alone cannot isolate the effect
+of scoring on live outcomes.
+
+At 1,000, mean opening phosphate uptake for waiting rose from 0.289 to 0.324
+units/s. Across the three maps, the mean relative increase in potential growth was
+2.66% and in fitness after energy limits was 1.86%. The estimated fraction of
+maintenance paid fell from 38.64% to 38.29%. With free population changes, live
+waiting cells reached readiness 12 times and mixed drifters eight. Auto-Evo
+projected four and six. At 2,000 the waiting estimate rose from 0.241 to 0.303
+units/s while the mean realised rate in the first live attempt was 0.048. The
+rate available from the model and realised uptake during an attempt describe
+different intervals and constraints.
+
+The 454 attempts included 334 editor returns with no surviving old AI handles,
+rescues or external population effects. Eight handled stale collision references
+occurred at 750. One death between ledger readings required the later sensor
+sample to confirm empty ATP. See `reports/lab/granular-uptake/depleted-origins/`
+for both comparisons. How much of the remaining error comes from long continuous
+shortages compared with the initial growth and energy estimates?
+
+## Foraging at higher population densities
+
+On `codex/granular-uptake` at `8dc0f1321` plus pending changes, run 120 new
+[fresh-area trials](#fresh-areas-and-prior-nutrient-use) on tide pool seeds 101–103.
+Keep the same photoferrotrophs, strategy weights, currents, energy costs and spawn limit.
+In the **free** series set only the starting patch population. In the **held** series
+rescale the total at every opening, preserving Auto-Evo's species shares. The mixed
+drifter has the swimmers' transporters. Each design plays in a separate world.
+
+Count reproduction readiness through 540 seconds across three seeds per design
+(maximum 18). Stop each lineage at six events, death or a 240-second attempt.
+The Auto-Evo column sums the opening whole-patch projections across all five designs.
+These projections follow one daughter in the same water for three days. Both density
+treatments have identical initial projections. The 100 start reuses the earlier runs.
+
+| Cells/µL | Density | Trace | Mixed | Wait | Hybrid | Signal | Live total | Auto-Evo |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | Free | 18 | 18 | 18 | 18 | 18 | 90 | 60 |
+| 500 | Free | 13 | 13 | 17 | 17 | 8 | 68 | 37 |
+| 750 | Free | 8 | 7 | 6 | 13 | 13 | 47 | 30 |
+| 1,000 | Free | 8 | 8 | 17 | 8 | 13 | 54 | 24 |
+| 500 | Held | 15 | 17 | 17 | 17 | 17 | 83 | 37 |
+| 750 | Held | 11 | 15 | 5 | 16 | 14 | 61 | 30 |
+| 1,000 | Held | 11 | 13 | 9 | 11 | 13 | 57 | 24 |
+| 2,000 | Either | 0 | 0 | 0 | 0 | 0 | 0 | 19 |
+
+At a free start of 500, the advantage over mixed drift came entirely from seed 103.
+The drifters were ready first at 68 s but died on attempt two. Waiting and the hybrid
+reached their second events at 185 and 199 s. Both finished all six on every map,
+including one each after 540 s. Their second openings on seed 103 had about 877–878
+cells/µL compared with 1,679 for both drifters. These results include population
+feedback. They cannot isolate the benefit of the motor alone.
+
+At a free start of 1,000, waiting finished all six on every map. The median density
+was 1,013 on attempt two and 192 among the eight lineages reaching attempt three.
+With density held at 1,000, all three waiting lineages died. The hybrid at 750 was
+the only swimmer to beat mixed drift in total events by 540 s under sustained
+competition. Its one-event lead came on seed 102 at 449.5 s. The other maps tied.
+
+Auto-Evo gave mixed drift higher initial fitness than every swimmer on every map
+at 500, 750 and 1,000. At a free 1,000 start it projected six divisions for mixed
+drift and four for waiting. Using each actual opening census, it estimated low
+phosphate in 18.2% of mixed drift samples and 7.5% for waiting. Live values were
+36.1% and 7.7%. Use the same sampling and habitat weights as in the fresh-area trials.
+At 2,000 the spawn weight estimate reached the normal limit in 92% of samples.
+Low phosphate occurred in 86% against 45% projected. Each series had 12 timeouts
+and three deaths before any editor return. The repeated starts share seeds and
+do not test whether a longer first attempt could succeed.
+
+All 332 editor returns cleared prior AI handles without rescues or external population
+effects. Six drifter profiles at 750 logged eight handled stale collision references.
+All passed the policy, energy and census checks. See the scripts, logs and per-seed
+results in `reports/lab/granular-uptake/density-sweep/`.
+
+## Fresh areas and prior nutrient use
+
+On `codex/granular-uptake` at `8dc0f1321` plus pending changes, repeat the
+[15 matched live trials](#matching-inherited-foraging-strategies) on seeds 101–103.
+Keep the five parameter files identical. Each editor return now clears old residents,
+queued spawns and clouds. Use [prior local demand](../integration_contracts.md#a-reference-water-sample)
+in both gameplay and Auto-Evo. These two changes were tested together.
+
+All 75 editor returns kept the same patch. The live driver checked the previous AI
+entity handles after the first simulation step. None of 989 remained alive. The new
+sister and newly spawned groups could still compete. No extinction rescues or external
+population adjustments occurred. Of 90 openings, 24 already had some dissolved
+phosphate used, with a minimum of 77.66% remaining. All three maps started the first
+attempt with full phosphate at the player. All five designs shared each map seed.
+
+Compare positive-time water records through 540 seconds or the earlier endpoint.
+Use the area-weighted Auto-Evo forecast from each actual live opening census.
+Low phosphate means less than 10% of the full background.
+
+| Attempts | Earlier live | Earlier forecast | Fresh area live | Fresh area forecast |
+| --- | ---: | ---: | ---: | ---: |
+| 1–3 | 1.49% | 1.99% | 1.84% | 2.80% |
+| 4–6 | 52.04% | 0.41% | 0% | 0.45% |
+| All | 27.91% | 1.17% | 0.91% | 1.61% |
+
+The mean number of AI cells in the player's water during attempts 4–6 fell
+from 5.38 to 0.56. With equal weight per attempt, mean absolute forecast error
+fell from 17.23 to 1.73 percentage points. Most of the improvement came from
+the disappearance of the extreme late shortages in play.
+
+All 15 lineages reached readiness six times by 540 seconds. Mean times to the sixth
+event were 409 s for the trace drifter, 434 s for the mixed drifter, 474 s for
+signal following, 476 s for the hybrid and 479 s for waiting. The opening
+whole-patch projections still totalled 60 divisions against 90 live events.
+Those projections follow one local bacterial lineage for three days. Live play
+now samples a new community on each division. The trials test local conditions
+and include normal Auto-Evo turns. They do not repeat the separate 36-world
+survey or establish a general ranking.
+
+**Controlled competition.** A separate vent check crossed eight densities with
+four phosphate concentrations. At 0.02 µM, previous visitors exhausted phosphate
+in 18.0% of samples at 100 cells/µL and 98.1% at 2,000. The signal follower spent
+less ATP than the hybrid in the latter case. Test each possible destination against
+the receptor thresholds before averaging its probability. Using the mean destination
+instead turned an occasional strong signal into a frequent weak one.
+
+Live data and scripts are in `reports/lab/granular-uptake/fresh-areas/`.
+The vent check is in the adjacent `inhabited-water/` directory.
+How well does the half-day prior use estimate hold in more crowded patches?
+
+## Matching inherited foraging strategies
+
+On `codex/granular-uptake` at `8dc0f1321` plus pending changes, repeat the
+[shared spawning survey](#shared-spawning) and all 15 live tide pool lineages.
+The old live controller steered the player while its clade inherited Generalist.
+The [shared setup](../../../test/experimental_scenes/ForagingTrial.cs) now assigns
+the tested strategy before spawning. Check the player's inherited and effective
+strategy on every attempt. Wild descendants remain free to mutate.
+
+**Player population.** On seed 101 the waiting lineage opened successive attempts
+at 100, 480.84, 99.75, 20.89 and 4.02 cells/µL. The [previous run](#live-census-checks)
+with Generalist needed the extinction safeguard on all four returns. With the
+matching strategy, all 60 returns across the 15 lineages had positive population
+support before difficulty adjustments. No return needed a rescue or received an
+external population effect. Normal difficulty softened 45 declines. For example,
+the fourth waiting turn on seed 101 supported 0.049 cells/µL before adjustment.
+
+**Live comparison.** Run each photoferrotroph on seeds 101–103 for up to six
+attempts, stopping at death or 240 seconds without readiness. Compare the first
+540 seconds or the earlier endpoint to the opening three-day projection. Each live
+run starts with one clade at 100 cells/µL. The separate contest starts with the
+acetogenic player at 75 and the five wild photoferrotrophs at 5 each.
+
+| Design | Contest | Auto-Evo with live opening | Live by 540 s | Live through six attempts |
+| --- | ---: | ---: | ---: | ---: |
+| Trace drifter | 15 | 15 | 13 | 13 |
+| Mixed transport drifter | 16 | 14 | 12 | 12 |
+| Follow the signal | 10 | 9 | 12 | 12 |
+| Wait for depletion | 12 | 11 | 11 | 11 |
+| Hybrid | 12 | 11 | 12 | 13 |
+
+Using the live openings, the totals at 540 seconds agree at 60. Only five of
+the 15 individual projections matched. Auto-Evo predicted 26 versus 22 on seed 101,
+16 versus 15 on 102 and 18 versus 23 on 103. The mean absolute error was 0.80
+divisions per run compared with 0.73 using the contest. The older set of 71 live
+readiness events predates both the population changes and the aligned strategies.
+
+On seed 103 the immediate follower and hybrid overtook the mixed drifter on
+their fifth readiness at 428.75 and 448.95 seconds. The trace drifter had already
+reached five by 339.80 seconds. The hybrid alone reached six, at 544.70 seconds,
+after the trace drifter died at 515.70 seconds. Across all designs 12 runs ended
+in death and two timed out. Three seeds give limited evidence for a ranking.
+
+**Local phosphate.** Use the opening community of each attempt to forecast the
+fraction of water samples below 10% of initial dissolved phosphate. Average by
+habitat area and compare to the same positive-time samples through 540 seconds
+as in the [earlier analysis](#shared-spawning). Count each sample once.
+
+| Attempts | Samples | Contest | Auto-Evo with live opening | Live |
+| --- | ---: | ---: | ---: | ---: |
+| 1–3 | 3,358 | 0.99% | 1.99% | 1.49% |
+| 4–6 | 3,676 | 0.33% | 0.41% | 52.04% |
+| 4–6, waiting only | 687 | 0.34% | 0.45% | 54.88% |
+| 4–6, after 75 s within each attempt | 1,465 | 0.28% | 0.35% | 90.51% |
+
+With equal weight per attempt, the mean absolute error was 17.23 percentage
+points using the live openings and 16.68 using the contest. The old 12.97 points
+used different live histories. Water began full at all 60 returns while the
+number of AI cells in play carried over unchanged. The late attempts averaged
+5.38 AI cells sharing the player's water sample. Auto-Evo estimated 0.039
+neighbouring spawn groups. These counts use different units. Low phosphate
+occurred in 58.6% of late samples with neighbours and 6.7% without. The pattern
+is consistent with local competition persisting after patch density falls.
+It does not isolate the effect of competition from movement or time in the water.
+
+**Evolution.** All 846 censuses across 36 worlds and 630 fixed evaluations matched
+the previous survey exactly. All five parameter files were byte-identical.
+The contest already assigned the correct strategies. At G20, averaging each
+starting patch equally, wild density was 94.14% drifting, 4.05% waiting,
+1.80% hybrid and 0.013% following a signal. These shares include evolved
+descendants and are separate from the five fixed performance comparisons.
+
+The same seven ordinary worlds logged missing player results in both surveys.
+Six caught collision references occurred in four live runs. All runs completed
+their stopping rules and passed the census and energy checks. See
+`reports/lab/granular-uptake/aligned-survey/` for the drivers, logs and tables.
+
+## Live census checks
+
+**Diagnostic and removal on `codex/granular-uptake` from `8dc0f1321`.** In the historical
+tide pool runs each AI division added 50% of the clade's opening density to the Auto-Evo
+result and each death subtracted 30%. On normal difficulty an AI member of the player's
+clade applied one fifth of those amounts. Successful player reproduction then multiplied
+the result by 1.2 and added half the opening density. None of these events occurred in the
+standalone [survey](#shared-spawning). They could bypass the resources supporting the census.
+
+All 41 completed turns for waiting, hybrid and immediate following on seeds 101–103 fit
+the old adjustments starting from zero selected density. For example, the seed 101 waiting
+lineage went from 246.50 to 2,460.07 cells/µL in one turn. This fits a net effect equivalent
+to 79 AI divisions. The archived logs lack individual event counts and the pre-adjustment
+density. The drifters also received ordinary Auto-Evo support.
+
+**Live verification.** Remove the AI changes and player reproduction bonus. Repeat seed 101
+with the same photoferrotrophs, transporters (+3, −3, +3), real currents and competition.
+Each column gives the player clade's density in cells/µL at the start of a growth attempt.
+The older trials predate other Auto-Evo changes. All eight new editor transitions recorded
+zero external effects and identical densities before and after applying them.
+
+| Live controller | Attempt 1 | 2 | 3 | 4 | 5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Waiting, archived | 100 | 50 | 85 | 246.50 | 2,460.07 |
+| Waiting, rerun | 100 | 1 | 0.25 | 0.0625 | 0.015625 |
+| Drifting, archived | 100 | 705.70 | 1,288.35 | 3,582.73 | 18,558.58 |
+| Drifting, rerun | 100 | 546.42 | 112.77 | 24.06 | 4.88 |
+
+Summing all clades at the fifth opening gives 7.62 cells/µL for waiting and 7.51 for
+drifting. The old waiting patch held 2,471.27. The seed 101 standalone contest held
+6.12 at G4. Treat the latter as context only. It started with 75 cells/µL of the
+acetogenic player and five wild photoferrotrophs at 5 each. Each live run started
+with a single player clade at 100.
+
+The swimmer reached the editor four times with zero Auto-Evo support. Each time the
+[extinction safeguard](../systems/population_and_ecology.md) retained a small population.
+It died on attempt five. The drifter reached readiness five times without rescue.
+Live competitors persisted across editor returns. The swimmer started attempt five with
+90 AI cells in play, and local phosphate fell below 10% in 118 of 173 positive-time samples.
+The patch census alone cannot recover the local history of these neighbours.
+
+**First-turn control.** The live driver steers the player directly. Both inherited strategies
+defaulted to Generalist, which uses 100/400 activity for movement. The swimmer never commanded
+thrust during its first 75 s. Auto-Evo estimated −0.64 net ATP/s for the swimmer, failing
+maintenance in both habitats, and +1.25 for the drifter. Assigning the swimmer the inherited
+Depletion strategy in the diagnostic gave +1.11 net ATP/s and 480.84 cells/µL after the normal
+player difficulty adjustment. The controller, equipment and weights stayed fixed. The inherited
+strategy also governs AI relatives. The result covers one turn on one seed.
+
+Local logs, first-turn accounts and driver are in `reports/lab/granular-uptake/census-isolation/`.
+The [matched trials](#matching-inherited-foraging-strategies) follow these competitors
+over several turns with the inherited strategy aligned.
+
+## Shared spawning
+
+On `codex/granular-uptake` at `8dc0f1321` plus pending changes, repeat the
+[reversible activity survey](#reversible-activity) with [shared spawning estimates](../systems/auto_evo.md#bacterial-foraging).
+All 36 starting censuses and settings matched. The strategy, niche, Auto-Evo, reaction
+and compound JSON files were byte-identical. Change neighbouring demand for growth
+and metabolic substrates. Keep the residence model, movement rules and daily water
+accounting. Follow all six starts on seeds 101–106 to G20. Extend ordinary starts on
+101–103 to G30.
+
+Compare the five unchanged reference designs in the tide pool contest with the
+[live photoferrotrophs](../systems/metabolism.md#photoferrotrophy-in-tide-pools) on seeds 101–103 through 540 seconds
+or the earlier endpoint. Match attempt number to its opening census. Count positive-time
+water records below 10% of initial dissolved phosphate, normally one per second. Use
+the evolutionary area of each habitat to average the fixed cell's local forecasts.
+Reconstruct the previous survey's estimates from its saved local populations, checking
+the reconstruction against the old formula also measured directly on the new openings.
+The contest and the live lineage share background chemistry. Their player species and
+population histories differ. The estimate also allows for continuously supplied plumes.
+
+| Waiting cell | Water records | Previous survey | Shared spawning | Live |
+| --- | ---: | ---: | ---: | ---: |
+| Attempts 1–3 | 698 | 0.57% | 1.06% | 0% |
+| Attempts 4–6 | 816 | 0.33% | 0.39% | 47.30% |
+| First 75 s of attempts 4–6 | 525 | 0.38% | 0.44% | 24.19% |
+| Remaining time in attempts 4–6 | 291 | 0.25% | 0.29% | 89.00% |
+
+On identical rerun populations, replacing the formula moved the late waiting estimate
+from 0.334% to 0.387%. The original patch-wide diagnostic moved from 0.333% to 0.385%
+between surveys. Across all 126 fixed waiting scores from G0 to G20 it rose from 0.75%
+to 1.13%. The latter average includes three seeds without live controls.
+
+The late contest estimate for waiting averaged 0.017 neighbouring groups per sample.
+Live patch density would imply 1.82 solitary neighbours. The observed mean was 3.33 AI
+cells. Substituting live density with uniform placement and the focal quota for all
+neighbours changed the estimate from 10.95% to 11.12%. This sensitivity check lacks the
+live habitat census. The opening distribution cannot track competitors arriving or
+leaving during growth, or water drained before the focal cell arrived.
+
+With one vote per attempt across the five designs, mean absolute error rose from
+12.71 to 12.97 percentage points. It fell from 45.62 to 45.57 points in the 22 attempts
+with low phosphate and rose from 0.44 to 0.82 in the other 59. The opening projections
+gave 65 divisions after the change and 66 before, against 71 live readiness events.
+
+| G20 starting patch | Waiting before | Waiting after | All seeking before | All seeking after |
+| --- | ---: | ---: | ---: | ---: |
+| Vents | 0.75% | 2.13% | 1.52% | 2.74% |
+| Tide pool | 1.04% | 2.24% | 1.04% | 3.83% |
+| Epipelagic, Heat off | 3.22% | 1.90% | 3.63% | 2.12% |
+| Unequipped photoferrotroph | 3.17% | 5.69% | 3.21% | 5.70% |
+| Equipped photoferrotroph | 7.50% | 2.50% | 11.73% | 5.77% |
+| Five photoferrotrophs | 3.02% | 4.05% | 6.72% | 5.86% |
+
+Use effective strategies and mean shares of wild bacterial density, weighting each
+occupied world equally. Seeking combines immediate following, waiting and hybrid.
+Mean seeking rose from 2.06% to 2.90% in ordinary starts at G20 and fell from 3.76%
+to 1.86% in the nine G30 pairs. Drift led all six contests at G20. Seeds 103 and 104
+accounted for almost all waiting there. Its median share fell from 0.97% to 0.0012%.
+With population history held constant, how much of the remaining mismatch comes from
+water depleted before a cell arrives?
+
+Local archive `reports/lab/granular-uptake/spawn-survey/`, build `a8f6e29cb88c`,
+contains 846 censuses, 630 fixed scores and 1,260 habitat comparisons. All 81 checked
+ledgers passed, covering 8,120 water entries and 4,872 donor checks. Player results
+were blank on some turns in tide pool 101 and all six offshore starts. Strategy shares
+exclude the player.
+
+## Reversible activity
+
+On `codex/granular-uptake` at `8dc0f1321` plus pending changes, repeat the
+[shared resource survey](#shared-metabolic-resources) with the standalone universal
+activity mutation [allowed to move in either direction](../systems/auto_evo.md#bacterial-foraging).
+The proposal occupies the original slot. The other reductions, all strategy weights,
+scoring and chemistry stayed fixed. All 36 starting censuses and all 30 opening
+fixed-design scores and encounters matched the baseline exactly.
+
+Each entry is the mean percentage of wild bacterial density in the starting patch at
+G20 across seeds 101–106. Count effective behaviour after activity and equipment checks.
+Search combines waiting for depletion, immediate following and hybrid. Compare the
+same opening seeds throughout. Early changes can alter subsequent mutation draws.
+
+| Start | Waiting before | Waiting after | Search before | Search after |
+| --- | ---: | ---: | ---: | ---: |
+| Vents | 0.62% | 0.75% | 0.73% | 1.52% |
+| Tide pool | 0.0003% | 1.04% | 0.005% | 1.04% |
+| Epipelagic, Heat off | 4.95% | 3.22% | 5.41% | 3.63% |
+| Unequipped photoferrotroph | 1.24% | 3.17% | 2.66% | 3.21% |
+| Equipped photoferrotroph | 0.71% | 7.50% | 1.57% | 11.73% |
+| Five photoferrotrophs | 1.69% | 3.02% | 2.76% | 6.72% |
+
+In the 18 ordinary starts, mean search share moved from 2.05% to 2.06% and waiting
+from 1.86% to 1.67%. Both medians remained below 0.01%. Among the 18 seeded starts
+search increased in 13, with the median share rising from 0.13% to 3.38%. Drift
+still led all six contests. Equipped seed 104 accounted for most of the mean gain
+in waiting in that group, rising from 0.25% to 38.36%. Its group median rose from
+0.05% to 0.32%. In the nine ordinary extensions through G30, waiting averaged
+0.72% in vents, 3.20% in tide pools and 3.80% offshore. Offshore seed 101 fell
+from 53.87% to 11.41%. The other two offshore extensions had no seekers at G30.
+
+Across the map, compare each wild bacterial ID with its previous state, or its
+parent at the previous census for a new ID. The baseline recorded 596 transitions
+below activity 40 and none back in 47,126 comparisons. The rerun recorded 569 below
+and five back in 45,975 comparisons, including 24,738 starting below 40. All five
+increases were in existing clades. Three resumed depletion searches, one resumed
+phosphate following and one lacked propulsion. Each had its highest density in a
+vent at the time. Only three increases occurred by G20. Through G20, the fraction of
+comparisons starting at or above 40 and ending below it fell from 549/14,351 (3.83%)
+to 516/18,171 (2.84%). In the seeded starting patches, mean density share below 40
+fell from 53.79% to 35.91% at G20. No G20 seeker there descended from a recorded
+return. Fewer opportunities to reduce activity and subsequent changes in competition
+can affect shares even without a return. The trials do not isolate these indirect
+effects from one another.
+
+Local archive `reports/lab/granular-uptake/activity-survey/`, build `50d4cc7bd35e`,
+contains 846 censuses and 81 verified ledgers. All worlds finished. Player results
+were blank on some turns in all six offshore worlds, tide pool 101 and unequipped
+101. The survey excludes player density. Whether a more accurate estimate of local
+shortages would make renewed activity pay more often remains open.
+
+## Shared metabolic resources
+
+On `codex/granular-uptake` from `8dc0f1321`, replace the [iron-only projection](#persistent-iron-and-energy-reserves)
+with the [shared forecast](../systems/auto_evo.md#local-metabolism-and-reserves).
+The same active reactions supply both primary routes and local demand for their
+substrates. Move the five existing membrane curves unchanged into the compound registry.
+Keep the strategy, niche and Auto-Evo JSON files byte-identical. The three-day
+projection, growth clock, movement coefficients and water cycle stayed the same.
+
+Repeat the 36 worlds on seeds 101–106 through G20. Continue the nine ordinary starts
+on seeds 101–103 through G30. All 36 opening censuses and scenario settings matched.
+The percentages below combine immediate following, waiting for depletion and hybrid
+behaviour among wild bacteria by density in the starting patch. Weight each world equally.
+
+| Starting patch | G20 iron only | G20 shared | G30 iron only | G30 shared |
+| --- | ---: | ---: | ---: | ---: |
+| Vents | 5.30% | 0.73% | 2.71% | 0.53% |
+| Tide pools | 0.07% | 0.01% | 2.60% | 1.09% |
+| Epipelagic, Heat off | 14.23% | 5.41% | 23.10% | 17.99% |
+| Unequipped photoferrotroph | 2.34% | 2.66% | — | — |
+| Equipped photoferrotroph | 11.10% | 1.57% | — | — |
+| Five photoferrotrophs | 2.80% | 2.76% | — | — |
+
+At G20 drift led 11 of 18 ordinary starts and generalists led seven. Drift led all
+six five-way contests, averaging 97.2%. The equipped starter fell most on seed 104,
+where seekers went from 32.4% to 1.3%. In the new runs hybrid briefly led two
+five-way contests in G2. Waiting for depletion led the equipped start on seed 103
+in G5 and G6. No individual seeking strategy led an ordinary start through G20.
+
+Offshore on seed 101, waiting for depletion rose from 25.0% at G20 to 51.9% at G27
+and 53.9% at G30. Its 29 clades all carried flagella. By density, 98.1% of that group
+had chromatophores and less than 0.01% had a receptor. Drifters also had many
+chromatophores (97.3%). The other two extended offshore starts had no seekers at G30.
+Mutations, equipment, migration and competition vary together. This isolated rise
+cannot establish the advantage of one behavioural change. All six offshore runs
+reported blank player results at some point. The counts exclude the player.
+
+The 30 fixed opening designs retained their division counts. Relative changes in
+fitness were below 5 × 10⁻⁹. On the three seeds with live histories, the model still
+predicted 66 divisions against 71 live readiness events by 540 s, with a mean absolute
+error of 1.13 cycles per case. Following scored last at all 126 fixed-design censuses.
+Its opening forecast was 10 divisions against 16 live events. This refactor leaves
+the [division timing discrepancy](#fixed-designs-over-three-light-cycles) open.
+
+Local archive `reports/lab/granular-uptake/resource-survey/` on
+build `7f48b661b105` includes 846 censuses and 630 fixed scores. Across 81 checked
+snapshots at G6, G20 and G30, 63,581 of 145,604 clade and habitat records listed
+multiple donors and 7,056 used a donor in more than one route. All 4,878 patch donor
+withdrawals matched summed awards. All 8,130 water entries stayed within supply.
+At G6 and G20 the median reported time per phenotype budget rose from 47.8 to
+66.8 µs. Median time per lab turn rose from 1.37 to 1.55 s. These are observations
+from concurrent runs with different evolved populations. They only indicate cost.
+
+## Persistent iron and energy reserves
+
+Repeat the [encounter survey](#nutrient-encounters-in-auto-evo) with finite background
+and plume iron, surface binding, glucose and ATP [carried through cell divisions](../systems/auto_evo.md#local-metabolism-and-reserves).
+Keep the same Auto-Evo, niche and strategy JSON files byte for byte. Use the same six
+scenarios and seeds 101–106. Run through G20 in each world and G30 for the nine ordinary
+starts on seeds 101–103. Each candidate starts in the habitat's opening water. The
+three-day trajectory is internal to a single evaluation. No water is debited across turns.
+
+### Which cells share a sample?
+
+Initially, each division left a competing sister in the sample until swimming separated
+the two cells. This produced 43 divisions against 71 live opportunities through 540 s on
+the three matched seeds. In the saved live runs the player returned from the editor
+66 times. Every return restored the full background iron concentration and halved
+intracellular iron, glucose and ATP. A normal wild division can happen without an editor
+return. The live records therefore do not measure uninterrupted residence across divisions.
+
+Vary those two assumptions independently at G0 on the same five designs and three
+seeds. Use the original light cycle, thresholds, transport and competition from the
+opening census in all four cases. Compare near-empty daylight fractions against
+the observed fractions up to the live endpoint or 540 s. Mean absolute errors give
+each of the 15 seed and design combinations equal weight.
+
+| Water after division | Additional sisters | Divisions | Absolute miss per run | Low-iron daylight error |
+| --- | --- | ---: | ---: | ---: |
+| Retained | Yes | 43 | 2.00 | 33.1 percentage points |
+| Retained | No | 66 | 1.13 | 10.7 percentage points |
+| Fresh | Yes | 77 | 1.20 | 12.8 percentage points |
+| Fresh | No | 78 | 1.13 | 16.5 percentage points |
+
+Keep the depleted water. Estimate neighbouring uptake from the opening density alone.
+This preserves the effect of local competition without assuming that each untracked
+daughter remains nearby indefinitely. The three live seeds informed this choice,
+so their agreement measures calibration. Seeds 104–106 lack matched live results.
+
+### Fixed designs over three light cycles
+
+The old model has no stored-energy trajectory. For a common time window project
+its constant opening fitness over 540 s, count whole divisions and cap each history
+at six, as in the live experiment. Compare the new trajectory's completed divisions
+using the same cap. The last two columns average the daylight fraction spent below
+1% of the initial background iron concentration, giving each seed equal weight.
+
+| Photoferrotroph | Earlier projection | With reserves | Live by 540 s | Live full run | Low iron, model | Low iron, live |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Immediate following | 12 | 10 | 16 | 17 | 0.0% | 1.4% |
+| Split drift | 18 | 16 | 16 | 16 | 0.6% | 10.4% |
+| Hybrid | 15 | 12 | 14 | 14 | 1.1% | 16.1% |
+| Wait for depletion | 15 | 13 | 13 | 13 | 1.1% | 15.1% |
+| All-Traces drift | 18 | 15 | 12 | 12 | 27.2% | 39.3% |
+
+The earlier total of 78 and the new 66 are both close to 71 because errors cancel.
+The absolute miss stayed at 1.13 cycles per run. The new G0 mean fitness moved split
+drift just ahead of all-Traces drift. Agreement with the full live ranking increased
+from two to three of ten pairs. Immediate following still ranked last. By 540 s the
+two leading live strategies were tied. The extra live completion for following came later.
+
+Four of the 15 individual forecasts improved, six were unchanged and five worsened.
+Even at full power the [division estimate](../../../src/auto-evo/simulation/PopulationDynamics.cs)
+required 112.4 s on average for the follower, 95.6 s for waiting and 95.8 s for the
+hybrid. All three live swimmers first reached readiness in 75 s on every seed. Even
+if the follower paid every maintenance cost for 540 s, its opening rate allowed at
+most four divisions per seed. Reserves alone cannot account for the live advantage.
+Live readiness and the model's division clock differ. The forecast also omits death,
+individual paths and the timing of growth and swimming relative to each other.
+
+### Evolving populations
+
+Measure the three seeking behaviours together as a fraction of wild bacterial density
+in the starting patch. Give each occupied world equal weight. The middle column of
+results includes the extra competing sisters. The final column uses only neighbours
+from the opening census.
+
+| G20 starting patch | Earlier encounters | Extra sisters | Final reserves |
+| --- | ---: | ---: | ---: |
+| Vents | 5.49% | 6.31% | 5.30% |
+| Tide pools | 0.39% | 0.46% | 0.07% |
+| Epipelagic, Heat off | 15.70% | 12.80% | 14.23% |
+| Unequipped photoferrotroph | 5.54% | 0.64% | 2.34% |
+| Equipped photoferrotroph | 7.83% | 10.65% | 11.10% |
+| Five photoferrotrophs | 6.23% | 0.99% | 2.80% |
+
+In the five-way contests, drift led all six patches at G20 with a mean of 96.7%.
+Seeking increased in three worlds and decreased in three. The original follower
+was still following in one patch, waiting in one, drifting in three and absent in
+one. For the five unchanged designs, following ranked last at all 126 censuses.
+Split drift led 19 times and all-Traces drift led the other 107.
+
+Drift led ten of the 18 ordinary starts at G20 and generalists led eight. Only the
+hybrid led an ordinary patch during G1–20 among the seeking strategies, offshore
+on seed 103 from G4 to G12. Offshore G20 shares of 35.2% and 50.1% on seeds 101
+and 103 account for almost the entire mean. The median was 0.04%. At G30 on
+seeds 101–103 the mean shares were 2.71% in vents, 2.60% in tide pools and 23.10%
+offshore. All six offshore runs reported missing player results at some point.
+The comparisons exclude the player and use verified wild densities.
+
+Local archives under `reports/lab/granular-uptake/` include `reserve-survey/`
+(extra sisters, build `a07a4ade30bc`) and `reserve-census/` (final, `755e6a1049be`).
+Each contains 36 worlds, 846 censuses and 630 fixed scores. The starting populations
+and nutrient measurements match the earlier survey. All 15 final opening forecasts
+on the live seeds reproduced the corresponding isolated controls.
+
+## Nutrient encounters in Auto-Evo
+
+**Closer on swimming cost, worse on the order of live completions.** Repeat the
+[36-world survey](#foraging-across-environments) with the [encounter estimate](../systems/auto_evo.md#bacterial-foraging).
+Keep the original seeds, starting cells, mutation weights, movement and recovery coefficients
+and water cycle. Divide wild bacterial density by the total in each starting patch after
+checking swimming ability and receptor specificity. Average those shares across the six seeds.
+
+| G20 starting patch | Seekers before | Seekers now | Follow signal | Wait | Hybrid | Drift | Generalist |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vents | 12.4% | 5.5% | 0.9% | 1.0% | 3.5% | 60.0% | 34.5% |
+| Tide pools | 1.3% | 0.4% | <0.1% | 0.3% | <0.1% | 44.1% | 55.5% |
+| Epipelagic, Heat off | 21.4% | 15.7% | 10.6% | 4.6% | 0.5% | 58.1% | 26.2% |
+| Unequipped photoferrotroph | 7.8% | 5.5% | 2.3% | 3.2% | <0.1% | 70.0% | 24.5% |
+| Equipped photoferrotroph | 9.7% | 7.8% | 3.0% | 3.5% | 1.4% | 59.3% | 32.9% |
+| Five photoferrotrophs | 12.9% | 6.2% | 0.9% | 1.2% | 4.2% | 79.8% | 14.0% |
+
+Sum the three seeking shares before rounding. Drift led 12 of 18 ordinary starts and
+ordinary generalists led the other six. Two offshore worlds had 45.5% and 48.6% seekers.
+The median across all six was 0.06%. The only individual seeking strategy to lead an
+ordinary starting patch during G1–20 was the hybrid offshore on seed 103. It led from
+G4 through G12 and peaked at 99.9% in G5. At G6 in the five-way contests, five original
+followers were drifting and one was absent from the starting patch. Changes in policy,
+equipment, metabolism and location can all affect these counts.
+
+On seeds 101–103 by G30, seekers held 1.5% in vents, 1.5% in tide pools and 30.9%
+offshore, down from 8.3%, 4.4% and 34.5% respectively. The offshore shares were
+36.7%, 0% and 56.0%. Drift remained the single most common strategy in each of those
+three patches. The six offshore worlds returned blank player results during the run.
+The census excludes the player throughout.
+
+### Agreement with live photoferrotrophy
+
+Hold the five designs unchanged in separate evaluations of each contest's opening patch.
+On seeds 101–103 the mean G0 estimates compare with the first live cycle as follows.
+
+| Measurement | Previous | Revised | Live |
+| --- | ---: | ---: | ---: |
+| Additional ATP/s for following over waiting | 0.024 | 0.276 | 0.509 |
+| Phosphate cue while following | — | 49.3% | 44.2% |
+| Following gain in phosphate units/s over waiting | — | 0.59% | <0.01% |
+
+Both swimmers carry the same equipment. The ATP estimate is the difference in net surplus.
+Live movement includes turning and strain. The cue rate uses live scans while phosphate
+was needed. The model reproduces the starting background and plume concentrations on
+all three seeds. Its potential phosphate uptake for the follower was 0.339 units/s
+against 0.290 realised in play. Storage and growth can limit uptake even in rich water.
+
+| Fixed design | Previous G0 fitness | Revised G0 fitness | Live cycles ready out of 18 |
+| --- | ---: | ---: | ---: |
+| Follow phosphate | 0.010388 | 0.008895 | 17 |
+| Split drift | 0.012516 | 0.012571 | 16 |
+| Hybrid | 0.010446 | 0.010439 | 14 |
+| Wait for depletion | 0.010428 | 0.010455 | 13 |
+| All-Traces drift | 0.012660 | 0.012809 | 12 |
+
+The revised G0 order agreed with two of ten live pairwise comparisons, down from three.
+The G0–5 mean gave the same result. Across six seeds and G0–20, all-Traces drift ranked
+first and following last in all 126 evaluations. Waiting beat hybrid in 117.
+The [live totals](../systems/metabolism.md#photoferrotrophy-in-tide-pools) include unequal
+survival times. By 300 s split drift still led following 11 to 10. The late advantage
+was only one completed cycle in three runs per design.
+
+Iron transport capped all-Traces fixation in 27 of 126 evaluations and immediate following
+in 38. On the three live seeds at G0–5 neither design hit the cap. Yet the all-Traces
+drifter spent 37.4% of recorded daylight in water below 1% of baseline dissolved iron,
+against 11.0% for split drift and 1.5% for following, pooling seconds across seeds.
+Low external iron alone does not prove starvation. The estimate lacks correlated exposure
+over repeated divisions, competition for iron inside an individual water sample and the
+timing of reserves and daylight. Test those mechanisms against the trajectories before
+using strategy weights to compensate.
+
+Local evidence lives in `reports/lab/granular-uptake/encounter-survey/` (build `96631b222583`).
+See `paired_means.csv`, `design_comparison.csv`, `live_matched_seed.csv` and `iron_by_world.csv`.
+
+## Foraging across environments
+
+**Drift led 15 of 18 ordinary starting patches at G20.** All four
+[foraging policies](../systems/auto_evo.md#bacterial-foraging) evolved. On `codex/granular-uptake`
+at `8dc0f1321` with the pending uptake and foraging work, run the clade lab with combined
+treatment, ordinary mutation and discovery, migration, and seeds 101–106. Use `Default`
+for vents, `PondOrigin` for tide pools and `SunlitOrigin` for epipelagic water. The last
+scenario disables Heat. Keep the game's normal water cycle throughout.
+
+For each starting patch sum wild bacterial cells/µL by effective strategy, divide by total
+wild bacterial density and average the six shares with equal seed weight. Exclude the player.
+Equipment loss or low activity can turn an inherited swimming strategy into effective drift.
+The generalist keeps ordinary AI. The census measures policy, not actual time in motion.
+
+| G20 starting patch | Drift | Follow signal | Wait for depletion | Hybrid | Generalist | All three seekers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vents | 63.2% | 8.8% | 1.9% | 1.8% | 24.4% | 12.4% |
+| Tide pools | 57.5% | 1.2% | 0.1% | 0.1% | 41.2% | 1.3% |
+| Epipelagic | 52.8% | 11.3% | 4.8% | 5.3% | 25.9% | 21.4% |
+
+Calculate totals before rounding. By G20, drift had appeared in 17 starting patches,
+immediate following in 14, depletion searches in 12 and hybrids in 12. These are overlapping
+counts. A policy can arrive by migration. Counting inherited seeking policies at G20 before
+equipment and activity checks gives 22.5% in vents, 8.7% in tide pools and 25.6% offshore.
+On tide pool seed 101, followers held 76.4% at G6. Both early following clades still followed
+at G10. Clade 6, a photoferrotrophic descendant of clade 2, retained its phosphate receptor
+and following policy but lost its flagellum. It drifted and held 23.17 of 28.14 wild cells/µL.
+At G20 only 1.24% of tide pool cells on average could swim and sense ammonia or phosphate.
+About 99% of that fraction used a seeking policy.
+
+**Longer follow-up.** On the same three seeds as the live trials (101–103), the combined
+seeker share from G20 to G30 went from 11.9% to 8.3% in vents, 2.6% to 4.4% in tide pools
+and 40.6% to 34.5% offshore. In the latter case the G30 shares were 30.0%, 0% and 73.5%.
+Only on epipelagic seed 103 did a seeking strategy lead at both checkpoints.
+The player was absent from the starting patch in all six epipelagic runs by G20.
+
+### Photoferrotrophy controls
+
+Run 18 more tide pools on the same six seeds. Transfer a quarter of the starting population
+to a wild photoferrotroph in place of acetogenesis, retaining glycolysis, pilus and wall.
+Use the [live trial](../systems/metabolism.md#photoferrotrophy-in-tide-pools) split transporters
+and start with the generalist policy. Compare no equipment with one flagellum and one phosphate
+receptor. All twelve introduced lineages had adopted drift by G6. At G20 three equipped
+founders followed phosphate and three drifted. One originally unequipped founder used the
+hybrid and five drifted. Across the whole wild community, seekers held 9.7% versus 7.8%
+respectively. Descendants can change metabolism and equipment.
+
+In the third control divide the transferred quarter equally among the five live designs
+and let them evolve. By G6 none of the original immediate followers still followed effectively.
+Three drifted, two used the hybrid and one had gone extinct. All six starting patches were
+drift-led at G20. Separately re-evaluate the five unchanged designs in the starting patch's
+mean water at each census. These read-only scores isolate what the budget favours. The game
+still selects mutable designs across all occupied habitats.
+
+| Fixed photoferrotroph | G0 mean fitness, seeds 101–103 | Live first readiness | Live ready by 300 s | Live cycles ready out of 18 |
+| --- | ---: | ---: | ---: | ---: |
+| All Traces drift | 0.012660 | 68 s | 9 | 12 |
+| Split drift | 0.012516 | 68 s | 11 | 16 |
+| Hybrid | 0.010446 | 75 s | 9 | 14 |
+| Wait for depletion | 0.010428 | 75 s | 9 | 13 |
+| Follow phosphate | 0.010388 | 75 s | 10 | 17 |
+
+That fitness order held in all 126 comparisons (six worlds × G0–20). Cheap drifting agrees
+with the first live division. The budget misses the later advantage seen for immediate following
+and ranks all Traces highest despite the fewest live completions. The follower's opening ATP
+surplus averaged 1.085 versus 1.308 for split drift. The estimated poor phosphate encounter
+fraction was only 4.3–4.5% at G0, limiting the possible benefit of movement. The model caps
+collection at ambient transport and omits local peaks, diel reserves and the Other slider's
+effect on iron uptake in the division waits. The live total differs by just one cycle between
+immediate following and split drift. A lab turn represents many divisions. Compare the order
+and mechanism, not elapsed time or absolute success rates. The next test is to measure
+encounter gains and iron limitation directly against the live trajectories.
+
+Local evidence lives in `reports/lab/granular-uptake/foraging-survey/` (build `8bb21de48a24`).
+The archived lab runner adds census fields for policy, hardware and transport, plus the three
+controls. See `worlds.csv`, `means.csv`, `focal.csv`, `fixed.csv` and `matched_comparison.csv`.
+Use only G0–20 for comparisons across all seeds. The G30 follow-up uses ordinary starts only.
+
 ## Clade flux pilot
 
 The [clade model](../systems/auto_evo.md#clade-flux) on `codex/clade-flux` used seeds 101–102,

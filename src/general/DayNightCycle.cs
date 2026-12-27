@@ -164,7 +164,7 @@ public class DayNightCycle : IDaylightInfo, IArchivable
     /// </remarks>
     /// <param name="x">Fraction of the day completed, between 0-1</param>
     /// <param name="daytimeMultiplier">The converted daylight fraction to usable form</param>
-    private static float CalculatePointwiseSunlight(float x, float daytimeMultiplier)
+    internal static float CalculatePointwiseSunlight(float x, float daytimeMultiplier)
     {
         return Math.Max(1 - daytimeMultiplier * MathF.Pow(x - 0.5f, 2), 0);
     }

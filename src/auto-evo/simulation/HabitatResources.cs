@@ -1,5 +1,6 @@
 ﻿namespace AutoEvo;
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -16,6 +17,12 @@ internal sealed record HabitatResources(string? Name, double Area, float Tempera
     ];
 
     public Dictionary<Compound, Budget> Water { get; } = new(Compounds.Count);
+
+    public static double Concentration(Patch patch, Compound compound)
+    {
+        return compound == Compound.Hydrogen ? HydrogenCycle.Stock(patch) :
+            MarineChemistry.Stock(patch, compound) * MarineChemistry.MicromolarPerUnit;
+    }
 
     /// <summary>
     ///   Partition the opening inventory and external loads before testing any residents.
@@ -75,6 +82,56 @@ internal sealed record HabitatResources(string? Name, double Area, float Tempera
     {
         return Name == null && Area == 1 && patch.BiomeTemplate.EvolutionBackgroundTemperature == null &&
             patch.BiomeTemplate.EvolutionBackgroundPh == null;
+    }
+
+    /// <summary>
+    ///   Expected neighbours in one live water sample conditional on the focal habitat.
+    ///   Use nominal outlet areas when there is no play-area map. Reserve up to one footprint
+    ///   for the focal outlet. Mix the unreserved parts of all habitats in proportion to area,
+    ///   so averaging over focal positions recovers the patch census exactly.
+    /// </summary>
+    public double[] SpawnWeights(MarineChemistry.Source sources)
+    {
+        var weights = new double[sources.Habitats.Length + 1];
+        Span<double> areas = stackalloc double[weights.Length];
+        areas.Clear();
+        areas[0] = 1;
+        int focal = 0;
+        double mixed = 1;
+        for (int i = 0; i < sources.Habitats.Length; ++i)
+        {
+            var (name, habitat) = sources.Habitats[i];
+            int index = i + 1;
+            if (name == Name)
+                focal = index;
+
+            // Several chimney variants can share one physical outlet field.
+            foreach (var (key, site) in sources.Sites)
+            {
+                if (key != name && !(habitat.AtChimneys && site.AtChimneys))
+                    continue;
+
+                double coverage = sources.Coverage(site);
+                areas[index] = coverage * habitat.SourcesPerScreen / site.SourcesPerScreen;
+                areas[0] -= areas[index];
+                double footprint = coverage * site.Spacing * site.Spacing;
+                weights[index] = Math.Min(1, footprint / (SulfideSources.Pitch * SulfideSources.Pitch));
+                mixed -= areas[index] * weights[index];
+                break;
+            }
+        }
+
+        double reserved = weights[focal];
+        for (int i = 0; i < weights.Length; ++i)
+        {
+            double overlap = i == focal ? reserved : 0;
+            if (mixed > 0)
+                overlap += (1 - reserved) * areas[i] * (1 - weights[i]) / mixed;
+
+            weights[i] = MicrobeSpawnHabitats.ExpectedInSample(1, 1, areas[i], overlap);
+        }
+
+        return weights;
     }
 
     public Patch CreateView(Patch patch)

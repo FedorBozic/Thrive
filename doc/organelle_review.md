@@ -276,6 +276,7 @@ in later stages. The tables below give the distinguishing comparison for each.
 | `oxytoxy` | Toxin Vacuole | Open | Check | Toxin | Toxin production and storage. Test whether different effects justify the identical oxygenated recipes. |
 | `pilus` | Pili | Open | Open | Traits | Pili enable [encrustation](experimental/systems/cellular_biology.md#pilus-encrustation). Adhesion improves protection and osmoregulation savings. Locomotion permits low-cost crawling on the substrate. |
 | `flagellum` | Flagellum | Open | Open | Motion | Sustained propulsion. Compare with cilia across currents, including ATP use and prey encounters. |
+| `chemoreceptor` | Chemoreceptor | Open | Trial | Sensing | [Phosphate trials](experimental/systems/metabolism.md#compound-specific-chemoreception) compare the cost of carrying the system with the benefit of following dissolved and cloud gradients. Check other targets and search distances. |
 | `cilia` | Cilia | Open | Check | Toxin, Motion | Turning and pulling prey. Isolate the pulling upgrade from ordinary turning and translation. |
 | `signalingAgent` | Signaling Agent | Open | Open | Sensing | Communication. Compare predator and prey signalling benefits with the value of individual detection. |
 | `vacuole` | Vacuole | Open | Check | Storage | Bulk and specialised storage. Separate reserve value from the pressure bonus under pulsed feeding. |

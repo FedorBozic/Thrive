@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Capivaresco <deepohsix@gmail.com>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_BR/>\n"
@@ -1036,6 +1036,25 @@ msgstr "O quimioplasto é uma estrutura de membrana dupla contendo proteínas ca
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Transforma [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] em [thrive:compound type=\"glucose\"][/thrive:compound]. Quantidade aumenta com a concentração de [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
+msgid "CHEMORECEPTOR"
+msgstr "Quimiorreceptor"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "Sem melhoras."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "Organela externa que representa a habilidade da célula de detectar compostos no ambiente. [b]Quimiorreceptores[/b] podem ser customizados para detectar um composto específico, ou mesmo células de uma espécie específica."
+
 msgid "CHEMOSYNTHESIS"
 msgstr "Quimiossíntese"
 
@@ -1908,9 +1927,6 @@ msgstr "A calibração da zona morta foi redefinida"
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr "Configuração da zona morta"
-
-msgid "DEATH"
-msgstr "morte"
 
 msgid "DEBUG_CONSOLE"
 msgstr "Console de Depuração"
@@ -3245,10 +3261,6 @@ msgstr "Nome do Tipo de Célula"
 #, fuzzy
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "Criar novo tipo de célula"
-
-#, fuzzy
-msgid "GAMETE_PRODUCED"
-msgstr "reproduziu"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -5934,6 +5946,14 @@ msgstr "Num Lock"
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "Isso mostra de quantos compostos sua célula precisa para se dividir. Valores mais altos significam que reprodução leva mais tempo e esforço."
 
+#, fuzzy
+msgid "NUTRIENT_PEAK_RATE"
+msgstr "Machado"
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "Isso mostra de quantos compostos sua célula precisa para se dividir. Valores mais altos significam que reprodução leva mais tempo e esforço."
+
 msgid "N_A"
 msgstr "N/A"
 
@@ -6585,9 +6605,6 @@ msgstr ""
 "Então mover o cursor muda o que é considerado para frente para a célula.\n"
 "Este é o modo de movimento padrão do Thrive."
 
-msgid "PLAYER_REPRODUCED"
-msgstr "jogador se reproduziu"
-
 msgid "PLAYER_SPEED"
 msgstr ""
 "Jogador\n"
@@ -6954,9 +6971,6 @@ msgstr "Informar um Problema"
 
 #, fuzzy
 msgid "REPRODUCE"
-msgstr "reproduziu"
-
-msgid "REPRODUCED"
 msgstr "reproduziu"
 
 msgid "REPRODUCTION"
@@ -7724,12 +7738,6 @@ msgstr "Máximo de espécies na região"
 
 msgid "SPECIES_LIST"
 msgstr "Lista de espécies"
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr "Impacto da morte de membros da espécie"
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(quanto a morte ou reprodução de membros de IA da espécie do jogador afetam a população como efeitos externos)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr "Nome da espécie…"
@@ -8800,15 +8808,6 @@ msgstr ""
 "\n"
 "Você deverá sair da colônia para entrar no editor, a não ser que queira tornar-se um organismo multicelular.\n"
 "Saia da colônia ao apertar [thrive:input]g_unbind_all[/thrive:input]."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr ""
-"Fagocite objetos ao passar por cima deles no modo apropriado. Ative e desative esse modo apertando [thrive:input]g_toggle_engulf[/thrive:input].\n"
-"\n"
-"Pare de fagocitar quando o objeto estiver sendo puxado.\n"
-"\n"
-"Siga a linha da sua célula até o objeto fagocitável mais próximo."
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
@@ -10646,6 +10645,29 @@ msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr "Sem melhoras."
 
 #, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "Sem efeitos."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "Nitrogenase é uma enzima que consegue usar nitrogênio gasoso e energia celular na forma de ATP para sintetizar amônia, um nutriente essencial para o crescimento das células. Esse processo é chamado de Fixação de Nitrogênio. Como a nitrogenase é suspensa diretamente no citoplasma, os fluidos em volta realizam a Fermentação."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "Sem modificações."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr ""
+"Se melhorias de organela estiverem ativadas nas configurações do jogo, a condição seguinte também deve ser verdadeira [i]para a célula do jogador[/i]:\n"
+"\n"
+"[indent]—   Está em uma região com no máximo [b]13[/b] [thrive:compound type=\"ammonia\"][/thrive:compound].[/indent]"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "Nitrogenase é uma enzima que consegue usar nitrogênio gasoso e energia celular na forma de ATP para sintetizar amônia, um nutriente essencial para o crescimento das células. Esse processo é chamado de Fixação de Nitrogênio. Como a nitrogenase é suspensa diretamente no citoplasma, os fluidos em volta realizam a Fermentação."
+
+#, fuzzy
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr "Axônio"
 
@@ -10709,6 +10731,9 @@ msgstr "Vacúolo Bioluminescente"
 
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Quimioplasto"
+
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "Quimiorreceptor"
 
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Proteínas Quimiossintetizantes"
@@ -11380,6 +11405,34 @@ msgid "ZOOM_OUT"
 msgstr "Diminuir o zoom"
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr ""
+#~ "Fagocite objetos ao passar por cima deles no modo apropriado. Ative e desative esse modo apertando [thrive:input]g_toggle_engulf[/thrive:input].\n"
+#~ "\n"
+#~ "Pare de fagocitar quando o objeto estiver sendo puxado.\n"
+#~ "\n"
+#~ "Siga a linha da sua célula até o objeto fagocitável mais próximo."
+
+#~ msgid "DEATH"
+#~ msgstr "morte"
+
+#, fuzzy
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "reproduziu"
+
+#~ msgid "PLAYER_REPRODUCED"
+#~ msgstr "jogador se reproduziu"
+
+#~ msgid "REPRODUCED"
+#~ msgstr "reproduziu"
+
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POP"
+#~ msgstr "Impacto da morte de membros da espécie"
+
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(quanto a morte ou reprodução de membros de IA da espécie do jogador afetam a população como efeitos externos)"
+
+#, fuzzy
 #~ msgid "MORPHOLOGY_AND_MEMBRANE"
 #~ msgstr "Energia a Vapor"
 
@@ -11434,12 +11487,6 @@ msgstr "Diminuir o zoom"
 
 #~ msgid "WIKI_INJECTISOME_PILUS"
 #~ msgstr "Pilus Injectissômico"
-
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "Quimiorreceptor"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
 
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 #~ msgstr ""
@@ -11521,10 +11568,6 @@ msgstr "Diminuir o zoom"
 #~ msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "Organela externa que representa a habilidade da célula de detectar compostos no ambiente. [b]Quimiorreceptores[/b] podem ser customizados para detectar um composto específico, ou mesmo células de uma espécie específica."
-
-#, fuzzy
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
 
@@ -11542,15 +11585,9 @@ msgstr "Diminuir o zoom"
 #~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
 #~ msgstr "A “visão” das células é, na verdade, a quimiorrecepção. É assim que elas obtêm informações do ambiente. Adicionar essa organela representa evoluir uma quimiorrecepção melhor. Como o jogador já consegue ver o que está ao redor da célula, a quimiorrecepção é representada por uma linha apontando para compostos fora da tela."
 
-#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-#~ msgstr "Sem melhoras."
-
 #, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "Mecânicas"
-
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "Quimiorreceptor"
 
 #~ msgid "WIKI_PAGE_SLIME_JET"
 #~ msgstr "Jato de Slime"

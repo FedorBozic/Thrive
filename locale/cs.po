@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ProtoDevGames <noreply+280@revolutionarygamesstudio.com>\n"
 "Language-Team: Czech <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/cs/>\n"
@@ -984,6 +984,25 @@ msgstr "Chemoplast je struktura dvou membrán obsahující proteiny, které jsou
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Přeměňuje [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] na [thrive:compound type=\"glucose\"][/thrive:compound]. Rychlost je úměrná koncentraci [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
+msgid "CHEMORECEPTOR"
+msgstr "Chemoreceptor"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "Chemoreceptor"
+
 msgid "CHEMOSYNTHESIS"
 msgstr "Chemosyntéza"
 
@@ -1850,9 +1869,6 @@ msgstr "Kalibrace mrtvé zóny byla vyresetována"
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr "Konfigurace Mrtvého Úhlu"
-
-msgid "DEATH"
-msgstr "smrt"
 
 #, fuzzy
 msgid "DEBUG_CONSOLE"
@@ -3211,9 +3227,6 @@ msgstr "Pohlavní buňka typu A"
 
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "Pohlavní buňka typu B"
-
-msgid "GAMETE_PRODUCED"
-msgstr "pohlavní buňka vytvořena"
 
 msgid "GAMETE_TYPE_A"
 msgstr "A"
@@ -5991,6 +6004,14 @@ msgstr "Num Lock"
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "Navštivte náš Patreon"
 
+#, fuzzy
+msgid "NUTRIENT_PEAK_RATE"
+msgstr "Sekera"
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "Navštivte náš Patreon"
+
 msgid "N_A"
 msgstr "N/A"
 
@@ -6668,9 +6689,6 @@ msgstr "Hráč vyhynul"
 msgid "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 msgstr "Hráč vyhynul"
 
-msgid "PLAYER_REPRODUCED"
-msgstr "hráč se rozmnožil"
-
 msgid "PLAYER_SPEED"
 msgstr ""
 "Hráč\n"
@@ -7038,9 +7056,6 @@ msgstr "Nahlásit chybu"
 
 #, fuzzy
 msgid "REPRODUCE"
-msgstr "reprodukováno"
-
-msgid "REPRODUCED"
 msgstr "reprodukováno"
 
 msgid "REPRODUCTION"
@@ -7838,14 +7853,6 @@ msgstr "Maximální počet druhů v daném prostředí před nuceným vyhynutím
 
 msgid "SPECIES_LIST"
 msgstr "Přítomné druhy"
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr "Jméno druhu..."
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(cena organel, membrán a jiných věcí v editoru)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr "Jméno druhu..."
@@ -8935,15 +8942,6 @@ msgstr ""
 "Vstoupil(a) jsi do odpojovacího módu. V tomto módu můžeš kliknout na členy kolonie, čímž je odpojíš.\n"
 "\n"
 "K rozpuštění kolonie klikni na svou buňku nebo stiskni klávesu pro odpojení všech."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr ""
-"Můžeš sníst předměty když se přes ně pohybuješ a jsi během toho v pohlcovacího módu. Abys zapnul pohlcovací mód zmáčkni [thrive:input]g_toggle_engulf[/thrive:input]\n"
-"\n"
-"Přestaň pohlcovat až se ten předmět vtáhne dovnitř do buňky.\n"
-"\n"
-"Jeď po čáře od tvé buňky k nedalekému jedlému předmětu."
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
@@ -10691,6 +10689,26 @@ msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
 #, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "Nitrogenáza je protein schopný využít plynný [thrive:compound type=\"nitrogen\"][/thrive:compound] a buněčnou energii ve formě [thrive:compound type=\"atp\"][/thrive:compound] k produkci [thrive:compound type=\"ammonia\"][/thrive:compound], klíčové růstové živiny pro buňky. Tento proces se nazíva [b]anaerobní fixace dusíku[/b]. Jelikož jsou nitrogenázy obaleny cytoplazmou, tato okolní tekutina stále provádí nějakou [b]glykolýzu[/b]."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "Nitrogenáza je protein schopný využít plynný [thrive:compound type=\"nitrogen\"][/thrive:compound] a buněčnou energii ve formě [thrive:compound type=\"atp\"][/thrive:compound] k produkci [thrive:compound type=\"ammonia\"][/thrive:compound], klíčové růstové živiny pro buňky. Tento proces se nazíva [b]anaerobní fixace dusíku[/b]. Jelikož jsou nitrogenázy obaleny cytoplazmou, tato okolní tekutina stále provádí nějakou [b]glykolýzu[/b]."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "Nitrogenáza je protein schopný využít plynný [thrive:compound type=\"nitrogen\"][/thrive:compound] a buněčnou energii ve formě [thrive:compound type=\"atp\"][/thrive:compound] k produkci [thrive:compound type=\"ammonia\"][/thrive:compound], klíčové růstové živiny pro buňky. Tento proces se nazíva [b]anaerobní fixace dusíku[/b]. Jelikož jsou nitrogenázy obaleny cytoplazmou, tato okolní tekutina stále provádí nějakou [b]glykolýzu[/b]."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr "Umožňuje spojení s ostatními buňkami. Toto je první krůček k mnohobuněčnému organismu. Když je vaše buňka součástí kolonie, sloučeniny jsou sdíleny mezi členy. Když jste součástí kolonie, nemůžete vstoupit do editoru a musíte se po nasbírání dostatečného množství od kolonie oddělit."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "Nitrogenáza je protein schopný využít plynný [thrive:compound type=\"nitrogen\"][/thrive:compound] a buněčnou energii ve formě [thrive:compound type=\"atp\"][/thrive:compound] k produkci [thrive:compound type=\"ammonia\"][/thrive:compound], klíčové růstové živiny pro buňky. Tento proces se nazíva [b]anaerobní fixace dusíku[/b]. Jelikož jsou nitrogenázy obaleny cytoplazmou, tato okolní tekutina stále provádí nějakou [b]glykolýzu[/b]."
+
+#, fuzzy
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr "Organely"
 
@@ -10759,6 +10777,10 @@ msgstr "Bioluminiscenční vakuola"
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Chemoplasty"
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "Chemoreceptor"
 
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
@@ -11458,6 +11480,35 @@ msgid "ZOOM_OUT"
 msgstr "Oddálit"
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr ""
+#~ "Můžeš sníst předměty když se přes ně pohybuješ a jsi během toho v pohlcovacího módu. Abys zapnul pohlcovací mód zmáčkni [thrive:input]g_toggle_engulf[/thrive:input]\n"
+#~ "\n"
+#~ "Přestaň pohlcovat až se ten předmět vtáhne dovnitř do buňky.\n"
+#~ "\n"
+#~ "Jeď po čáře od tvé buňky k nedalekému jedlému předmětu."
+
+#~ msgid "DEATH"
+#~ msgstr "smrt"
+
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "pohlavní buňka vytvořena"
+
+#~ msgid "PLAYER_REPRODUCED"
+#~ msgstr "hráč se rozmnožil"
+
+#~ msgid "REPRODUCED"
+#~ msgstr "reprodukováno"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POP"
+#~ msgstr "Jméno druhu..."
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(cena organel, membrán a jiných věcí v editoru)"
+
+#, fuzzy
 #~ msgid "MORPHOLOGY_AND_MEMBRANE"
 #~ msgstr "Taktéž zapíná"
 
@@ -11508,12 +11559,6 @@ msgstr "Oddálit"
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
 #~ msgstr "Řasy jsou podobné bičíkům, ale místo poskytování tlačící síly poskytují sílu rotační, která pomáhá buňkám se otáčet."
-
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "Chemoreceptor"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
 
 #, fuzzy
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
@@ -11596,10 +11641,6 @@ msgstr "Oddálit"
 #~ msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "Chemoreceptor"
-
-#, fuzzy
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
 
@@ -11619,16 +11660,8 @@ msgstr "Oddálit"
 #~ msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-#~ msgstr "Všechny buňky \"vidí\" pouze prostřednictvím chemorecepce. Tímto způsobem buňky získávají informace o svém okolí. Přidání této organely představuje vývoj jemnější chemorecepce. Protože hráč získá zrak i ve fázi buněk, je to znázorněno čárou směřující mimo viditelnou oblast obrazovky a ukazující blízké sloučeniny, které hráč ještě nemohl vidět."
-
-#, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "Umístit organelu"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "Chemoreceptor"
 
 #, fuzzy
 #~ msgid "WIKI_PAGE_SLIME_JET"

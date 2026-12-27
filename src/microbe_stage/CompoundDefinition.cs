@@ -118,6 +118,11 @@ public class CompoundDefinition : IRegistryType, IEquatable<CompoundDefinition>
     /// </summary>
     public BacterialStorageProfile? BacterialStorage { get; init; }
 
+    /// <summary>
+    ///   Reference membrane transport for absorbable solutes, shared with Auto-Evo.
+    /// </summary>
+    public NutrientUptake.Kinetics? Uptake { get; init; }
+
     public void Check(string name)
     {
         if (string.IsNullOrEmpty(Name))
@@ -152,6 +157,14 @@ public class CompoundDefinition : IRegistryType, IEquatable<CompoundDefinition>
         }
 
         BacterialStorage?.Check(name, Physical);
+
+        if ((IsCloud && IsAbsorbable) != Uptake.HasValue ||
+            (Uptake is { } curve && (!(curve.MaximumRate > 0 && double.IsFinite(curve.MaximumRate)) ||
+                !(curve.HalfSaturation > 0 && double.IsFinite(curve.HalfSaturation)))))
+        {
+            throw new InvalidRegistryDataException(name, GetType().Name,
+                "Absorbable clouds require positive, finite transport rates and half-saturation");
+        }
 
         // Guards against uninitialized alpha
         if (Colour.A == 0.0f)

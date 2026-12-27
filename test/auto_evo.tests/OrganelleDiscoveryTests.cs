@@ -228,12 +228,16 @@ public class OrganelleDiscoveryTests
     }
 
     [TestCase]
-    public void RetiredSystemsAreAbsentFromTheRegistryAndMarineSnow()
+    public void ChemoreceptorsReturnAsCellSystemsWithoutRestoringSlimeJetsOrDebris()
     {
         var parameters = SimulationParameters.Instance;
-        AssertThat(parameters.GetAllOrganelles().Any(o => o.InternalName is "slimeJet" or "chemoreceptor")).IsFalse();
-        AssertThat(parameters.GetWiki().Organelles.Any(o => o.InternalName is "slimeJet" or "chemoreceptor"))
-            .IsFalse();
+        AssertThat(parameters.GetAllOrganelles().Any(o => o.InternalName == "slimeJet")).IsFalse();
+        var receptor = parameters.GetOrganelleType("chemoreceptor");
+        AssertThat(receptor.DisabledForGameplay).IsFalse();
+        AssertThat(receptor.Unique).IsTrue();
+        AssertThat(receptor.ExNovoDiscoveryChancePerMillionYears).IsGreater(0.0);
+        AssertThat(parameters.GetWiki().Organelles.Any(o => o.InternalName == "slimeJet")).IsFalse();
+        AssertThat(parameters.GetWiki().Organelles.Any(o => o.InternalName == receptor.InternalName)).IsTrue();
         AssertThat(parameters.GetAllBioProcesses().Any(p => p.InternalName == "mucilage_synthesis")).IsFalse();
 
         var snow = parameters.GetBiome("mesopelagic").Conditions.Chunks["marineSnow"];
@@ -424,6 +428,7 @@ public class OrganelleDiscoveryTests
     [TestCase("sulfidePhototrophy")]
     [TestCase("chromatophore")]
     [TestCase("flagellum")]
+    [TestCase("chemoreceptor")]
     public void WildTransferKeepsTheSystemOriginWithoutCopyingDonorUpgrades(string name)
     {
         var world = CreateWorld();

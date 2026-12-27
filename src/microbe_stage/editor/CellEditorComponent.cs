@@ -119,6 +119,9 @@ public partial class CellEditorComponent :
     private BacterialFormSelector formSelector = null!;
     private Slider growthSlider = null!;
     private Slider transportSlider = null!;
+    private TransportControl ammoniaTransport = null!;
+    private TransportControl phosphateTransport = null!;
+    private TransportControl otherTransport = null!;
     private Slider organicSlider = null!;
     private Label organicValue = null!;
     private Slider hydrolaseSlider = null!;
@@ -1907,6 +1910,10 @@ public partial class CellEditorComponent :
     {
         growthSlider = morphologyPanel.GetNode<Slider>("Growth");
         transportSlider = morphologyPanel.GetNode<Slider>("Transport");
+        var tuning = morphologyPanel.GetNode<VBoxContainer>("TransportTuning");
+        ammoniaTransport = TransportControl.Create(tuning, transportSlider, "AMMONIA");
+        phosphateTransport = TransportControl.Create(tuning, transportSlider, "PHOSPHATE");
+        otherTransport = TransportControl.Create(tuning, transportSlider, "OTHER_COMPOUNDS");
         organicSlider = morphologyPanel.GetNode<Slider>("Organic");
         organicValue = morphologyPanel.GetNode<Label>("OrganicRow/Value");
         hydrolaseSlider = morphologyPanel.GetNode<Slider>("Hydrolase");
@@ -1921,7 +1928,11 @@ public partial class CellEditorComponent :
         morphologyPanel.AddChild(formSelector);
         formSelector.Initialize(CommitMorphology, PreviewMorphology, GetFormPrice, FormConflict);
 
-        var sliders = new[] { growthSlider, transportSlider, organicSlider, hydrolaseSlider };
+        var sliders = new[]
+        {
+            growthSlider, transportSlider, ammoniaTransport.Slider, phosphateTransport.Slider, otherTransport.Slider,
+            organicSlider, hydrolaseSlider,
+        };
 
         foreach (var slider in sliders)
         {
@@ -2080,6 +2091,9 @@ public partial class CellEditorComponent :
         {
             GrowthChange = (int)growthSlider.Value,
             TransportChange = (int)transportSlider.Value,
+            AmmoniaBias = (int)ammoniaTransport.Slider.Value,
+            PhosphateBias = (int)phosphateTransport.Slider.Value,
+            OtherNutrientBias = (int)otherTransport.Slider.Value,
             OrganicShare = (int)organicSlider.Value,
             HydrolaseShare = (int)hydrolaseSlider.Value,
         };
@@ -2151,6 +2165,9 @@ public partial class CellEditorComponent :
 
         growthSlider.SetValueNoSignal(value.GrowthChange);
         transportSlider.SetValueNoSignal(value.TransportChange);
+        ammoniaTransport.Update(value.AmmoniaBias);
+        phosphateTransport.Update(value.PhosphateBias);
+        otherTransport.Update(value.OtherNutrientBias);
         organicSlider.SetValueNoSignal(value.OrganicShare);
         organicValue.Text = $"{value.OrganicShare}%";
         hydrolaseSlider.Editable = value.HydrolaseLimit > 0;
@@ -3818,6 +3835,38 @@ public partial class CellEditorComponent :
                     }
                 }
             }
+        }
+    }
+
+    private sealed record TransportControl(Slider Slider, Label Trace, Label Peak)
+    {
+        public static TransportControl Create(Container parent, Slider template, string nutrient)
+        {
+            parent.AddChild(new Label { Text = nutrient, HorizontalAlignment = HorizontalAlignment.Center });
+            var rates = new HBoxContainer();
+            var trace = new Label { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            var peak = new Label();
+            parent.AddChild(rates);
+            rates.AddChild(trace);
+            rates.AddChild(peak);
+
+            // Copy the allocation slider's theme and input settings before its signals are connected.
+            var slider = (Slider)template.Duplicate();
+            slider.Name = nutrient;
+            slider.MinValue = -NutrientUptake.MaximumBias;
+            slider.MaxValue = NutrientUptake.MaximumBias;
+            slider.Step = 1;
+            slider.TickCount = 2 * NutrientUptake.MaximumBias + 1;
+            parent.AddChild(slider);
+            return new TransportControl(slider, trace, peak);
+        }
+
+        public void Update(int bias)
+        {
+            Slider.SetValueNoSignal(bias);
+            double turnover = NutrientUptake.Turnover(bias);
+            Trace.Text = Localization.Translate("NUTRIENT_TRACE_RATE").FormatSafe(1 / (turnover * turnover));
+            Peak.Text = Localization.Translate("NUTRIENT_PEAK_RATE").FormatSafe(turnover);
         }
     }
 

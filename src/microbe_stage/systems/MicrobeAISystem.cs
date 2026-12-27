@@ -36,6 +36,7 @@ using World = Arch.Core.World;
 [ReadsComponent(typeof(WorldPosition))]
 [ReadsComponent(typeof(TimedLife))]
 [ReadsComponent(typeof(MicrobeSex))]
+[ReadsComponent(typeof(ReproductionStatus))]
 [WritesToComponent(typeof(MulticellularGrowth))]
 [WritesToComponent(typeof(CommandSignaler))]
 [RunsAfter(typeof(OrganelleComponentFetchSystem))]
@@ -251,6 +252,16 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
             return;
 
         ai.TimeUntilNextThink -= delta;
+        if (ai.Foraging is { } search)
+        {
+            search.Clock += delta;
+            if (search.Swimming && entity.Get<CompoundStorage>().Compounds.GetCompoundAmount(Compound.ATP) <=
+                search.Rules.MinimumATP)
+            {
+                entity.Get<MicrobeControl>().SetMoveSpeed(0);
+            }
+        }
+
         if (ai.SwimTime > 0)
             ai.SwimTime -= delta;
 
@@ -294,6 +305,9 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
             throw new InvalidOperationException("AI microbe doesn't have compound absorb tracking on");
 
         ai.PreviouslyAbsorbedCompounds ??= new Dictionary<Compound, float>(absorber.TotalAbsorbedCompounds);
+
+        if (ai.Foraging != null)
+            ai.Foraging.Swimming = false;
 
         ChooseActions(in entity, ref ai, ref absorber, ref health, strain, random, out bool threatened);
 
@@ -834,9 +848,34 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
             }
         }
 
+        // Inherited bacterial policies only replace routine roaming. Emergency responses,
+        // signalling, feeding and pursuit above keep priority.
+        if (ourSpecies.Species is MicrobeSpecies { IsBacteria: true, Foraging: not ForagingStrategy.Generalist } cell &&
+            worldSimulation is MicrobeWorldSimulation live &&
+            SimulationParameters.Instance.AutoEvoConfiguration is PredefinedAutoEvoConfiguration
+                { CladeFlux: { Enabled: true } rules })
+        {
+            BacterialForaging.Act(entity, ref ai, ref position, ref control, ref organelles, health, compounds,
+                cell, live.CloudSystem, rules.Foraging, isSessile);
+            return;
+        }
+
         // Otherwise just wander around and look for compounds
         if (!isSessile)
         {
+            // Prefer a sensed gradient when foraging. A full store or flat water leaves the
+            // existing absorption-based run and tumble in control. Organics are consumed directly.
+            var target = Chemoreception.Target(organelles.Organelles?.Organelles);
+            if (target != Compound.Invalid && worldSimulation is MicrobeWorldSimulation simulation &&
+                (target == Compound.DissolvedOrganicMatter || compounds.GetFreeSpaceForCompound(target) > 0) &&
+                Chemoreception.Sense(simulation.CloudSystem, position.Position, target) is { } signal)
+            {
+                ai.TargetPosition = signal.Position;
+                control.LookAtPoint = signal.Position;
+                control.SetMoveSpeedTowardsPoint(ref position, signal.Position, Constants.AI_BASE_MOVEMENT);
+                return;
+            }
+
             SeekCompounds(ref ai, ref position, ref control, ref absorber, compounds, speciesActivity, random);
         }
         else

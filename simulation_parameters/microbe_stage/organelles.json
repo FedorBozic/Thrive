@@ -1117,6 +1117,71 @@
     "EditorButtonOrder": 1,
     "SuggestionPlacement": "Back"
   },
+  "chemoreceptor": {
+    "MPCost": 45,
+    "ExNovoDiscoveryChancePerMillionYears": 0.003,
+    "InitialComposition": {
+      "ammonia": 1,
+      "phosphates": 1
+    },
+    "Hexes": [
+      {
+        "q": 0,
+        "r": 0
+      }
+    ],
+    "Processes": {},
+    "Density": 1100,
+    "Graphics": {
+      "ScenePath": "res://assets/models/organelles/Chemoreceptor.tscn"
+    },
+    "Name": "CHEMORECEPTOR",
+    "Description": "CHEMORECEPTOR_GRADIENT_DESCRIPTION",
+    "ProcessesDescription": "CHEMORECEPTOR_GRADIENT_HELP",
+    "IconColour": "#f8d17c",
+    "IconPath": "res://assets/textures/gui/bevel/parts/ChemoreceptorIcon.png",
+    "Unique": true,
+    "EditorButtonGroup": "External",
+    "EditorButtonOrder": 3,
+    "AvailableUpgrades": {
+      "none": {
+        "IsDefault": true,
+        "Name": "PHOSPHATE",
+        "Description": "CHEMORECEPTOR_GRADIENT_TARGET",
+        "MPCost": 5
+      },
+      "ammonia": {
+        "Name": "AMMONIA",
+        "Description": "CHEMORECEPTOR_GRADIENT_TARGET",
+        "MPCost": 5,
+        "IconPath": "res://assets/textures/gui/bevel/Ammonia.svg"
+      },
+      "iron": {
+        "Name": "IRON",
+        "Description": "CHEMORECEPTOR_GRADIENT_TARGET",
+        "MPCost": 5,
+        "IconPath": "res://assets/textures/gui/bevel/Iron.svg"
+      },
+      "hydrogensulfide": {
+        "Name": "HYDROGEN_SULFIDE",
+        "Description": "CHEMORECEPTOR_GRADIENT_TARGET",
+        "MPCost": 5,
+        "IconPath": "res://assets/textures/gui/bevel/HydrogenSulfide.svg"
+      },
+      "glucose": {
+        "Name": "GLUCOSE",
+        "Description": "CHEMORECEPTOR_CLOUD_TARGET",
+        "MPCost": 5,
+        "IconPath": "res://assets/textures/gui/bevel/Glucose.svg"
+      },
+      "dissolvedOrganicMatter": {
+        "Name": "DISSOLVED_ORGANIC_MATTER",
+        "Description": "CHEMORECEPTOR_CLOUD_TARGET",
+        "MPCost": 5,
+        "IconPath": "res://assets/textures/gui/bevel/AminoAcids.png"
+      }
+    }
+  },
   "vacuole": {
     "MPCost": 50,
     "InitialComposition": {

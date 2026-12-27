@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: zynskeywolf <istvanszabo314@protonmail.com>\n"
 "Language-Team: Hungarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/hu/>\n"
@@ -1000,6 +1000,25 @@ msgstr ""
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "[thrive:compound type=\"hydrogensulfide\"][/thrive:compound]-ot alakít át [thrive:compound type=\"glucose\"][/thrive:compound]-zá. Hatékonysága függ a [thrive:compound type=\"carbondioxide\"][/thrive:compound] koncentrációjától."
 
+msgid "CHEMORECEPTOR"
+msgstr "Kemoreceptor"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "Minden sejt csak kemoreceptorok segítségével képes \"látni\", így tudnak információt gyűjteni a környezetükről. Ezen sejtszervecske hozzáadásával sokkal finomhangoltabb lesz a sejted kemorecepciója. Egy vonal fog megjelenni játékon belül, mely jelképezi a sejt \"látását\", és a sejt közelében található vegyületekre mutat."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "Minden sejt csak kemoreceptorok segítségével képes \"látni\", így tudnak információt gyűjteni a környezetükről. Ezen sejtszervecske hozzáadásával sokkal finomhangoltabb lesz a sejted kemorecepciója. Egy vonal fog megjelenni játékon belül, mely jelképezi a sejt \"látását\", és a sejt közelében található vegyületekre mutat."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "Minden sejt csak kemoreceptorok segítségével képes \"látni\", így tudnak információt gyűjteni a környezetükről. Ezen sejtszervecske hozzáadásával sokkal finomhangoltabb lesz a sejted kemorecepciója. Egy vonal fog megjelenni játékon belül, mely jelképezi a sejt \"látását\", és a sejt közelében található vegyületekre mutat."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "Kemoreceptor"
+
 #, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "Kemoszintézis"
@@ -1945,9 +1964,6 @@ msgstr "Holtjáték kalibrációk visszaállítva"
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr "Halott zóna beállítása"
-
-msgid "DEATH"
-msgstr ""
 
 #, fuzzy
 msgid "DEBUG_CONSOLE"
@@ -3366,10 +3382,6 @@ msgstr "Sejttípus neve"
 #, fuzzy
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "Új sejttípus létrehozása"
-
-#, fuzzy
-msgid "GAMETE_PRODUCED"
-msgstr "reprodukálva"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -6253,6 +6265,14 @@ msgstr "Num Lock"
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "Játék szüneteltetése"
 
+#, fuzzy
+msgid "NUTRIENT_PEAK_RATE"
+msgstr "Fejsze"
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "Játék szüneteltetése"
+
 msgid "N_A"
 msgstr "N/A"
 
@@ -6937,9 +6957,6 @@ msgstr "A játékos faja kihalt"
 msgid "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 msgstr "A játékos faja kihalt"
 
-msgid "PLAYER_REPRODUCED"
-msgstr "játékos szaporodott"
-
 msgid "PLAYER_SPEED"
 msgstr ""
 "Játékos\n"
@@ -7315,9 +7332,6 @@ msgstr "Jelentés"
 
 #, fuzzy
 msgid "REPRODUCE"
-msgstr "reprodukálva"
-
-msgid "REPRODUCED"
 msgstr "reprodukálva"
 
 msgid "REPRODUCTION"
@@ -8131,13 +8145,6 @@ msgstr "kihalt a bolygón"
 
 msgid "SPECIES_LIST"
 msgstr "Fajlista"
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr "A faj tagjainak halálának hatása"
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(a szervek, membránok, és egyéb dolgok költsége a szerkesztőben)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr "Faj neve..."
@@ -9234,13 +9241,6 @@ msgstr ""
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_LEAVE_COLONY_TEXT"
-msgstr ""
-"A sejted irányításához használd azokat a gombokat, amik a sejted közelében vannak (a képernyő közepén), plusz az egeret, hogy irányítsd a sejted irányát.\n"
-"\n"
-"Nyomd meg a képen látható gombokat egyesével egy pár másodpercig a folytatáshoz."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
 msgstr ""
 "A sejted irányításához használd azokat a gombokat, amik a sejted közelében vannak (a képernyő közepén), plusz az egeret, hogy irányítsd a sejted irányát.\n"
 "\n"
@@ -11122,6 +11122,26 @@ msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
 #, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "A nitrogenáz egy enzim, mely nitrogéngázból a sejt energiaraktározó ATP molekulájának segítségével képes ammóniát előállítani, ami a sejtnek egy elég fontos tápanyaga. Ez a folyamat anaerob nitrogén-rögzítés néven ismert. Mivel a nitrogenáz a citoplazmában helyezkedik el, ezért a környékén elhelyezkedő folyadék glikolízist végez."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "A nitrogenáz egy enzim, mely nitrogéngázból a sejt energiaraktározó ATP molekulájának segítségével képes ammóniát előállítani, ami a sejtnek egy elég fontos tápanyaga. Ez a folyamat anaerob nitrogén-rögzítés néven ismert. Mivel a nitrogenáz a citoplazmában helyezkedik el, ezért a környékén elhelyezkedő folyadék glikolízist végez."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "A nitrogenáz egy enzim, mely nitrogéngázból a sejt energiaraktározó ATP molekulájának segítségével képes ammóniát előállítani, ami a sejtnek egy elég fontos tápanyaga. Ez a folyamat anaerob nitrogén-rögzítés néven ismert. Mivel a nitrogenáz a citoplazmában helyezkedik el, ezért a környékén elhelyezkedő folyadék glikolízist végez."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr "Több sejthez való kapcsolódást teszi lehetővé. Ez a legelső lépés a többsejtűség felé. Amikor a sejted egy kolónia tagja, akkor a vegyületek eloszlanak a sejtek között. Ameddig egy kolónia tagja vagy, addig nem léphetsz be a sejtszerkesztőbe, emiatt el kell válnod a kolóniától miután elegendő vegyületet gyűjtöttél."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "A nitrogenáz egy enzim, mely nitrogéngázból a sejt energiaraktározó ATP molekulájának segítségével képes ammóniát előállítani, ami a sejtnek egy elég fontos tápanyaga. Ez a folyamat anaerob nitrogén-rögzítés néven ismert. Mivel a nitrogenáz a citoplazmában helyezkedik el, ezért a környékén elhelyezkedő folyadék glikolízist végez."
+
+#, fuzzy
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr "Sejtszervecskék"
 
@@ -11189,6 +11209,10 @@ msgstr "Foszforeszkáló vakuólum"
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Kemoplasztisz"
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "Kemoreceptor"
 
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
@@ -11900,6 +11924,30 @@ msgid "ZOOM_OUT"
 msgstr "Távolodás"
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr ""
+#~ "A sejted irányításához használd azokat a gombokat, amik a sejted közelében vannak (a képernyő közepén), plusz az egeret, hogy irányítsd a sejted irányát.\n"
+#~ "\n"
+#~ "Nyomd meg a képen látható gombokat egyesével egy pár másodpercig a folytatáshoz."
+
+#, fuzzy
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "reprodukálva"
+
+#~ msgid "PLAYER_REPRODUCED"
+#~ msgstr "játékos szaporodott"
+
+#~ msgid "REPRODUCED"
+#~ msgstr "reprodukálva"
+
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POP"
+#~ msgstr "A faj tagjainak halálának hatása"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(a szervek, membránok, és egyéb dolgok költsége a szerkesztőben)"
+
+#, fuzzy
 #~ msgid "MORPHOLOGY_AND_MEMBRANE"
 #~ msgstr "Gőzenergia"
 
@@ -11952,12 +12000,6 @@ msgstr "Távolodás"
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
 #~ msgstr "A ragacsos belseje a sejtnek. A citoplazma (sejtplazma) ionok, proteinek, víz és még más anyagok egyszerű keveréke, ami kitölti egy sejt belsejét. Az egyik funkciója a glikolízis, ami a glükóz ATP-vé alakítását takarja. Azoknak az organizmusoknak, melyeknek nincsenek különböző sejtszervecskéi, hogy fejlettebb anyagcserét tudjanak végezni, nekik ez az egyetlen támaszuk az energia előállítására. A sejtek még használják molekulák raktáraként, és hogy ezzel növelni tudják méretüket."
-
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "Kemoreceptor"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "Minden sejt csak kemoreceptorok segítségével képes \"látni\", így tudnak információt gyűjteni a környezetükről. Ezen sejtszervecske hozzáadásával sokkal finomhangoltabb lesz a sejted kemorecepciója. Egy vonal fog megjelenni játékon belül, mely jelképezi a sejt \"látását\", és a sejt közelében található vegyületekre mutat."
 
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 #~ msgstr ""
@@ -12049,10 +12091,6 @@ msgstr "Távolodás"
 #~ msgstr "Minden sejt csak kemoreceptorok segítségével képes \"látni\", így tudnak információt gyűjteni a környezetükről. Ezen sejtszervecske hozzáadásával sokkal finomhangoltabb lesz a sejted kemorecepciója. Egy vonal fog megjelenni játékon belül, mely jelképezi a sejt \"látását\", és a sejt közelében található vegyületekre mutat."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "Kemoreceptor"
-
-#, fuzzy
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "Minden sejt csak kemoreceptorok segítségével képes \"látni\", így tudnak információt gyűjteni a környezetükről. Ezen sejtszervecske hozzáadásával sokkal finomhangoltabb lesz a sejted kemorecepciója. Egy vonal fog megjelenni játékon belül, mely jelképezi a sejt \"látását\", és a sejt közelében található vegyületekre mutat."
 
@@ -12073,16 +12111,8 @@ msgstr "Távolodás"
 #~ msgstr "Minden sejt csak kemoreceptorok segítségével képes \"látni\", így tudnak információt gyűjteni a környezetükről. Ezen sejtszervecske hozzáadásával sokkal finomhangoltabb lesz a sejted kemorecepciója. Egy vonal fog megjelenni játékon belül, mely jelképezi a sejt \"látását\", és a sejt közelében található vegyületekre mutat."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-#~ msgstr "Minden sejt csak kemoreceptorok segítségével képes \"látni\", így tudnak információt gyűjteni a környezetükről. Ezen sejtszervecske hozzáadásával sokkal finomhangoltabb lesz a sejted kemorecepciója. Egy vonal fog megjelenni játékon belül, mely jelképezi a sejt \"látását\", és a sejt közelében található vegyületekre mutat."
-
-#, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "Sejtszervecske elhelyezése"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "Kemoreceptor"
 
 #, fuzzy
 #~ msgid "WIKI_PAGE_SLIME_JET"

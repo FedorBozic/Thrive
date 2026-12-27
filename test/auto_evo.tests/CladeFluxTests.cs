@@ -430,6 +430,66 @@ public class CladeFluxTests
     }
 
     [TestCase]
+    public void CladeMutationsTuneOneNutrientPerStepWithinTheEditorLimits()
+    {
+        var world = Vent();
+        var parent = world.NewMicrobeSpecies("Test", "specialist");
+        parent.ApplyMutation(world.PlayerSpecies);
+        var shape = parent.Morphology with { AmmoniaBias = 3, PhosphateBias = -3, OtherNutrientBias = 1 };
+        parent.Morphology = shape;
+        parent.OnEdited();
+
+        var mutation = new GeneralAvoidPredationSelectionPressure.ChangeBacterialDimensions(allowTransportBias: true);
+        var variants = mutation.MutationsOf(parent, 5, true, new Random(101), world.Map.CurrentPatch!.Biome,
+            new SimulationCache(world.WorldSettings))!;
+        var settings = variants.Select(v => ((MicrobeSpecies)v.Species).Morphology)
+            .Where(s => s.AmmoniaBias != shape.AmmoniaBias || s.PhosphateBias != shape.PhosphateBias).ToList();
+        AssertThat(settings.Count).IsEqual(2);
+        AssertThat(settings.Contains(shape with { AmmoniaBias = 2 })).IsTrue();
+        AssertThat(settings.Contains(shape with { PhosphateBias = -2 })).IsTrue();
+    }
+
+    [TestCase]
+    public void NutrientWaitFavoursTraceOrPeakTransportAtEqualInvestment()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var parent = (MicrobeSpecies)world.PlayerSpecies;
+        var trace = parent.Clone(true);
+        trace.Morphology = trace.Morphology with { AmmoniaBias = -3, PhosphateBias = -3 };
+        trace.OnEdited();
+        var peak = parent.Clone(true);
+        peak.Morphology = peak.Morphology with { AmmoniaBias = 3, PhosphateBias = 3 };
+        peak.OnEdited();
+
+        foreach (double scale in new[] { 0.05, 50.0 })
+        {
+            MarineChemistry.SetStock(patch, Compound.Ammonia, 8 * scale / MarineChemistry.MicromolarPerUnit);
+            MarineChemistry.SetStock(patch, Compound.Phosphates, 0.08 * scale / MarineChemistry.MicromolarPerUnit);
+            var community = Community(world);
+            var slow = community.Evaluate(parent, trace);
+            var fast = community.Evaluate(parent, peak);
+            AssertThat(slow.NetATP).IsEqual(fast.NetATP);
+            AssertThat(slow.Nitrogen).IsEqual(fast.Nitrogen);
+            AssertThat(slow.Phosphorus).IsEqual(fast.Phosphorus);
+            AssertThat(slow.Fitness).IsGreater(0.0);
+            AssertThat(fast.Fitness).IsGreater(0.0);
+            AssertThat(slow.Fitness > fast.Fitness).IsEqual(scale < 1);
+        }
+
+        // Rich ammonia and scarce phosphate reward opposite choices in the same habitat.
+        MarineChemistry.SetStock(patch, Compound.Ammonia, 400 / MarineChemistry.MicromolarPerUnit);
+        MarineChemistry.SetStock(patch, Compound.Phosphates, 0.004 / MarineChemistry.MicromolarPerUnit);
+        var mixed = parent.Clone(true);
+        mixed.Morphology = mixed.Morphology with { AmmoniaBias = 3, PhosphateBias = -3 };
+        mixed.OnEdited();
+        var habitat = Community(world);
+        var fitness = habitat.Evaluate(parent, mixed).Fitness;
+        AssertThat(fitness).IsGreater(habitat.Evaluate(parent, peak).Fitness);
+        AssertThat(fitness).IsGreater(habitat.Evaluate(parent, trace).Fitness);
+    }
+
+    [TestCase]
     public void AncestralHydrogenBudgetPaysUpkeepAndTurnoverOnce()
     {
         var world = Vent();
@@ -440,6 +500,9 @@ public class CladeFluxTests
         var budget = community.Cells.Single();
         var route = budget.Routes.Single(r => r.Source == Compound.Hydrogen);
         AssertThat(budget.Fitness).IsGreater(0.0);
+        AssertThat(budget.Exposure.HasValue).IsTrue();
+        AssertThat(route.InputRate).IsGreater(0.0);
+        AssertThat(route.Donor).IsEqual(Compound.Hydrogen);
 
         // Include shelf crawling savings and construction of the pili and thin wall once.
         AssertThat(route.Need).IsBetween(0.000946, 0.000948);
@@ -1171,12 +1234,689 @@ public class CladeFluxTests
     }
 
     [TestCase]
+    public void ForagingPlansRequireHardwareAndPayForTuningWithoutChangingTheParent()
+    {
+        var world = Vent();
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var plans = CladeRules.For(world)!.Strategies.Universal;
+        var trace = plans.Single(p => p.Strategy == ForagingStrategy.Drift && p.AmmoniaBias == -3);
+        var follow = plans.Single(p => p.Steps.Any(s => s.Strategy == ForagingStrategy.FollowSignal));
+        var actions = Actions(world);
+        AssertThat(actions.TryPlan(player, follow, 100).HasValue).IsFalse();
+        AssertThat(actions.TryPlan(player, trace, 44).HasValue).IsFalse();
+        var result = actions.TryPlan(player, trace, 45)!.Value;
+        var child = (MicrobeSpecies)result.Species;
+        AssertThat(result.MP).IsEqual(0.0);
+        AssertThat(child.Foraging == ForagingStrategy.Drift).IsTrue();
+        AssertThat(child.Morphology.OtherNutrientBias).IsEqual(-3);
+        AssertThat(player.Foraging == ForagingStrategy.Generalist).IsTrue();
+        AssertThat(player.Morphology.OtherNutrientBias).IsEqual(0);
+        AssertThat(CladeRules.Divergence(player, child)).IsEqual(0);
+
+        // A locally available donor still charges the recipient for both systems.
+        var recipient = world.NewMicrobeSpecies("Test", "swimmer");
+        child.UpdateInitialCompounds();
+        recipient.ApplyMutation(child);
+        recipient.ModifiableBehaviour.Activity = 0;
+        recipient.OnEdited();
+        world.Map.CurrentPatch!.AddSpecies(recipient, 10);
+        foreach (string name in new[] { "flagellum", "chemoreceptor" })
+        {
+            var system = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType(name), default, 0);
+            AssertThat(BacterialSystemLayout.FindSpace(player.Organelles, system)).IsTrue();
+            player.Organelles.Add(system);
+        }
+
+        player.OnEdited();
+        actions = Actions(world);
+        AssertThat(actions.TryPlan(recipient, follow, 99).HasValue).IsFalse();
+        var equipped = actions.TryPlan(recipient, follow, 100)!.Value;
+        AssertThat(equipped.MP).IsEqual(0.0);
+        var swimmer = (MicrobeSpecies)equipped.Species;
+        AssertThat(swimmer.Clone(true).Foraging == ForagingStrategy.FollowSignal).IsTrue();
+        AssertThat(swimmer.Behaviour.Activity).IsEqual(Constants.SESSILE_ACTIVITY_THRESHOLD);
+        AssertThat(recipient.Behaviour.Activity).IsEqual(0.0f);
+        AssertThat(Chemoreception.Target(swimmer.Organelles.Organelles) == Compound.Phosphates).IsTrue();
+        AssertThat(recipient.Foraging == ForagingStrategy.Drift).IsTrue();
+        AssertThat(recipient.Organelles.Count).IsEqual(child.Organelles.Count);
+
+        var ammonia = plans.Single(p => p.ReceptorUpgrade == "ammonia");
+        var phosphate = plans.Single(p => p.ReceptorUpgrade == Constants.ORGANELLE_UPGRADE_SPECIAL_NONE);
+        AssertThat(actions.TryPlan(recipient, ammonia, 5).HasValue).IsFalse();
+        AssertThat(actions.TryPlan(swimmer, ammonia, 4).HasValue).IsFalse();
+        var tuned = actions.TryPlan(swimmer, ammonia, 5)!.Value;
+        AssertThat(tuned.MP).IsEqual(0.0);
+        var sensor = (MicrobeSpecies)tuned.Species;
+        AssertThat(Chemoreception.Target(sensor.Organelles.Organelles) == Compound.Ammonia).IsTrue();
+        AssertThat(sensor.Foraging == ForagingStrategy.FollowSignal).IsTrue();
+        var restored = (MicrobeSpecies)actions.TryPlan(sensor, phosphate, 5)!.Value.Species;
+        AssertThat(Chemoreception.Target(restored.Organelles.Organelles) == Compound.Phosphates).IsTrue();
+    }
+
+    [TestCase]
+    public void OnlyExplicitSwimmingPlansRestoreActivityAndStillRequireEquipment()
+    {
+        var world = Vent();
+        var parent = world.NewMicrobeSpecies("Test", "resting");
+        parent.ApplyMutation(world.PlayerSpecies);
+        parent.Foraging = ForagingStrategy.Depletion;
+        parent.ModifiableBehaviour.Activity = Constants.SESSILE_ACTIVITY_THRESHOLD - 1;
+        parent.OnEdited();
+
+        var plans = CladeRules.For(world)!.Strategies.Universal;
+        var actions = Actions(world);
+        var wait = plans.Single(p => p.Steps.Any(s => s.Strategy == ForagingStrategy.Depletion));
+        AssertThat(actions.TryPlan(parent, wait, 0).HasValue).IsFalse();
+
+        var flagellum = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("flagellum"), default, 0);
+        AssertThat(BacterialSystemLayout.FindSpace(parent.Organelles, flagellum)).IsTrue();
+        parent.Organelles.Add(flagellum);
+        parent.OnEdited();
+        var hybrid = plans.Single(p => p.Steps.Any(s => s.Strategy == ForagingStrategy.Hybrid));
+        AssertThat(actions.TryPlan(parent, hybrid, 0).HasValue).IsFalse();
+
+        // An explicit request can reactivate the same inherited policy at no MP cost.
+        var restored = (MicrobeSpecies)actions.TryPlan(parent, wait, 0)!.Value.Species;
+        AssertThat(restored.Behaviour.Activity).IsEqual(Constants.SESSILE_ACTIVITY_THRESHOLD);
+        AssertThat(ForagingRules.Effective(restored, restored.Foraging) == ForagingStrategy.Depletion).IsTrue();
+        AssertThat(actions.TryPlan(restored, wait, 0).HasValue).IsFalse();
+
+        foreach (var plan in plans.Where(p => p.Type == Operation.ChangeForaging &&
+                     p.Strategy is null or ForagingStrategy.Drift or ForagingStrategy.Generalist))
+        {
+            var child = (MicrobeSpecies)actions.TryPlan(parent, plan, 100)!.Value.Species;
+            AssertThat(child.Behaviour.Activity).IsEqual(parent.Behaviour.Activity);
+        }
+
+        AssertThat(parent.Behaviour.Activity).IsEqual(Constants.SESSILE_ACTIVITY_THRESHOLD - 1);
+        AssertThat(parent.Foraging == ForagingStrategy.Depletion).IsTrue();
+    }
+
+    [TestCase(500, true)]
+    [TestCase(2000, false)]
+    public void ActivityCanRestoreAnInheritedSearchWithoutChangingEquipment(int density, bool selected)
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var parent = world.NewMicrobeSpecies("Test", "resting");
+        parent.ApplyMutation(world.PlayerSpecies);
+        var flagellum = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("flagellum"), default, 0);
+        AssertThat(BacterialSystemLayout.FindSpace(parent.Organelles, flagellum)).IsTrue();
+        parent.Organelles.Add(flagellum);
+        parent.Foraging = ForagingStrategy.Depletion;
+        parent.ModifiableBehaviour.Activity = 0;
+        parent.OnEdited();
+
+        var strategies = CladeRules.For(world)!.Strategies;
+        var adjust = strategies.Universal.Single(p => p.Type == Operation.AdjustActivity);
+        var reduce = strategies.ATPRepairs.Single(p => p.Type == Operation.ReduceActivity);
+        var actions = Actions(world);
+        AssertThat(actions.TryPlan(parent, reduce, 0).HasValue).IsFalse();
+        var child = (MicrobeSpecies)actions.TryPlan(parent, adjust, 0)!.Value.Species;
+        AssertThat(child.Behaviour.Activity).IsGreater(Constants.SESSILE_ACTIVITY_THRESHOLD);
+        AssertThat(ForagingRules.Effective(child, child.Foraging) == ForagingStrategy.Depletion).IsTrue();
+        AssertThat(child.Organelles.Count).IsEqual(parent.Organelles.Count);
+        AssertThat(parent.Behaviour.Activity).IsEqual(0.0f);
+        AssertThat(ForagingRules.Effective(parent, parent.Foraging) == ForagingStrategy.Drift).IsTrue();
+
+        // When some water is still fresh, selection can accept the activity change alone.
+        // At the higher density nearly all previous visitors exhausted the local phosphate.
+        patch.AddSpecies(parent, density);
+        MarineChemistry.SetStock(patch, Compound.Phosphates, 0.02 / MarineChemistry.MicromolarPerUnit);
+        var site = Community(world);
+        AssertThat(site.Evaluate(parent, child).Fitness).IsGreater(site.Evaluate(parent, parent).Fitness);
+        var results = new RunResults { Accounting = new PopulationAccounting() };
+        results.AddPossibleMutation(child, new(patch, 0), RunResults.NewSpeciesType.FillNiche, parent);
+        Predict(world, results);
+        var mutation = results.GetSpeciesResultForInternalUse(parent).MutatedProperties;
+        if (selected)
+        {
+            AssertThat(mutation).IsSame(child);
+        }
+        else
+        {
+            AssertThat(mutation).IsNull();
+        }
+
+        var fast = child.Clone(true);
+        fast.ModifiableBehaviour.Activity = Constants.MAX_SPECIES_ACTIVITY;
+        var slower = (MicrobeSpecies)actions.TryPlan(fast, adjust, 0)!.Value.Species;
+        AssertThat(slower.Behaviour.Activity).IsLess(Constants.MAX_SPECIES_ACTIVITY);
+    }
+
+    [TestCase("trace", "Drift", false)]
+    [TestCase("mixed", "Drift", false)]
+    [TestCase("signal", "FollowSignal", true)]
+    [TestCase("wait", "Depletion", true)]
+    [TestCase("hybrid", "Hybrid", true)]
+    public void LiveAndWildTrialCellsUseTheSameForagingStrategy(string name, string expected, bool equipped)
+    {
+        var world = new GameWorld(new WorldGenerationSettings
+        {
+            Seed = 101, Origin = WorldGenerationSettings.LifeOrigin.Pond,
+        });
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        var wild = world.NewMicrobeSpecies("Test", name);
+        wild.ApplyMutation(player);
+
+        var trial = ForagingTrial.FromName(name);
+        trial.Configure(player);
+        trial.Configure(wild);
+        foreach (var cell in new[] { player, wild, wild.Clone(true) })
+        {
+            AssertThat(cell.Foraging.ToString()).IsEqual(expected);
+            AssertThat(ForagingRules.Effective(cell, cell.Foraging).ToString()).IsEqual(expected);
+            AssertThat(cell.Morphology.AmmoniaBias).IsEqual(name == "trace" ? -3 : 3);
+            AssertThat(cell.Morphology.PhosphateBias).IsEqual(-3);
+            AssertThat(cell.Morphology.OtherNutrientBias).IsEqual(cell.Morphology.AmmoniaBias);
+            AssertThat(ForagingRules.CanSwim(cell)).IsEqual(equipped);
+            AssertThat(Chemoreception.Target(cell.Organelles.Organelles) == Compound.Phosphates).IsEqual(equipped);
+        }
+    }
+
+    [TestCase(100)]
+    [TestCase(2000)]
+    public void AContestedPhosphateSupplyCanFavourSwimmingButNeverCreatesNutrients(int density)
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var parent = (MicrobeSpecies)world.PlayerSpecies;
+        var cell = parent.Clone(true);
+        foreach (string name in new[] { "flagellum", "chemoreceptor" })
+        {
+            var system = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType(name), default, 0);
+            AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, system)).IsTrue();
+            cell.Organelles.Add(system);
+        }
+
+        cell.OnEdited();
+        var plans = CladeRules.For(world)!.Strategies.Universal;
+        var actions = Actions(world);
+        var follow = Variant(ForagingStrategy.FollowSignal);
+        var hybrid = Variant(ForagingStrategy.Hybrid);
+        var wait = Variant(ForagingStrategy.Depletion);
+        var drift = Variant(ForagingStrategy.Drift);
+        MarineChemistry.SetStock(patch, Compound.Ammonia, 50 / MarineChemistry.MicromolarPerUnit);
+        MarineChemistry.SetStock(patch, Compound.Phosphates, 10 / MarineChemistry.MicromolarPerUnit);
+
+        // An isolated cell in abundant water has almost no detectable rise to follow.
+        patch.SpeciesInPatch[parent] = 0;
+        var alone = Community(world);
+        AssertThat(alone.Evaluate(parent, drift).Fitness).IsEqualApprox(alone.Evaluate(parent, follow).Fitness, 1e-9);
+
+        // Even a sparse census has a small chance of several groups sharing the sample.
+        // The extra movement should cost less than one part per million of growth here.
+        patch.SpeciesInPatch[parent] = 25;
+        var sparse = Community(world);
+        var idle = sparse.Evaluate(parent, drift);
+        var occasional = sparse.Evaluate(parent, follow);
+        AssertThat(occasional.NetATP).IsLess(idle.NetATP);
+        AssertThat(occasional.Fitness / idle.Fitness).IsEqualApprox(1.0, 1e-6);
+
+        MarineChemistry.SetStock(patch, Compound.Phosphates, 0.02 / MarineChemistry.MicromolarPerUnit);
+        patch.SpeciesInPatch[parent] = density;
+        var busy = Community(world);
+        var passive = busy.Evaluate(parent, drift);
+        var active = busy.Evaluate(parent, follow);
+        AssertThat(passive.Fitness).IsLess(idle.Fitness);
+        AssertThat(active.Fitness).IsGreater(passive.Fitness);
+        AssertThat(active.NetATP).IsLess(passive.NetATP);
+        AssertThat(active.Cost).IsGreater(passive.Cost);
+        AssertThat(active.Phosphorus).IsEqual(passive.Phosphorus);
+
+        // When almost all destinations are empty, signal following spends less than blind searches.
+        var prior = busy.Resources.Water[Compound.Phosphates].Prior;
+        AssertThat(prior.Used).IsEqualApprox(0.02, 1e-8);
+        if (density == 2000)
+        {
+            AssertThat(prior.Chance).IsGreater(0.98);
+            AssertThat(busy.Evaluate(parent, hybrid).NetATP).IsLess(active.NetATP);
+        }
+        else
+        {
+            AssertThat(prior.Chance).IsLess(0.2);
+            AssertThat(busy.Evaluate(parent, hybrid).NetATP).IsGreater(active.NetATP);
+        }
+
+        AssertThat(busy.Evaluate(parent, wait).NetATP).IsGreater(busy.Evaluate(parent, hybrid).NetATP);
+        var ammonia = (MicrobeSpecies)actions.TryPlan(follow, plans.Single(p => p.ReceptorUpgrade == "ammonia"),
+            5)!.Value.Species;
+        AssertThat(active.Fitness).IsGreater(busy.Evaluate(parent, ammonia).Fitness);
+        var hunter = drift.Clone(true);
+        hunter.ModifiableBehaviour.Aggression = Constants.MAX_SPECIES_AGGRESSION;
+        hunter.OnEdited();
+        AssertThat(busy.Evaluate(parent, hunter).NetATP).IsLess(passive.NetATP);
+        var rules = CladeRules.For(world)!.Foraging;
+        var transport = new NutrientUptake(1, cell.Organelles.BacterialGeometry);
+        var costs = new SimulationCache(world.WorldSettings).GetTotalReproductionCost(cell);
+        var n = costs[Compound.Ammonia];
+        var p = costs[Compound.Phosphates];
+        AssertThat(ForagingEstimate.For(cell, rules, busy.Resources, transport, n, p).Phosphate)
+            .IsGreater(ForagingEstimate.For(drift, rules, busy.Resources, transport, n, p).Phosphate);
+        MarineChemistry.SetStock(patch, Compound.Phosphates, 0);
+        AssertThat(Community(world).Evaluate(parent, follow).Fitness).IsEqual(0.0);
+
+        MicrobeSpecies Variant(ForagingStrategy strategy)
+        {
+            var plan = plans.Concat(plans.SelectMany(p => p.Steps)).First(p =>
+                p.Strategy == strategy && p.AmmoniaBias == null);
+            return (MicrobeSpecies)actions.TryPlan(cell, plan, 0)!.Value.Species;
+        }
+    }
+
+    [TestCase]
+    public void PlumesRedistributeStockBeforeApplyingSaturatingTransport()
+    {
+        var rules = CladeRules.For(Vent())!.Foraging;
+        var transport = new NutrientUptake(1, null);
+        const Compound Nutrient = Compound.Phosphates;
+        var plume = new MarineChemistry.Plume(0.02, 0.08, 0.1, 0, 0);
+        var field = NutrientField.From(0.1, plume, 0.1, 0.4);
+        AssertThat(field.Mean).IsEqualApprox(0.1, 1e-9);
+        var fresh = field.Sample(Nutrient, transport, 0, rules);
+        AssertThat(fresh.Passive).IsLess(transport.Rate(Nutrient, field.Mean));
+        AssertThat(fresh.Cue).IsEqualApprox(0.3, 1e-9);
+        AssertThat(fresh.Rate(1, 1)).IsGreater(fresh.Passive);
+        AssertThat(fresh.Rate(1, 1)).IsLess(transport.Rate(Nutrient, field.Inside));
+        var crowded = field.Sample(Nutrient, transport, 1, rules);
+        AssertThat(crowded.Shortage).IsGreater(fresh.Shortage);
+        AssertThat(crowded.Passive).IsLess(fresh.Passive);
+        AssertThat(crowded.Rate(1, 1)).IsEqualApprox(fresh.Rate(1, 1), 1e-9);
+        var empty = NutrientField.From(0, plume, 0.1, 0.4).Sample(Nutrient, transport, 1, rules);
+        AssertThat(empty.Rate(1, 1)).IsEqual(0.0);
+    }
+
+    [TestCase]
+    public void APreviouslyUsedSampleCanAlreadyBeShortBeforeTheFocalCellFeeds()
+    {
+        var rules = CladeRules.For(Vent())!.Foraging;
+        var uptake = new NutrientUptake(1, null);
+        const Compound Nutrient = Compound.Phosphates;
+        var field = new NutrientField(1, 1, 0, 0) { Prior = new NutrientField.PriorUse(0.25, 1) };
+        var arrival = field.Sample(Nutrient, uptake, 0, rules);
+        AssertThat(arrival.Shortage).IsEqualApprox(0.25, 1e-10);
+        AssertThat(arrival.Passive).IsEqualApprox(0.75 * uptake.Rate(Nutrient, 1), 1e-8);
+        AssertThat(field.Mean).IsEqual(1.0);
+
+        // A signal requires a depleted starting tile and a richer adjacent tile.
+        double interior = 1 - 2.0 * Chemoreception.Range / SulfideSources.Pitch;
+        AssertThat(arrival.Cue).IsEqualApprox(0.25 * 0.75 * (1 - interior * interior), 1e-9);
+        AssertThat(arrival.SignalGain).IsEqualApprox(arrival.Cue * uptake.Rate(Nutrient, 1), 1e-9);
+
+        // Use the original threshold even if only half of the background remains on arrival.
+        var partial = field with { Prior = new NutrientField.PriorUse(1, 0.5) };
+        double expected = Math.Exp(-2 * (0.5 - rules.LeaveBelow));
+        AssertThat(partial.Sample(Nutrient, uptake, 1, rules).Shortage).IsEqualApprox(expected, 1e-10);
+    }
+
+    [TestCase(Compound.Ammonia)]
+    [TestCase(Compound.Phosphates)]
+    public void DepletionSearchValuesTheWaterBeingLeft(Compound nutrient)
+    {
+        var rules = CladeRules.For(Vent())!.Foraging;
+        var uptake = new NutrientUptake(1, null);
+        var field = new NutrientField(1, 1, 0, 0);
+        var encounter = field.Sample(nutrient, uptake, 1, rules);
+        var depleted = new NutrientField(rules.LeaveBelow, rules.LeaveBelow, 0, 0);
+        double origin = depleted.Sample(nutrient, uptake, 1, rules).Passive;
+        double recovery = encounter.Shortage * rules.SignalRecovery;
+        double expected = encounter.Passive + recovery * (uptake.Rate(nutrient, 1) - origin);
+        AssertThat(encounter.Rate(recovery, 0, rules.SignalRecovery)).IsEqualApprox(expected, 1e-10);
+        AssertThat(expected).IsGreater(encounter.Rate(recovery, 0));
+
+        // Only the empty quarter of the water prompts a departure. Three quarters of destinations are fresh.
+        var visited = field with { Prior = new NutrientField.PriorUse(0.25, 1) };
+        var arrival = visited.Sample(nutrient, uptake, 0, rules);
+        double gain = 0.25 * 0.75 * uptake.Rate(nutrient, 1);
+        AssertThat(arrival.ShortageGain).IsEqualApprox(gain, 1e-10);
+        AssertThat(arrival.Rate(0.25 * rules.SearchRecovery, 0, rules.SearchRecovery))
+            .IsEqualApprox(arrival.Passive + rules.SearchRecovery * gain, 1e-10);
+
+        var empty = field with { Prior = new NutrientField.PriorUse(1, 1) };
+        AssertThat(empty.Sample(nutrient, uptake, 0, rules).Rate(1, 0, 1)).IsEqual(0.0);
+    }
+
+    [TestCase(Compound.Iron)]
+    [TestCase(Compound.Hydrogensulfide)]
+    public void PriorUseOnlyReducesTheBackgroundAndMovementEncountersSimilarWater(Compound donor)
+    {
+        var field = new NutrientField(4, 12, 0.25, 0) { Prior = new NutrientField.PriorUse(0.5, 2) };
+        var pool = new LocalMetabolism.Pool(donor, field, 1, null, 0);
+        AssertThat(pool.Water).IsEqualApprox(3 * 0.75, 1e-10);
+        AssertThat(pool.Plume).IsEqualApprox(11 * 0.25, 1e-10);
+        pool.Use(100, 1, 0, 1, 0);
+        AssertThat(pool.Water + pool.Plume).IsEqualApprox(0.0, 1e-10);
+        pool.Use(0, 1, 1, 1, 0);
+        AssertThat(pool.Water + pool.Plume).IsEqualApprox(field.Mean - field.Prior.Mean, 1e-10);
+    }
+
+    [TestCase]
+    public void SharedWaterCountsNearbyResidentsWithoutMovingTheHabitatCensus()
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings
+        {
+            Seed = 101,
+            Origin = WorldGenerationSettings.LifeOrigin.Pond,
+        }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var species = (MicrobeSpecies)world.PlayerSpecies;
+        var sources = MarineChemistry.Sources(patch);
+        var (name, source) = sources.Habitats.Single();
+        double mapped = sources.Coverage(source);
+        double density = patch.GetSpeciesSimulationPopulation(species);
+        double expected = MicrobeSpawner.ExpectedGroups(species, density, SulfideSources.Volume);
+        AssertThat(expected).IsEqualApprox(MicrobeSpawner.ExpectedGroups(patch, species) *
+            SulfideSources.Volume / MicrobeSpawner.SectorVolume, 1e-6);
+
+        // A new lineage without a census spawns uniformly.
+        var fresh = Community(world);
+        fresh.Add(species, species, density);
+        fresh.PrepareHabitats(world);
+        foreach (var (_, site) in fresh.Habitats)
+            AssertThat(site.Resources.ForagingPressure.Groups).IsEqualApprox(expected, 1e-10);
+
+        patch.CurrentSnapshot.HabitatDensities[(species.ID, name)] = density / source.EvolutionArea;
+        var specialised = Community(world);
+        specialised.Add(species, species, density);
+        specialised.PrepareHabitats(world);
+        var outlet = specialised.Habitats.Single(h => h.Habitat.Name == name).Site;
+        var open = specialised.Habitats.Single(h => h.Habitat.Name == null).Site;
+        AssertThat(open.Cells.Single().Opening).IsEqual(0.0);
+        AssertThat(outlet.Cells.Single().Opening * source.EvolutionArea).IsEqualApprox(density, 1e-9);
+
+        // A small outlet and the surrounding water share a sample. Spawning conserves groups
+        // over the physical area. Settlement still uses the evolutionary area above.
+        var inside = outlet.Resources.ForagingPressure;
+        var outside = open.Resources.ForagingPressure;
+        AssertThat(outside.Groups).IsGreater(0.0);
+        AssertThat(inside.Groups).IsGreater(expected);
+        AssertThat(inside.Groups).IsLess(expected / mapped);
+        AssertThat(inside.Groups * mapped + outside.Groups * (1 - mapped)).IsEqualApprox(expected, 1e-10);
+        AssertThat(inside.Phosphate * mapped + outside.Phosphate * (1 - mapped))
+            .IsEqualApprox(fresh.Resources.ForagingPressure.Phosphate, 1e-10);
+        AssertThat(inside.Ammonia * mapped + outside.Ammonia * (1 - mapped))
+            .IsEqualApprox(fresh.Resources.ForagingPressure.Ammonia, 1e-10);
+    }
+
+    [TestCase]
+    public void SharedChimneysCountEachResidentOnceAcrossTheMappedField()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var sources = MarineChemistry.Sources(patch);
+        var field = sources.Sites.Single().Value;
+        double coverage = sources.Coverage(field);
+        var totals = new double[sources.Habitats.Length + 1];
+        foreach (var habitat in HabitatResources.Partition(world, patch))
+        {
+            double area = habitat.Name == null ? 1 - coverage :
+                coverage * sources.Habitats.Single(h => h.Key == habitat.Name).Value.SourcesPerScreen /
+                field.SourcesPerScreen;
+            var weights = habitat.SpawnWeights(sources);
+            for (int i = 0; i < weights.Length; ++i)
+                totals[i] += area * weights[i];
+        }
+
+        foreach (double total in totals)
+            AssertThat(total).IsEqualApprox(1.0, 1e-10);
+    }
+
+    [TestCase]
+    public void GroupArrivalsChangeEncounterFrequencyAndPreserveCellDemand()
+    {
+        var world = Vent();
+        var species = world.NewMicrobeSpecies("Test", "chain");
+        species.ApplyMutation(world.PlayerSpecies);
+        species.OnEdited();
+        var neighbours = new Dictionary<Species, double> { [species] = 1 / SulfideSources.Volume };
+        var cache = new SimulationCache(world.WorldSettings);
+        var single = ForagingEstimate.Pressure.Measure(neighbours, cache);
+        species.ColonySize = 4;
+        var chain = ForagingEstimate.Pressure.Measure(neighbours, cache);
+        AssertThat(single.Groups).IsEqualApprox(1.0, 1e-10);
+        AssertThat(chain.Groups).IsEqualApprox(0.25, 1e-10);
+        AssertThat(chain.Phosphate).IsEqual(single.Phosphate);
+        AssertThat(chain.Ammonia).IsEqual(single.Ammonia);
+
+        // Independently sum the Poisson distribution for a quarter group per sample.
+        var rules = CladeRules.For(world)!.Foraging;
+        var uptake = new NutrientUptake(1, null);
+        var water = new NutrientField(0.2, 0.2, 0, 0);
+        const Compound Nutrient = Compound.Phosphates;
+        double expected = 0;
+        double probability = Math.Exp(-0.25);
+        for (int count = 0; count < 20; ++count)
+        {
+            double draw = single.Phosphate * (1 + count * 4);
+            expected += probability * Math.Exp(-2 * water.Background * (1 - rules.LeaveBelow) / draw);
+            probability *= 0.25 / (count + 1);
+        }
+
+        var result = water.Sample(Nutrient, uptake, single.Phosphate, rules, chain.Phosphate, chain.Groups);
+        AssertThat(result.Shortage).IsEqualApprox(expected, 1e-9);
+        var full = water.Sample(Nutrient, uptake, single.Phosphate, rules, 1000, 10000);
+        AssertThat(full.Shortage).IsEqualApprox(
+            water.Sample(Nutrient, uptake, single.Phosphate + 1000, rules).Shortage, 1e-10);
+    }
+
+    [TestCase]
+    public void HabitatEncountersConserveTheOpeningInventory()
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings
+        {
+            Seed = 101,
+            Origin = WorldGenerationSettings.LifeOrigin.Pond,
+        }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var distribution = MarineChemistry.Distribute(world, patch);
+        var original = NutrientField.Read(patch, distribution);
+        var field = original[Compound.Phosphates];
+        AssertThat(field.Inside).IsGreater(field.Background);
+        AssertThat(field.Inside).IsEqualApprox(distribution.Phosphate.Inside, 1e-6);
+        var totals = new Dictionary<Compound, double>();
+        foreach (var habitat in HabitatResources.Partition(world, patch))
+        {
+            var sample = NutrientField.Read(habitat.CreateView(patch), distribution, habitat);
+            foreach (var (compound, local) in sample)
+            {
+                if (habitat.Name == null)
+                    AssertThat(local.Approach).IsEqual(0.0);
+
+                totals[compound] = totals.GetValueOrDefault(compound) + habitat.Area * local.Mean;
+            }
+        }
+
+        foreach (var compound in HabitatResources.Compounds)
+            AssertThat(totals[compound]).IsEqualApprox(original[compound].Mean, 1e-6);
+    }
+
+    [TestCase(Compound.Iron)]
+    [TestCase(Compound.Hydrogensulfide)]
+    public void SubstrateAndEnergyAreFiniteAcrossDivisions(Compound donor)
+    {
+        var field = new NutrientField(2, 2, 0, 0);
+        var cell = new LocalMetabolism.Cell(0.03, 100, 0, 1, 0.1, 0.1, 0.5, 1.0 / 90, 0);
+        var (local, remaining) = Simulate(donor, field, cell, 0.05);
+        AssertThat(local.Divisions).IsGreater(0);
+        AssertThat(local.Powered).IsLess(1.0);
+        AssertThat(remaining.Water).IsBetween(0.0, 0.02);
+        AssertThat(remaining.Stored).IsBetween(0.0, 0.05);
+        AssertThat(local.Glucose).IsBetween(0.0, cell.GlucoseCapacity);
+        AssertThat(local.ATP).IsBetween(0.0, cell.ATPCapacity);
+
+        var swimming = Simulate(donor, field, cell with { CrossingsPerSecond = 0.02 }, 0.05);
+        AssertThat(swimming.Result.Powered).IsGreater(local.Powered);
+        AssertThat(swimming.Pool.Water).IsGreater(remaining.Water);
+        var crowded = Simulate(donor, field with { Neighbours = 0.01 }, cell, 0.05);
+        AssertThat(crowded.Result.Powered).IsLess(local.Powered);
+        var renewed = Simulate(donor, field with { Diffuse = 2 }, cell, 0.05);
+        AssertThat(renewed.Result.Powered).IsGreater(local.Powered);
+        AssertThat(Simulate(donor, field, cell, 0.05).Result == local).IsTrue();
+    }
+
+    [TestCase]
+    public void DivisionDoesNotReplenishWaterOrAddCompetitorsToTheCensus()
+    {
+        var field = new NutrientField(100, 100, 0, 0) { Neighbours = 0.005 };
+
+        // With no stores to divide, both cells need exactly 0.01 substrate per second. The same
+        // neighbours draw 0.005 per second over three days regardless of how often we divide.
+        var cell = new LocalMetabolism.Cell(0.03, 100, 0, 1, 0, 0, 0, 0, 0);
+        var resting = Simulate(Compound.Hydrogen, field, cell, 0);
+        var growing = Simulate(Compound.Hydrogen, field, cell with { Fitness = 1.0 / 90 }, 0);
+        AssertThat(growing.Result.Divisions).IsEqual(6);
+        AssertThat(growing.Pool.Water).IsEqualApprox(100 - 540 * 0.015, 1e-8);
+        AssertThat(growing.Pool.Water).IsEqualApprox(resting.Pool.Water, 1e-8);
+    }
+
+    [TestCase]
+    public void DivisionSplitsStoresAndNightDrawsDownGlucose()
+    {
+        var field = new NutrientField(100, 100, 0, 0);
+        var cell = new LocalMetabolism.Cell(0.03, 100, 0, 1, 1, 1, 1, 0, 0);
+        var steady = Simulate(Compound.Iron, field, cell, 0.1);
+        AssertThat(steady.Result.Powered).IsEqualApprox(1.0, 1e-8);
+        var (split, pool) = Simulate(Compound.Iron, field, cell with { Fitness = 1.0 / 135 }, 0.1);
+        AssertThat(split.Divisions).IsEqual(4);
+        AssertThat(split.Glucose).IsEqualApprox(0.5, 1e-6);
+        AssertThat(split.ATP).IsEqualApprox(0.5, 1e-6);
+        AssertThat(pool.Stored).IsEqualApprox(0.05, 1e-6);
+
+        var buffered = Simulate(Compound.Iron, field, cell, 0.1, true);
+        var small = Simulate(Compound.Iron, field, cell with { GlucoseCapacity = 0.05 }, 0.1, true);
+        AssertThat(buffered.Result.Powered).IsGreater(small.Result.Powered);
+        var empty = Simulate(Compound.Iron, default, cell with { InitialGlucose = 0 }, 0.1);
+        AssertThat(empty.Result.Powered).IsEqual(0.0);
+        AssertThat(empty.Pool.Fraction(540)).IsEqual(0.0);
+    }
+
+    [TestCase]
+    public void TwoReactionsDrawFromOneTransporterAndShareOneWaterSample()
+    {
+        var field = new NutrientField(100, 100, 0, 0);
+        var curve = new NutrientUptake(1, null).For(SimulationParameters.GetCompound(Compound.Iron));
+        var pools = new[] { new LocalMetabolism.Pool(Compound.Iron, field, 1, curve, 0) };
+        pools[0].Rates.Add(new CladeBudget.Route(Compound.Iron, Compound.Iron, 0, 0.5, 0.01, true));
+        pools[0].Rates.Add(new CladeBudget.Route(Compound.Sunlight, Compound.Iron, 0, 0.01, 0.02));
+        var cell = new LocalMetabolism.Cell(0.01, 100, 0, 1.5, 0, 0, 0, 0, 0);
+        var result = LocalMetabolism.Run(pools, default, cell, [1], 1, 60);
+        AssertThat(result.Powered).IsEqualApprox(1.0, 1e-8);
+        AssertThat(pools[0].Water).IsEqualApprox(100 - 3 * 0.03, 1e-8);
+    }
+
+    [TestCase("photoferrotrophy", Compound.Iron, 24)]
+    [TestCase("sulfidePhototrophy", Compound.Hydrogensulfide, 12)]
+    public void LightFixationCannotExceedTransportOfItsOwnDonor(string name, Compound donor, int ratio)
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        patch.Biome.ModifyLongTermCondition(Compound.Sunlight, new BiomeCompoundProperties { Ambient = 1 });
+        MarineChemistry.SetStock(patch, donor, 100 / MarineChemistry.MicromolarPerUnit);
+        var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        cell.Organelles.Remove(cell.Organelles.Single(o => o.Definition.InternalName == "acetogenesis"));
+        var system = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType(name), default, 0);
+        AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, system)).IsTrue();
+        cell.Organelles.Add(system);
+        cell.Foraging = ForagingStrategy.Drift;
+        cell.Morphology = cell.Morphology with { OtherNutrientBias = -3 };
+        cell.OnEdited();
+        var cache = new SimulationCache(world.WorldSettings);
+        var transport = new NutrientUptake(cell.MembraneType.ResourceAbsorptionFactor *
+            cache.GetPhysiology(cell).UptakeFactor, cell.Organelles.BacterialGeometry);
+        var budget = Community(world).Evaluate(cell, cell);
+        var route = budget.Routes.Single(r => r.Donor == donor);
+        AssertThat(budget.Exposure.HasValue).IsTrue();
+        AssertThat(route.Source).IsEqual(Compound.Sunlight);
+        double glucose = SimulationParameters.GetCompound(Compound.Glucose).Physical.ToAttomoles(route.Rate);
+        double supply = SimulationParameters.GetCompound(donor).Physical.ToAttomoles(transport.Rate(donor, 100));
+        AssertThat(glucose).IsGreater(0.0);
+        AssertThat(ratio * glucose).IsLessEqual(supply + 1e-6);
+    }
+
+    [TestCase(0)]
+    [TestCase(100)]
+    public void AForagingChangeCanReplaceAWildPhotoferrotrophInPlace(int activity)
+    {
+        var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings
+        {
+            Seed = 101,
+            Origin = WorldGenerationSettings.LifeOrigin.Pond,
+        }).GameWorld;
+        var patch = world.Map.CurrentPatch!;
+        var parent = world.NewMicrobeSpecies("Test", "photoferrotroph");
+        parent.ApplyMutation(world.PlayerSpecies);
+        parent.Organelles.Remove(parent.Organelles.Single(o => o.Definition.InternalName == "acetogenesis"));
+        foreach (string name in new[] { "photoferrotrophy", "flagellum", "chemoreceptor" })
+        {
+            var system = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType(name), default, 0);
+            AssertThat(BacterialSystemLayout.FindSpace(parent.Organelles, system)).IsTrue();
+            parent.Organelles.Add(system);
+        }
+
+        parent.Morphology = parent.Morphology with { AmmoniaBias = 3, PhosphateBias = -3, OtherNutrientBias = 3 };
+        parent.Foraging = ForagingStrategy.Drift;
+        parent.ModifiableBehaviour.Activity = activity;
+        parent.OnEdited();
+        patch.AddSpecies(parent, 2000);
+
+        // Crowding alone does not imply a shortage. Give these equally equipped cells
+        // the same scarce phosphate concentration as the contested uptake test.
+        MarineChemistry.SetStock(patch, Compound.Phosphates, 0.02 / MarineChemistry.MicromolarPerUnit);
+
+        // Restrict the draw to the three registered swimming sequences. Let the normal
+        // search build the shortlist, then compete with the unmodified resident.
+        var original = CladeRules.For(world)!;
+        var rules = new CladeRules
+        {
+            SecondsPerDay = original.SecondsPerDay,
+            ReproductionATPPerUnit = original.ReproductionATPPerUnit,
+            MinimumTolerance = original.MinimumTolerance,
+            Foraging = original.Foraging,
+            Strategies = new EvolutionaryStrategies
+            {
+                UniversalWeight = 1,
+                Universal = original.Strategies.Universal.Where(p => p.Steps.Any(s => s.Strategy != null)).ToArray(),
+                AttemptsPerClade = 3,
+                MaxAttemptsPerPatch = 3,
+                ShortlistSize = 3,
+            },
+        };
+        var site = Community(world);
+        site.Add(parent, parent, patch.SpeciesInPatch[parent]);
+        site.PrepareHabitats(world);
+        var settings = world.WorldSettings;
+        var config = new SimulationConfiguration(settings.AutoEvoConfiguration, world.Map, settings);
+        var results = config.Results;
+        results.Accounting = new PopulationAccounting();
+        new CladeMutationSearch(world.AutoEvoGlobalCache, false).Generate(site, rules, config);
+        AssertThat(results.GetPossibleSpeciesList().Count).IsEqual(3);
+        float expectedActivity = Math.Max(activity, Constants.SESSILE_ACTIVITY_THRESHOLD);
+        foreach (var proposal in results.GetPossibleSpeciesList())
+        {
+            AssertThat(proposal.Species.Behaviour.Activity).IsEqual(expectedActivity);
+        }
+
+        AssertThat(parent.Behaviour.Activity).IsEqual((float)activity);
+
+        Predict(world, results);
+        var winner = (MicrobeSpecies)results.GetSpeciesResultForInternalUse(parent).MutatedProperties!;
+        AssertThat(winner).IsNotNull();
+        AssertThat(winner.Foraging is ForagingStrategy.FollowSignal or ForagingStrategy.Hybrid or
+            ForagingStrategy.Depletion).IsTrue();
+        AssertThat(results.GetSpeciesResultForInternalUse(world.PlayerSpecies).MutatedProperties).IsNull();
+    }
+
+    [TestCase]
     public void InvalidStrategiesAreRejectedBeforeSearch()
     {
         AssertThat(MutationPlan.Valid([new() { Type = Operation.Sequence }])).IsFalse();
         AssertThat(MutationPlan.Valid([new() { Type = Operation.IncreaseExpression, Weight = -1 }])).IsFalse();
         AssertThat(MutationPlan.Valid([new() { Type = Operation.AcquireSystem, System = "unknown" }])).IsFalse();
         AssertThat(MutationPlan.Valid([new() { Type = Operation.AdjustTolerance, Optional = true }])).IsFalse();
+        AssertThat(MutationPlan.Valid([new() { Type = Operation.ChangeForaging }])).IsFalse();
+        AssertThat(MutationPlan.Valid([new() { Type = Operation.ChangeForaging, PhosphateBias = 4 }])).IsFalse();
+        AssertThat(MutationPlan.Valid([new() { Type = Operation.TuneReceptor, ReceptorUpgrade = "typo" }])).IsFalse();
+        AssertThat(MutationPlan.Valid([new() { Type = Operation.ReduceActivity, AmmoniaBias = 0 }])).IsFalse();
     }
 
     [TestCase]
@@ -1334,16 +2074,28 @@ public class CladeFluxTests
         return world;
     }
 
+    private static (LocalMetabolism.Result Result, LocalMetabolism.Pool Pool) Simulate(Compound donor,
+        NutrientField field, LocalMetabolism.Cell cell, double capacity, bool cycle = false)
+    {
+        var definition = SimulationParameters.GetCompound(donor);
+        var pool = new LocalMetabolism.Pool(donor, field, 1, definition.Uptake, capacity);
+        pool.Rates.Add(new CladeBudget.Route(Compound.Sunlight, donor, 0, 0.025, 0.025));
+        var pools = new[] { pool };
+        var light = LocalMetabolism.Daylight(new WorldGenerationSettings
+        {
+            DayNightCycleEnabled = cycle,
+            DaytimeFraction = 0.5f,
+        });
+        var result = LocalMetabolism.Run(pools, default, cell, light, 180, 60);
+        return (result, pools[0]);
+    }
+
     private static CladeCommunity Community(GameWorld world)
     {
         var patch = world.Map.CurrentPatch!;
         var cache = new SimulationCache(world.WorldSettings);
         var community = new CladeCommunity(patch, cache, CladeRules.For(world)!, world.AutoEvoGlobalCache);
-        Compound[] compounds =
-        [
-            Compound.Ammonia, Compound.Phosphates, Compound.Hydrogen, Compound.Hydrogensulfide, Compound.Iron,
-        ];
-        foreach (var compound in compounds)
+        foreach (var compound in HabitatResources.Compounds)
         {
             community.Supply.Add(compound, 1);
         }

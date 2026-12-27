@@ -18,7 +18,7 @@ The quickest way to find a double conversion is to follow one cell and one compo
 | Eligible discovery time | Change in `GameWorld.TotalPassedTime` in years divided by 1,000,000 | Add once per system on a completed turn with at least one eligible clade. Multiple patches and clades share one clock. |
 | [Visual ancestry](systems/cellular_biology.md#conserved-visual-traits) | `MicrobeSpecies.VisualTraits` and `OrganelleTemplate.VisualOrigin` | Every independent discovery establishes a pattern. Transfer copies the donor's current pattern intact. Only inherited patterns can change at a split. Keep seeds out of gameplay comparisons, costs and random streams. |
 | Confirmed local density | `Patch.GetSpeciesSimulationPopulation` or snapshot | Auto-Evo and census comparisons. Microbes count cells/µL, multicellular lineages count organisms/µL. |
-| Immediate local density | `Patch.GetSpeciesGameplayPopulation` | Stage spawning, population HUD, species inspection and editor comparison curves. The returned double already includes gameplay changes. |
+| Immediate local density | `Patch.GetSpeciesGameplayPopulation` | Stage spawning, population HUD, species inspection and editor comparison curves. Includes controlled player death and extinction penalties. Individual AI events and successful reproduction never adjust the census. |
 | Global density | Mean over all patches including empty patches | Global summaries. Equal samples avoid an unknown planetary volume. A pooled trait distribution weights residents by their densities. |
 | Group encounters | `MicrobeSpecies.GetGroupEquivalents` × sampled µL | Divide by adult colony size once when a spawn creates a connected wild bacterial group. Colony members still count individually in the census. |
 | Biomass | Density × the appropriate per-individual mass proxy | A second way to compare communities. A large species contributes more mass per cell. |
@@ -94,6 +94,20 @@ area-weighted habitat shares to divide its gameplay abundance. If a habitat cont
 fraction f of a species and covers a fraction a of the mapped live water, multiply its
 mean group density by f / a inside that habitat. Skip absent habitats. This keeps plume
 geometry independent of evolutionary coverage and avoids counting the patch mean twice.
+For [Auto-Evo uptake](systems/auto_evo.md#bacterial-foraging), apply the same shares to
+the simulation opening. Weight by the overlap of each nominal footprint with a shared
+water sample. Count arrivals as groups and demand as cells. Only exposure uses this
+mixture. Keep habitat support, settlement and committed withdrawals on evolutionary areas.
+
+Each generation samples a new local community, even in the same patch. For the four
+transported dissolved backgrounds, [prior use](../../src/auto-evo/simulation/NutrientField.cs)
+estimates the effect of recent visitors from the opening census. The chance of a visit
+is `p = 1 − exp(−expected groups)` in a 95 × 95 sample. With p > 0, reduce background
+in visited water by half of `max(0, demand / p − diffuse inflow)`, capped at the
+background. Both rates are µM per representative day. Use one division quota for
+growth and the existing reaction inputs for energy substrates. Live water uses
+one draw across compounds per tile. Auto-Evo averages over the two possible starts.
+The patch inventory, plume excess and daily allocation remain unchanged.
 
 One µM in one µL is one pmol. A 40 µM non-vent sulfide inventory therefore represents 0.4 pmol per
 reference field at standard difficulty. [MarineChemistry](../../src/general/world_effects/MarineChemistry.cs)
@@ -113,6 +127,26 @@ Rates are per representative day.
 - Convert pmol to bag units through the compound's physical calibration. Divide only the grid
   portion by `ABSORPTION_RATIO` to undo the conversion on collection. Count B once, even inside
   a plume. Apply the existing squared cloud difficulty multiplier to the live dose.
+- For [membrane uptake](systems/metabolism.md#nutrient-transport), convert the remaining
+  background in a 95 × 95 sample and the footprint-weighted grid excess back to µM using
+  their respective water volumes. Sum the concentrations before applying the per-solute rate
+  limit. Ammonia and phosphate use independent turnover factors at the same protein allocation.
+  Split demand in proportion to the two concentrations and record actual bag gains.
+- [Chemoreception](systems/metabolism.md#compound-specific-chemoreception) compares the
+  same two concentrations at points, using one pixel for grid excess. Include pending
+  local renewal without allocating samples, advancing withdrawal times or taking material.
+  Transporter affinity, bag space and the membrane footprint do not alter the reading.
+- [Bacterial foraging](systems/auto_evo.md#bacterial-foraging) partitions each habitat mean
+  into background and live plume exposure before applying membrane kinetics. Add the focal
+  cell's draw in one live sample to neighbouring demand in pmol/µL. Estimate ammonia and
+  phosphate collection time before adding fixation. For bacterial primary production,
+  carry the [sample and stores](systems/auto_evo.md#local-metabolism-and-reserves) across
+  local divisions. Share each donor among all its consuming routes. Use bag units for
+  stored substrates and amol for dissolved environmental reactants. Split intracellular
+  stores equally and retain the sample. Use the light cycle for production and the
+  clade day for inflows.
+  Use the same movement estimate for ATP surplus, maintenance and daily donor demand.
+  No extra withdrawal occurs.
 - Local recharge uses the clade day length. Only diffuse inputs and imports renew sampled
   background. Focused input feeds the grid. The lab models patch means and shared daily budgets.
   Neither live uptake nor lab allocation trials debit the committed world ledger again.

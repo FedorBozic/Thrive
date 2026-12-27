@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: \"Georgi Georgiev (RacerBG)\" <g.georgiev.shumen@gmail.com>\n"
 "Language-Team: Swedish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sv/>\n"
@@ -1031,6 +1031,25 @@ msgstr "Kemoplasten är en dubbelmembranstruktur som innehåller proteiner som k
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Kemoplasten är en dubbelmembranstruktur som innehåller proteiner som kan omvandla vätesulfid, vatten och gasformig koldioxid till glukos i en process som kallas vätesulfidkemosyntes. Hastigheten för dess glukosproduktion skalas med koncentrationen av vatten och koldioxid."
 
+msgid "CHEMORECEPTOR"
+msgstr "Kemoreceptor"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "Kemoplasten är en dubbelmembranstruktur som innehåller proteiner som kan omvandla vätesulfid, vatten och gasformig koldioxid till glukos i en process som kallas vätesulfidkemosyntes. Hastigheten för dess glukosproduktion skalas med koncentrationen av vatten och koldioxid."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "Kemoplasten är en dubbelmembranstruktur som innehåller proteiner som kan omvandla vätesulfid, vatten och gasformig koldioxid till glukos i en process som kallas vätesulfidkemosyntes. Hastigheten för dess glukosproduktion skalas med koncentrationen av vatten och koldioxid."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "Kemoplasten är en dubbelmembranstruktur som innehåller proteiner som kan omvandla vätesulfid, vatten och gasformig koldioxid till glukos i en process som kallas vätesulfidkemosyntes. Hastigheten för dess glukosproduktion skalas med koncentrationen av vatten och koldioxid."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "Kemoreceptor"
+
 #, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "Kemosyntes"
@@ -1944,9 +1963,6 @@ msgstr ""
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr ""
-
-msgid "DEATH"
-msgstr "död"
 
 msgid "DEBUG_CONSOLE"
 msgstr ""
@@ -3431,10 +3447,6 @@ msgstr "Celltyp namn"
 #, fuzzy
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "Skapa Ny Sparfil"
-
-#, fuzzy
-msgid "GAMETE_PRODUCED"
-msgstr "Producerar"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -6268,6 +6280,13 @@ msgstr "Num Lock"
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "Självmord"
 
+msgid "NUTRIENT_PEAK_RATE"
+msgstr ""
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "Självmord"
+
 msgid "N_A"
 msgstr "N/A"
 
@@ -6954,9 +6973,6 @@ msgstr "Duplicera Spelare"
 msgid "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 msgstr "Duplicera Spelare"
 
-msgid "PLAYER_REPRODUCED"
-msgstr "spelare fortplantad"
-
 msgid "PLAYER_SPEED"
 msgstr ""
 
@@ -7331,10 +7347,6 @@ msgstr "Rapportera"
 
 #, fuzzy
 msgid "REPRODUCE"
-msgstr "Producerar"
-
-#, fuzzy
-msgid "REPRODUCED"
 msgstr "Producerar"
 
 msgid "REPRODUCTION"
@@ -8164,14 +8176,6 @@ msgstr "Maximalt antal arter i ett område innan tvingade utdöenden"
 
 msgid "SPECIES_LIST"
 msgstr "Artlista"
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr "Artnamn..."
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "Den här panelen visar talen som auto-evolutionen funkar från. Den totala energin en art är kapabel av att fånga, och kosten per individ av arten, bestämmer den slutliga befolkningen. Auto-evolutionen använder en simplifierad modell av verkligheten för att beräkna hur bra en art utför baserat på energin de kan samla. För varje matkälla, det visas hur mycket energi arten"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr "Artnamn..."
@@ -9260,10 +9264,6 @@ msgstr "W,A,S,D och musen för att röra dig. E för att skjuta OxyToxy NT om du
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_LEAVE_COLONY_TEXT"
-msgstr "Mikrob Fri Byggredigerare"
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
 msgstr "Mikrob Fri Byggredigerare"
 
 #, fuzzy
@@ -11004,6 +11004,26 @@ msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
 #, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "Nitrogenas är ett protein som kan använda gasformigt kväve och cellulär energi i form av ATP för att producera ammoniak, ett viktigt tillväxtnäringsämne för celler. Detta är en process som kallas anaerob kvävefixering. Eftersom kvävgaset är suspenderat direkt i cytoplasman, utför den omgivande vätskan viss jäsning."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "Nitrogenas är ett protein som kan använda gasformigt kväve och cellulär energi i form av ATP för att producera ammoniak, ett viktigt tillväxtnäringsämne för celler. Detta är en process som kallas anaerob kvävefixering. Eftersom kvävgaset är suspenderat direkt i cytoplasman, utför den omgivande vätskan viss jäsning."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "Nitrogenas är ett protein som kan använda gasformigt kväve och cellulär energi i form av ATP för att producera ammoniak, ett viktigt tillväxtnäringsämne för celler. Detta är en process som kallas anaerob kvävefixering. Eftersom kvävgaset är suspenderat direkt i cytoplasman, utför den omgivande vätskan viss jäsning."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr "Nitrogenas är ett protein som kan använda gasformigt kväve och cellulär energi i form av ATP för att producera ammoniak, ett viktigt tillväxtnäringsämne för celler. Detta är en process som kallas anaerob kvävefixering. Eftersom kvävgaset är suspenderat direkt i cytoplasman, utför den omgivande vätskan viss jäsning."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "Nitrogenas är ett protein som kan använda gasformigt kväve och cellulär energi i form av ATP för att producera ammoniak, ett viktigt tillväxtnäringsämne för celler. Detta är en process som kallas anaerob kvävefixering. Eftersom kvävgaset är suspenderat direkt i cytoplasman, utför den omgivande vätskan viss jäsning."
+
+#, fuzzy
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr "Organeller"
 
@@ -11072,6 +11092,10 @@ msgstr "Bioluminescerande vakuol"
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Kemoplast"
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "Kemoreceptor"
 
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
@@ -11785,6 +11809,32 @@ msgid "ZOOM_OUT"
 msgstr "Zooma ut"
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr "Mikrob Fri Byggredigerare"
+
+#~ msgid "DEATH"
+#~ msgstr "död"
+
+#, fuzzy
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "Producerar"
+
+#~ msgid "PLAYER_REPRODUCED"
+#~ msgstr "spelare fortplantad"
+
+#, fuzzy
+#~ msgid "REPRODUCED"
+#~ msgstr "Producerar"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POP"
+#~ msgstr "Artnamn..."
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "Den här panelen visar talen som auto-evolutionen funkar från. Den totala energin en art är kapabel av att fånga, och kosten per individ av arten, bestämmer den slutliga befolkningen. Auto-evolutionen använder en simplifierad modell av verkligheten för att beräkna hur bra en art utför baserat på energin de kan samla. För varje matkälla, det visas hur mycket energi arten"
+
+#, fuzzy
 #~ msgid "MORPHOLOGY_AND_MEMBRANE"
 #~ msgstr "Också svänger"
 
@@ -11831,13 +11881,6 @@ msgstr "Zooma ut"
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
 #~ msgstr "Det slemiga inre av en cell. Cytoplasman är den grundläggande blandningen av joner, proteiner och andra ämnen lösta i vatten som fyller cellens inre. En av funktionerna den utför är jäsning, omvandlingen av glukos till ATP-energi. För celler som saknar organeller så den har mer avancerade ämnesomsättningar är det vad de använder för energi. Det används också för att lagra molekyler i cellen och för att öka cellens storlek."
-
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "Kemoreceptor"
-
-#, fuzzy
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "Kemoplasten är en dubbelmembranstruktur som innehåller proteiner som kan omvandla vätesulfid, vatten och gasformig koldioxid till glukos i en process som kallas vätesulfidkemosyntes. Hastigheten för dess glukosproduktion skalas med koncentrationen av vatten och koldioxid."
 
 #, fuzzy
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
@@ -11927,10 +11970,6 @@ msgstr "Zooma ut"
 #~ msgstr "Kemoplasten är en dubbelmembranstruktur som innehåller proteiner som kan omvandla vätesulfid, vatten och gasformig koldioxid till glukos i en process som kallas vätesulfidkemosyntes. Hastigheten för dess glukosproduktion skalas med koncentrationen av vatten och koldioxid."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "Kemoreceptor"
-
-#, fuzzy
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "Kemoplasten är en dubbelmembranstruktur som innehåller proteiner som kan omvandla vätesulfid, vatten och gasformig koldioxid till glukos i en process som kallas vätesulfidkemosyntes. Hastigheten för dess glukosproduktion skalas med koncentrationen av vatten och koldioxid."
 
@@ -11951,16 +11990,8 @@ msgstr "Zooma ut"
 #~ msgstr "Kemoplasten är en dubbelmembranstruktur som innehåller proteiner som kan omvandla vätesulfid, vatten och gasformig koldioxid till glukos i en process som kallas vätesulfidkemosyntes. Hastigheten för dess glukosproduktion skalas med koncentrationen av vatten och koldioxid."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-#~ msgstr "Kemoplasten är en dubbelmembranstruktur som innehåller proteiner som kan omvandla vätesulfid, vatten och gasformig koldioxid till glukos i en process som kallas vätesulfidkemosyntes. Hastigheten för dess glukosproduktion skalas med koncentrationen av vatten och koldioxid."
-
-#, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "Placera organell"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "Kemoreceptor"
 
 #, fuzzy
 #~ msgid "WIKI_PAGE_SLIME_JET"

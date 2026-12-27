@@ -10,9 +10,12 @@ using System.Linq;
 ///   abundance or the number of enzymes that use the pool. Only realised support is withdrawn.
 /// </summary>
 internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRules rules, AutoEvoGlobalCache global,
-    PopulationAccounting.AllocationProfile? profile = null, bool migration = false)
+    PopulationAccounting.AllocationProfile? profile = null, bool migration = false,
+    MarineChemistry.Distribution? distribution = null, HabitatResources? sample = null,
+    Dictionary<Species, double>? neighbours = null)
 {
-    public readonly PatchResources Resources = new(patch, cache, global, migration);
+    public readonly PatchResources Resources = new(patch, cache, global, migration, distribution, sample, neighbours,
+        rules.SecondsPerDay);
     public readonly List<CladeBudget> Cells = new();
     public readonly Dictionary<Compound, double> Supply = new();
     public readonly List<(HabitatResources Habitat, CladeCommunity Site)> Habitats = new();
@@ -159,8 +162,8 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
             return;
         }
 
-        var previous = patch.CurrentSnapshot.HabitatDensities;
-        var openings = new (Species Original, double Scale)[Cells.Count];
+        var sources = MarineChemistry.Sources(patch);
+        var openings = new (Species Original, double[]? Shares)[Cells.Count];
         for (int i = 0; i < Cells.Count; ++i)
         {
             // A split partitions the parent's opening distribution. A migration, player
@@ -168,25 +171,41 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
             var cell = Cells[i];
             var original = founder is { } trial && cell.Identity == trial.Species ? trial.ParentSpecies :
                 patch.SpeciesInPatch.Keys.FirstOrDefault(s => cache.ResolveSpecies(s) == cell.Design) ?? cell.Identity;
-            double mean = habitats.Sum(h => h.Area * previous.GetValueOrDefault((original.ID, h.Name)));
-            openings[i] = (original, mean > 0 ? cell.Opening / mean : 0);
+            openings[i] = (original, MicrobeSpawnHabitats.Shares(patch, original.ID, sources.Habitats));
         }
 
         var densities = new double[Cells.Count];
-        foreach (var habitat in habitats)
+        var nearby = new Dictionary<Species, double>(Cells.Count);
+        var liveWater = distribution ?? MarineChemistry.Distribute(world, patch);
+        for (int h = 0; h < habitats.Length; ++h)
         {
+            var habitat = habitats[h];
+            int index = habitat.Name == null ? 0 : h + 1;
+            var weights = habitat.SpawnWeights(sources);
             var view = habitat.CreateView(patch);
+            nearby.Clear();
             for (int i = 0; i < Cells.Count; ++i)
             {
                 var cell = Cells[i];
-                var (original, scale) = openings[i];
-                densities[i] = scale > 0 ?
-                    scale * previous.GetValueOrDefault((original.ID, habitat.Name)) : cell.Opening;
+                var (original, shares) = openings[i];
+                densities[i] = cell.Opening;
+                double exposure = 1;
+                if (shares != null)
+                {
+                    // Keep the ecological opening in its own habitat. A shared water sample
+                    // can also be drained by cells on the other side of the boundary.
+                    densities[i] *= shares[index] / habitat.Area;
+                    exposure = 0;
+                    for (int j = 0; j < shares.Length; ++j)
+                        exposure += weights[j] * shares[j];
+                }
+
+                nearby[cell.Design] = nearby.GetValueOrDefault(cell.Design) + cell.Opening * exposure;
                 if (cell.Identity != founder?.Species)
                     view.SpeciesInPatch[original] = densities[i];
             }
 
-            var local = new CladeCommunity(view, cache, rules, global, profile, migration);
+            var local = new CladeCommunity(view, cache, rules, global, profile, migration, liveWater, habitat, nearby);
             for (int i = 0; i < Cells.Count; ++i)
                 local.Add(Cells[i].Identity, Cells[i].Design, densities[i]);
 
@@ -376,7 +395,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         {
             var supply = Resources.Sources[i].Supply;
             var compound = supply.Compound;
-            bool molecular = compound is Compound.Hydrogen or Compound.Hydrogensulfide or Compound.Iron;
+            bool molecular = Resources.Water.ContainsKey(compound);
             if ((supply.Chunk != null && compound != Compound.Radiation) ||
                 compound is Compound.Invalid or Compound.Glucose)
             {

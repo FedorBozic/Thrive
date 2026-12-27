@@ -266,6 +266,20 @@ public class MicrobeEditorTests
     }
 
     [TestCase]
+    public void TransportSlidersRestoreIndependentSettingsWithoutCommittingAnEdit()
+    {
+        using var fixture = new MicrobeEditorTestFixture(false);
+        fixture.Invoke("InitializeMorphologyControls");
+        var mixed = new MorphologySettings { AmmoniaBias = 3, PhosphateBias = -3, OtherNutrientBias = 1 };
+        foreach (var shape in new[] { mixed, mixed with { PhosphateBias = 2 }, default })
+        {
+            fixture.Invoke("UpdateMorphologyControls", shape);
+            var readBack = (MorphologySettings)fixture.Invoke("GetSliderMorphology")!;
+            AssertThat(readBack == shape).IsTrue();
+        }
+    }
+
+    [TestCase]
     public void FormTreeUsesInheritedNeighboursAndCurrentPrices()
     {
         var selector = new BacterialFormSelector();

@@ -115,6 +115,14 @@ public class DensitySpawningTests
             AssertThat(cells.Count).IsEqual(initial);
         }
 
+        // A new generation can sample these coordinates again, but no old resident can participate.
+        var previous = cells.ToArray();
+        system.DespawnAll();
+        Sample();
+        AssertThat(cells.Count).IsGreater(0);
+        foreach (var former in previous)
+            AssertThat(former.IsAlive()).IsFalse();
+
         system.ReportPlayerPosition(new Vector3(1200, 0, 0));
         Sample();
         AssertThat(cells.Count).IsGreater(0);

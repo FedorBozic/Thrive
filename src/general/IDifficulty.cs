@@ -56,11 +56,6 @@ public interface IDifficulty : IRegistryAssignable, IArchivable
     public bool FreeGlucoseCloud { get; }
 
     /// <summary>
-    ///   How strongly members of the player species dying affect the player's population
-    /// </summary>
-    public float PlayerSpeciesAIPopulationStrength { get; }
-
-    /// <summary>
     ///   Sets what happens when the player reproduces to their stored compounds
     /// </summary>
     public ReproductionCompoundHandling ReproductionCompounds { get; }
@@ -120,7 +115,6 @@ public static class DifficultyHelpers
             EnergyCostMultiplier = difficulty.EnergyCostMultiplier,
             SizeCostMultiplier = difficulty.SizeCostMultiplier,
             PlayerAutoEvoStrength = difficulty.PlayerAutoEvoStrength,
-            PlayerSpeciesAIPopulationStrength = difficulty.PlayerSpeciesAIPopulationStrength,
             FreeGlucoseCloud = difficulty.FreeGlucoseCloud,
             ReproductionCompounds = difficulty.ReproductionCompounds,
             SwitchSpeciesOnExtinction = difficulty.SwitchSpeciesOnExtinction,
@@ -146,7 +140,6 @@ public static class DifficultyHelpers
             $", Energy cost multiplier: {difficulty.EnergyCostMultiplier}" +
             $", Size cost multiplier: {difficulty.SizeCostMultiplier}" +
             $", auto-evo strength: {difficulty.PlayerAutoEvoStrength}" +
-            $", AI dying strength: {difficulty.PlayerSpeciesAIPopulationStrength}" +
             $", Free glucose cloud: {difficulty.FreeGlucoseCloud}" +
             $", Switch on Extinction: {difficulty.SwitchSpeciesOnExtinction}" +
             $", Limit Growth Rate: {difficulty.LimitGrowthRate}" +

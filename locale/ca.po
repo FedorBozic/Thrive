@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-11-14 12:20+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Catalan <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ca/>\n"
@@ -1021,6 +1021,25 @@ msgstr "El Quimioplast és una estructura de doble membrana que conté proteïne
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Transforma [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] en [thrive:compound type=\"glucose\"][/thrive:compound]. La velocitat és proporcional a la concentració de [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
+msgid "CHEMORECEPTOR"
+msgstr "Quimioreceptor"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "Les cèl·lules només poden \"veure\" el món exterior a través de la Quimiorecepció, que els permet obtenir informació del seu entorn. Afegir aquest orgànul representa evolucionar una quimiorecepció més afinada. Com que al jugador se li ofereix visió fins i tot a l'estadi de Microbi, això es representa amb una línia que apunta fora de l'àrea visible, mostrant la posició de compostos que el jugador encara no podia veure."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "Les cèl·lules només poden \"veure\" el món exterior a través de la Quimiorecepció, que els permet obtenir informació del seu entorn. Afegir aquest orgànul representa evolucionar una quimiorecepció més afinada. Com que al jugador se li ofereix visió fins i tot a l'estadi de Microbi, això es representa amb una línia que apunta fora de l'àrea visible, mostrant la posició de compostos que el jugador encara no podia veure."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "Les cèl·lules només poden \"veure\" el món exterior a través de la Quimiorecepció, que els permet obtenir informació del seu entorn. Afegir aquest orgànul representa evolucionar una quimiorecepció més afinada. Com que al jugador se li ofereix visió fins i tot a l'estadi de Microbi, això es representa amb una línia que apunta fora de l'àrea visible, mostrant la posició de compostos que el jugador encara no podia veure."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "Quimioreceptor"
+
 #, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "Quimiosíntesi"
@@ -1920,9 +1939,6 @@ msgstr ""
 #, fuzzy
 msgid "DEADZONE_CONFIGURATION"
 msgstr "L'acció d'eliminar aquest arxiu de guardat és irreversible. Esteu segur que el voleu eliminar permanentment?"
-
-msgid "DEATH"
-msgstr "mort"
 
 #, fuzzy
 msgid "DEBUG_CONSOLE"
@@ -3311,10 +3327,6 @@ msgstr "Nom del Tipus de Cèl·lula"
 #, fuzzy
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "Crear un nou Tipus de Cèl·lula"
-
-#, fuzzy
-msgid "GAMETE_PRODUCED"
-msgstr "reproducció"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -6197,6 +6209,13 @@ msgstr "Num Lock"
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "Pausar el joc"
 
+msgid "NUTRIENT_PEAK_RATE"
+msgstr ""
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "Pausar el joc"
+
 msgid "N_A"
 msgstr "N/A"
 
@@ -6895,9 +6914,6 @@ msgstr "Jugador extingit"
 msgid "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 msgstr "Jugador extingit"
 
-msgid "PLAYER_REPRODUCED"
-msgstr "el jugador ha aconseguit reproduïr-se"
-
 msgid "PLAYER_SPEED"
 msgstr ""
 "Jugador\n"
@@ -7273,9 +7289,6 @@ msgstr "Informe"
 
 #, fuzzy
 msgid "REPRODUCE"
-msgstr "reproducció"
-
-msgid "REPRODUCED"
 msgstr "reproducció"
 
 msgid "REPRODUCTION"
@@ -8085,14 +8098,6 @@ msgstr "s'ha extingit de l'ecosistema"
 
 msgid "SPECIES_LIST"
 msgstr "Espècies presents"
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr "Nom de l'Espècie..."
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(cost d'orgànuls, membranes i altres elements a l'editor)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr "Nom de l'Espècie..."
@@ -9244,15 +9249,6 @@ msgstr ""
 "Has entrat en el \"Mode de Desunió\". En aquest mode, pots clicar a sobre dels membres de la teva colònia per desunir-los.\n"
 "\n"
 "Per abandonar la colònia del tot, pots clicar en la teva pròpia cèl·lula o pressionar la tecla per desunir-les a totes."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr ""
-"Engoleix objectes movent-hi per sobre mentre estiguis en el mode d'engoliment. Activa el mode d'engoliment prement [thrive:input]g_toggle_engulf[/thrive:input].\n"
-"\n"
-"Deixa d'engolir quan l'objecte estigui essent arrossegat cap a l'interior.\n"
-"\n"
-"Segueix la línia de la teva cèl·lula fins a l'objecte engolible proper."
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
@@ -11057,6 +11053,26 @@ msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
 #, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "La Nitrogenasa és una proteïna capaç de produïr Amoníac, nutrient bàsic per al desenvolupament i reproducció de les cèl·lules, mitjançant Nitrogen i mol·lècules d'ATP. Aquest procés s'anomena Fixació de Nitrogen Anaeròbica. Com que la Nitrogenasa està suspesa en el Citoplasma, aquest fluid duu a terme una certa Glicòlisi."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "La Nitrogenasa és una proteïna capaç de produïr Amoníac, nutrient bàsic per al desenvolupament i reproducció de les cèl·lules, mitjançant Nitrogen i mol·lècules d'ATP. Aquest procés s'anomena Fixació de Nitrogen Anaeròbica. Com que la Nitrogenasa està suspesa en el Citoplasma, aquest fluid duu a terme una certa Glicòlisi."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "La Nitrogenasa és una proteïna capaç de produïr Amoníac, nutrient bàsic per al desenvolupament i reproducció de les cèl·lules, mitjançant Nitrogen i mol·lècules d'ATP. Aquest procés s'anomena Fixació de Nitrogen Anaeròbica. Com que la Nitrogenasa està suspesa en el Citoplasma, aquest fluid duu a terme una certa Glicòlisi."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr "Permet unir-te amb altres cèl·lules. Aquest és el primer pas cap a esdevenir un ésser multicel·lular. Quan la teva espècie forma part d'una colònia, les cèl·lules comparteixen els seus compostos. Mentre formis part d'una colònia, no pots entrar a l'editor, de manera que t'has de desunir un cop hagis recol·lectat prou compostos per dividir la teva cèl·lula."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "La Nitrogenasa és una proteïna capaç de produïr Amoníac, nutrient bàsic per al desenvolupament i reproducció de les cèl·lules, mitjançant Nitrogen i mol·lècules d'ATP. Aquest procés s'anomena Fixació de Nitrogen Anaeròbica. Com que la Nitrogenasa està suspesa en el Citoplasma, aquest fluid duu a terme una certa Glicòlisi."
+
+#, fuzzy
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr "Orgànuls"
 
@@ -11125,6 +11141,10 @@ msgstr "Vacúol Bioluminescent"
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Quimioplast"
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "Quimioreceptor"
 
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
@@ -11841,6 +11861,36 @@ msgid "ZOOM_OUT"
 msgstr "Zoom enfora"
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr ""
+#~ "Engoleix objectes movent-hi per sobre mentre estiguis en el mode d'engoliment. Activa el mode d'engoliment prement [thrive:input]g_toggle_engulf[/thrive:input].\n"
+#~ "\n"
+#~ "Deixa d'engolir quan l'objecte estigui essent arrossegat cap a l'interior.\n"
+#~ "\n"
+#~ "Segueix la línia de la teva cèl·lula fins a l'objecte engolible proper."
+
+#~ msgid "DEATH"
+#~ msgstr "mort"
+
+#, fuzzy
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "reproducció"
+
+#~ msgid "PLAYER_REPRODUCED"
+#~ msgstr "el jugador ha aconseguit reproduïr-se"
+
+#~ msgid "REPRODUCED"
+#~ msgstr "reproducció"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POP"
+#~ msgstr "Nom de l'Espècie..."
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(cost d'orgànuls, membranes i altres elements a l'editor)"
+
+#, fuzzy
 #~ msgid "MORPHOLOGY_AND_MEMBRANE"
 #~ msgstr "També transforma"
 
@@ -11891,12 +11941,6 @@ msgstr "Zoom enfora"
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
 #~ msgstr "Els filaments de cilis són similars als flagels, però en comptes de proporcional una força d'impuls direccional, proporcional una força rotacional per ajudar les cèl·lules a rotar."
-
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "Quimioreceptor"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "Les cèl·lules només poden \"veure\" el món exterior a través de la Quimiorecepció, que els permet obtenir informació del seu entorn. Afegir aquest orgànul representa evolucionar una quimiorecepció més afinada. Com que al jugador se li ofereix visió fins i tot a l'estadi de Microbi, això es representa amb una línia que apunta fora de l'àrea visible, mostrant la posició de compostos que el jugador encara no podia veure."
 
 #, fuzzy
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
@@ -11981,10 +12025,6 @@ msgstr "Zoom enfora"
 #~ msgstr "Les cèl·lules només poden \"veure\" el món exterior a través de la Quimiorecepció, que els permet obtenir informació del seu entorn. Afegir aquest orgànul representa evolucionar una quimiorecepció més afinada. Com que al jugador se li ofereix visió fins i tot a l'estadi de Microbi, això es representa amb una línia que apunta fora de l'àrea visible, mostrant la posició de compostos que el jugador encara no podia veure."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "Quimioreceptor"
-
-#, fuzzy
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "Les cèl·lules només poden \"veure\" el món exterior a través de la Quimiorecepció, que els permet obtenir informació del seu entorn. Afegir aquest orgànul representa evolucionar una quimiorecepció més afinada. Com que al jugador se li ofereix visió fins i tot a l'estadi de Microbi, això es representa amb una línia que apunta fora de l'àrea visible, mostrant la posició de compostos que el jugador encara no podia veure."
 
@@ -12005,16 +12045,8 @@ msgstr "Zoom enfora"
 #~ msgstr "Les cèl·lules només poden \"veure\" el món exterior a través de la Quimiorecepció, que els permet obtenir informació del seu entorn. Afegir aquest orgànul representa evolucionar una quimiorecepció més afinada. Com que al jugador se li ofereix visió fins i tot a l'estadi de Microbi, això es representa amb una línia que apunta fora de l'àrea visible, mostrant la posició de compostos que el jugador encara no podia veure."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-#~ msgstr "Les cèl·lules només poden \"veure\" el món exterior a través de la Quimiorecepció, que els permet obtenir informació del seu entorn. Afegir aquest orgànul representa evolucionar una quimiorecepció més afinada. Com que al jugador se li ofereix visió fins i tot a l'estadi de Microbi, això es representa amb una línia que apunta fora de l'àrea visible, mostrant la posició de compostos que el jugador encara no podia veure."
-
-#, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "Col·locar orgànul"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "Quimioreceptor"
 
 #, fuzzy
 #~ msgid "WIKI_PAGE_SLIME_JET"

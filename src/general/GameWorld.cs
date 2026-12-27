@@ -750,32 +750,6 @@ public class GameWorld : IArchivable
         autoEvo!.AddExternalPopulationEffect(species, constant, coefficient, description, patch, immediate);
     }
 
-    public bool HasExternalEffectForSpecies(Species species, bool negativeOnly)
-    {
-        if (autoEvo == null)
-            return false;
-
-        foreach (var externalEffect in autoEvo.ExternalEffects)
-        {
-            if (externalEffect.Species != species)
-                continue;
-
-            // Ignore immediate effects, which are from the player as these don't want to be reported in teh GUI
-            if (externalEffect.Immediate)
-                continue;
-
-            if (negativeOnly)
-            {
-                if (externalEffect.Constant > 0)
-                    continue;
-            }
-
-            return true;
-        }
-
-        return false;
-    }
-
     /// <summary>
     ///   Adds an external population effect to a species in the current patch
     /// </summary>

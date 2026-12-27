@@ -67,6 +67,9 @@ public struct MicrobeAI : IArchivableComponent
 
     public bool HasBeenNearPlayer;
 
+    // Transient local observations. The species owns the inherited strategy.
+    internal BacterialForaging.Memory? Foraging;
+
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
 
     public ThriveArchiveObjectType ArchiveObjectType => ThriveArchiveObjectType.ComponentMicrobeAI;
@@ -152,6 +155,7 @@ public static class MicrobeAIHelpers
         ai.PreviousAngle = 0;
         ai.TargetPosition = Vector3.Zero;
         ai.HomeOutlet = null;
+        ai.Foraging = null;
         ai.WantsAttachment = false;
         ai.SwimTime = 0;
         ai.FocusedPrey = Entity.Null;

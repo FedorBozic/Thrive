@@ -1823,10 +1823,12 @@ public class MicrobeSpawner(Species species, IMicrobeSpawnEnvironment spawnEnvir
     {
         // Include player deaths before the next Auto-Evo run applies the population change.
         double population = patch.GetSpeciesGameplayPopulation(species);
-        if (population <= 0)
-            return 0;
+        return (float)ExpectedGroups(species, population, SectorVolume);
+    }
 
-        return (float)(species.GetGroupEquivalents(population) * SectorVolume);
+    internal static double ExpectedGroups(MicrobeSpecies species, double density, double volume)
+    {
+        return density > 0 ? species.GetGroupEquivalents(density) * volume : 0;
     }
 
     /// <summary>

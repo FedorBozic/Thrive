@@ -42,6 +42,11 @@ cell volume relative to 100% and the right arc sets fluidity. Hover either arc t
 The heading opens the type choices, osmoregulation and health readings, organic transport and particle
 hydrolysis. Cytoplasm stays in the cell without occupying a card.
 
+**Protein allocation** sets the share spent on nutrient transport. The
+[transport sliders](metabolism.md#nutrient-transport) below it tune ammonia and phosphate
+separately. Other covers glucose, iron and hydrogen sulfide. Each pair of readouts compares
+the rate in very dilute water and at saturation with the middle setting at the same investment.
+
 The central icon opens a tree rooted in the inherited form. Choose a neighbour or return
 to the inherited form. The tree stays open for adjusting the selected form's dimensions.
 Prices show the net change in MP, including refunds. Later branches remain dimmed.
@@ -69,6 +74,11 @@ builds the choices from `AvailableUpgrades`, including the return to the default
 such as hydrolytic enzymes or eligible storage compounds. `IOrganelleUpgrader` supplies
 additional controls in the details panel. Continuous upgrades such as flagellum length
 in nucleated cells use a single node.
+
+The [chemoreceptor](cellular_biology.md#organelle-acquisition) offers six mutually exclusive
+compound choices. Selecting phosphate restores the original target. In the stage a separate
+line in the compound's colour points towards richer water and disappears when the local
+gradient falls below the detection threshold.
 
 **F2.** The [bacterial flagellum](cellular_biology.md#inherited-bacterial-flagella) tree shows all seven arrangements.
 The single rear motor connects to a rear tuft, one motor at each pole and lateral rows.

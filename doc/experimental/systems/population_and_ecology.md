@@ -5,6 +5,13 @@ A confirmed patch census describes the simulated community. Temporary gameplay c
 value available to the HUD or spawner before the next census. Do not round a small living population
 to zero on its way to another system. Empty patches count towards an equal-sample world mean.
 
+**Implemented on `codex/granular-uptake` from `8dc0f1321`.** Division, budding, gamete production,
+fusion and AI deaths affect the organisms in play. They no longer queue patch population changes.
+The controlled player retains the death and local extinction penalties. Reaching the editor gives
+no density bonus. If the player would go globally extinct, the editor retains at most one cell/µL
+or a quarter of the last local density, whichever is smaller, subject to the numerical floor.
+See the [live census checks](../experiments/established_findings.md#live-census-checks).
+
 ## Microbial clades
 
 The first presentation pass after Integration 1 treats each `MicrobeSpecies` as a clade of

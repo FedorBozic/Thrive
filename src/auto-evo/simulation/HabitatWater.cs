@@ -228,8 +228,7 @@ internal sealed class HabitatWater
             if (!occupied[i])
                 continue;
 
-            double stock = compound == Compound.Hydrogen ? HydrogenCycle.Stock(patches[i]) :
-                MarineChemistry.Stock(patches[i], compound) * MarineChemistry.MicromolarPerUnit;
+            double stock = HabitatResources.Concentration(patches[i], compound);
             result[i] = Math.Max(0, Math.Min(stock, work[i][count]) * exposure);
         }
 
@@ -349,8 +348,11 @@ internal sealed class HabitatWater
         return Math.Max(0, Math.Min((available - critical) / depletion, available / (mortality + depletion)));
     }
 
-    internal static double Exchange(Patch patch, Patch neighbour)
+    internal static double Exchange(Patch patch, Patch neighbour, Compound compound = Compound.Invalid)
     {
+        if (compound == Compound.Hydrogen)
+            return HydrogenCycle.Exchange(patch, neighbour);
+
         var from = neighbour.BiomeType;
         var to = patch.BiomeType;
         double rate = 0.001;

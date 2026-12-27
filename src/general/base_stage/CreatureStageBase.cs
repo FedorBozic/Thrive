@@ -385,18 +385,6 @@ public partial class CreatureStageBase<TPlayer, TSimulation> : StageBase, ICreat
     }
 
     /// <summary>
-    ///   Increases the population by the constant for the player reproducing
-    /// </summary>
-    protected void GiveReproductionPopulationBonus()
-    {
-        var playerSpecies = GameWorld.PlayerSpecies;
-        GameWorld.AlterSpeciesPopulationInCurrentPatch(playerSpecies,
-            Constants.PLAYER_REPRODUCTION_DENSITY_FRACTION,
-            Localization.Translate("PLAYER_REPRODUCED"),
-            false, Constants.PLAYER_REPRODUCTION_POPULATION_GAIN_COEFFICIENT);
-    }
-
-    /// <summary>
     ///   Handles respawning the player and checking for Extinction
     /// </summary>
     protected void HandlePlayerRespawn()

@@ -29,6 +29,14 @@ seed, completion time and generation count before using a directory as a baselin
 | Microbiomes M4 | Do local samples produce founders and allow migration where surrounding water cannot sustain arrivals? | [Eight matched worlds and checkpoint replay](established_findings.md#microbiome-selection). |
 | Pilus activity | How often do AI cells attach and crawl? | [Live AI trials](pilus_activity.md) and held-out checks for the Auto-Evo estimates. |
 | Sessility | How quickly do active wild clades become sessile? | [Matched histories](established_findings.md#evolution-of-sessility) separate changes within clades from inheritance. |
+| Reversible activity | Can sessile clades resume swimming, and does this change foraging? | [Paired activity trials](established_findings.md#reversible-activity) track activity, equipment and effective policy across 36 worlds. |
+| Shared spawning | Does estimating competitors in the same water sample improve local depletion forecasts? | [Shared spawning trials](established_findings.md#shared-spawning) compare the same 36 worlds and archived live tide pool histories. |
+| Live census | Why did densities diverge in the live and standalone trials? | [Live census checks](established_findings.md#live-census-checks) isolate reproduction effects and the inherited strategy used for the player. |
+| Inherited foraging | How well does Auto-Evo predict the player when its inherited strategy matches its controller? | [Matched trials](established_findings.md#matching-inherited-foraging-strategies) compare fixed contest references and forecasts using each live opening census. |
+| New gameplay areas | Does clearing the old residents and sampling previously used water change the late shortages? | [Fresh areas and prior nutrient use](established_findings.md#fresh-areas-and-prior-nutrient-use) checks 75 editor returns and 90 live attempts. |
+| Population density | When does motility pay off under competition? | [Higher-density trials](established_findings.md#foraging-at-higher-population-densities) compare 120 live lineages and Auto-Evo with free and sustained densities on three maps. |
+| Relocation | Does valuing a search from depleted water improve agreement? | [Paired forecasts](established_findings.md#relocation-from-depleted-water) compare both models against the previous 120 trajectories and a full rerun. |
+| Swimming and activity | Can an inactive cell gain a working swimming policy in one mutation? | [Paired trials](established_findings.md#swimming-and-activity) compare 18 ordinary starts through turn 20 with the same strategy weights. |
 | Discovery conditions | Do independent origins occur where a clade can use the system? | [Eighteen matched worlds](established_findings.md#discovery-conditions) including a check of ammonia limitation at acquisition. |
 
 ## Rules for comparisons

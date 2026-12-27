@@ -5,7 +5,7 @@
 /// </summary>
 public class CustomDifficulty : IDifficulty
 {
-    public const ushort SERIALIZATION_VERSION = 5;
+    public const ushort SERIALIZATION_VERSION = 6;
 
     private bool applyGrowthOverride;
     private bool growthLimitOverride;
@@ -29,11 +29,6 @@ public class CustomDifficulty : IDifficulty
     ///   The default value is picked here to preserve the old behaviour when loading older saves.
     /// </summary>
     public float PlayerAutoEvoStrength { get; set; } = 0.2f;
-
-    /// <summary>
-    ///   This defaults to 0 to keep this off in old saves
-    /// </summary>
-    public float PlayerSpeciesAIPopulationStrength { get; set; }
 
     public bool FreeGlucoseCloud { get; set; }
 
@@ -82,11 +77,15 @@ public class CustomDifficulty : IDifficulty
             GlucoseDecay = reader.ReadFloat(),
             EnergyCostMultiplier = reader.ReadFloat(),
             PlayerAutoEvoStrength = reader.ReadFloat(),
-            PlayerSpeciesAIPopulationStrength = reader.ReadFloat(),
-            FreeGlucoseCloud = reader.ReadBool(),
-            ReproductionCompounds = (ReproductionCompoundHandling)reader.ReadInt32(),
-            SwitchSpeciesOnExtinction = reader.ReadBool(),
         };
+
+        // Versions before 6 stored the population impact of individual AI cells here.
+        if (version < 6)
+            reader.ReadFloat();
+
+        instance.FreeGlucoseCloud = reader.ReadBool();
+        instance.ReproductionCompounds = (ReproductionCompoundHandling)reader.ReadInt32();
+        instance.SwitchSpeciesOnExtinction = reader.ReadBool();
 
         if (version > 1)
         {
@@ -131,7 +130,6 @@ public class CustomDifficulty : IDifficulty
         writer.Write(GlucoseDecay);
         writer.Write(EnergyCostMultiplier);
         writer.Write(PlayerAutoEvoStrength);
-        writer.Write(PlayerSpeciesAIPopulationStrength);
         writer.Write(FreeGlucoseCloud);
         writer.Write((int)ReproductionCompounds);
         writer.Write(SwitchSpeciesOnExtinction);

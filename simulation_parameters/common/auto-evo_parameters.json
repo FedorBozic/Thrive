@@ -8,6 +8,28 @@
     "ReproductionATPPerUnit": 4,
     "MinimumTolerance": 0.5,
     "DivergenceThreshold": 2,
-    "OverflowProbability": 0.05
+    "OverflowProbability": 0.05,
+    "Foraging": {
+      "LeaveBelow": 0.1,
+      "SettleAt": 0.3,
+      "ApproachBelow": 0.5,
+      "MinimumGain": 0.2,
+      "Thrust": 0.5,
+      "MinimumATP": 0.3,
+      "StopDistance": 3,
+      "FirstReviewSeconds": 45,
+      "ReviewSeconds": 5,
+      "MaximumSearchSeconds": 120,
+      "HealthReserve": 0.4,
+      "ATPReserve": 0.075,
+      "NearDivision": 0.9,
+      "MinimumProgress": 0.01,
+      "SignalDuty": 0.08,
+      "SearchDuty": 0.045,
+      "EarlyDuty": 0.025,
+      "SignalRecovery": 0.85,
+      "SearchRecovery": 0.45,
+      "EarlyRecovery": 0.55
+    }
   }
 }

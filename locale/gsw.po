@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Argakyan <andrinmueller@hotmail.ch>\n"
 "Language-Team: Alemannic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/gsw/>\n"
@@ -1046,6 +1046,28 @@ msgstr "De Chemoplascht isch e doppelti Membranstruktur, wo Protein enthaltet wo
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Wandlet [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] i [thrive:compound type=\"glucose\"][/thrive:compound] um. D'Rate hängt vo de Konzentration vo [thrive:compound type=\"carbondioxide\"][/thrive:compound] ab."
 
+msgid "CHEMORECEPTOR"
+msgstr "Chemorezeptor"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "Alli Zelle \"gsehnd\" numme dur Chemorezeptore. Uf disi Art erhaltet d'Zelle Informatione über ihri Umgebig. S'Hinzuefüege vo dere Organelle bedüütet, dass d'Chemorezeption wiiter verfiineret wird. Da de Spieler scho im Zellstadium gseh chann, wird das dur e Linie dargstellt, wo über de sichtbari Bildschirmrand usegaht und nahi Verbindige aazeiget. wo de Spieler nonig gseh chann."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "Alli Zelle \"gsehnd\" numme dur Chemorezeptore. Uf disi Art erhaltet d'Zelle Informatione über ihri Umgebig. S'Hinzuefüege vo dere Organelle bedüütet, dass d'Chemorezeption wiiter verfiineret wird. Da de Spieler scho im Zellstadium gseh chann, wird das dur e Linie dargstellt, wo über de sichtbari Bildschirmrand usegaht und nahi Verbindige aazeiget. wo de Spieler nonig gseh chann."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr ""
+"Setzt d'Maximumdistanz vo dem Chemorezeptor.\n"
+"Chammer verwendet, zum Biispiel, so dass mer für langsameri Zelle nöd Ressource aazeiget wo denn scho weg sind wemmer aachunnt, idem mer d'Distanz zrugg schruubet.\n"
+"Alternativ chammer d'Distanz vergrössere um sich Sache zeige z'lah wo wiiter ewegg sind, aber die chönnt denn weg sii bevor mer dötte isch."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "Alli Zelle \"gsehnd\" numme dur Chemorezeptore. Uf disi Art erhaltet d'Zelle Informatione über ihri Umgebig. S'Hinzuefüege vo dere Organelle bedüütet, dass d'Chemorezeption wiiter verfiineret wird. Da de Spieler scho im Zellstadium gseh chann, wird das dur e Linie dargstellt, wo über de sichtbari Bildschirmrand usegaht und nahi Verbindige aazeiget. wo de Spieler nonig gseh chann."
+
 msgid "CHEMOSYNTHESIS"
 msgstr "Chemosynthese"
 
@@ -1922,9 +1944,6 @@ msgstr "Totzonekalibrierig wird zrugg g'setzt"
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr "Totzone kalibriere"
-
-msgid "DEATH"
-msgstr "Tot"
 
 #, fuzzy
 msgid "DEBUG_CONSOLE"
@@ -3256,10 +3275,6 @@ msgstr "Zelletypname"
 #, fuzzy
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "Neue Zelltyp erschaffe"
-
-#, fuzzy
-msgid "GAMETE_PRODUCED"
-msgstr "ATP-Produktion"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -5762,6 +5777,13 @@ msgstr ""
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr ""
 
+#, fuzzy
+msgid "NUTRIENT_PEAK_RATE"
+msgstr "Agscht"
+
+msgid "NUTRIENT_TRACE_RATE"
+msgstr ""
+
 msgid "N_A"
 msgstr ""
 
@@ -6375,9 +6397,6 @@ msgstr ""
 "Wemmer d'Muus bewegt änderet sich also wo sich \"forwärts\" befindet für d'Zelle.\n"
 "Das isch de Standartbewegigsmodus i Thrive."
 
-msgid "PLAYER_REPRODUCED"
-msgstr ""
-
 msgid "PLAYER_SPEED"
 msgstr ""
 
@@ -6738,9 +6757,6 @@ msgstr ""
 #, fuzzy
 msgid "REPRODUCE"
 msgstr "{0}-Verbruuch"
-
-msgid "REPRODUCED"
-msgstr ""
 
 msgid "REPRODUCTION"
 msgstr ""
@@ -7471,12 +7487,6 @@ msgstr ""
 
 msgid "SPECIES_LIST"
 msgstr ""
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr ""
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(De Grad zu dem s'Sterbe und Reproduziere vo KI-Tier ide Spezies vom Spieler diesi Population beiflusst als externale Effekt)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr ""
@@ -8319,9 +8329,6 @@ msgid "TUTORIAL_MICROBE_STAGE_HELP_MENU_AND_ZOOM"
 msgstr ""
 
 msgid "TUTORIAL_MICROBE_STAGE_LEAVE_COLONY_TEXT"
-msgstr ""
-
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
 msgstr ""
 
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
@@ -9750,6 +9757,25 @@ msgstr ""
 msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "Chitinase ermöglicht's de Zelle Chitin Membrane z'verdaue. Das erhöht d'Effektivität vom Prozess."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "Chitinase ermöglicht's de Zelle Chitin Membrane z'verdaue. Das erhöht d'Effektivität vom Prozess."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "Kei Änderige."
+
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr ""
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "Chitinase ermöglicht's de Zelle Chitin Membrane z'verdaue. Das erhöht d'Effektivität vom Prozess."
+
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr ""
 
@@ -9803,6 +9829,10 @@ msgstr ""
 
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr ""
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "Chemorezeptor"
 
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr ""
@@ -10381,6 +10411,16 @@ msgstr ""
 msgid "ZOOM_OUT"
 msgstr ""
 
+#~ msgid "DEATH"
+#~ msgstr "Tot"
+
+#, fuzzy
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "ATP-Produktion"
+
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(De Grad zu dem s'Sterbe und Reproduziere vo KI-Tier ide Spezies vom Spieler diesi Population beiflusst als externale Effekt)"
+
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Kalziumkarbonat"
 
@@ -10411,12 +10451,6 @@ msgstr ""
 #~ msgid "CHITIN_MEMBRANE_DESCRIPTION"
 #~ msgstr "Die Membran hett e Wand, was zu emene bessere Schutz gege Schäde überhaupt und bsunders gege Giftschade führt. Sie kostet au weniger Energie um ihri Form z'behalte, chann aber Ressource au numme langsam absorbiere und isch langsamer. [b]Chitinase cha die Wand verdaue[/b] was sie verwundbar bi verschlinge dur Fressfiinde macht."
 
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "Chemorezeptor"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "Alli Zelle \"gsehnd\" numme dur Chemorezeptore. Uf disi Art erhaltet d'Zelle Informatione über ihri Umgebig. S'Hinzuefüege vo dere Organelle bedüütet, dass d'Chemorezeption wiiter verfiineret wird. Da de Spieler scho im Zellstadium gseh chann, wird das dur e Linie dargstellt, wo über de sichtbari Bildschirmrand usegaht und nahi Verbindige aazeiget. wo de Spieler nonig gseh chann."
-
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 #~ msgstr ""
 #~ "Bestimmt de Beriich, in dem Stoff erkennt werdet. Niedrigi Zahle chönnd fiineri Spure vo Stoff erkenne lah wo aber nöd umbedingt nützlich sind i dem Umfang.\n"
@@ -10425,12 +10459,6 @@ msgstr ""
 
 #~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
 #~ msgstr "De Chemorezeptor ermöglicht d'Erkennig vo Substanze us grössere Entfernig. Nach de Platzierig chammer d'Art vode Substanz und d'Farb vode Führigslinie uuswähle."
-
-#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-#~ msgstr ""
-#~ "Setzt d'Maximumdistanz vo dem Chemorezeptor.\n"
-#~ "Chammer verwendet, zum Biispiel, so dass mer für langsameri Zelle nöd Ressource aazeiget wo denn scho weg sind wemmer aachunnt, idem mer d'Distanz zrugg schruubet.\n"
-#~ "Alternativ chammer d'Distanz vergrössere um sich Sache zeige z'lah wo wiiter ewegg sind, aber die chönnt denn weg sii bevor mer dötte isch."
 
 #~ msgid "COMPOUND_TO_FIND"
 #~ msgstr "Suech nach Stoff:"

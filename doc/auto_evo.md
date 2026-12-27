@@ -13,7 +13,12 @@ creature.
 
 Microbe worlds use [clade flux](experimental/systems/auto_evo.md#clade-flux) by default.
 [JSON mutation strategies](experimental/systems/auto_evo.md#mutation-search) generate proposals from
-opening diets and local opportunities. [Patch resources](experimental/systems/auto_evo.md#patch-resources)
+opening diets and local opportunities. Bacteria can inherit a
+[foraging strategy](experimental/systems/auto_evo.md#bacterial-foraging) that affects nutrient
+access and movement costs in each habitat and controls routine swimming in play.
+The [local metabolism forecast](experimental/systems/auto_evo.md#local-metabolism-and-reserves)
+uses the same primary routes as allocation to estimate substrate depletion and energy reserves.
+[Patch resources](experimental/systems/auto_evo.md#patch-resources)
 supply mutation search, population allocation and
 [migration and discovery trials](experimental/systems/auto_evo.md#migration-and-discovery)
 directly. The editor [food chain](experimental/systems/auto_evo.md#food-chain) reads
@@ -651,7 +656,9 @@ compound-specific. Divide cloud amount times density by 2 for ammonia or
 750 for phosphate before comparing dissolved stocks. These factors encode
 patch saves. Actual pickup doses use the calibration of each compound.
 [Clade flux](experimental/systems/auto_evo.md#clade-flux) caps support by
-both daily nutrient budgets. Uptake from available background adds no wait.
+both daily nutrient budgets. The division estimate also includes the time to
+[collect each nutrient](experimental/systems/metabolism.md#nutrient-transport)
+at the local concentration, including any feasible ammonia fixation.
 Seed 101 starts with 8.24 µM ammonia and 0.163 µM phosphate in surface
 water and 49.78 µM and 0.115 µM at the vent.
 
@@ -691,10 +698,12 @@ habitat equal weight without estimating ocean volume. Only local densities
 enter competition, environmental effects and spawn rates. Spawning uses
 group density for colonies because a spawn creates all the members.
 
-The confirmed patch snapshot stays fixed during Auto-Evo. Immediate effects
-use a gameplay copy in the same units. Death and reproduction apply their
-multipliers plus a fraction of the opening local density. The game reconciles
-the effects in order against the selected density before reserving migrants.
+The confirmed patch snapshot stays fixed during Auto-Evo. AI births and deaths
+change the live community only. Reaching the editor grants no reproduction bonus.
+The controlled player's death and patch extinction penalties use a gameplay copy
+in the same units. The game reconciles these effects in order against the selected
+density before reserving migrants. If the player reaches the editor with no surviving
+population anywhere, `RunResults.EnsureIsNotExtinct` retains a small founding population.
 
 Each family splits its opening density before competition. Multiply the
 per-cell competitive score by that density once, outside the fitness

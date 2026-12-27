@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using AutoEvo;
 using Godot;
 using SharedBase.Archive;
@@ -32,6 +33,7 @@ internal sealed class SulfideSources
     private OutletGroup? mineralsOnly;
 
     private long sampleSeed;
+    private double occupiedFraction;
     private bool vents;
     private float runoff;
     private double clock;
@@ -79,24 +81,17 @@ internal sealed class SulfideSources
             0 : MineralRunoff(patch, settings.CompoundDensity);
         var water = MarineChemistry.Distribute(world, patch);
         hydrogen = water.Hydrogen;
-        var rates = MarineChemistry.Describe(world, patch, MarineChemistry.Read(patch) *
-            MarineChemistry.MicromolarPerUnit);
-
-        // Send each incoming molecule to one compartment. The grid already disperses
-        // fresh discharge, so its mixing term cannot also replenish the background.
-        var diffuse = rates.Source.Input - new MarineChemistry.Water(water.Iron.FocusedInput,
-            water.Sulfide.FocusedInput, water.Ammonia.FocusedInput, water.Phosphate.FocusedInput);
-        foreach (var neighbour in patch.Adjacent)
-        {
-            diffuse += MarineChemistry.Read(neighbour) *
-                (MarineChemistry.MicromolarPerUnit * HabitatWater.Exchange(patch, neighbour));
-        }
-
         double seconds = CladeRules.For(world)?.SecondsPerDay ?? 60;
-        channels[0] = Prepare(Compound.Iron, water.Iron, diffuse.Iron);
-        channels[1] = Prepare(Sulfide, water.Sulfide, diffuse.Sulfide);
-        channels[2] = Prepare(Compound.Ammonia, water.Ammonia, diffuse.Ammonia);
-        channels[3] = Prepare(Compound.Phosphates, water.Phosphate, diffuse.Phosphate);
+        var fields = NutrientField.Read(patch, water);
+
+        // A temporary gameplay loss cannot change earlier visits when reloading the stage.
+        var pressure = NutrientField.ApplyResidents(fields, patch.Biome, patch.SpeciesInPatch,
+            new SimulationCache(settings), seconds);
+        occupiedFraction = pressure.OccupiedFraction;
+        channels[0] = Prepare(Compound.Iron, water.Iron);
+        channels[1] = Prepare(Sulfide, water.Sulfide);
+        channels[2] = Prepare(Compound.Ammonia, water.Ammonia);
+        channels[3] = Prepare(Compound.Phosphates, water.Phosphate);
 
         long siteSeed = WorldSeed.Derive(patch.DynamicDataSeed, WorldSeed.Domain.SulfideSources, patch.ID);
         long next = WorldSeed.Derive(siteSeed, WorldSeed.Domain.SulfideSources, world.PlayerSpecies.Generation);
@@ -176,7 +171,7 @@ internal sealed class SulfideSources
             }
         }
 
-        Channel Prepare(Compound compound, MarineChemistry.Plume plume, double inflow)
+        Channel Prepare(Compound compound, MarineChemistry.Plume plume)
         {
             // Convert the molecular inventory to bag units once. Cloud absorption applies
             // ABSORPTION_RATIO on withdrawal, so undo it for the grid portion only.
@@ -184,8 +179,10 @@ internal sealed class SulfideSources
             double scale = settings.CompoundDensity * settings.CompoundDensity * perPmol;
             double background = scale * Volume * plume.Background;
             double grid = scale * Volume / Constants.ABSORPTION_RATIO;
-            return new Channel(compound, (float)background, (float)(scale * Volume * inflow / seconds),
-                (float)(grid * plume.Excess), (float)(grid * plume.FocusedInput / seconds));
+            var field = fields[compound];
+            return new Channel(compound, (float)background, (float)(scale * Volume * field.Diffuse / seconds),
+                (float)(grid * plume.Excess), (float)(grid * plume.FocusedInput / seconds),
+                (float)(scale * Volume * Math.Max(0, plume.Background - field.Prior.Used)));
         }
     }
 
@@ -211,38 +208,51 @@ internal sealed class SulfideSources
         return concentration;
     }
 
-    public void AbsorbBackground(Vector3 position, CompoundBag storage, Dictionary<Compound, float>? totals)
+    /// <summary>
+    ///   Split a single transport request in proportion to the two local concentrations. Charge
+    ///   only the background the bag accepted. Cloud withdrawals may supply less than requested.
+    /// </summary>
+    public float TakeBackground(Vector3 position, CompoundDefinition definition, NutrientUptake uptake,
+        double cloudMicromolar, float delta, float space, CompoundBag storage, out float cloudRequest)
     {
-        if (sampleSeed == 0)
-            return;
+        int index = ChannelIndex(definition.ID);
+        if (index < 0 || channels[index].Background <= 0)
+        {
+            cloudRequest = Math.Min(space, (float)(uptake.For(definition).Rate(cloudMicromolar) * delta));
+            return 0;
+        }
 
         var key = (Vector2I)(new Vector2(position.X, position.Z) / Pitch).Floor();
 
-        // Parallel ECS readers may share water. Only accepted material leaves the local sample.
+        // Parallel ECS readers may share water. Refresh all four stocks once per simulation step.
         lock (samples)
         {
             bool existing = samples.TryGetValue(key, out var sample);
-            float elapsedSeconds = (float)(clock - sample.Time);
-            for (int i = 0; i < channels.Length; ++i)
+            double elapsedSeconds = clock - sample.Time;
+            if (!existing || elapsedSeconds > 0)
             {
-                ref readonly var channel = ref channels[i];
-                var compound = channel.Compound;
-                float available = existing ?
-                    Math.Min(channel.Background, sample.Remaining[i] + channel.Renewal * elapsedSeconds) :
-                    channel.Background;
-                if (available > 0 && storage.IsUseful(compound))
+                bool occupied = !existing && PreviouslyOccupied(key);
+                for (int i = 0; i < channels.Length; ++i)
                 {
-                    float taken = storage.AddCompound(compound, available, false, "FLOW_ABSORPTION");
-                    available = Math.Max(0, available - taken);
-                    if (totals != null && taken > 0)
-                        totals[compound] = totals.GetValueOrDefault(compound) + taken;
+                    ref readonly var channel = ref channels[i];
+                    sample.Remaining[i] = existing ?
+                        Math.Min(channel.Background, sample.Remaining[i] + channel.Renewal * elapsedSeconds) :
+                        occupied ? channel.AfterUse : channel.Background;
                 }
 
-                sample.Remaining[i] = available;
+                sample.Time = clock;
             }
 
-            sample.Time = clock;
+            double available = sample.Remaining[index];
+            double background = definition.Physical.ToAttomoles(available) / (1e6 * Volume);
+            double total = background + cloudMicromolar;
+            double demand = Math.Min(space, uptake.For(definition).Rate(total) * delta);
+            float request = total > 0 ? (float)Math.Min(available, demand * background / total) : 0;
+            float taken = storage.AddCompound(definition.ID, request, false, "FLOW_ABSORPTION");
+            cloudRequest = total > 0 ? Math.Min(space - taken, (float)(demand * cloudMicromolar / total)) : 0;
+            sample.Remaining[index] = Math.Max(0, available - taken);
             samples[key] = sample;
+            return taken;
         }
     }
 
@@ -358,7 +368,7 @@ internal sealed class SulfideSources
             writer.Write(key);
             writer.Write(sample.Time);
             for (int i = 0; i < channels.Length; ++i)
-                writer.Write(sample.Remaining[i]);
+                writer.Write((float)sample.Remaining[i]);
         }
     }
 
@@ -403,11 +413,41 @@ internal sealed class SulfideSources
         for (int i = 0; i < count; ++i)
         {
             var key = reader.ReadVector2I();
-            var sample = new Sample { Time = reader.ReadDouble(), Remaining = Vector4.Zero };
+            var sample = new Sample { Time = reader.ReadDouble() };
             for (int j = 0; j < channels.Length; ++j)
                 sample.Remaining[j] = reader.ReadFloat();
 
             samples.Add(key, sample);
+        }
+    }
+
+    internal int ChannelIndex(Compound compound)
+    {
+        if (sampleSeed != 0)
+        {
+            for (int i = 0; i < channels.Length; ++i)
+            {
+                if (channels[i].Compound == compound)
+                    return i;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>
+    ///   Remaining bag units in the shared volume, including pending renewal. Sensing must
+    ///   neither create new samples nor advance their common withdrawal clock.
+    /// </summary>
+    internal double BackgroundAt(Vector3 position, int index)
+    {
+        var key = (Vector2I)(new Vector2(position.X, position.Z) / Pitch).Floor();
+        ref readonly var channel = ref channels[index];
+        lock (samples)
+        {
+            return samples.TryGetValue(key, out var sample) ?
+                Math.Min(channel.Background, sample.Remaining[index] + channel.Renewal * (clock - sample.Time)) :
+                PreviouslyOccupied(key) ? channel.AfterUse : channel.Background;
         }
     }
 
@@ -429,6 +469,14 @@ internal sealed class SulfideSources
 
             clouds.AddCloud(Sulfide, dose / samples, point);
         }
+    }
+
+    // One stable draw for all compounds, including tiles first seen by a receptor. No
+    // allocation, saved RNG stream or dependency on which ECS worker visits a tile first.
+    private bool PreviouslyOccupied(Vector2I key)
+    {
+        long seed = WorldSeed.Derive(sampleSeed, WorldSeed.Domain.SulfideSources, ((long)key.X << 32) | (uint)key.Y);
+        return (unchecked((ulong)seed) >> 11) * (1.0 / (1L << 53)) < occupiedFraction;
     }
 
     private void Stream(OutletGroup group, CompoundCloudSystem clouds, Vector3 player, VentWalls walls,
@@ -565,7 +613,7 @@ internal sealed class SulfideSources
     }
 
     internal readonly record struct Channel(Compound Compound, float Background, float Renewal, float Excess,
-        float Discharge);
+        float Discharge, float AfterUse);
 
     internal readonly record struct Dose(Compound Compound, float Excess, float Discharge);
 
@@ -574,7 +622,14 @@ internal sealed class SulfideSources
     private struct Sample
     {
         public double Time;
-        public Vector4 Remaining;
+        public Stocks Remaining;
+    }
+
+    // Small withdrawals and diffuse inputs can both be below the precision of a large float stock.
+    [InlineArray(4)]
+    private struct Stocks
+    {
+        private double first;
     }
 
     internal sealed class OutletGroup(string name, Dictionary<Vector2I, OutletState> seen, long seed, float spacing,

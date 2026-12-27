@@ -155,8 +155,13 @@ public partial class BacterialSystemsPanel : VBoxContainer
         };
 
         // These scene controls already have the morphology action bindings for undo and save compatibility.
-        foreach (var name in new[] { "GrowthRow", "Growth", "TransportRow", "Transport", "MetabolismRow" })
+        foreach (var name in new[]
+            {
+                "GrowthRow", "Growth", "TransportRow", "Transport", "TransportTuning", "MetabolismRow",
+            })
+        {
             morphologyPanel.GetNode<Control>(name).Reparent(shares, false);
+        }
 
         var explanation = new Label
         {

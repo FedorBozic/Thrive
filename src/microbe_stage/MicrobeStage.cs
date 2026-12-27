@@ -55,10 +55,14 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
     private GuidanceLine mateGuidanceLine = null!;
 
     [Export]
+    private GuidanceLine nutrientGuidanceLine = null!;
+
+    [Export]
     private MicrobeWorldEnvironment microbeWorldEnvironment = null!;
 #pragma warning restore CA2213
 
     private Vector3? guidancePosition;
+    private double nutrientScanDelay;
 
     /// <summary>
     ///   Used to control how often compound position info is sent to the tutorial
@@ -452,7 +456,10 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         heatViewOverlay.UpdateVentHeat(WorldSimulation.VentHeat, Camera.ShowVentContours);
 
         if (gameOver || playerExtinctInCurrentPatch)
+        {
+            nutrientGuidanceLine.Visible = false;
             return;
+        }
 
         if (playerAlive != HasAlivePlayer)
         {
@@ -610,14 +617,6 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
                 }
             }
 
-            if (TutorialState.Enabled)
-            {
-                if (GameWorld.HasExternalEffectForSpecies(GameWorld.PlayerSpecies, true))
-                {
-                    TutorialState.SendEvent(TutorialEventType.PlayerSpeciesMemberDied, EventArgs.Empty, this);
-                }
-            }
-
             // Apply player god mode
             ref var playerHealth = ref Player.Get<Health>();
 
@@ -655,12 +654,15 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
                 GD.PrintErr("Player process component is missing speed statistics");
             }
 
+            UpdateChemoreceptor(delta);
             HandlePlayerSignals((float)delta);
         }
         else
         {
             guidanceLine.Visible = false;
             mateGuidanceLine.Visible = false;
+            nutrientGuidanceLine.Visible = false;
+            nutrientScanDelay = 0;
 
             HUD.UpdateRadiationBar(0, 1, 1);
         }
@@ -1007,8 +1009,6 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
             }
         }
 
-        GiveReproductionPopulationBonus();
-
         RecordPlayerReproduction();
 
         PauseMenu.Instance.ReportStageTransition();
@@ -1068,8 +1068,6 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         if (Player.Has<MicrobeColony>())
             throw new Exception("Unbind failed");
-
-        GiveReproductionPopulationBonus();
 
         var playerSpeciesMicrobes = GetAllPlayerSpeciesMicrobes();
 
@@ -1155,8 +1153,6 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         // We don't really need to disband the colony here
 
-        GiveReproductionPopulationBonus();
-
         CurrentGame!.EnterPrototypes();
 
         // See the comment in MicrobeStage.MoveToMacroscopic
@@ -1204,15 +1200,14 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
     public override void OnReturnFromEditor()
     {
-        // Edits can change both the body and its attachment sites, even in the same patch.
-        WorldSimulation.Encrustation.Clear();
+        // Even in the same patch the new generation samples a different community. Discard
+        // old residents, queued spawns, sampled sectors, attachments and clouds before division.
+        WorldSimulation.ClearPlayerLocationDependentCaches();
+        patchManager.DespawnAll();
 
-        // If switched on, always reset the whole patch, including the player
+        // The optional full reset also replaces the player and its compound stores.
         if (GameWorld.WorldSettings.AlwaysResetEnvironment)
         {
-            // Despite destroying all entities, we need to call some other despawning methods first to ensure that all
-            // necessary data is deleted.
-            patchManager.DespawnAll();
             WorldSimulation.DestroyAllEntities();
             SpawnPlayer();
         }
@@ -1224,10 +1219,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         ProceduralDataCache.Instance.OnEnterState(MainGameState.MicrobeStage);
 
-        // The previous water can persist after the patch removes exhausted spawners.
-        float remaining = GlucoseReductionEffect.RemainingSupply(GameWorld, GameWorld.TotalPassedTime);
-        Clouds.ScaleCompound(Compound.Glucose, remaining);
-        AddStartingGlucose(remaining);
+        AddStartingGlucose(GlucoseReductionEffect.RemainingSupply(GameWorld, GameWorld.TotalPassedTime));
 
         // Ensure gamete merge status is not ongoing
         OnStopGameteMerge();
@@ -1702,8 +1694,8 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
 
         ProceduralDataCache.Instance.OnEnterState(MainGameState.MicrobeStage);
 
-        // If this is a new game, place some clouds as a learning tool
-        if (!IsLoadedFromSave)
+        // Only the tutorial needs a guaranteed phosphate cloud.
+        if (!IsLoadedFromSave && TutorialState.Enabled)
         {
             // Place some phosphates to have something on screen at the start
             Clouds.AddCloud(Compound.Phosphates, 5000.0f, new Vector3(40.0f, 0.0f, 0.5f));
@@ -1711,11 +1703,8 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
             Clouds.AddCloud(Compound.Phosphates, 30000.0f, new Vector3(50.0f, 0.0f, 0.0f));
 
             // If we are starting with tutorials on, disable extra panels that don't matter right now
-            if (TutorialState.Enabled)
-            {
-                HUD.HideEnvironmentForTutorial();
-                waitingForWelcomeTutorialToEnd = true;
-            }
+            HUD.HideEnvironmentForTutorial();
+            waitingForWelcomeTutorialToEnd = true;
         }
 
         patchManager.CurrentGame = CurrentGame;
@@ -2343,6 +2332,40 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
             });
 
         return result;
+    }
+
+    private void UpdateChemoreceptor(double delta)
+    {
+        if (!HasAlivePlayer)
+        {
+            nutrientGuidanceLine.Visible = false;
+            nutrientScanDelay = 0;
+            return;
+        }
+
+        nutrientScanDelay -= delta;
+        if (nutrientScanDelay > 0)
+        {
+            if (nutrientGuidanceLine.Visible)
+                nutrientGuidanceLine.LineStart = Player.Get<WorldPosition>().Position;
+
+            return;
+        }
+
+        nutrientScanDelay = Chemoreception.Interval;
+        var position = Player.Get<WorldPosition>().Position;
+        var compound = Chemoreception.Target(Player.Get<OrganelleContainer>().Organelles?.Organelles);
+        if (Chemoreception.Sense(Clouds, position, compound) is { } signal)
+        {
+            nutrientGuidanceLine.LineStart = position;
+            nutrientGuidanceLine.Colour = SimulationParameters.GetCompound(compound).Colour;
+            nutrientGuidanceLine.SetLineEnd(signal.Position, false);
+            nutrientGuidanceLine.Visible = true;
+        }
+        else
+        {
+            nutrientGuidanceLine.Visible = false;
+        }
     }
 
     private void HandlePlayerSignals(float delta)

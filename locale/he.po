@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: doomlightning <tamirt500@gmail.com>\n"
 "Language-Team: Hebrew <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/he/>\n"
@@ -1010,6 +1010,25 @@ msgstr "הכימופלסט הוא אברון בעל קרום כפול המכיל
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "הופך [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] ל[thrive:compound type=\"glucose\"][/thrive:compound]. בהתאם לריכוזו של [thrive:compoundtype=\"carbondioxide\"][/thrive:compound]."
 
+msgid "CHEMORECEPTOR"
+msgstr "כימורצפטור"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "כימורצפטור"
+
 #, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "כימוסינתזה"
@@ -1939,9 +1958,6 @@ msgstr "כיול שטח מת אותחל מחדש"
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr "תצורת שטח מת"
-
-msgid "DEATH"
-msgstr "מוות"
 
 #, fuzzy
 msgid "DEBUG_CONSOLE"
@@ -3320,10 +3336,6 @@ msgstr "שם סוג תא"
 #, fuzzy
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "יצירת סוג תא חדש"
-
-#, fuzzy
-msgid "GAMETE_PRODUCED"
-msgstr "התרבה"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -6168,6 +6180,13 @@ msgstr "מקש Num Lock"
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "ראו את דף הפטריון שלנו"
 
+msgid "NUTRIENT_PEAK_RATE"
+msgstr ""
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "ראו את דף הפטריון שלנו"
+
 msgid "N_A"
 msgstr "לא זמין"
 
@@ -6865,9 +6884,6 @@ msgstr "השחקן נכחד"
 msgid "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 msgstr "השחקן נכחד"
 
-msgid "PLAYER_REPRODUCED"
-msgstr "השחקן התרבה"
-
 msgid "PLAYER_SPEED"
 msgstr ""
 "מהירות\n"
@@ -7241,9 +7257,6 @@ msgstr "תסקיר"
 
 #, fuzzy
 msgid "REPRODUCE"
-msgstr "התרבה"
-
-msgid "REPRODUCED"
 msgstr "התרבה"
 
 msgid "REPRODUCTION"
@@ -8044,14 +8057,6 @@ msgstr "מספר מינים מרבי באזור לפני הכחדות מכוונ
 
 msgid "SPECIES_LIST"
 msgstr "רשימת מינים"
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr "שם המין ארוך מדי!"
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(העלות של אברונים, ממברנה וחפצים אחרים בעורך)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr "שם המין..."
@@ -9200,15 +9205,6 @@ msgstr ""
 "\n"
 "אתה חייב לעזוב את המושבה בשביל להיכנס לעורך אלו אם אתה מתכנן להפוך לרב תאים.\n"
 "צא מהמושבה בשביל להמשיך לגדול על ידי לחיצה על [thrive:input]נתק הכל[/thrive:input]."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr ""
-"לבלוע אובייקטים על ידי תנועה עליהם בזמן שמצב בליעה פועל. את מצב הבליעה מופעל על ידי לחיצה על [thrive:input]g_toggle_engulf[/thrive:input].\n"
-"\n"
-"המשך לבלוע עד שאובייקט נבלע לחלוטין.\n"
-"\n"
-"עקוב אחר הקו מהתא שלך אל ליד אובייקט שניתן לעיכול."
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
@@ -11010,6 +11006,26 @@ msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
 #, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "ניטרוגנאז הוא חלבון המסוגל להשתמש ב[thrive:compound type=\"nitrogen\"][/thrive:compound] גזי ובאנרגיה תאית בצורת [thrive:compound type=\"atp\"][/thrive:compound] בכדי לייצר [thrive:compound type=\"ammonia\"][/thrive:compound], מרכיב תזונתי מרכזי לתאים. זהו תהליך המכונה [b]קיבוע חנקן אנאירובי[/b]. מכיוון שהניטרוגנאז צף בציטופלזמה, הנוזל שמסביבו מבצע [b]גליקוליזה[/b] ברמה מסוימת."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "ניטרוגנאז הוא חלבון המסוגל להשתמש ב[thrive:compound type=\"nitrogen\"][/thrive:compound] גזי ובאנרגיה תאית בצורת [thrive:compound type=\"atp\"][/thrive:compound] בכדי לייצר [thrive:compound type=\"ammonia\"][/thrive:compound], מרכיב תזונתי מרכזי לתאים. זהו תהליך המכונה [b]קיבוע חנקן אנאירובי[/b]. מכיוון שהניטרוגנאז צף בציטופלזמה, הנוזל שמסביבו מבצע [b]גליקוליזה[/b] ברמה מסוימת."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "ניטרוגנאז הוא חלבון המסוגל להשתמש ב[thrive:compound type=\"nitrogen\"][/thrive:compound] גזי ובאנרגיה תאית בצורת [thrive:compound type=\"atp\"][/thrive:compound] בכדי לייצר [thrive:compound type=\"ammonia\"][/thrive:compound], מרכיב תזונתי מרכזי לתאים. זהו תהליך המכונה [b]קיבוע חנקן אנאירובי[/b]. מכיוון שהניטרוגנאז צף בציטופלזמה, הנוזל שמסביבו מבצע [b]גליקוליזה[/b] ברמה מסוימת."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr "מאפשר להתחבר לתאים אחרים. זהו הצד הראשון לכיוון רב-תאים. בזמן שאתה חלק ממושבה, התרכובות משותפות בין התאים . אתה לא יכול להיכנס לעורך בזמן שאתה חלק ממושבה כך שאתה צריך לשחרר באת שיש לך מספיק תרכובות על מנת לחלק את התא שלך."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "ניטרוגנאז הוא חלבון המסוגל להשתמש ב[thrive:compound type=\"nitrogen\"][/thrive:compound] גזי ובאנרגיה תאית בצורת [thrive:compound type=\"atp\"][/thrive:compound] בכדי לייצר [thrive:compound type=\"ammonia\"][/thrive:compound], מרכיב תזונתי מרכזי לתאים. זהו תהליך המכונה [b]קיבוע חנקן אנאירובי[/b]. מכיוון שהניטרוגנאז צף בציטופלזמה, הנוזל שמסביבו מבצע [b]גליקוליזה[/b] ברמה מסוימת."
+
+#, fuzzy
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr "אברונים"
 
@@ -11078,6 +11094,10 @@ msgstr "חלולית של ביולומינסנציה"
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "כימופלסט"
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "כימורצפטור"
 
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
@@ -11794,6 +11814,36 @@ msgid "ZOOM_OUT"
 msgstr "זום החוצה"
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr ""
+#~ "לבלוע אובייקטים על ידי תנועה עליהם בזמן שמצב בליעה פועל. את מצב הבליעה מופעל על ידי לחיצה על [thrive:input]g_toggle_engulf[/thrive:input].\n"
+#~ "\n"
+#~ "המשך לבלוע עד שאובייקט נבלע לחלוטין.\n"
+#~ "\n"
+#~ "עקוב אחר הקו מהתא שלך אל ליד אובייקט שניתן לעיכול."
+
+#~ msgid "DEATH"
+#~ msgstr "מוות"
+
+#, fuzzy
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "התרבה"
+
+#~ msgid "PLAYER_REPRODUCED"
+#~ msgstr "השחקן התרבה"
+
+#~ msgid "REPRODUCED"
+#~ msgstr "התרבה"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POP"
+#~ msgstr "שם המין ארוך מדי!"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(העלות של אברונים, ממברנה וחפצים אחרים בעורך)"
+
+#, fuzzy
 #~ msgid "MORPHOLOGY_AND_MEMBRANE"
 #~ msgstr "גם הפך ל"
 
@@ -11847,12 +11897,6 @@ msgstr "זום החוצה"
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
 #~ msgstr "ריסונים דומים לשוטונים אבל במקום שהם מספקים דחף לכיוון מסוים הם עוזרים לתא להסתובב ולפנות."
-
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "כימורצפטור"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
 
 #, fuzzy
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
@@ -11939,10 +11983,6 @@ msgstr "זום החוצה"
 #~ msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "כימורצפטור"
-
-#, fuzzy
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
 
@@ -11963,16 +12003,8 @@ msgstr "זום החוצה"
 #~ msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-#~ msgstr "כל התאים מסוגלים \"לראות\" דרך הכימורצפטור. זה איך התא אוסף מידע סביבו. הוספת אברון זה מאפשרת לכימורצפטור להיות יותר מדויק. מכיוון שהשחקן מסוגל לראות אפילו בשלב התא, זה מיוצג על ידי קו שמצביע מחוץ להמסך הנראה לעין המראה תרכובות קרובים שהשחקן עדיין לא ראה."
-
-#, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "הוסף אברון"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "כימורצפטור"
 
 #, fuzzy
 #~ msgid "WIKI_PAGE_SLIME_JET"

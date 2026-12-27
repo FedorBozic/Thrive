@@ -154,6 +154,41 @@ internal sealed class CladeMutations
         return null;
     }
 
+    private static Mutant? ChangeForaging(MicrobeSpecies cell, MutationPlan plan, double mp)
+    {
+        if (!cell.IsBacteria)
+            return null;
+
+        var strategy = plan.Strategy ?? cell.Foraging;
+        var shape = cell.Morphology with
+        {
+            AmmoniaBias = plan.AmmoniaBias ?? cell.Morphology.AmmoniaBias,
+            PhosphateBias = plan.PhosphateBias ?? cell.Morphology.PhosphateBias,
+            OtherNutrientBias = plan.OtherNutrientBias ?? cell.Morphology.OtherNutrientBias,
+        };
+
+        // Propose the minimum activity needed for the requested swimming behaviour in the same
+        // step. Tuning transport alone must leave a dormant inherited strategy dormant.
+        float activity = cell.Behaviour.Activity;
+        if (plan.Strategy is ForagingStrategy.FollowSignal or ForagingStrategy.Depletion or ForagingStrategy.Hybrid)
+            activity = Math.Max(activity, Constants.SESSILE_ACTIVITY_THRESHOLD);
+
+        // Behaviour changes are free, like activity. Hardware must already be present
+        // or acquired by a legal earlier step in this proposal.
+        double cost = cell.Morphology.MutationCostTo(shape);
+        if (cost > mp || (strategy == cell.Foraging && shape == cell.Morphology && activity == cell.Behaviour.Activity))
+            return null;
+
+        var child = cell.Clone(true);
+        child.ModifiableBehaviour.Activity = activity;
+        if (plan.Strategy != null && ForagingRules.Effective(child, strategy) != strategy)
+            return null;
+
+        child.Foraging = strategy;
+        child.Morphology = shape;
+        return new Mutant(child, mp - cost);
+    }
+
     private Mutant? Apply(MicrobeSpecies cell, MutationPlan plan, double mp, bool player)
     {
         Mutant? result = plan.Type switch
@@ -165,6 +200,12 @@ internal sealed class CladeMutations
             Operation.ImproveEfficiency => Adjust(cell, plan.System, OrganelleSlider.Kind.Yield, 1, mp),
             Operation.RepairATPDeficit => Pick(new RepairAtpDeficit()),
             Operation.AdjustTolerance => Pick(new ModifyEnvironmentalTolerance()),
+
+            // One general activity proposal per draw. At either limit only an inward change is useful.
+            Operation.AdjustActivity => Pick(new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Activity,
+                cell.Behaviour.Activity >= Constants.MAX_SPECIES_ACTIVITY ? 0 : 150,
+                cell.Behaviour.Activity <= 0 ? 0 : -150)),
+
             Operation.ReduceActivity => cell.Behaviour.Activity <= 0 ? null :
                 Pick(new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Activity, -150)),
             Operation.IncreaseAggression => cell.Behaviour.Aggression >= Constants.MAX_SPECIES_AGGRESSION ? null :
@@ -173,7 +214,8 @@ internal sealed class CladeMutations
                 Pick(new DissolvedOrganicPressure.IncreaseTransport()),
             Operation.IncreaseHydrolases => global.DisableOrganicUptake || global.DisableHydrolysis ? null :
                 Pick(new ParticulateOrganicPressure.IncreaseHydrolases()),
-            Operation.ChangeMorphology => Pick(new GeneralAvoidPredationSelectionPressure.ChangeBacterialDimensions()),
+            Operation.ChangeMorphology =>
+                Pick(new GeneralAvoidPredationSelectionPressure.ChangeBacterialDimensions(allowTransportBias: true)),
             Operation.ChangeMembrane => Pick(new ChangeMembraneType(SimulationParameters.Instance.GetAllMembranes()
                 .Where(m => m != cell.MembraneType).ToList().Random(random).InternalName)),
             Operation.ChangeColonySize => Sample(
@@ -182,6 +224,11 @@ internal sealed class CladeMutations
             Operation.ImproveMovement => Pick(new UpgradeOrganelle(o => o.HasMovementComponent,
                 new FlagellumUpgrades(1.0f))),
             Operation.AdjustPili => AdjustPili(cell, mp, player),
+            Operation.ChangeForaging => ChangeForaging(cell, plan, mp),
+            Operation.TuneReceptor => cell.IsBacteria &&
+                Chemoreception.Target(cell.Organelles.Organelles) is Compound.Phosphates or Compound.Ammonia ?
+                Pick(new UpgradeOrganelle(o => o.InternalName == "chemoreceptor", plan.ReceptorUpgrade!, true)) :
+                null,
             Operation.AdjustWallThickness => AdjustWallThickness(cell, mp),
             Operation.RemoveSystem => Pick(new RemoveOrganelle(o => o != Nucleus && o.InternalName != "cytoplasm")),
             _ => throw new ArgumentOutOfRangeException(nameof(plan)),

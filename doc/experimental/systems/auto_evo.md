@@ -15,13 +15,20 @@ The remaining sections describe the earlier experiments and comparison path.
 
 1. Generate a [seeded shortlist](#mutation-search) using the opening community.
    Evaluate each [design](../../../src/auto-evo/simulation/CladeBudget.cs)
-   at the local average process speeds. Subtract stationary consumption and activity-weighted movement.
+   at the local average process speeds. Subtract stationary consumption and movement weighted
+   by activity or the [inherited foraging strategy](#bacterial-foraging).
    Imported organic food and prey can supply the existing catabolic machinery. Cells need a positive
    ATP surplus and at least 0.5 environmental tolerance by default.
 2. Estimate division time as the mean of three waits. ATP demand is four game ATP units per unit of
-   combined ammonia and phosphate growth cost. Perfect passive capture sets the nutrient waits to
-   zero where dissolved stock exists. In the absence of ambient ammonia use the feasible fixation
-   rate. No access to a required compound gives zero fitness. Fitness is the reciprocal of the mean.
+   combined ammonia and phosphate growth cost. Divide each nutrient cost by its
+   [transport rate](metabolism.md#nutrient-transport) at the habitat concentration, adding feasible
+   fixation to the ammonia rate. Clade mutations can tune ammonia or phosphate independently
+   or try a transporter combination. The other nutrient slider does not enter these two waits.
+   This estimates sustained exposure within the habitat. Individual
+   trips between clouds are a live-stage effect. No access to a required compound gives zero
+   fitness. The reciprocal of the mean sets the potential growth rate. For bacterial
+   primary producers, scale it by the time [reserves](#local-metabolism-and-reserves) can
+   fund maintenance.
    The [daily budget](population_and_ecology.md) still limits the number of supported cells.
 3. For a small change, weight each change in reproductive rate by habitat area times the parent's
    local opening density. Sum across the parent's range. Reject loss of viability or a previously
@@ -52,6 +59,172 @@ The remaining sections describe the earlier experiments and comparison path.
    habitat and role. Repeat allocation if a rejected founder returns its opening cells to the parent.
    Retain fractional populations above 1e-12 cells/µL. Dispersal still screens arrivals against
    the destination's opening community. A migrant competes for its share on the next turn.
+
+### Bacterial foraging
+
+[Mutation plans](../../../simulation_parameters/common/evolutionary_strategies.json) offer the
+policies from the [tide pool trials](metabolism.md#photoferrotrophy-in-tide-pools) across diets.
+`ChangeForaging` can change behaviour alone or set individual transporter biases at their editor
+MP costs. The presets include all Traces and Peak ammonia, Traces phosphate, Peak Other.
+The [photoferrotroph niche](../../../simulation_parameters/common/ecological_niches.json)
+also offers the mixed preset and drifting together with acquisition of the pathway.
+Swimming proposals can acquire a flagellum and, for directed swimming, a chemoreceptor under
+the normal discovery and MP rules. An existing stroke can also propel a cell.
+An explicit `FollowSignal`, `Depletion` or `Hybrid` proposal raises activity to the
+swimming threshold of 40 if needed, even when reactivating the same inherited policy.
+It costs no extra MP. The complete candidate must be able to use the requested policy
+and compete under the usual fitness rules. Drift, generalist and transporter-only
+proposals preserve activity. See the [paired trials](../experiments/established_findings.md#swimming-and-activity).
+`TuneReceptor` uses the receptor's upgrade keys and prices in
+[organelles.json](../../../simulation_parameters/microbe_stage/organelles.json).
+`none` restores phosphate sensing. Behaviour alone adds no divergence points.
+
+The universal `AdjustActivity` proposal can raise or lower activity by up to 150 in
+one draw, with equal probability in the interior and only inward moves at 0 or 400.
+The shared behaviour mutation clamps the result and ignores changes smaller than one.
+The separate `ReduceActivity` steps in ATP repairs and niche plans still only lower it.
+Below 40, specialised swimmers drift. With propulsion and the required receptor, a
+lineage can resume its inherited policy by crossing back to 40 or above. The same
+fitness comparison applies in either direction.
+
+| Inherited policy | Routine behaviour in the live stage |
+| --- | --- |
+| Generalist | Keep ordinary AI roaming and receptor steering. This is the starting policy. |
+| Drift | Coast with the water. This can also repair an ATP deficit. |
+| FollowSignal | Swim towards a richer reading while the sensed nutrient is still needed. |
+| Depletion | Leave when a required nutrient falls below 10% of background. Use a receptor if available. Settle at 30%. |
+| Hybrid | Also approach before depletion below 50% if the gain is at least 20% of background. |
+
+The [live controller](../../../src/microbe_stage/BacterialForaging.cs) checks division costs,
+storage and ATP. After 45 seconds of relocation, review recent growth, health, ATP and useful cues
+every five seconds. Stop at 120 seconds or on a failed review. Wait for recovery before restarting.
+Threats, commands, hunting and the usual habitat boundaries retain priority.
+
+The [population estimate](../../../src/auto-evo/simulation/ForagingEstimate.cs) applies the
+same saturating membrane rates to two parts of each habitat. The [water sample](../../../src/auto-evo/simulation/NutrientField.cs)
+splits the opening inventory between diffuse water and live discharge sites. The excess
+is concentrated into the area covered by each plume, preserving the habitat mean. A
+receptor can reach beyond that area by its live range. The estimate caps this extra area
+at the portion of habitat outside plumes.
+
+Estimate competing cells from the [spawning census](play_area.md#spawning-from-a-local-census).
+Use the confirmed opening density for each design and the same population shares and group
+sizes as live spawning. A split inherits its parent's distribution. A lineage without
+local observations starts uniformly. Settlement and mutation opportunities still use
+the evolutionary area of each habitat.
+
+For uptake, a 95 × 95 water sample can straddle several habitats. In the absence of
+a live map, [estimate the overlap](../../../src/auto-evo/simulation/HabitatResources.cs)
+from nominal outlet footprints. For habitat i with mapped fraction aᵢ, reserve a fraction
+rᵢ of its sample equal to one outlet's area divided by the sample area, capped at one.
+Open water reserves zero. Mix the rest in proportion to aⱼ × (1 − rⱼ) across all habitats.
+Split a shared chimney field by source counts. Averaging this exposure over mapped area
+recovers the patch census. It omits terrain, clearance, entity limits and subsequent
+movement or births. A whole-patch reference score uses the uniform patch mean.
+
+For the [opening state](../integration_contracts.md#a-reference-water-sample), use the
+same local census as for current competition. Model a previous visit independently of
+current arrivals. Exclude the focal cell's extra demand from that earlier period.
+
+For ammonia and phosphate, sum one division cost per resident times its estimated density
+in cells/µL. A focal cell also draws on one live sample even if it has no neighbours.
+Average uptake, shortages and cues over Poisson arrivals at the expected group count.
+Each group carries the mean demand per group across residents, including colony members.
+Evaluate counts 0–11 separately and the remaining tail at its conditional mean demand.
+This bounds scoring time without a population cap or extra random draws.
+Reduce the focal cell's external nitrogen requirement by feasible fixation. Use µM for both stock and
+combined demand. Approximate residence time by an exponential distribution with mean
+half a division. Evaluate visited and untouched samples separately. For opening
+concentration `B`, full background `C` and positive draw `D`, the chance of reaching
+fraction `f` or less of the full supply is `exp(-2 max(0, B − f C) / D)`. Empty
+samples give no transport. Estimate uptake elsewhere at the mean remaining concentration
+of nonempty samples. Plumes are continuously supplied.
+
+Drifters sample both parts in proportion to area. A follower can detect a plume nearby
+or a rise across a water sample boundary. Weight the latter by the area within sensing
+range of an edge and the chance that the rise clears both live receptor thresholds.
+Compare each possible destination before averaging. A rare fresh neighbour can give
+a large signal even when the average difference is small. For immediate signal
+following, weight the uptake gain at each reachable concentration by the chance
+of detecting that destination once. Incidental uptake of the other solute uses
+the average incoming water.
+
+Search frequency depends on the worse local shortage. For each required solute,
+value a depletion search against uptake **while that solute is low**. The exponential
+residence model lets us reuse the same uptake calculation starting at the departure
+threshold, or at the opening stock if already lower. Compare this with expected
+uptake in incoming water, including the possibility of a previous visit. Weight the
+difference by the shortage probability once. Earlier hybrid moves and searches for
+the other solute can recover the remaining loss. Only the receptor target gets directed
+access to a plume. Ordinary roaming depends on activity.
+
+This calculation uses patch chemistry, the opening census and the cell design.
+It requires no live spawns, elapsed play time or recorded searches.
+
+[CladeFlux.Foraging](../../../simulation_parameters/common/auto-evo_parameters.json) holds
+the live thresholds and provisional duty and recovery coefficients. Charge movement ATP
+according to the frequency of the relevant cue or shortage, retaining a minimum for
+active hunting. For ammonia and phosphate, estimate the growth wait from one encounter.
+Follow the dissolved inputs to energy and carbon production through consecutive intervals.
+
+The calculation never supplies a missing nutrient or withdraws stock between turns.
+The population step still compares viable designs across occupied habitats and applies
+shared limits.
+
+The [paired lab comparison](../experiments/established_findings.md#nutrient-encounters-in-auto-evo)
+tracks strategy changes, equipment and density through G20 in 36 worlds, with nine
+ordinary starts through G30.
+
+For live comparisons, [ForagingTrial](../../../test/experimental_scenes/ForagingTrial.cs)
+configures the player and the contest references before the first spawn or forecast.
+Use its inherited strategy for scripted movement and check the effective strategy after
+each editor return. The two equipment controls retain Generalist. Wild descendants
+can change strategy, equipment and activity through the usual mutations. See the
+[matched trials](../experiments/established_findings.md#matching-inherited-foraging-strategies).
+
+### Local metabolism and reserves
+
+For bacteria with primary energy routes, [local metabolism](../../../src/auto-evo/simulation/LocalMetabolism.cs)
+follows one daughter for three light cycles, starting at noon. Sample each cycle at
+24 midpoints. Use the world's day length and the live sunlight curve relative to its
+average. Constant illumination stays constant with the cycle disabled.
+
+[CladeBudget.Route](../../../src/auto-evo/simulation/CladeBudget.cs) reads the active
+[recipes](../../../simulation_parameters/microbe_stage/bio_processes.json) once for both
+the forecast and the allocation. Use the expressed speed, environmental modifiers and
+yield variant. A route makes glucose or supplies ATP directly. Its molecular input from
+[habitat water](../../../src/auto-evo/simulation/HabitatResources.cs) identifies its donor.
+The current ledger supports one dissolved donor per reaction and multiple routes per cell.
+Light, heat and radiation are identified by the physical quantity in the compound registry.
+A light pump alone cannot supply biomass.
+
+All reactions using the same donor share one finite background and plume sample, one
+uptake limit and one intracellular store. For absorbable substrates convert the reaction
+demand to bag units and apply the same [transport curve](metabolism.md#nutrient-transport)
+and storage capacity as in play. For a dissolved environmental requirement such as
+hydrogen, use the molecular demand in amol directly. Ambient gases such as oxygen and
+CO₂ remain environmental speed controls. Growth quotas enter through the existing
+ammonia and phosphate waits. Glucose clouds, deposits, organic food and prey keep
+their separate community awards.
+
+Apply the same estimated neighbouring cells to each donor's mean demand. Recharge with diffuse
+inputs, imports and focused inflow using `CladeFlux.SecondsPerDay`. Swimming exchanges
+a fraction of the water based on speed, thrust, duty and sample width. Initial and
+incoming water use the mean remaining background after earlier visits, retaining
+the plume excess. Renewal can refill the sample to its full supply.
+A cue for one compound gives no direction to another.
+
+Start with the bacterial glucose reserve, empty substrate buffers and no ATP. Direct
+ATP and glucose production share the cell's available storage. Burn enough glucose
+to meet outstanding maintenance and refill ATP at the expressed catabolic yield.
+Advance the existing division clock by the fraction of maintenance paid. It already
+prices construction. Halve all stores at division and retain the local water. Limit
+each donor's competing routes by the shared supply and transport fraction.
+
+Each candidate and habitat starts afresh. The forecast never stores reserves on a species
+or debits a patch. It approximates swimming and competition without individual paths,
+advection or lethal damage. The [earlier division controls](../experiments/established_findings.md#persistent-iron-and-energy-reserves)
+explain why neighbour density stays fixed during the forecast.
 
 ### Editor forecast
 

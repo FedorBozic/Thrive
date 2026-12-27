@@ -391,12 +391,6 @@ public partial class MulticellularGrowthSystem : BaseSystem<World, float>
             return;
         }
 
-        if (!species.PlayerSpecies)
-        {
-            gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                Constants.CREATURE_REPRODUCE_DENSITY_FRACTION, Localization.Translate("REPRODUCED"));
-        }
-
         ref var cellProperties = ref entity.Get<CellProperties>();
 
         try
@@ -425,14 +419,6 @@ public partial class MulticellularGrowthSystem : BaseSystem<World, float>
             growth.CompoundsNeededForNextCell = null;
 
             return;
-        }
-
-        // Note normal population gain is on gamete successful merge
-        if (!species.PlayerSpecies)
-        {
-            // Gametes are much faster to produce than normal reproduction, so the bonus is small
-            gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                Constants.CREATURE_PRODUCE_GAMETE_DENSITY_FRACTION, Localization.Translate("GAMETE_PRODUCED"));
         }
 
         try

@@ -4,10 +4,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Godot;
+using Newtonsoft.Json.Linq;
 using Xunit;
 
 public class BacterialMorphologyTests
 {
+    private static readonly JObject Compounds =
+        JObject.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "compounds.json")));
+
     private static readonly UpgradeGraph<BacterialForm> Transitions = UpgradeGraph<BacterialForm>.Load(
         "bacterial_forms", Enum.GetValues<BacterialForm>(),
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "bacterial_forms.json")));
@@ -132,6 +136,87 @@ public class BacterialMorphologyTests
         Assert.Equal(shape.MutationCostTo(altered), altered.MutationCostTo(shape));
         Assert.True(shape.MutationCostTo(altered) > 0);
         Assert.Equal(0, altered.MutationCostTo(altered));
+    }
+
+    [Fact]
+    public void TransportSpecialisationChangesNeitherShapeNorProteinAllocation()
+    {
+        var parent = new MorphologySettings(0, 0, 0, TransportChange: 5);
+        var trace = parent with { AmmoniaBias = -3 };
+        var peak = parent with { AmmoniaBias = 3 };
+        Assert.Equal(parent.Geometry, trace.Geometry);
+        Assert.Equal(parent.TransportShare, peak.TransportShare);
+        Assert.Equal(parent.MetabolismShare, trace.MetabolismShare);
+        Assert.Equal(15, parent.MutationCostTo(trace));
+        Assert.Equal(30, trace.MutationCostTo(peak));
+        var mixed = peak with { PhosphateBias = -3, OtherNutrientBias = 1 };
+        Assert.Equal(parent.Geometry, mixed.Geometry);
+        Assert.Equal(35, parent.MutationCostTo(mixed));
+        Assert.Equal(20, mixed.MutationCostTo(peak));
+        Assert.Equal(mixed, mixed.ChangeForm(BacterialForm.Rod).RestoreForm(parent));
+    }
+
+    [Fact]
+    public void EachTransportSettingAffectsOnlyItsOwnSubstrates()
+    {
+        var neutral = new NutrientUptake(1, null);
+        var ammonia = new NutrientUptake(1, new BacterialGeometry(new MorphologySettings { AmmoniaBias = 3 }));
+        var phosphate = new NutrientUptake(1, new BacterialGeometry(new MorphologySettings { PhosphateBias = -3 }));
+        var mixed = new NutrientUptake(1, new BacterialGeometry(new MorphologySettings
+        {
+            AmmoniaBias = 3,
+            PhosphateBias = -3,
+        }));
+
+        var nitrogen = Solute(Compound.Ammonia);
+        var phosphorus = Solute(Compound.Phosphates);
+        foreach (double concentration in new[] { 0.001, 100.0 })
+        {
+            Assert.Equal(neutral.For(nitrogen).Rate(concentration),
+                phosphate.For(nitrogen).Rate(concentration));
+            Assert.Equal(neutral.For(phosphorus).Rate(concentration),
+                ammonia.For(phosphorus).Rate(concentration));
+            Assert.Equal(ammonia.For(nitrogen).Rate(concentration),
+                mixed.For(nitrogen).Rate(concentration));
+            Assert.Equal(phosphate.For(phosphorus).Rate(concentration),
+                mixed.For(phosphorus).Rate(concentration));
+            foreach (var other in new[] { Compound.Glucose, Compound.Hydrogensulfide, Compound.Iron })
+            {
+                var solute = Solute(other);
+                Assert.Equal(neutral.For(solute).Rate(concentration), mixed.For(solute).Rate(concentration));
+            }
+        }
+
+        Assert.True(mixed.For(nitrogen).Rate(100) > neutral.For(nitrogen).Rate(100));
+        Assert.True(mixed.For(phosphorus).Rate(0.001) > neutral.For(phosphorus).Rate(0.001));
+    }
+
+    [Theory]
+    [InlineData(Compound.Ammonia)]
+    [InlineData(Compound.Phosphates)]
+    [InlineData(Compound.Iron)]
+    [InlineData(Compound.Hydrogensulfide)]
+    [InlineData(Compound.Glucose)]
+    public void TransportCurvesCrossAndScaleWithAreaAndEfficiency(Compound compound)
+    {
+        var shape = new MorphologySettings { AmmoniaBias = -3, PhosphateBias = -3, OtherNutrientBias = -3 };
+        var trace = new NutrientUptake(1, new BacterialGeometry(shape));
+        var peak = new NutrientUptake(1, new BacterialGeometry(shape with
+        {
+            AmmoniaBias = 3,
+            PhosphateBias = 3,
+            OtherNutrientBias = 3,
+        }));
+        var normal = new NutrientUptake(1, null);
+        var large = new NutrientUptake(0.5f, new BacterialGeometry(new MorphologySettings { VolumeChange = 700 }));
+        var solute = Solute(compound);
+        Assert.Equal(0, trace.For(solute).Rate(0));
+        Assert.True(trace.For(solute).Rate(1e-5) > normal.For(solute).Rate(1e-5));
+        Assert.True(normal.For(solute).Rate(1e-5) > peak.For(solute).Rate(1e-5));
+        Assert.True(trace.For(solute).Rate(1000) < normal.For(solute).Rate(1000));
+        Assert.True(normal.For(solute).Rate(1000) < peak.For(solute).Rate(1000));
+        Assert.Equal(2 * normal.For(solute).Rate(1),
+            large.For(solute).Rate(1), 6);
     }
 
     [Fact]
@@ -453,5 +538,14 @@ public class BacterialMorphologyTests
         var edited = new MembraneGenerationParameters(hexes, 1, type, true, new MorphologySettings(50, 10, -20));
         Assert.NotEqual(bacteria.ComputeMembraneDataHash(), edited.ComputeMembraneDataHash());
         Assert.False(bacteria.MembraneDataFieldsEqual(edited));
+    }
+
+    private static CompoundDefinition Solute(Compound compound)
+    {
+        return new CompoundDefinition
+        {
+            ID = compound,
+            Uptake = Compounds[compound.ToString().ToLowerInvariant()]!["Uptake"]!.ToObject<NutrientUptake.Kinetics>(),
+        };
     }
 }

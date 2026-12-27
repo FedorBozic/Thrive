@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: xzihnago <xzihnago@gmail.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hant/>\n"
@@ -1040,6 +1040,25 @@ msgstr "化能體是一種雙層膜結構，能夠將[thrive:compound type=\"hyd
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "將[thrive:compound type=\"hydrogensulfide\"][/thrive:compound] 轉化為[thrive:compound type=\"glucose\"][/thrive:compound]。速率與[thrive:compound type=\"carbondioxide\"][/thrive:compound] 的濃度成正比。"
 
+msgid "CHEMORECEPTOR"
+msgstr "化學感受器"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "所有細胞只能透過化學感受來「看」。這就是細胞獲取周圍環境資訊的方式。添加這種細胞器代表著演化出更精細的化學感受。由於即使在細胞階段玩家也能獲得視覺，這將表現為一條指向螢幕可見區域外的線，顯示玩家尚未看到的附近化合物。"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "所有細胞只能透過化學感受來「看」。這就是細胞獲取周圍環境資訊的方式。添加這種細胞器代表著演化出更精細的化學感受。由於即使在細胞階段玩家也能獲得視覺，這將表現為一條指向螢幕可見區域外的線，顯示玩家尚未看到的附近化合物。"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "無升級。"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "代表細胞探測環境中化合物能力的外部[color=#3796e1][url=thriveopedia:OrganellesRoot]細胞器[/url][/color]。 [b]化學感受器[/b]可以自訂為探測特定化合物，甚至特定物種的細胞。"
+
 msgid "CHEMOSYNTHESIS"
 msgstr "化能合成"
 
@@ -1908,9 +1927,6 @@ msgstr "死區校準已重置"
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr "死區設定"
-
-msgid "DEATH"
-msgstr "死亡"
 
 msgid "DEBUG_CONSOLE"
 msgstr "除錯控制台"
@@ -3232,10 +3248,6 @@ msgstr "細胞類型名稱"
 #, fuzzy
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "創建新細胞類型"
-
-#, fuzzy
-msgid "GAMETE_PRODUCED"
-msgstr "繁殖"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -5923,6 +5935,14 @@ msgstr "Num Lock"
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "此處顯示您的細胞分裂需要多少化合物。數值越高意味著繁殖需要更多的時間與努力。"
 
+#, fuzzy
+msgid "NUTRIENT_PEAK_RATE"
+msgstr "斧頭"
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "此處顯示您的細胞分裂需要多少化合物。數值越高意味著繁殖需要更多的時間與努力。"
+
 msgid "N_A"
 msgstr "N/A"
 
@@ -6571,9 +6591,6 @@ msgstr ""
 "因此移動遊標會改變細胞的前進方向。\n"
 "這是 Thrive 的預設移動模式。"
 
-msgid "PLAYER_REPRODUCED"
-msgstr "玩家繁殖"
-
 msgid "PLAYER_SPEED"
 msgstr ""
 "玩家\n"
@@ -6928,9 +6945,6 @@ msgstr "回報錯誤"
 
 #, fuzzy
 msgid "REPRODUCE"
-msgstr "繁殖"
-
-msgid "REPRODUCED"
 msgstr "繁殖"
 
 msgid "REPRODUCTION"
@@ -7697,12 +7711,6 @@ msgstr "其他區域中的物種"
 
 msgid "SPECIES_LIST"
 msgstr "物種列表"
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr "物種成員死亡的影響"
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "（玩家物種的 AI 成員死亡或繁殖作為外部影響對物種量的影響程度）"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr "物種名稱…"
@@ -8772,13 +8780,6 @@ msgstr ""
 "\n"
 "除非您成為多細胞生物，否則您需要離開群體才能進入編輯器。\n"
 "按下[thrive:input]g_unbind_all[/thrive:input]離開細胞群體以進行繁殖。"
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr ""
-"您的物種的一名成員剛剛不幸死亡！當您進入編輯器，這將作為外部效果影響您的物種量。\n"
-"\n"
-"您可以在編輯器中編輯物種來調整 AI 行為。或進行一些有用的修改，例如添加化學感受器，讓遊玩變得更容易。"
 
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
 msgstr ""
@@ -11167,6 +11168,35 @@ msgstr ""
 msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr "無升級。"
 
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "無效果。"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr ""
+"進行[b]厭氧固氮[/b]，消耗氣態[thrive:compound type=\"nitrogen\"][/thrive:compound] 與[thrive:compound type=\"atp\"][/thrive:compound] 生產[thrive:compound type=\"ammonia\"][/thrive:compound]，產生細胞繁殖生長所需的成分之一。效率低於真核版本的[b][color=#3796e1][url=thriveopedia:nitrogenfixingplastid]固氮體[/url][/color][/b]。\n"
+"\n"
+"也會進行一些[b]糖解[/b]，消耗[thrive:compound type=\"glucose\"][/thrive:compound] 生產[thrive:compound type=\"atp\"][/thrive:compound]。"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "無修改。"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr ""
+"如果在遊戲設定中啟用了細胞器升級，則[i]玩家細胞[/i]必須滿足以下條件：\n"
+"\n"
+"[ul]位於少於 [b]13[/b] [thrive:compound type=\"ammonia\"][/thrive:compound] 的區域中。[/ul]"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr ""
+"[b]固氮酶[/b]生產的[thrive:compound type=\"ammonia\"][/thrive:compound] 有助於儲存用於繁殖的資源。因此，具有[b]固氮酶[/b]的細胞只需要從環境中找到[thrive:compound type=\"phosphates\"][/thrive:compound]，就能以比基本速率更快的速率繁殖（如果在當前遊戲選項中停用了被動繁殖進度，則基本速率為零）。一種好的策略是尋找[thrive:compound type=\"phosphates\"][/thrive:compound] 塊來吞噬或停留在附近。\n"
+"\n"
+"由於[b]厭氧固氮[/b]消耗[thrive:compound type=\"atp\"][/thrive:compound]，您應該在將此細胞器添加到您的細胞之前檢查是否有多餘的[thrive:compound type=\"atp\"][/thrive:compound] 可用。 [b]固氮酶[/b]進行的少量[b]糖解[/b]不足以抵銷其自身的滲透調節成本。"
+
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr ""
 "細胞器是單細胞生物的「器官」。在 Thrive 中，它們是細胞的建構組件，控制其內部代謝過程與能力。\n"
@@ -11248,6 +11278,9 @@ msgstr "生物發光液泡"
 
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "化能體"
+
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "化學感受器"
 
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "化能合成蛋白"
@@ -12036,6 +12069,32 @@ msgid "ZOOM_OUT"
 msgstr "縮小"
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr ""
+#~ "您的物種的一名成員剛剛不幸死亡！當您進入編輯器，這將作為外部效果影響您的物種量。\n"
+#~ "\n"
+#~ "您可以在編輯器中編輯物種來調整 AI 行為。或進行一些有用的修改，例如添加化學感受器，讓遊玩變得更容易。"
+
+#~ msgid "DEATH"
+#~ msgstr "死亡"
+
+#, fuzzy
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "繁殖"
+
+#~ msgid "PLAYER_REPRODUCED"
+#~ msgstr "玩家繁殖"
+
+#~ msgid "REPRODUCED"
+#~ msgstr "繁殖"
+
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POP"
+#~ msgstr "物種成員死亡的影響"
+
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "（玩家物種的 AI 成員死亡或繁殖作為外部影響對物種量的影響程度）"
+
+#, fuzzy
 #~ msgid "MORPHOLOGY_AND_MEMBRANE"
 #~ msgstr "蒸氣動力"
 
@@ -12090,12 +12149,6 @@ msgstr "縮小"
 
 #~ msgid "WIKI_INJECTISOME_PILUS"
 #~ msgstr "注射性菌毛"
-
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "化學感受器"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "所有細胞只能透過化學感受來「看」。這就是細胞獲取周圍環境資訊的方式。添加這種細胞器代表著演化出更精細的化學感受。由於即使在細胞階段玩家也能獲得視覺，這將表現為一條指向螢幕可見區域外的線，顯示玩家尚未看到的附近化合物。"
 
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 #~ msgstr ""
@@ -12181,9 +12234,6 @@ msgstr "縮小"
 #~ "\n"
 #~ "同時，非玩家細胞更有可能轉向為其[b]化學感受器[/b]指定探測化合物與／或物種。"
 
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "代表細胞探測環境中化合物能力的外部[color=#3796e1][url=thriveopedia:OrganellesRoot]細胞器[/url][/color]。 [b]化學感受器[/b]可以自訂為探測特定化合物，甚至特定物種的細胞。"
-
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "修改[b]化學感受器[/b]以選擇要搜尋的化合物，或要探測的物種。設定搜尋半徑、線條顏色，如果搜尋化合物，則要設定探測的最小化合物密度。"
 
@@ -12205,15 +12255,9 @@ msgstr "縮小"
 #~ "\n"
 #~ "注意其他細胞中的[b]化學感受器[/b]，無論是您自己的物種還是其他物種。具有[b]化學感受器[/b]的非玩家細胞會尋找它們的目標化合物，環境中過多的化學感受器可能會導致該化合物突然枯竭。如果您自己的物種發展出[b]化學感受器[/b]並在物種量上爆增，您可能必須在搜索便利性與環境中化合物的大量減少之間取得平衡。"
 
-#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-#~ msgstr "無升級。"
-
 #, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "遊戲機制"
-
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "化學感受器"
 
 #~ msgid "WIKI_PAGE_SLIME_JET"
 #~ msgstr "黏液噴嘴"

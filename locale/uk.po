@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -1031,6 +1031,25 @@ msgstr "Хемопласт — це двохмембранна структур�
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Перетворює [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] на [thrive:compound type=\"glucose\"][/thrive:compound]. Швидкість залежить від концентрації [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
+msgid "CHEMORECEPTOR"
+msgstr "Хеморецептор"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "Усі клітини «бачать» лиш через хеморецепцію. Так вони отримують інформацію про своє оточення. Додавання цієї органели означає еволюцію точніше розвиненої хеморецепції. Оскільки гравець має зір навіть на клітинній стадії, хеморецепція являє собою вказівну лінію, яка йде за межі екрана, та веде до ближніх сполук, невидимих для гравця."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "Усі клітини «бачать» лиш через хеморецепцію. Так вони отримують інформацію про своє оточення. Додавання цієї органели означає еволюцію точніше розвиненої хеморецепції. Оскільки гравець має зір навіть на клітинній стадії, хеморецепція являє собою вказівну лінію, яка йде за межі екрана, та веде до ближніх сполук, невидимих для гравця."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "Усі клітини «бачають» лиш через хеморецепцію. Так вони отримують інформацію про своє оточення. Додавання цієї органели означає еволяцію точніше розвиненої хеморецепції. Оскільки гравець має зір на клітинній стадії, вона представляє собою вказівну лінію, яка йде за межі екрану та веде до ближні сполуки невидимі для гравця."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "Хеморецептор"
+
 msgid "CHEMOSYNTHESIS"
 msgstr "Хемосинтез"
 
@@ -1884,9 +1903,6 @@ msgstr "Калібрування мертвої зони було скинуто
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr "Конфігурація мертвої зони"
-
-msgid "DEATH"
-msgstr "Смерть"
 
 msgid "DEBUG_CONSOLE"
 msgstr "панель налагоджування"
@@ -3201,9 +3217,6 @@ msgstr "Гамета типу A"
 
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "Гамета типу B"
-
-msgid "GAMETE_PRODUCED"
-msgstr "Гамету вироблено"
 
 msgid "GAMETE_TYPE_A"
 msgstr "А"
@@ -5835,6 +5848,14 @@ msgstr "Перемикання числового регістрату(Num Lock)
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "Це показує, як багато сполук ваша клітина потребує для поділу. Чим вищими є ці значення, тим більше часу й праці буде потрібно для розмноження."
 
+#, fuzzy
+msgid "NUTRIENT_PEAK_RATE"
+msgstr "Сокира"
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "Це показує, як багато сполук ваша клітина потребує для поділу. Чим вищими є ці значення, тим більше часу й праці буде потрібно для розмноження."
+
 msgid "N_A"
 msgstr "Н/Є"
 
@@ -6473,9 +6494,6 @@ msgstr ""
 "Пересування курсора змінює напрямок руху вперед.\n"
 "Це режим пересування за замовчуванням у Thrive."
 
-msgid "PLAYER_REPRODUCED"
-msgstr "гравець розмножився"
-
 msgid "PLAYER_SPEED"
 msgstr ""
 "Швидкість\n"
@@ -6825,9 +6843,6 @@ msgstr "Зробити баг-репорт"
 
 msgid "REPRODUCE"
 msgstr "Розмножитися"
-
-msgid "REPRODUCED"
-msgstr "розмножено"
 
 msgid "REPRODUCTION"
 msgstr "Розмноження"
@@ -7596,14 +7611,6 @@ msgstr "Максимум видів в ділянці"
 
 msgid "SPECIES_LIST"
 msgstr "Список видів"
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr "Назва виду за довга!"
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "Оберіть, як багато популяції мігруватиме з відправної ділянки до місця призначення"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr "Назва виду..."
@@ -8696,13 +8703,6 @@ msgstr ""
 "\n"
 "Вам необхідно покинути колонію, аби перейти до редактору у тому випадку, коли не плануєте перейти до багатоклітинності.\n"
 "Покиньте колонію для відновлення зростання натиснувши [thrive:input]g_unbind_all[/thrive:input]."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr ""
-"Клітина з вашого виду щойно жахливо померла! Це вплине на вашу популяцію як зовнішній фактор, коли ви увійдете до редактора.\n"
-"\n"
-"Ви можете відредагувати поведінку вашого виду в редакторі, щоб змінити поведінку її ШІ. Або зробіть допоміжні правки, такі як хеморецептор, щоб зробити геймплей легшим."
 
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
 msgstr ""
@@ -10888,6 +10888,29 @@ msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr "Немає покращень."
 
 #, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "Нітрогеназа– це білок, що використовує газоподібний [thrive:compound type=\"nitrogen\"][/thrive:compound] та клітинну енергію, у вигляді [thrive:compound type=\"atp\"][/thrive:compound], щоб перетворити останнє на виробленний [thrive:compound type=\"ammonia\"][/thrive:compound], головна поживна речовина для росту клітин. Цей процес зветься [b]анаеробна азотофіксація [/b]. Оскільки нітрогеназа розміщена в цитоплазмі, то оточуюча рідина одразу здійснює [b]гліколіз [/b]."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "Нітрогеназа– це білок, що використовує газоподібний [thrive:compound type=\"nitrogen\"][/thrive:compound] та клітинну енергію, у вигляді [thrive:compound type=\"atp\"][/thrive:compound], щоб перетворити останнє на виробленний [thrive:compound type=\"ammonia\"][/thrive:compound], головна поживна речовина для росту клітин. Цей процес зветься [b]анаеробна азотофіксація [/b]. Оскільки нітрогеназа розміщена в цитоплазмі, то оточуюча рідина одразу здійснює [b]гліколіз [/b]."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "Нітрогеназа– це білок, що використовує газоподібний [thrive:compound type=\"nitrogen\"][/thrive:compound] та клітинну енергію, у вигляді [thrive:compound type=\"atp\"][/thrive:compound], щоб перетворити останнє на виробленний [thrive:compound type=\"ammonia\"][/thrive:compound], головна поживна речовина для росту клітин. Цей процес зветься [b]анаеробна азотофіксація [/b]. Оскільки нітрогеназа розміщена в цитоплазмі, то оточуюча рідина одразу здійснює [b]гліколіз [/b]."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr ""
+"Якщо покращення органел увімкнено в налаштуваннях гри, для [i]клітини гравця[/i] має виконуватися така умова:\n"
+"\n"
+"[ul]Клітина перебуває на ділянці, де міститься не більше [b]13[/b] [thrive:compound type=\"ammonia\"][/thrive:compound].[/ul]"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "Нітрогеназа– це білок, що використовує газоподібний [thrive:compound type=\"nitrogen\"][/thrive:compound] та клітинну енергію, у вигляді [thrive:compound type=\"atp\"][/thrive:compound], щоб перетворити останнє на виробленний [thrive:compound type=\"ammonia\"][/thrive:compound], головна поживна речовина для росту клітин. Цей процес зветься [b]анаеробна азотофіксація [/b]. Оскільки нітрогеназа розміщена в цитоплазмі, то оточуюча рідина одразу здійснює [b]гліколіз [/b]."
+
+#, fuzzy
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr "Аксон"
 
@@ -10954,6 +10977,10 @@ msgstr "Біолюмінесцентна вакуоля"
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Хемопласт"
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "Хеморецептор"
 
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
@@ -11705,6 +11732,33 @@ msgid "ZOOM_OUT"
 msgstr "Віддалитись"
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr ""
+#~ "Клітина з вашого виду щойно жахливо померла! Це вплине на вашу популяцію як зовнішній фактор, коли ви увійдете до редактора.\n"
+#~ "\n"
+#~ "Ви можете відредагувати поведінку вашого виду в редакторі, щоб змінити поведінку її ШІ. Або зробіть допоміжні правки, такі як хеморецептор, щоб зробити геймплей легшим."
+
+#~ msgid "DEATH"
+#~ msgstr "Смерть"
+
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "Гамету вироблено"
+
+#~ msgid "PLAYER_REPRODUCED"
+#~ msgstr "гравець розмножився"
+
+#~ msgid "REPRODUCED"
+#~ msgstr "розмножено"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POP"
+#~ msgstr "Назва виду за довга!"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "Оберіть, як багато популяції мігруватиме з відправної ділянки до місця призначення"
+
+#, fuzzy
 #~ msgid "MORPHOLOGY_AND_MEMBRANE"
 #~ msgstr "Сила пару"
 
@@ -11759,12 +11813,6 @@ msgstr "Віддалитись"
 
 #~ msgid "WIKI_INJECTISOME_PILUS"
 #~ msgstr "Ін’єкційна трубка"
-
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "Хеморецептор"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "Усі клітини «бачать» лиш через хеморецепцію. Так вони отримують інформацію про своє оточення. Додавання цієї органели означає еволюцію точніше розвиненої хеморецепції. Оскільки гравець має зір навіть на клітинній стадії, хеморецепція являє собою вказівну лінію, яка йде за межі екрана, та веде до ближніх сполук, невидимих для гравця."
 
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 #~ msgstr ""
@@ -11848,10 +11896,6 @@ msgstr "Віддалитись"
 #~ msgstr "Усі клітини «бачають» лиш через хеморецепцію. Так вони отримують інформацію про своє оточення. Додавання цієї органели означає еволяцію точніше розвиненої хеморецепції. Оскільки гравець має зір на клітинній стадії, вона представляє собою вказівну лінію, яка йде за межі екрану та веде до ближні сполуки невидимі для гравця."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "Хеморецептор"
-
-#, fuzzy
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "Усі клітини «бачають» лиш через хеморецепцію. Так вони отримують інформацію про своє оточення. Додавання цієї органели означає еволяцію точніше розвиненої хеморецепції. Оскільки гравець має зір на клітинній стадії, вона представляє собою вказівну лінію, яка йде за межі екрану та веде до ближні сполуки невидимі для гравця."
 
@@ -11872,16 +11916,8 @@ msgstr "Віддалитись"
 #~ msgstr "Усі клітини «бачають» лиш через хеморецепцію. Так вони отримують інформацію про своє оточення. Додавання цієї органели означає еволяцію точніше розвиненої хеморецепції. Оскільки гравець має зір на клітинній стадії, вона представляє собою вказівну лінію, яка йде за межі екрану та веде до ближні сполуки невидимі для гравця."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-#~ msgstr "Усі клітини «бачають» лиш через хеморецепцію. Так вони отримують інформацію про своє оточення. Додавання цієї органели означає еволяцію точніше розвиненої хеморецепції. Оскільки гравець має зір на клітинній стадії, вона представляє собою вказівну лінію, яка йде за межі екрану та веде до ближні сполуки невидимі для гравця."
-
-#, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "Місце для органели"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "Хеморецептор"
 
 #, fuzzy
 #~ msgid "WIKI_PAGE_SLIME_JET"

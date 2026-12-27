@@ -33,7 +33,6 @@ public partial class GameteSystem : BaseSystem<World, float>
     private readonly IMicrobeSpawnEnvironment spawnEnvironment;
     private readonly ISpawnSystem spawnSystem;
     private readonly XoShiRo128starstar random = new();
-    private GameWorld? gameWorld;
 
     private Action<Entity, Entity, Vector3>? playerGameteCallback;
 
@@ -44,11 +43,6 @@ public partial class GameteSystem : BaseSystem<World, float>
         this.worldSimulation = worldSimulation;
         this.spawnEnvironment = spawnEnvironment;
         this.spawnSystem = spawnSystem;
-    }
-
-    public void SetWorld(GameWorld world)
-    {
-        gameWorld = world;
     }
 
     /// <summary>
@@ -66,19 +60,10 @@ public partial class GameteSystem : BaseSystem<World, float>
         playerGameteCallback = null;
     }
 
-    public override void BeforeUpdate(in float delta)
-    {
-        base.BeforeUpdate(in delta);
-
-        if (gameWorld == null)
-            throw new InvalidOperationException("World not set");
-    }
-
     public override void Dispose()
     {
         base.Dispose();
         playerGameteCallback = null;
-        gameWorld = null;
     }
 
     private static bool CanFuse(in GameteCell gamete, in Health health)
@@ -394,10 +379,6 @@ public partial class GameteSystem : BaseSystem<World, float>
             Constants.MICROBE_DESPAWN_RADIUS_SQUARED, weight);
 
         SpawnHelpers.FinalizeEntitySpawn(recorder, worldSimulation);
-
-        // Add the reproduction bonus which is bigger than normal due to the difficulty
-        gameWorld!.AlterSpeciesPopulationInCurrentPatch(gamete.ForSpecies,
-            Constants.CREATURE_REPRODUCE_SEXUAL_DENSITY_FRACTION, Localization.Translate("REPRODUCED"));
 
         // Did normal spawn immediately, can despawn now
         return true;

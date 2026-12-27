@@ -321,8 +321,7 @@ public class WorldGenerationSettings : IArchivable
     public bool EasterEggs { get; set; } = true;
 
     /// <summary>
-    ///   Sets whether to reset the gameplay space whenever leaving the editor, instead of only when the player moves
-    ///   to a different patch
+    ///   Also recreate the player and its stores when sampling a new environment after the editor.
     /// </summary>
     public bool AlwaysResetEnvironment { get; set; }
 

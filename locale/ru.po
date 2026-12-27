@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ILIA RIABOV <ilyarya131@gmail.com>\n"
 "Language-Team: Russian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ru/>\n"
@@ -1040,6 +1040,25 @@ msgstr "Хемопласт — двумембранная структура, с
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Превращает [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] в [thrive:compound type=\"glucose\"][/thrive:compound]. Скорость увеличивается при повышении концентрации [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
+msgid "CHEMORECEPTOR"
+msgstr "Хеморецептор"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "Все клетки \"видят\" только с помощью хеморецепции. Именно так клетки получают информацию о своем окружении. Добавление этой органеллы представляет собой развитие более тонкой хеморецепции. Поскольку игроку дается видение даже на стадии клетки, это представлено линией, указывающей за пределы видимой области экрана, показывая близлежащие соединения, которые игрок еще не мог видеть."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "Все клетки \"видят\" только с помощью хеморецепции. Именно так клетки получают информацию о своем окружении. Добавление этой органеллы представляет собой развитие более тонкой хеморецепции. Поскольку игроку дается видение даже на стадии клетки, это представлено линией, указывающей за пределы видимой области экрана, показывая близлежащие соединения, которые игрок еще не мог видеть."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "Нет улучшений."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "Внешняя [color=#3796e1][url=thriveopedia:OrganellesRoot]органелла[/url][/color], представляющая способность клетки обнаруживать соединения в окружающей среде. [b]Хеморецепторы[/b] можно настроить на обнаружение определённого соединения или даже клеток определённого вида."
+
 msgid "CHEMOSYNTHESIS"
 msgstr "Хемосинтез"
 
@@ -1902,9 +1921,6 @@ msgstr "Настройки мёртвых зон были сброшены"
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr "Настройка мёртвых зон"
-
-msgid "DEATH"
-msgstr "смерть"
 
 msgid "DEBUG_CONSOLE"
 msgstr "Консоль Отладки"
@@ -3217,9 +3233,6 @@ msgstr "Гамета типа А"
 
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "Гамета типа Б"
-
-msgid "GAMETE_PRODUCED"
-msgstr "произведенная гамета"
 
 msgid "GAMETE_TYPE_A"
 msgstr "А"
@@ -5839,6 +5852,14 @@ msgstr "Num Lock"
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "Он показывает, сколько вещества вашей клетке необходимо для деления. БОльшие значения означают, что воспроизводство займет больше времени и усилий."
 
+#, fuzzy
+msgid "NUTRIENT_PEAK_RATE"
+msgstr "Топор"
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "Он показывает, сколько вещества вашей клетке необходимо для деления. БОльшие значения означают, что воспроизводство займет больше времени и усилий."
+
 msgid "N_A"
 msgstr "Нет данных"
 
@@ -6476,9 +6497,6 @@ msgstr ""
 "Таким образом, передвижение курсора меняет понятие передней части клетки.\n"
 "Это стандартный режим передвижения в Thrive."
 
-msgid "PLAYER_REPRODUCED"
-msgstr "игрок размножился"
-
 msgid "PLAYER_SPEED"
 msgstr ""
 "Скорость\n"
@@ -6828,9 +6846,6 @@ msgstr "Сообщить о баге"
 
 #, fuzzy
 msgid "REPRODUCE"
-msgstr "Воспроизведено"
-
-msgid "REPRODUCED"
 msgstr "Воспроизведено"
 
 msgid "REPRODUCTION"
@@ -7591,12 +7606,6 @@ msgstr "Виды, обитающие в других биомах"
 
 msgid "SPECIES_LIST"
 msgstr "Список Видов"
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr "Влияние гибели особей вида"
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(Сколько ИИ членов вида игрока умрут или воспроизведутся зависит на популяцию как внешний фактор)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr "Название вида..."
@@ -8657,13 +8666,6 @@ msgstr ""
 "\n"
 "Вам нужно покинуть колонию чтобы получить доступ к редактору, если только вы не планируете перейти к многоклеточному этапу.\n"
 "Покиньте колонию для дальнейшего роста, нажав [thrive:input]g_unbind_all[/thrive:input]."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr ""
-"Член вашего вида трагически погиб! Это повлияет на популяцию вида, как только вы зайдёте в редактор.\n"
-"\n"
-"Вы можете менять поведение вида в редакторе для настройки поведения ИИ. Или, например, в том же редакторе, добавить Хеморецептор для облегчения игры."
 
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
 msgstr ""
@@ -11016,6 +11018,35 @@ msgstr ""
 msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr "Нет улучшений."
 
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "Уменьшает [thrive:compound type=\"oxygen\"][/thrive:compound] [b] Сопротивление[/b] на 1%."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr ""
+"Выполняет [b]Фиксацию Азота[/b] для производства [thrive:compound type=\"ammonia\"][/thrive:compound] из газзобразного [thrive:compound type=\"nitrogen\"][/thrive:compound] и [thrive:compound type=\"atp\"][/thrive:compound], вырабатывает один из компонентов роста для клеточного размножения. Менее эффективен, чем эукариот [b][color=#3796e1][url=thriveopedia:nitrogenfixingplastid]Нитропласт[/url][/color][/b].\n"
+"\n"
+"Также немного выполняет [b]Гликолиз[/b] для производства [thrive:compound type=\"atp\"][/thrive:compound] из[thrive:compound type=\"glucose\"][/thrive:compound]."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "Нет модификаций."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr ""
+"Если в настройках игры включено обновление органелл, должно выполняться следующее условие [i]для клетки игрока[/i]:\n"
+"\n"
+"[ul]Находится в биоме с минимум [b]13[/b] [thrive:compound type=\"ammonia\"][/thrive:compound].[/ul]"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr ""
+"[thrive:compound type=\"ammonia\"][/thrive:compound], произведенный [b]Нитрогеназой[/b], способствует накоплению ресурсов для воспроизводства. Клеткам с [b]Нитрогеназой[/b] нужно только найти [thrive:compound type=\"phosphates\"][/thrive:compound] из окружающей среды, чтобы размножаться быстрее, чем в среднем (базовая ставка равна нулю, если в настройках текущей игры отключено пассивное воспроизведение). Хорошая стратегия — это поиск кусков [thrive:compound type=\"phosphates\"][/thrive:compound] для поглощения иил быть около них.\n"
+"\n"
+"Пока [b]Фиксация Азота[/b] поглощает [thrive:compound type=\"atp\"][/thrive:compound], у вас должен быть избыток [thrive:compound type=\"atp\"][/thrive:compound], доступный до добавления этой органеллы в вашу клетку. Небольшого количества [b]Гликолиза[/b], выполняемого [b]Нитрогеназой[/b], недостаточно, чтобы компенсировать затраты на осморегуляцию."
+
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr ""
 "Органеллы — это «органы» одноклеточных организмов. В Thrive они являются строительными блоками вашей клетки, контролирующими её внутренние процессы и способности.\n"
@@ -11099,6 +11130,9 @@ msgstr "Биолюминесцентная вакуоль"
 
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Хемопласт"
+
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "Хеморецептор"
 
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Хемосинтезирующие Белки"
@@ -11894,6 +11928,31 @@ msgid "ZOOM_OUT"
 msgstr "Уменьшить масштаб"
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr ""
+#~ "Член вашего вида трагически погиб! Это повлияет на популяцию вида, как только вы зайдёте в редактор.\n"
+#~ "\n"
+#~ "Вы можете менять поведение вида в редакторе для настройки поведения ИИ. Или, например, в том же редакторе, добавить Хеморецептор для облегчения игры."
+
+#~ msgid "DEATH"
+#~ msgstr "смерть"
+
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "произведенная гамета"
+
+#~ msgid "PLAYER_REPRODUCED"
+#~ msgstr "игрок размножился"
+
+#~ msgid "REPRODUCED"
+#~ msgstr "Воспроизведено"
+
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POP"
+#~ msgstr "Влияние гибели особей вида"
+
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(Сколько ИИ членов вида игрока умрут или воспроизведутся зависит на популяцию как внешний фактор)"
+
+#, fuzzy
 #~ msgid "MORPHOLOGY_AND_MEMBRANE"
 #~ msgstr "Энергия на основе пара"
 
@@ -11948,12 +12007,6 @@ msgstr "Уменьшить масштаб"
 
 #~ msgid "WIKI_INJECTISOME_PILUS"
 #~ msgstr "Пилис инъектисомы"
-
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "Хеморецептор"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "Все клетки \"видят\" только с помощью хеморецепции. Именно так клетки получают информацию о своем окружении. Добавление этой органеллы представляет собой развитие более тонкой хеморецепции. Поскольку игроку дается видение даже на стадии клетки, это представлено линией, указывающей за пределы видимой области экрана, показывая близлежащие соединения, которые игрок еще не мог видеть."
 
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 #~ msgstr ""
@@ -12039,9 +12092,6 @@ msgstr "Уменьшить масштаб"
 #~ "\n"
 #~ "Клетки, не являющиеся игроками, с большей вероятностью будут перемещаться к соединениям и/или видам, заданным для них [b]Хеморецепторами[/b]."
 
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "Внешняя [color=#3796e1][url=thriveopedia:OrganellesRoot]органелла[/url][/color], представляющая способность клетки обнаруживать соединения в окружающей среде. [b]Хеморецепторы[/b] можно настроить на обнаружение определённого соединения или даже клеток определённого вида."
-
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "Измените [b]Хеморецептор[/b] чтобы выбрать соединение для поиска или, в качестве альтернативы, вид для обнаружения. Установите радиус поиска, цвет линии и, если вы ищете соединения, минимальную плотность соединения для обнаружения."
 
@@ -12063,15 +12113,9 @@ msgstr "Уменьшить масштаб"
 #~ "\n"
 #~ "Будьте в курсе о [b]Хеморецепторах[/b] в других клетках, как вашего собственного вида, так и других видов. Неигровые клетки с [b]Хеморецепторами[/b] ищут соединение, на которое нацелены, и его избыток в окружающей среде может привести к внезапному дефициту этого соединения. Если ваш собственный вид разовьет [b]Хеморецепторы[/b], и резко возрастает численность населения, вам придётся искать баланс между удобством поиска и сокращением количества соединений в окружающей среде."
 
-#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-#~ msgstr "Нет улучшений."
-
 #, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "Механики"
-
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "Хеморецептор"
 
 #~ msgid "WIKI_PAGE_SLIME_JET"
 #~ msgstr "Струя слизи"

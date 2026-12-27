@@ -27,14 +27,24 @@
 - A sector is sampled on entry. A sampled empty area can stay empty through waiting and save/load.
   Swimming, birth, death and predation subsequently change abundance. Distant cells need a reason to
   approach the player. Swarms cluster the budgeted residents.
+- On leaving the editor clear spawned residents, pending spawns, sector records and old clouds,
+  including on a return to the same patch. Destruction runs before the next ECS update.
+  Keep the usual player division and compound rules. The optional full reset also recreates
+  the player. Only the tutorial places guaranteed phosphate clouds on starting a new game.
+- [Recent visitors](../integration_contracts.md#a-reference-water-sample) can leave the
+  initial dissolved supply partly or fully used. Derive the visit from patch, generation
+  and tile coordinates. Sensing sees the same opening as first uptake, in any access order.
+  Live openings use the patch census. Local spawning still follows the mapped habitats.
+  See the [generation checks](../experiments/established_findings.md#fresh-areas-and-prior-nutrient-use).
 - Split connected groups from their member count once. Keep zero and fractional densities through
   sampling. The controlled player is separate from the neighbour target.
 - [Dissolved sources](../../../src/microbe_stage/SulfideSources.cs) share an outlet footprint
   between hydrogen, iron, sulfide, ammonia and phosphate. The patch mean includes both the
   [background and excess](../integration_contracts.md#a-reference-water-sample). Imported sulfide
   is background away from vents. Finite mineral runoff remains separate.
-- Absorbers immediately take useful material up to free storage from a shared water sample.
-  Stationary cells can use the remaining stock and subsequent diffuse inflow. The cell receives
+- [Membrane transport](metabolism.md#nutrient-transport) limits uptake from the shared sample
+  and any overlapping clouds together. Stationary cells can use the remaining stock and subsequent
+  diffuse inflow. Swimmers can reach fresh supplies and exploit short, rich encounters. The cell receives
   no additional free reproduction compounds in the single-cell stage. Multicellular growth retains
   its earlier allowance. A generation or patch change starts a new sample. Revisiting and reloading
   retain depletion. Current and diffusion transport the cloud excess after seeding. Hydrogen acts
@@ -109,6 +119,11 @@ those samples. Overlapping footprints use the first source covering each sample.
 habitats give no local spawns. Clearance, terrain and the entity limit can reduce actual
 counts. Loose swarm members must start in the same habitat as their leader. Connected
 colonies still count as a single encounter. Refreshing the map never rerolls a sector.
+
+[Auto-Evo](auto_evo.md#bacterial-foraging) uses the same census shares, group conversion
+and area weighting to estimate competition in the water cells draw from. It uses nominal
+source areas where the stage has an actual map. The two calculations use different
+sample sizes. A spawn sector is 120 × 120 and a shared water sample is 95 × 95.
 
 Every active physical source supplies a footprint. Use the live discharge radius at its
 fixed or saved drifting position, with a minimum of one grid sample per outlet.

@@ -56,7 +56,6 @@ public enum ThriveArchiveObjectType : uint
     TutorialMicrobePressEditorButton = 4142,
     TutorialMicrobeReproduction = 4143,
     TutorialMulticellularWelcome = 4144,
-    TutorialSpeciesMemberDiedTutorial = 4145,
     TutorialResourcesAfterSplitTutorial = 4146,
     TutorialProcessPanelTutorial = 4147,
     TutorialPausingTutorial = 4148,

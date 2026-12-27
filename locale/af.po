@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2025-05-25 15:00+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -939,6 +939,22 @@ msgstr ""
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
+msgid "CHEMORECEPTOR"
+msgstr ""
+
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr ""
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "3D redakteurder"
+
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr ""
+
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr ""
+
 #, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "3D redakteurder"
@@ -1748,9 +1764,6 @@ msgid "DEADZONE_CALIBRATION_IS_RESET"
 msgstr ""
 
 msgid "DEADZONE_CONFIGURATION"
-msgstr ""
-
-msgid "DEATH"
 msgstr ""
 
 msgid "DEBUG_CONSOLE"
@@ -2876,9 +2889,6 @@ msgid "GAMETE_CELL_TYPE_A"
 msgstr ""
 
 msgid "GAMETE_CELL_TYPE_B"
-msgstr ""
-
-msgid "GAMETE_PRODUCED"
 msgstr ""
 
 msgid "GAMETE_TYPE_A"
@@ -5342,6 +5352,13 @@ msgstr ""
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
 
+msgid "NUTRIENT_PEAK_RATE"
+msgstr ""
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
+
 msgid "N_A"
 msgstr ""
 
@@ -5948,9 +5965,6 @@ msgstr ""
 msgid "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
 
-msgid "PLAYER_REPRODUCED"
-msgstr ""
-
 msgid "PLAYER_SPEED"
 msgstr ""
 
@@ -6297,9 +6311,6 @@ msgstr ""
 #, fuzzy
 msgid "REPRODUCE"
 msgstr "3D redakteurder"
-
-msgid "REPRODUCED"
-msgstr ""
 
 msgid "REPRODUCTION"
 msgstr ""
@@ -7015,12 +7026,6 @@ msgid "SPECIES_IN_OTHER_PATCHES"
 msgstr ""
 
 msgid "SPECIES_LIST"
-msgstr ""
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr ""
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
 msgstr ""
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
@@ -7867,10 +7872,6 @@ msgstr ""
 
 msgid "TUTORIAL_MICROBE_STAGE_LEAVE_COLONY_TEXT"
 msgstr ""
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr "3D redakteurder"
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
@@ -9413,6 +9414,26 @@ msgstr ""
 msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "3D redakteurder"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "3D redakteurder"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "3D redakteurder"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr "3D redakteurder"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "3D redakteurder"
+
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr ""
 
@@ -9468,6 +9489,10 @@ msgstr ""
 
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr ""
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "3D redakteurder"
 
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr ""
@@ -10053,6 +10078,10 @@ msgstr ""
 
 msgid "ZOOM_OUT"
 msgstr ""
+
+#, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr "3D redakteurder"
 
 #, fuzzy
 #~ msgid "MUCOCYST_ACTION_TOOLTIP"

@@ -17,6 +17,51 @@ public class MicrobeReproductionSystemTests
     private const float GrowthCompoundAmountPerStep = 10;
     private const int MaximumReproductionSteps = 1000;
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void AIDivisionAndDeathStayLocalToTheLiveSimulation(bool playerSpecies)
+    {
+        using var simulation = new TestWorldSimulation();
+        var game = new GameWorld(new WorldGenerationSettings { Seed = 101 });
+        var patch = game.Map.CurrentPatch!;
+        var species = (MicrobeSpecies)game.PlayerSpecies;
+        if (!playerSpecies)
+        {
+            species = game.NewMicrobeSpecies("Test", "wild");
+            GameWorld.SetInitialSpeciesProperties(species, new(), new());
+            patch.AddSpecies(species, 10);
+        }
+
+        double opening = patch.GetSpeciesDensity(species);
+        Assertions.AssertThat(opening).IsGreater(0.0);
+
+        var environment = new DummyMicrobeSpawnEnvironment();
+        bool spawned = false;
+        var spawner = new DummySpawnSystem((in _) => spawned = true) { AllowReproduction = true };
+        using var reproduction = new MicrobeReproductionSystem(simulation, environment, spawner,
+            simulation.EntitySystem);
+        reproduction.SetWorld(game);
+        using var death = new MicrobeDeathSystem(simulation, spawner, simulation.EntitySystem);
+        death.SetWorld(game);
+
+        var parent = SpawnAIMicrobe(simulation, environment, species);
+        RunReproductionUntilSpawnReported(parent, reproduction, simulation, () => spawned);
+        var daughter = FindOffspring(simulation, parent);
+        Assertions.AssertThat(daughter).IsNotEqual(Entity.Null);
+        Assertions.AssertThat(game.CurrentExternalEffects!.Count).IsEqual(0);
+        Assertions.AssertThat(patch.GetSpeciesGameplayPopulation(species)).IsEqual(opening);
+
+        daughter.Get<Health>().CurrentHealth = 0;
+        death.BeforeUpdate(SimulationStep);
+        death.Update(SimulationStep);
+        simulation.ProcessAll(SimulationStep);
+
+        Assertions.AssertThat(daughter.Get<Health>().DeathProcessed).IsTrue();
+        Assertions.AssertThat(game.CurrentExternalEffects!.Count).IsEqual(0);
+        Assertions.AssertThat(patch.GetSpeciesGameplayPopulation(species)).IsEqual(opening);
+        Assertions.AssertThat(patch.GetSpeciesDensity(species)).IsEqual(opening);
+    }
+
     [TestCase]
     public void TestReproductionRefreshesRuntimeStateAfterInPlaceSpeciesMutation()
     {

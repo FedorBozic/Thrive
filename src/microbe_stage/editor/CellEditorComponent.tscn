@@ -939,6 +939,9 @@ scrollable = false
 tick_count = 7
 ticks_on_borders = true
 
+[node name="TransportTuning" type="VBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
+layout_mode = 2
+
 [node name="OrganicRow" type="HBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
 layout_mode = 2
 theme_override_constants/separation = 5

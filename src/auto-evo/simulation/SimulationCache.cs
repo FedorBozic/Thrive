@@ -551,7 +551,14 @@ public class SimulationCache
 
     public float GetCatabolicCapacity(Species species, BiomeConditions biome, out float pumping)
     {
+        return GetCatabolicCapacity(species, biome, out pumping, out _);
+    }
+
+    public float GetCatabolicCapacity(Species species, BiomeConditions biome, out float pumping,
+        out double glucosePerSecond)
+    {
         pumping = 0;
+        glucosePerSecond = 0;
         var glucose = SimulationParameters.GetCompound(Compound.Glucose);
         var atp = SimulationParameters.GetCompound(Compound.ATP);
         float modifier = GetEnvironmentalTolerances(species, biome).ProcessSpeedModifier;
@@ -565,12 +572,13 @@ public class SimulationCache
                     ProcessSystem.CalculateEnvironmentalSpeedFactor(data, biome, CompoundAmountType.Average);
             }
 
-            if (!data.Inputs.ContainsKey(glucose) || !data.Outputs.TryGetValue(atp, out var output))
+            if (!data.Inputs.TryGetValue(glucose, out float input) || !data.Outputs.TryGetValue(atp, out var output))
                 continue;
 
             float rate = process.Rate * modifier;
-            capacity += output * rate *
-                ProcessSystem.CalculateEnvironmentalSpeedFactor(data, biome, CompoundAmountType.Average);
+            float factor = ProcessSystem.CalculateEnvironmentalSpeedFactor(data, biome, CompoundAmountType.Average);
+            capacity += output * rate * factor;
+            glucosePerSecond += input * (double)rate * factor;
         }
 
         return capacity;

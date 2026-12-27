@@ -8,11 +8,13 @@ public class ChangeBehaviorScore : IMutationStrategy<Species>
 {
     private readonly BehaviorAttribute attribute;
     private readonly float maxChange;
+    private readonly float minChange;
 
-    public ChangeBehaviorScore(BehaviorAttribute attribute, float maxChange)
+    public ChangeBehaviorScore(BehaviorAttribute attribute, float maxChange, float minChange = 0)
     {
         this.attribute = attribute;
         this.maxChange = maxChange;
+        this.minChange = minChange;
     }
 
     public enum BehaviorAttribute
@@ -33,8 +35,8 @@ public class ChangeBehaviorScore : IMutationStrategy<Species>
         if (baseSpecies is not MicrobeSpecies and not MulticellularSpecies)
             return null;
 
-        // TODO: Make random something passed in
-        var change = (float)random.NextDouble() * maxChange;
+        // Sample both directions in one draw when the plan allows it.
+        var change = minChange + (float)random.NextDouble() * (maxChange - minChange);
 
         if (Math.Abs(change) < 1)
             return null;

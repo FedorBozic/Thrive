@@ -91,12 +91,6 @@ public partial class NewGameSettings : ControlWithInput
     private LineEdit playerDeathPopulationPenaltyReadout = null!;
 
     [Export]
-    private HSlider playerSpeciesAIPopulationStrength = null!;
-
-    [Export]
-    private LineEdit playerSpeciesAIPopulationStrengthReadout = null!;
-
-    [Export]
     private HSlider glucoseDecayRate = null!;
 
     [Export]
@@ -276,8 +270,6 @@ public partial class NewGameSettings : ControlWithInput
         // Make sure non-lawk options are disabled if lawk is set to true on start-up
         UpdateLifeOriginOptions(lawkButton.ButtonPressed);
 
-        UpdatePlayerPopulationStrengthReadout((float)playerSpeciesAIPopulationStrength.Value);
-
         OnExperimentalFeaturesChanged(experimentalFeatures.ButtonPressed);
 
         OnAlwaysResetEnvironmentToggled(alwaysResetEnvironment.ButtonPressed);
@@ -336,8 +328,6 @@ public partial class NewGameSettings : ControlWithInput
         aiMutationRate.Value = difficulty.AIMutationMultiplier;
         compoundDensity.Value = difficulty.CompoundDensity;
         playerDeathPopulationPenalty.Value = difficulty.PlayerDeathPopulationPenalty;
-        playerSpeciesAIPopulationStrength.Value = difficulty.PlayerSpeciesAIPopulationStrength;
-        UpdatePlayerPopulationStrengthReadout(difficulty.PlayerSpeciesAIPopulationStrength);
         glucoseDecayRate.Value = difficulty.GlucoseDecay * 100;
         energyCostMultiplier.Value = difficulty.EnergyCostMultiplier;
         sizeCostMultiplier.Value = difficulty.SizeCostMultiplier;
@@ -495,7 +485,6 @@ public partial class NewGameSettings : ControlWithInput
                 AIMutationMultiplier = (float)aiMutationRate.Value,
                 CompoundDensity = (float)compoundDensity.Value,
                 PlayerDeathPopulationPenalty = (float)playerDeathPopulationPenalty.Value,
-                PlayerSpeciesAIPopulationStrength = (float)playerSpeciesAIPopulationStrength.Value,
                 GlucoseDecay = (float)glucoseDecayRate.Value * 0.01f,
                 EnergyCostMultiplier = (float)energyCostMultiplier.Value,
                 SizeCostMultiplier = (float)sizeCostMultiplier.Value,
@@ -676,7 +665,6 @@ public partial class NewGameSettings : ControlWithInput
         aiMutationRate.Value = preset.AIMutationMultiplier;
         compoundDensity.Value = preset.CompoundDensity;
         playerDeathPopulationPenalty.Value = preset.PlayerDeathPopulationPenalty;
-        playerSpeciesAIPopulationStrength.Value = preset.PlayerSpeciesAIPopulationStrength;
         glucoseDecayRate.Value = preset.GlucoseDecay * 100;
         energyCostMultiplier.Value = preset.EnergyCostMultiplier;
         sizeCostMultiplier.Value = preset.SizeCostMultiplier;
@@ -716,12 +704,6 @@ public partial class NewGameSettings : ControlWithInput
 
             if (Math.Abs((float)playerDeathPopulationPenalty.Value - preset.PlayerDeathPopulationPenalty)
                 > MathUtils.EPSILON)
-            {
-                continue;
-            }
-
-            if (Math.Abs((float)playerSpeciesAIPopulationStrength.Value - preset.PlayerSpeciesAIPopulationStrength) >
-                MathUtils.EPSILON)
             {
                 continue;
             }
@@ -806,20 +788,6 @@ public partial class NewGameSettings : ControlWithInput
         playerDeathPopulationPenaltyReadout.Text = amount.ToString(CultureInfo.CurrentCulture);
 
         UpdateSelectedDifficultyPresetControl();
-    }
-
-    private void OnPlayerSpeciesAIPopulationStrengthValueChanged(double amount)
-    {
-        UpdatePlayerPopulationStrengthReadout((float)amount);
-
-        UpdateSelectedDifficultyPresetControl();
-    }
-
-    private void UpdatePlayerPopulationStrengthReadout(float amount)
-    {
-        amount = MathF.Round(amount * 100);
-        playerSpeciesAIPopulationStrengthReadout.Text = Localization.Translate("PERCENTAGE_VALUE")
-            .FormatSafe(amount.ToString(CultureInfo.CurrentCulture));
     }
 
     private void OnGlucoseDecayRateValueChanged(double percentage)

@@ -50,7 +50,6 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
     private readonly Random random = new();
 
     private GameWorld? gameWorld;
-    private IDifficulty? difficulty;
 
     public MicrobeDeathSystem(IWorldSimulation worldSimulation, ISpawnSystem spawnSystem, World world) : base(world)
     {
@@ -230,12 +229,11 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
     public void SetWorld(GameWorld world)
     {
         gameWorld = world;
-        difficulty = world.WorldSettings.Difficulty;
     }
 
     public override void BeforeUpdate(in float delta)
     {
-        if (gameWorld == null || difficulty == null)
+        if (gameWorld == null)
             throw new InvalidOperationException("GameWorld not set");
     }
 
@@ -486,28 +484,10 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
 
         var species = entity.Get<SpeciesMember>().Species;
 
-        // Subtract population
         if (entity.Has<PlayerMarker>())
         {
             // Record player death in statistics
             gameWorld!.StatisticsTracker.TotalPlayerDeaths.Increment(1);
-        }
-        else if (!entity.Has<GameteCell>())
-        {
-            // Gametes are produced by existing individuals and do not count towards population
-
-            if (!species.PlayerSpecies)
-            {
-                gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                    Constants.CREATURE_DEATH_DENSITY_FRACTION, Localization.Translate("DEATH"));
-            }
-            else if (difficulty is { PlayerSpeciesAIPopulationStrength: > 0 })
-            {
-                // Member of the player species died
-                gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                    Constants.CREATURE_DEATH_DENSITY_FRACTION *
-                        difficulty.PlayerSpeciesAIPopulationStrength, Localization.Translate("DEATH"));
-            }
         }
 
         ref var engulfable = ref entity.Get<Engulfable>();

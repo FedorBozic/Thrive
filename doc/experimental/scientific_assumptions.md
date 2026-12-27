@@ -5,6 +5,7 @@ The experimental branch aims to make hypotheses testable while preserving playab
 
 | Assumption | Interpretation and limitation |
 | --- | --- |
+| [Chemoreception](systems/metabolism.md#compound-specific-chemoreception) | Sampling 16 directions out to 16 game units approximates a cell detecting a change as it moves. Range, the 5% local and 1% background thresholds and the minimum of one grid unit in the absence of background are gameplay choices. The coarse dissolved samples can produce sharp gradients at their edges. |
 | Reference bacterium | The one-micrometre diameter sphere has a volume of π/6 fL. At 70% water this is about 0.367 fL. Shape, area and relative volume then vary by phenotype. |
 | [Peptidoglycan wall](systems/cellular_biology.md#peptidoglycan-wall) | Thickness levels represent relative investment. Ammonia tracks nitrogen cost per unit surface. Armor points (AP) measure reinforcement separately from health. The model omits polymer chemistry and explicit turgor pressure. At every thickness the wall prevents membrane wrapping for engulfment. The founder's thin wall is a starting design choice. |
 | [Pilus encrustation](systems/cellular_biology.md#pilus-encrustation) | Setup time, strength levels, capacity costs, damage protection and crawl speed are gameplay choices. [Bed pulls](systems/play_area.md#pilus-ground-alignment) approximate retraction by shortening the projected span of one planted fibre. The stride limit and equal pull and recovery times are animation and gameplay choices. Osmoregulation savings proxy reduced effort to stay suspended. They make no claim about changes to osmotic gradients or ion transport. [Auto-Evo's](systems/auto_evo.md#pilus-use) attachment and crawling fractions come from [in-game measurements](experiments/pilus_activity.md) on founder variants before the change to short pulls. The conversion to a speed score remains provisional. |
@@ -64,8 +65,29 @@ also has cutoffs, advection and diffusion.
 The historical calculation used `SulfideSources.UnitsPerPmol × Constants.ABSORPTION_RATIO ×
 hydrogensulfide.Physical.AttomolesPerUnit`. The [dissolved source model](integration_contracts.md#a-reference-water-sample)
 now converts the excess from pmol using the bag calibration and inverts the grid conversion.
-It assumes perfect capture of available background up to storage capacity. This closes the ideal
-conversion test. Actual uptake, plume encounter rates and the time to reproduce still need play tests.
+The ideal conversion test measures recoverable inventory. [Membrane transport](systems/metabolism.md#nutrient-transport)
+limits collection over time. The half-saturation concentrations, maximum rates and tradeoff
+between affinity and turnover are game parameters. Independent ammonia and phosphate tuning
+assumes each transporter can change kinetics at fixed protein investment. The
+[live trials](systems/metabolism.md#independent-specialisation) measure the cost of reaching
+fresh water in opening patches. [Auto-Evo](systems/auto_evo.md#bacterial-foraging) approximates
+local encounters using the live water sample volume, receptor range and plume coverage.
+It uses the spawner's population shares and nominal footprints to approximate which
+residents share water. Arrivals follow a Poisson distribution with mean demand per group.
+An independent previous visit uses half a representative day of net demand at the
+mean density of occupied samples. This assumes one growth quota per day and mean light
+for enzyme demand. It approximates recent use without simulating a generation of
+prior cells. The duration and conditional demand are provisional.
+It assumes a random residence time with an exponential tail and a mean of half a division
+for nitrogen and phosphorus. A nearby sample boundary can offer fresh water. For carbon
+and ATP production, the [reserve estimate](systems/auto_evo.md#local-metabolism-and-reserves)
+follows three light cycles in one renewing sample. Competing reactions share available
+substrate in proportion to demand. Neighbour competition uses the opening sample estimate
+throughout the forecast. It assumes smooth exchange of water along the swimming path.
+The horizon, sampling interval,
+residence distribution and swimming and recovery coefficients are provisional. These
+assumptions concern local exposures within a turn. They imply no loss of nutrients
+between turns.
 
 ## Where the evidence lives
 

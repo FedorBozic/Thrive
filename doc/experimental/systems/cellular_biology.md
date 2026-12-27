@@ -942,16 +942,24 @@ How distinct are the two seams at ordinary gameplay zoom?
 
 ## Organelle acquisition
 
-**After `8b8e4ed3d2`.** Slime jets and chemoreceptors have left the registry. This removes
-both systems from the editor, freebuild, world discovery, horizontal transfer and Auto-Evo.
+**After `8b8e4ed3d2`.** The registry lost slime jets and the former long-range receptor.
 The jet supplied mucilage synthesis, propulsion, slowing, the mucocyst shield and a UV bonus.
-Mucilage remains a defined compound. No current reaction produces it. Cells still use local
-uptake to guide run-and-tumble movement and can respond to signals. They no longer track a
-selected compound or species through a receptor.
+Mucilage remains a defined compound. No current reaction produces it.
 
-`OrganelleDiscoveryTests` checks the registry, Thriveopedia and marine snow. Removing two
-candidates changes seeded mutation and discovery draws. How often do wild clades acquire
-flagella in the smaller pool?
+**Chemoreception.** One bacterial cell system can now sense a local increase in one
+compound. It costs 45 MP to install, has a discovery chance of 0.003 per million years
+and can spread by horizontal transfer. It requires one unit each of ammonia and phosphate
+to build and adds 0.02 cytoplasm, 0.08 membrane and 0.04 protein load at normal expression.
+Select the installed icon in **Cell Systems** to change the inherited target. Phosphate
+is the default. The alternatives are ammonia, iron, hydrogen sulfide, glucose and dissolved
+organic matter. The last two use the cloud grid alone. Species tracking remains retired.
+
+The player sees a line in the compound's colour pointing toward richer water. The player
+chooses whether to swim. Foraging AI can follow the same gradient when it can use the
+solute, falling back to uptake-guided run and tumble. See the
+[phosphate trials](metabolism.md#compound-specific-chemoreception) for costs and limits.
+`OrganelleDiscoveryTests` checks the registry, Thriveopedia, transfer and marine snow.
+Changing the candidate pool can change seeded mutation and discovery draws.
 
 **IMPORTANT TODO — Revisit eukaryotic organelles as a whole, including the nucleus.**
 Normal play stays bacterial for now. [DisabledForGameplay](../../../src/microbe_stage/OrganelleDefinition.cs)

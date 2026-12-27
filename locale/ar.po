@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: khalid <khalid50540@gmail.com>\n"
 "Language-Team: Arabic <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ar/>\n"
@@ -1005,6 +1005,36 @@ msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
 #, fuzzy
+msgid "CHEMORECEPTOR"
+msgstr "فن التصور"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "فترة الميكروبات"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "الوصف:"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr ""
+"ابحث عن قطرات في مقياس ضوء الشمس على لوحة البيئة.\n"
+"\n"
+"يحل الليل عندما تظلم البيئة.\n"
+"التركيب الضوئي غير فعال خلال الليل.\n"
+"لذا تأكد من أنك تملك مدخرات كافية من أجل النجاة في الليل."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr ""
+"ابحث عن قطرات في مقياس ضوء الشمس على لوحة البيئة.\n"
+"\n"
+"يحل الليل عندما تظلم البيئة.\n"
+"التركيب الضوئي غير فعال خلال الليل.\n"
+"لذا تأكد من أنك تملك مدخرات كافية من أجل النجاة في الليل."
+
+#, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "عام"
 
@@ -1819,9 +1849,6 @@ msgstr ""
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr ""
-
-msgid "DEATH"
-msgstr "الموت"
 
 #, fuzzy
 msgid "DEBUG_CONSOLE"
@@ -2991,10 +3018,6 @@ msgstr ""
 
 msgid "GAMETE_CELL_TYPE_B"
 msgstr ""
-
-#, fuzzy
-msgid "GAMETE_PRODUCED"
-msgstr "معدل انتاج الطاقة"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -5644,6 +5667,13 @@ msgstr "زر اغلاق لوحة المفاتيح الإضافية"
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
 
+msgid "NUTRIENT_PEAK_RATE"
+msgstr ""
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
+
 msgid "N_A"
 msgstr "لا ينطبق"
 
@@ -6274,9 +6304,6 @@ msgstr ""
 msgid "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
 
-msgid "PLAYER_REPRODUCED"
-msgstr ""
-
 msgid "PLAYER_SPEED"
 msgstr ""
 
@@ -6641,9 +6668,6 @@ msgstr ""
 #, fuzzy
 msgid "REPRODUCE"
 msgstr "{0} الاستهلاك"
-
-msgid "REPRODUCED"
-msgstr ""
 
 msgid "REPRODUCTION"
 msgstr ""
@@ -7386,12 +7410,6 @@ msgid "SPECIES_IN_OTHER_PATCHES"
 msgstr ""
 
 msgid "SPECIES_LIST"
-msgstr ""
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr ""
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
 msgstr ""
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
@@ -8392,10 +8410,6 @@ msgstr ""
 
 msgid "TUTORIAL_MICROBE_STAGE_LEAVE_COLONY_TEXT"
 msgstr ""
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr "بمجرد الانتهاء من الابتلاع ، أي أشياء يتم التقاطها ستبقى داخل الغشاء ليتم هضمها. سيتم دائمًا طرد الأشياء غير القابلة للهضم ، لذا تأكد من أن لديك الطفرات اللازمة التي تمكن من معالجتها أولاً. تساعد الإنزيمات في الهضم ويتم توفيرها بواسطة الليزوزوم ؛ قم بتطوير هذه العضية لجعل عملية الهضم أكثر كفاءة."
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
@@ -10172,6 +10186,31 @@ msgstr "فترة الميكروبات"
 msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "المصمم ثلاثي الأبعاد"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr ""
+"ابحث عن قطرات في مقياس ضوء الشمس على لوحة البيئة.\n"
+"\n"
+"يحل الليل عندما تظلم البيئة.\n"
+"التركيب الضوئي غير فعال خلال الليل.\n"
+"لذا تأكد من أنك تملك مدخرات كافية من أجل النجاة في الليل."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "عام"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr "المصمم ثلاثي الأبعاد"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "فترة الميكروبات"
+
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr ""
 
@@ -10237,6 +10276,10 @@ msgstr "فترة الميكروبات"
 
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOPLAST"
+msgstr "فترة الميكروبات"
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
 msgstr "فترة الميكروبات"
 
 #, fuzzy
@@ -10910,6 +10953,17 @@ msgstr "تقريب الشاشة"
 msgid "ZOOM_OUT"
 msgstr "ابعاد الشاشة"
 
+#, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr "بمجرد الانتهاء من الابتلاع ، أي أشياء يتم التقاطها ستبقى داخل الغشاء ليتم هضمها. سيتم دائمًا طرد الأشياء غير القابلة للهضم ، لذا تأكد من أن لديك الطفرات اللازمة التي تمكن من معالجتها أولاً. تساعد الإنزيمات في الهضم ويتم توفيرها بواسطة الليزوزوم ؛ قم بتطوير هذه العضية لجعل عملية الهضم أكثر كفاءة."
+
+#~ msgid "DEATH"
+#~ msgstr "الموت"
+
+#, fuzzy
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "معدل انتاج الطاقة"
+
 #~ msgid "CELLULASE"
 #~ msgstr "انزيم السليوليز"
 
@@ -10933,25 +10987,8 @@ msgstr "ابعاد الشاشة"
 #~ msgstr "استمر إلا مرحلة الاستيقاظ. يصبح متاحًا بمجرد أن تكون قوة العقل كافية (أنسجة مع محاور)."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr ""
-#~ "ابحث عن قطرات في مقياس ضوء الشمس على لوحة البيئة.\n"
-#~ "\n"
-#~ "يحل الليل عندما تظلم البيئة.\n"
-#~ "التركيب الضوئي غير فعال خلال الليل.\n"
-#~ "لذا تأكد من أنك تملك مدخرات كافية من أجل النجاة في الليل."
-
-#, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-#~ msgstr "فترة الميكروبات"
-
-#, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "نعم"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "فن التصور"
 
 #, fuzzy
 #~ msgid "WIKI_PAGE_SLIME_JET"

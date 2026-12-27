@@ -66,7 +66,6 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
     private readonly ThreadLocal<HashSet<Hex>> hexWorkData3 = new(() => new HashSet<Hex>());
 
     private GameWorld? gameWorld;
-    private IDifficulty? difficulty;
 
     private float reproductionDelta;
 
@@ -117,12 +116,11 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
     public void SetWorld(GameWorld world)
     {
         gameWorld = world;
-        difficulty = world.WorldSettings.Difficulty;
     }
 
     public override void BeforeUpdate(in float delta)
     {
-        if (gameWorld == null || difficulty == null)
+        if (gameWorld == null)
             throw new InvalidOperationException("GameWorld not set");
 
         reproductionDelta = delta;
@@ -634,24 +632,6 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
             }
 
             var species = entity.Get<MicrobeSpeciesMember>().Species;
-
-            if (!species.PlayerSpecies)
-            {
-                gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                    Constants.CREATURE_REPRODUCE_DENSITY_FRACTION, Localization.Translate("REPRODUCED"));
-            }
-            else if (!entity.Has<PlayerMarker>())
-            {
-                // Member of the player species reproduced that wasn't the player
-
-                if (difficulty is { PlayerSpeciesAIPopulationStrength: > 0 })
-                {
-                    gameWorld!.AlterSpeciesPopulationInCurrentPatch(species,
-                        Constants.CREATURE_REPRODUCE_DENSITY_FRACTION *
-                            difficulty.PlayerSpeciesAIPopulationStrength, Localization.Translate("REPRODUCED"));
-                }
-            }
-
             ref var cellProperties = ref entity.Get<CellProperties>();
 
             var workData1 = hexWorkData.Value!;
@@ -669,6 +649,9 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
             // the old definition. Reapply the full definition before spawning the daughter cell.
             cellProperties.ReApplyCellTypeProperties(ref environmentalEffects, entity, species, species,
                 species.CellTypeSpecializationBonus, worldSimulation, workData1, workData2);
+
+            if (entity.Has<MicrobeAI>())
+                entity.Get<MicrobeAI>().Foraging = null;
 
             cellProperties.Divide(ref organelles, entity, species, worldSimulation, spawnEnvironment,
                 spawnSystem, null);

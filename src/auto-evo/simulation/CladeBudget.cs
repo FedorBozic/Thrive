@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Systems;
 
 /// <summary>
 ///   A single phenotype at local conditions. Molecular costs are pmol per cell per representative
@@ -26,7 +25,19 @@ internal sealed class CladeBudget
         Design = design;
         var biome = patch.Biome;
         var balance = cache.GetEnergyBalanceForSpecies(design, biome);
-        Cost = PopulationDynamics.CalculateIndividualCost(design, biome, cache);
+        var costs = cache.GetTotalReproductionCost(design);
+        double nitrogen = costs[Compound.Ammonia];
+        double phosphorus = costs[Compound.Phosphates];
+        double division = (nitrogen + phosphorus) * rules.ReproductionATPPerUnit;
+        Fixation = ReproductionCompoundPressure.FeasibleAmmonia(design, patch, cache);
+        var transport = design is MicrobeSpecies bacterium ?
+            new NutrientUptake(bacterium.MembraneType.ResourceAbsorptionFactor *
+                cache.GetPhysiology(bacterium).UptakeFactor, bacterium.Organelles.BacterialGeometry) :
+            new NutrientUptake(1, null);
+        var foraging = ForagingEstimate.For(design, rules.Foraging, resources, transport,
+            Math.Max(0, nitrogen - Fixation * rules.SecondsPerDay), phosphorus);
+        var maintenance = balance.TotalConsumptionStationary + balance.TotalMovement * foraging.Movement;
+        Cost = PopulationDynamics.CalculateIndividualCost(design, maintenance);
         Mass = design is MicrobeSpecies cell ? cell.BiomassPerCell : design.GetPredationTargetSizeFactor();
         double tolerance = design is MicrobeSpecies microbe ?
             MicrobeEnvironmentalToleranceCalculations.CalculateTotalToleranceScore(microbe, biome) :
@@ -38,36 +49,32 @@ internal sealed class CladeBudget
             return;
         }
 
-        double maintenance = balance.TotalConsumptionStationary + balance.TotalMovement *
-            design.Behaviour.Activity / Constants.MAX_SPECIES_ACTIVITY;
         double production = balance.TotalProduction;
         bool canFeed = resources.CanFeed(design, cache);
         var available = resources.Available;
 
+        var glucose = SimulationParameters.GetCompound(Compound.Glucose);
+        var atp = SimulationParameters.GetCompound(Compound.ATP);
+        double catabolism = cache.GetCatabolicCapacity(design, biome, out float pumping, out double burned);
+
         // Imported food can fuel the same catabolic machinery when no glucose cloud exists.
         if (canFeed)
         {
-            double fed = cache.GetCatabolicCapacity(design, biome, out float pumping);
+            double fed = catabolism;
             if (pumping > 0)
             {
                 fed += cache.GetCompoundGeneratedFrom(SimulationParameters.GetCompound(Compound.Sunlight),
-                    SimulationParameters.GetCompound(Compound.ATP), design, biome);
+                    atp, design, biome);
             }
 
             production = Math.Max(production, fed);
         }
 
         NetATP = production - maintenance;
-        var costs = cache.GetTotalReproductionCost(design);
-        double nitrogen = costs[Compound.Ammonia];
-        double phosphorus = costs[Compound.Phosphates];
-        double division = (nitrogen + phosphorus) * rules.ReproductionATPPerUnit;
-        Fixation = ReproductionCompoundPressure.FeasibleAmmonia(design, patch, cache);
 
-        // Fully capture the available background. No extra transporter wait on a present
-        // nutrient. The shared daily flux still caps support, including the cost after fixation.
-        double uptake = MarineChemistry.Stock(patch, Compound.Ammonia) > 0 ? double.PositiveInfinity : 0;
-        double phosphate = MarineChemistry.Stock(patch, Compound.Phosphates) > 0 ? double.PositiveInfinity : 0;
+        // The shared daily flux still caps support separately, including the cost after fixation.
+        double uptake = foraging.Ammonia;
+        double phosphate = foraging.Phosphate;
         Fitness = PopulationDynamics.ReproductiveRate(division, NetATP, nitrogen, uptake + Fixation, phosphorus,
             phosphate);
         if (Fitness <= 0)
@@ -82,91 +89,53 @@ internal sealed class CladeBudget
         Phosphorus = DailyCost(Compound.Phosphates, phosphorus * turnover);
         double dailyATP = DailyCost(Compound.ATP, maintenance * rules.SecondsPerDay + division * turnover);
         double structuralCarbon = Mass * HabitatBalance.CarbonPerBiomass * turnover;
-        var glucose = SimulationParameters.GetCompound(Compound.Glucose);
-        var atp = SimulationParameters.GetCompound(Compound.ATP);
-        var processes = cache.GetActiveProcessList(design);
-        double modifier = cache.GetEnvironmentalTolerances(design, biome).ProcessSpeedModifier;
-        double catabolicATP = 0;
-        double burned = 0;
-        foreach (var process in processes)
+        double dailySugar = catabolism > 0 ?
+            (dailyATP * glucose.Physical.ToAttomoles(burned) / atp.Physical.ToAttomoles(catabolism) +
+                structuralCarbon / 6) / (1 - ResourceSupply.ExudationFraction) : 0;
+        double lightATP = 0;
+        foreach (var process in cache.GetActiveProcessList(design))
         {
-            var data = process.Process;
-            if (!data.Inputs.TryGetValue(glucose, out float input) || !data.Outputs.TryGetValue(atp, out float output))
+            var route = Route.Read(process, design, biome, cache);
+            if (route.Rate <= 0 || !available.Contains(route.Source) || (!route.Direct && catabolism <= 0))
                 continue;
 
-            double speed = modifier * process.Rate *
-                ProcessSystem.CalculateEnvironmentalSpeedFactor(data, biome, CompoundAmountType.Average);
-            burned += glucose.Physical.ToAttomoles(input * speed);
-            catabolicATP += atp.Physical.ToAttomoles(output * speed);
+            // A working pump contributes to NetATP, but supplies no carbon for new biomass.
+            if (route.Direct && route.Source == Compound.Sunlight && route.Donor == Compound.Invalid)
+            {
+                lightATP += route.Rate;
+                continue;
+            }
+
+            Routes.Add(route with { Need = route.Need * (route.Direct ? dailyATP : dailySugar) });
         }
 
-        bool canUseGlucose = available.Contains(Compound.Glucose) && catabolicATP > 0;
-
-        bool lightPumping = false;
-        var limits = cache.GetSelfSupplyLimits(design, biome);
-        foreach (var process in processes)
+        // Follow the same productive routes that compete for the daily flux. Imported food,
+        // prey and finite deposits are still awarded separately by the community.
+        if (Routes.Count > 0 && design is MicrobeSpecies { IsBacteria: true } carrier)
         {
-            var data = process.Process;
-            var reaction = data.Stoichiometry;
-            bool fixes = data.Outputs.ContainsKey(glucose);
-            bool direct = data.Outputs.ContainsKey(atp) && !data.Inputs.ContainsKey(glucose);
-            if ((!fixes || catabolicATP <= 0) && !direct)
-                continue;
-
-            double speed = cache.GetProcessMaximumSpeed(process, (float)modifier, biome, limits).CurrentSpeed;
-            if (data.ModifierLinks.DissolvedIron)
-                speed *= SimulationParameters.Instance.ProcessModifiers.Environment.PatchProductionFactor(data, biome);
-
-            if (speed <= 0)
-                continue;
-
-            Compound donor = Compound.Invalid;
-            double need = 0;
-            if (reaction != null)
+            double capacity = cache.GetStorageCapacity(carrier, Compound.Glucose);
+            double initial = carrier.Morphology.RelativeVolume <= Constants.FULL_INITIAL_GLUCOSE_SMALL_SIZE_LIMIT ?
+                capacity : burned * Constants.INITIAL_COMPOUND_TIME;
+            double crossings = foraging.Movement > 0 && ForagingRules.CanSwim(carrier) ?
+                cache.GetSpeedForSpecies(carrier, biome) * foraging.Movement * rules.Foraging.Thrust /
+                    SulfideSources.Pitch : 0;
+            var cellBudget = new LocalMetabolism.Cell(burned, burned > 0 ? catabolism / burned : 0, lightATP,
+                maintenance, initial, capacity, cache.GetStorageCapacity(carrier, Compound.ATP), Fitness, crossings);
+            var result = LocalMetabolism.Estimate(Routes, resources, transport, carrier, cache, cellBudget,
+                rules.SecondsPerDay);
+            Exposure = result;
+            Fitness *= result.Powered;
+            if (Fitness <= 0)
             {
-                foreach (var (input, coefficient) in reaction.Inputs)
-                {
-                    if (input is not (Compound.Hydrogen or Compound.Hydrogensulfide or Compound.Iron))
-                        continue;
-
-                    donor = input;
-                    double product = fixes ?
-                        (dailyATP * burned / catabolicATP + structuralCarbon / 6) /
-                        (1 - ResourceSupply.ExudationFraction) : dailyATP;
-                    need = product * coefficient / reaction.Outputs[fixes ? Compound.Glucose : Compound.ATP];
-                }
+                Failure = Barrier.Maintenance;
+                return;
             }
-
-            var source = donor;
-            if (data.Inputs.ContainsKey(SimulationParameters.GetCompound(Compound.Sunlight)))
-            {
-                // A working pump contributes to NetATP, but supplies no carbon for new biomass.
-                if (!fixes)
-                {
-                    lightPumping = true;
-                    continue;
-                }
-
-                source = Compound.Sunlight;
-            }
-            else if (data.Inputs.ContainsKey(SimulationParameters.GetCompound(Compound.Temperature)))
-            {
-                source = Compound.Temperature;
-            }
-            else if (data.Inputs.ContainsKey(SimulationParameters.GetCompound(Compound.Radiation)))
-            {
-                source = Compound.Radiation;
-            }
-
-            if (!available.Contains(source) || source == Compound.Invalid)
-                continue;
-
-            double rate = speed * data.Outputs[fixes ? glucose : atp];
-            Routes.Add(new Route(source, donor, need, rate));
         }
 
-        if (lightPumping && Routes.Count == 0)
+        if (lightATP > 0 && Routes.Count == 0)
             missingSource = Barrier.Carbon;
+
+        bool canUseGlucose = available.Contains(Compound.Glucose) && catabolism > 0;
 
         if (Routes.Count == 0 && !canFeed && !canUseGlucose)
         {
@@ -194,6 +163,7 @@ internal sealed class CladeBudget
     public float Cost { get; }
     public double Fitness { get; }
     public double NetATP { get; }
+    public LocalMetabolism.Result? Exposure { get; }
     public double Fixation { get; }
     public double Nitrogen { get; }
     public double Phosphorus { get; }
@@ -256,7 +226,60 @@ internal sealed class CladeBudget
         return SimulationParameters.GetCompound(compound).Physical.ToAttomoles(amount) / AttomolesPerPicomole;
     }
 
-    internal readonly record struct Route(Compound Source, Compound Donor, double Need, double Rate);
+    // A primary route produces glucose or ATP. The clade ledger measures one molecular donor
+    // per route. InputRate is potential demand in bag units/s for stores or amol/s for ambient inputs.
+    internal readonly record struct Route(Compound Source, Compound Donor, double Need, double Rate,
+        double InputRate = 0, bool Direct = false)
+    {
+        public static Route Read(TweakedProcess process, Species design, BiomeConditions biome, SimulationCache cache)
+        {
+            var data = process.Process;
+            var glucose = SimulationParameters.GetCompound(Compound.Glucose);
+            var product = data.Outputs.ContainsKey(glucose) ? glucose : SimulationParameters.GetCompound(Compound.ATP);
+            if (!data.Outputs.TryGetValue(product, out float output) || data.Inputs.ContainsKey(glucose))
+                return default;
+
+            float modifier = cache.GetEnvironmentalTolerances(design, biome).ProcessSpeedModifier;
+            double speed = cache.GetProcessMaximumSpeed(process, modifier, biome,
+                cache.GetSelfSupplyLimits(design, biome)).CurrentSpeed;
+            speed *= SimulationParameters.Instance.ProcessModifiers.Environment.PatchProductionFactor(data, biome);
+            if (speed <= 0)
+                return default;
+
+            Compound donor = Compound.Invalid;
+            double ratio = 0;
+            double inputRate = 0;
+            if (data.Stoichiometry is { } reaction)
+            {
+                foreach (var (input, coefficient) in reaction.Inputs)
+                {
+                    if (!HabitatResources.Compounds.Contains(input))
+                        continue;
+
+                    if (donor != Compound.Invalid)
+                        throw new InvalidOperationException("Multiple water donors in " + data.InternalName);
+
+                    donor = input;
+                    ratio = coefficient / reaction.Outputs[product.ID];
+                    double scale = SimulationParameters.GetCompound(input).Physical.AttomolesPerUnit ?? 1;
+                    inputRate = speed * reaction.TurnoverAttomolesPerSecond * coefficient / scale;
+                }
+            }
+
+            var source = donor;
+            foreach (var input in data.Inputs.Keys)
+            {
+                if (input.Physical.Quantity is CompoundQuantity.LightIntensity or CompoundQuantity.HeatCredit
+                    or CompoundQuantity.RadiationExposure)
+                {
+                    source = input.ID;
+                    break;
+                }
+            }
+
+            return new Route(source, donor, ratio, speed * output, inputRate, product.ID == Compound.ATP);
+        }
+    }
 
     /// <summary>
     ///   Editor-only snapshot of the final allocation. Each limit is in cells/µL before losses and player

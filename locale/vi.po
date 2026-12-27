@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: nam123depchai <amnickw@gmail.com>\n"
 "Language-Team: Vietnamese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/vi/>\n"
@@ -1036,6 +1036,28 @@ msgstr "Chemoplast là cấu trúc màng kép chứa protein có khả năng chu
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Biến [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] thành [thrive:compound type=\"glucose\"][/thrive:compound]. Tốc độ tỷ lệ với nồng độ của [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
+msgid "CHEMORECEPTOR"
+msgstr "Cảm biến hoá học"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "Tế bào “nhìn” bằng cảm nhận hoá học. Đây là cách tế bào thu thập thông tin môi trường. Thêm bào quan này tượng trưng cho việc tiến hoá cảm nhận hoá học tinh vi hơn. Khi người chơi có tầm nhìn ngay cả ở giai đoạn tế bào, nó được biểu thị bằng một đường chỉ ra ngoài màn hình, cho thấy các hợp chất hoặc loài lân cận mà người chơi chưa nhìn thấy."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "Tế bào “nhìn” bằng cảm nhận hoá học. Đây là cách tế bào thu thập thông tin môi trường. Thêm bào quan này tượng trưng cho việc tiến hoá cảm nhận hoá học tinh vi hơn. Khi người chơi có tầm nhìn ngay cả ở giai đoạn tế bào, nó được biểu thị bằng một đường chỉ ra ngoài màn hình, cho thấy các hợp chất hoặc loài lân cận mà người chơi chưa nhìn thấy."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr ""
+"Đặt khoảng cách tối đa mà thụ thể hoá học này quét để tìm mục tiêu.  \n"
+"Có thể dùng để, ví dụ, ngăn các tế bào chậm chỉ vào nguồn tài nguyên có thể biến mất trước khi chúng tới bằng cách giảm khoảng cách.  \n"
+"Ngược lại, tăng khoảng cách có thể chỉ vào các mục tiêu xa hơn, nhưng chúng có thể khó đạt được trước khi biến mất."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "Tế bào “nhìn” bằng cảm nhận hoá học. Đây là cách tế bào thu thập thông tin môi trường. Thêm bào quan này tượng trưng cho việc tiến hoá cảm nhận hoá học tinh vi hơn. Khi người chơi có tầm nhìn ngay cả ở giai đoạn tế bào, nó được biểu thị bằng một đường chỉ ra ngoài màn hình, cho thấy các hợp chất hoặc loài lân cận mà người chơi chưa nhìn thấy."
+
 msgid "CHEMOSYNTHESIS"
 msgstr "Quang hợp sinh hoá"
 
@@ -1842,9 +1864,6 @@ msgid "DEADZONE_CALIBRATION_IS_RESET"
 msgstr ""
 
 msgid "DEADZONE_CONFIGURATION"
-msgstr ""
-
-msgid "DEATH"
 msgstr ""
 
 msgid "DEBUG_CONSOLE"
@@ -3095,10 +3114,6 @@ msgstr "Tên Loại Tế Bào"
 #, fuzzy
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "Tên Loại Tế Bào"
-
-#, fuzzy
-msgid "GAMETE_PRODUCED"
-msgstr "sinh sản"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -5589,6 +5604,12 @@ msgstr ""
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr ""
 
+msgid "NUTRIENT_PEAK_RATE"
+msgstr ""
+
+msgid "NUTRIENT_TRACE_RATE"
+msgstr ""
+
 msgid "N_A"
 msgstr ""
 
@@ -6188,9 +6209,6 @@ msgstr ""
 msgid "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 msgstr ""
 
-msgid "PLAYER_REPRODUCED"
-msgstr ""
-
 msgid "PLAYER_SPEED"
 msgstr ""
 
@@ -6550,9 +6568,6 @@ msgstr "Báo cáo Lỗi"
 
 #, fuzzy
 msgid "REPRODUCE"
-msgstr "sinh sản"
-
-msgid "REPRODUCED"
 msgstr "sinh sản"
 
 msgid "REPRODUCTION"
@@ -7304,12 +7319,6 @@ msgid "SPECIES_IN_OTHER_PATCHES"
 msgstr ""
 
 msgid "SPECIES_LIST"
-msgstr ""
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr ""
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
 msgstr ""
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
@@ -8207,9 +8216,6 @@ msgid "TUTORIAL_MICROBE_STAGE_HELP_MENU_AND_ZOOM"
 msgstr ""
 
 msgid "TUTORIAL_MICROBE_STAGE_LEAVE_COLONY_TEXT"
-msgstr ""
-
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
 msgstr ""
 
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
@@ -9657,6 +9663,25 @@ msgstr ""
 msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "Chemoplast là cấu trúc màng kép chứa protein có khả năng chuyển đổi [thrive:compound type=\"hydrogensulfide\"][/thrive:compound], khí [thrive:compound type=\"carbondioxide\"][/thrive:compound] và nước thành [thrive:compound type=\"glucose\"][/thrive:compound] trong quá trình gọi là [b]khổng sinh sulfua hydrogen[/b]. Tốc độ sản xuất [thrive:compound type=\"glucose\"][/thrive:compound] của nó tỉ lệ với nồng độ [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "Chemoplast là cấu trúc màng kép chứa protein có khả năng chuyển đổi [thrive:compound type=\"hydrogensulfide\"][/thrive:compound], khí [thrive:compound type=\"carbondioxide\"][/thrive:compound] và nước thành [thrive:compound type=\"glucose\"][/thrive:compound] trong quá trình gọi là [b]khổng sinh sulfua hydrogen[/b]. Tốc độ sản xuất [thrive:compound type=\"glucose\"][/thrive:compound] của nó tỉ lệ với nồng độ [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "Chemoplast là cấu trúc màng kép chứa protein có khả năng chuyển đổi [thrive:compound type=\"hydrogensulfide\"][/thrive:compound], khí [thrive:compound type=\"carbondioxide\"][/thrive:compound] và nước thành [thrive:compound type=\"glucose\"][/thrive:compound] trong quá trình gọi là [b]khổng sinh sulfua hydrogen[/b]. Tốc độ sản xuất [thrive:compound type=\"glucose\"][/thrive:compound] của nó tỉ lệ với nồng độ [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
+
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr ""
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "Chemoplast là cấu trúc màng kép chứa protein có khả năng chuyển đổi [thrive:compound type=\"hydrogensulfide\"][/thrive:compound], khí [thrive:compound type=\"carbondioxide\"][/thrive:compound] và nước thành [thrive:compound type=\"glucose\"][/thrive:compound] trong quá trình gọi là [b]khổng sinh sulfua hydrogen[/b]. Tốc độ sản xuất [thrive:compound type=\"glucose\"][/thrive:compound] của nó tỉ lệ với nồng độ [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
+
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr ""
 
@@ -9710,6 +9735,10 @@ msgstr ""
 
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr ""
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "Cảm biến hoá học"
 
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr ""
@@ -10281,6 +10310,13 @@ msgstr ""
 msgid "ZOOM_OUT"
 msgstr "Thu nhỏ"
 
+#, fuzzy
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "sinh sản"
+
+#~ msgid "REPRODUCED"
+#~ msgstr "sinh sản"
+
 #~ msgid "CALCIUM_CARBONATE"
 #~ msgstr "Canxi cacbonat"
 
@@ -10305,12 +10341,6 @@ msgstr "Thu nhỏ"
 #~ msgid "RESISTANT_TO_BASIC_ENGULFMENT"
 #~ msgstr "Kháng ăn trầm cơ bản"
 
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "Cảm biến hoá học"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "Tế bào “nhìn” bằng cảm nhận hoá học. Đây là cách tế bào thu thập thông tin môi trường. Thêm bào quan này tượng trưng cho việc tiến hoá cảm nhận hoá học tinh vi hơn. Khi người chơi có tầm nhìn ngay cả ở giai đoạn tế bào, nó được biểu thị bằng một đường chỉ ra ngoài màn hình, cho thấy các hợp chất hoặc loài lân cận mà người chơi chưa nhìn thấy."
-
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 #~ msgstr ""
 #~ "Đặt ngưỡng phát hiện hợp chất. Giá trị thấp có thể chỉ ra vết hợp chất mỏng manh, có thể không đủ lượng hữu ích.  \n"
@@ -10319,12 +10349,6 @@ msgstr "Thu nhỏ"
 
 #~ msgid "CHEMORECEPTOR_PROCESSES_DESCRIPTION"
 #~ msgstr "Bộ cảm biến hoá học cho phép phát hiện các hợp chất và tế bào cụ thể từ xa hơn. Sửa đổi sau khi đặt để chọn loại hợp chất hoặc loài và màu đường dẫn."
-
-#~ msgid "CHEMORECEPTOR_SEARCH_RADIUS_TOOLTIP"
-#~ msgstr ""
-#~ "Đặt khoảng cách tối đa mà thụ thể hoá học này quét để tìm mục tiêu.  \n"
-#~ "Có thể dùng để, ví dụ, ngăn các tế bào chậm chỉ vào nguồn tài nguyên có thể biến mất trước khi chúng tới bằng cách giảm khoảng cách.  \n"
-#~ "Ngược lại, tăng khoảng cách có thể chỉ vào các mục tiêu xa hơn, nhưng chúng có thể khó đạt được trước khi biến mất."
 
 #~ msgid "COMPOUND_TO_FIND"
 #~ msgstr "Hợp chất cần tìm:"

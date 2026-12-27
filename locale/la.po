@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2025-01-21 12:01+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Latin <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/la/>\n"
@@ -988,6 +988,26 @@ msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
 #, fuzzy
+msgid "CHEMORECEPTOR"
+msgstr "Productio de ATP"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "Anaerobicum Nitrogenii Fingentem"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "PRODUCTIO DE ATP NIMIS PAULA!"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "PRODUCTIO DE ATP NIMIS PAULA!"
+
+#, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
@@ -1827,9 +1847,6 @@ msgid "DEADZONE_CALIBRATION_IS_RESET"
 msgstr ""
 
 msgid "DEADZONE_CONFIGURATION"
-msgstr ""
-
-msgid "DEATH"
 msgstr ""
 
 msgid "DEBUG_CONSOLE"
@@ -3000,10 +3017,6 @@ msgstr ""
 
 msgid "GAMETE_CELL_TYPE_B"
 msgstr ""
-
-#, fuzzy
-msgid "GAMETE_PRODUCED"
-msgstr "Productio de ATP"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -5558,6 +5571,13 @@ msgstr ""
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "Addere novum botonem relegationis"
 
+msgid "NUTRIENT_PEAK_RATE"
+msgstr ""
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "Addere novum botonem relegationis"
+
 msgid "N_A"
 msgstr ""
 
@@ -6177,9 +6197,6 @@ msgstr ""
 msgid "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 msgstr "Aperire systemae provectae conspectum"
 
-msgid "PLAYER_REPRODUCED"
-msgstr ""
-
 msgid "PLAYER_SPEED"
 msgstr ""
 
@@ -6541,9 +6558,6 @@ msgstr ""
 #, fuzzy
 msgid "REPRODUCE"
 msgstr "PRODUCTIO DE ATP NIMIS PAULA!"
-
-msgid "REPRODUCED"
-msgstr ""
 
 msgid "REPRODUCTION"
 msgstr ""
@@ -7276,13 +7290,6 @@ msgstr ""
 
 msgid "SPECIES_LIST"
 msgstr ""
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr ""
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(velocitas ad quam AI species mutantes)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr ""
@@ -8163,10 +8170,6 @@ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si v
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_LEAVE_COLONY_TEXT"
-msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
 msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 #, fuzzy
@@ -9806,6 +9809,26 @@ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si v
 msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "Anaerobicum Nitrogenii Fingentem"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "Anaerobicum Nitrogenii Fingentem"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "Anaerobicum Nitrogenii Fingentem"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr "Anaerobicum Nitrogenii Fingentem"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "Anaerobicum Nitrogenii Fingentem"
+
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr ""
 
@@ -9872,6 +9895,10 @@ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si v
 
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOPLAST"
+msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
 msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 #, fuzzy
@@ -10555,6 +10582,18 @@ msgid "ZOOM_OUT"
 msgstr ""
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
+
+#, fuzzy
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "Productio de ATP"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(velocitas ad quam AI species mutantes)"
+
+#, fuzzy
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 #~ msgstr "PRODUCTIO DE ATP NIMIS PAULA!"
 
@@ -10567,24 +10606,12 @@ msgstr ""
 #~ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "PRODUCTIO DE ATP NIMIS PAULA!"
-
-#, fuzzy
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "Anaerobicum Nitrogenii Fingentem"
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-#~ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
-
-#, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "W,A,S,D et mus computatrum ut mŏvĕor. E ut iacio telum OxyToxy NT si vos have toxicum vacuole. G ut devorare habilito."
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "Productio de ATP"
 
 #, fuzzy
 #~ msgid "WIKI_PAGE_SLIME_JET"

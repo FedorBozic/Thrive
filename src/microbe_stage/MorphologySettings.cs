@@ -72,12 +72,21 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     // Percentage points relative to ancestral expression. Older genomes have zero changes.
     public int GrowthShare => 25 + Math.Clamp(GrowthChange, -15, 15);
     public int TransportShare => 20 + Math.Clamp(TransportChange, -15, 15);
+
+    // Negative favours trace uptake, positive favours rapid turnover in concentrated clouds.
+    public int AmmoniaBias { get; init; }
+    public int PhosphateBias { get; init; }
+    public int OtherNutrientBias { get; init; }
+
     public int MetabolismShare => 100 - GrowthShare - TransportShare - OrganicShare - HydrolaseShare;
     public float GrowthFactor => MathF.Sqrt(GrowthShare / 25.0f);
     public MorphologySettings Geometry => this with
     {
         GrowthChange = 0,
         TransportChange = 0,
+        AmmoniaBias = 0,
+        PhosphateBias = 0,
+        OtherNutrientBias = 0,
         OrganicShare = 0,
         HydrolaseShare = 0,
         Flexibility = 0,
@@ -160,6 +169,18 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
 
         if (!hasForm)
             return shape;
+
+        int ReadBias()
+        {
+            return Math.Clamp(reader.ReadInt32(), -NutrientUptake.MaximumBias, NutrientUptake.MaximumBias);
+        }
+
+        shape = shape with
+        {
+            AmmoniaBias = ReadBias(),
+            PhosphateBias = ReadBias(),
+            OtherNutrientBias = ReadBias(),
+        };
 
         var form = (BacterialForm)reader.ReadInt8();
         int asymmetry = Math.Clamp((int)reader.ReadInt8(), MinimumShaping, 100);
@@ -287,6 +308,9 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
             VolumeChange = VolumeChange,
             GrowthChange = GrowthChange,
             TransportChange = TransportChange,
+            AmmoniaBias = AmmoniaBias,
+            PhosphateBias = PhosphateBias,
+            OtherNutrientBias = OtherNutrientBias,
             OrganicShare = OrganicShare,
             HydrolaseShare = HydrolaseShare,
         };
@@ -305,6 +329,8 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         double sizeCost = 15 * Math.Abs(Math.Log2(target.RelativeVolume / (double)RelativeVolume));
         double allocationCost = 0.5 * (Math.Abs(GrowthShare - target.GrowthShare) +
             Math.Abs(TransportShare - target.TransportShare));
+        allocationCost += 5 * (Math.Abs(AmmoniaBias - target.AmmoniaBias) +
+            Math.Abs(PhosphateBias - target.PhosphateBias) + Math.Abs(OtherNutrientBias - target.OtherNutrientBias));
         double organicCost = Math.Abs(OrganicShare - target.OrganicShare);
         if (OrganicShare == 0 && target.OrganicShare > 0)
             organicCost += 20;
@@ -350,6 +376,9 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         writer.Write(TransportChange);
         writer.Write(OrganicShare);
         writer.Write(HydrolaseShare);
+        writer.Write(AmmoniaBias);
+        writer.Write(PhosphateBias);
+        writer.Write(OtherNutrientBias);
         writer.Write((byte)Form);
         writer.Write((byte)PolarAsymmetry);
         writer.Write((byte)Flattening);

@@ -390,7 +390,7 @@ public class AutoEvoRun
     }
 
     /// <summary>
-    ///   Adds an external population affecting event (player dying, reproduction, darwinian evo actions)
+    ///   Records a population change outside Auto-Evo, such as the death of the controlled player.
     /// </summary>
     /// <param name="species">The affected Species.</param>
     /// <param name="constant">The population change amount (constant part).</param>
@@ -837,10 +837,7 @@ public class AutoEvoRun
                             "CalculateFinalExternalEffectSizes has not been called to finalize external effects");
                     }
 
-                    // It's possible for external effects to be added for extinct species (either completely extinct
-                    // or extinct in the patch it applies to)
-                    // We ignore this for player to give the player's reproduction bonus the ability to rescue them
-                    if (!results.SpeciesHasResults(entry.Species) && !entry.Species.PlayerSpecies)
+                    if (!results.SpeciesHasResults(entry.Species))
                     {
                         GD.Print("Extinct species ", entry.Species.FormattedIdentifier,
                             " had an external effect, ignoring the effect");

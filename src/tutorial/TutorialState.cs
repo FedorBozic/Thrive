@@ -10,7 +10,7 @@ using Tutorial;
 /// </summary>
 public class TutorialState : ITutorialInput, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 5;
+    public const ushort SERIALIZATION_VERSION = 6;
 
     /// <summary>
     ///   True when the tutorial has paused the game
@@ -115,8 +115,6 @@ public class TutorialState : ITutorialInput, IArchivable
 
     public PausingTutorial PausingTutorial { get; private set; } = new();
 
-    public SpeciesMemberDiedTutorial SpeciesMemberDiedTutorial { get; private set; } = new();
-
     /// <summary>
     ///   Tutorial for the become multicellular button. Needs to be before <see cref="MulticellularWelcome"/>
     ///   as this should see the become multicellular event before that other tutorial consumes it.
@@ -174,7 +172,7 @@ public class TutorialState : ITutorialInput, IArchivable
 
     public static TutorialState ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
-        if (version is > SERIALIZATION_VERSION or <= 0)
+        if (version != SERIALIZATION_VERSION)
             throw new InvalidArchiveVersionException(version, SERIALIZATION_VERSION);
 
         var instance = new TutorialState
@@ -216,7 +214,6 @@ public class TutorialState : ITutorialInput, IArchivable
         reader.ReadObjectProperties(instance.FoodChainTabTutorial);
         reader.ReadObjectProperties(instance.LeaveColonyTutorial);
         reader.ReadObjectProperties(instance.PausingTutorial);
-        reader.ReadObjectProperties(instance.SpeciesMemberDiedTutorial);
         reader.ReadObjectProperties(instance.BecomeMulticellularTutorial);
         reader.ReadObjectProperties(instance.MulticellularWelcome);
         reader.ReadObjectProperties(instance.DayNightTutorial);
@@ -231,31 +228,16 @@ public class TutorialState : ITutorialInput, IArchivable
         reader.ReadObjectProperties(instance.NucleusTutorial);
         reader.ReadObjectProperties(instance.BindingAgentsTutorial);
 
-        if (version > 1)
-        {
-            reader.ReadObjectProperties(instance.MicrobeSpecializationTutorial);
-            reader.ReadObjectProperties(instance.MulticellularSpecializationTutorial);
-        }
-
-        if (version > 2)
-        {
-            reader.ReadObjectProperties(instance.CellBodyPlanEditorIntroductionTutorial);
-            reader.ReadObjectProperties(instance.MacroscopicRequirementsTutorial);
-            reader.ReadObjectProperties(instance.MulticellularCellEditorTutorial);
-            reader.ReadObjectProperties(instance.MulticellularCellDuplicateTutorial);
-            reader.ReadObjectProperties(instance.CellBodyPlanLayoutTutorial);
-        }
-
-        if (version > 3)
-        {
-            reader.ReadObjectProperties(instance.MulticellularActomyosinTutorial);
-        }
-
-        if (version > 4)
-        {
-            reader.ReadObjectProperties(instance.MulticellularCellCavityTutorial);
-            reader.ReadObjectProperties(instance.MulticellularSpecializationTipsTutorial);
-        }
+        reader.ReadObjectProperties(instance.MicrobeSpecializationTutorial);
+        reader.ReadObjectProperties(instance.MulticellularSpecializationTutorial);
+        reader.ReadObjectProperties(instance.CellBodyPlanEditorIntroductionTutorial);
+        reader.ReadObjectProperties(instance.MacroscopicRequirementsTutorial);
+        reader.ReadObjectProperties(instance.MulticellularCellEditorTutorial);
+        reader.ReadObjectProperties(instance.MulticellularCellDuplicateTutorial);
+        reader.ReadObjectProperties(instance.CellBodyPlanLayoutTutorial);
+        reader.ReadObjectProperties(instance.MulticellularActomyosinTutorial);
+        reader.ReadObjectProperties(instance.MulticellularCellCavityTutorial);
+        reader.ReadObjectProperties(instance.MulticellularSpecializationTipsTutorial);
 
         if (instance.DisableShowingAlreadySeenTutorials)
         {
@@ -303,7 +285,6 @@ public class TutorialState : ITutorialInput, IArchivable
         writer.WriteObjectProperties(FoodChainTabTutorial);
         writer.WriteObjectProperties(LeaveColonyTutorial);
         writer.WriteObjectProperties(PausingTutorial);
-        writer.WriteObjectProperties(SpeciesMemberDiedTutorial);
         writer.WriteObjectProperties(BecomeMulticellularTutorial);
         writer.WriteObjectProperties(MulticellularWelcome);
         writer.WriteObjectProperties(DayNightTutorial);
@@ -682,7 +663,6 @@ public class TutorialState : ITutorialInput, IArchivable
             FoodChainTabTutorial,
             NegativeAtpBalanceTutorial,
             PausingTutorial,
-            SpeciesMemberDiedTutorial,
             CellBodyPlanEditorIntroductionTutorial,
             MulticellularSpecializationTutorial,
             MacroscopicRequirementsTutorial,

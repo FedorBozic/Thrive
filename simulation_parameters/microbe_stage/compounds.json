@@ -23,6 +23,10 @@
     "IconPath": "res://assets/textures/gui/bevel/ATP.svg"
   },
   "ammonia": {
+    "Uptake": {
+      "MaximumRate": 0.55,
+      "HalfSaturation": 8
+    },
     "BacterialStorage": {
       "DissolvedMillimolar": 0.5,
       "ReserveAttomoles": 35
@@ -52,6 +56,10 @@
     "IconPath": "res://assets/textures/gui/bevel/Ammonia.svg"
   },
   "phosphates": {
+    "Uptake": {
+      "MaximumRate": 0.55,
+      "HalfSaturation": 0.08
+    },
     "BacterialStorage": {
       "DissolvedMillimolar": 2,
       "ReserveAttomoles": 1.5
@@ -81,6 +89,10 @@
     "IconPath": "res://assets/textures/gui/bevel/Phosphates.svg"
   },
   "hydrogensulfide": {
+    "Uptake": {
+      "MaximumRate": 0.125,
+      "HalfSaturation": 1
+    },
     "BacterialStorage": {
       "SurfaceBuffer": 0.125
     },
@@ -110,6 +122,10 @@
     "IconPath": "res://assets/textures/gui/bevel/HydrogenSulfide.svg"
   },
   "glucose": {
+    "Uptake": {
+      "MaximumRate": 0.25,
+      "HalfSaturation": 2
+    },
     "BacterialStorage": {
       "DissolvedMillimolar": 1,
       "ReserveAttomoles": 128.20490942850975
@@ -196,6 +212,10 @@
     "IconPath": "res://assets/textures/gui/bevel/Mucilage.svg"
   },
   "iron": {
+    "Uptake": {
+      "MaximumRate": 0.1,
+      "HalfSaturation": 4
+    },
     "BacterialStorage": {
       "SurfaceBuffer": 0.1
     },

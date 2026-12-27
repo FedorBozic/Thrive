@@ -16,10 +16,16 @@ internal sealed class PatchResources
     private readonly Patch patch;
     private readonly List<SelectionPressure> importedFood = new();
 
-    public PatchResources(Patch patch, SimulationCache cache, AutoEvoGlobalCache global, bool migration = false)
+    public PatchResources(Patch patch, SimulationCache cache, AutoEvoGlobalCache global, bool migration = false,
+        MarineChemistry.Distribution? distribution = null, HabitatResources? sample = null,
+        Dictionary<Species, double>? neighbours = null, double secondsPerDay = 60)
     {
         this.patch = patch;
         this.global = global;
+        neighbours ??= patch.SpeciesInPatch;
+        Water = NutrientField.Read(patch, distribution, sample);
+        ForagingPressure = NutrientField.ApplyResidents(Water, patch.Biome, neighbours, cache, secondsPerDay);
+        Daylight = LocalMetabolism.Daylight(cache.WorldSettings);
         var biome = patch.Biome;
         if (biome.TryGetCompound(Compound.Glucose, CompoundAmountType.Biome, out var glucose) &&
             glucose.Amount > 0 && glucose.Density > 0)
@@ -110,6 +116,10 @@ internal sealed class PatchResources
     }
 
     public int ReportOffset { get; }
+
+    public ForagingEstimate.Pressure ForagingPressure { get; }
+    public Dictionary<Compound, NutrientField> Water { get; }
+    public double[] Daylight { get; }
 
     public bool CanFeed(Species design, SimulationCache cache)
     {

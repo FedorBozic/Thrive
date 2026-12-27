@@ -42,7 +42,7 @@ public partial class CompoundAbsorptionSystem : BaseSystem<World, float>
 
         if (absorber.AbsorbSpeed != 0)
         {
-            // Rate-limited absorbing is not implemented
+            // An additional speed cap across all solutes is not implemented.
             throw new NotImplementedException();
         }
 
@@ -61,12 +61,12 @@ public partial class CompoundAbsorptionSystem : BaseSystem<World, float>
             throw new NotImplementedException();
         }
 
+        var species = entity.Has<MicrobeSpeciesMember>() ? entity.Get<MicrobeSpeciesMember>().Species : null;
         compoundCloudSystem.AbsorbCompounds(position.Position, absorber.AbsorbRadius, storage.Compounds,
             absorber.TotalAbsorbedCompounds, delta, absorber.AbsorptionRate, absorber.Hydrodynamics,
-            position.Rotation);
+            position.Rotation, species?.Organelles.BacterialGeometry);
 
-        if (entity.Has<MicrobeSpeciesMember>() &&
-            entity.Get<MicrobeSpeciesMember>().Species is { IsBacteria: true, Morphology.OrganicShare: > 0 } &&
+        if (species is { IsBacteria: true, Morphology.OrganicShare: > 0 } &&
             (!entity.Has<Engulfable>() || entity.Get<Engulfable>().PhagocytosisStep == PhagocytosisPhase.None))
         {
             absorber.OrganicSamplePosition = position.Position;

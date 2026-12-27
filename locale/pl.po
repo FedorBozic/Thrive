@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Maksymilian Adamski <gyhat.yt@gmail.com>\n"
 "Language-Team: Polish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pl/>\n"
@@ -1041,6 +1041,25 @@ msgstr "Chemoplast to dwubłonowa struktura zawierająca białka potrafiące prz
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Przekształca [thrive:compound type=\"hydrogensulfide\"]Siarkowodór (H₂S)[/thrive:compound] w [thrive:compound type=\"glucose\"]Glukozę (C₆H₁₂O₆)[/thrive:compound]. Tempo skaluje się ze stężeniem [thrive:compound type=\"carbondioxide\"]Dwutlenku Węgla (CO₂)[/thrive:compound]."
 
+msgid "CHEMORECEPTOR"
+msgstr "Chemoreceptor"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "Wszystkie komórki \"widzą\" jedynie dzięki chemorecepcji. Tak zdobywają informacje o otaczającym je środowisku. Dodanie tego organellum oznacza wyewoluowanie dokładniej skoordynowanej chemorecepcji. Jest ona oznaczona przez linię wskazującą poza pole widzenia, pokazując pobliskie związki, których gracz nie był w stanie zobaczyć."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "Wszystkie komórki \"widzą\" jedynie dzięki chemorecepcji. Tak zdobywają informacje o otaczającym je środowisku. Dodanie tego organellum oznacza wyewoluowanie dokładniej skoordynowanej chemorecepcji. Jest ona oznaczona przez linię wskazującą poza pole widzenia, pokazując pobliskie związki, których gracz nie był w stanie zobaczyć."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "Brak ulepszeń."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "Zewnętrzne organellum reprezentujące zdolność komórki do wykrywania związków w otoczeniu. [b]Chemoreceptory[/b] mogą być dostosowane do wykrywania specyficznego związku, bądź nawet komórek specyficznego gatunku."
+
 msgid "CHEMOSYNTHESIS"
 msgstr "Chemosynteza"
 
@@ -1902,9 +1921,6 @@ msgstr "Kalibracje martwej strefy zostały zresetowane"
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr "Konfiguracja Martwej Strefy"
-
-msgid "DEATH"
-msgstr "śmierć"
 
 msgid "DEBUG_CONSOLE"
 msgstr "Konsola Debugowania"
@@ -3199,9 +3215,6 @@ msgstr "Gameta typu A"
 
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "Gameta typu B"
-
-msgid "GAMETE_PRODUCED"
-msgstr "gameta utworzona"
 
 msgid "GAMETE_TYPE_A"
 msgstr "A"
@@ -5859,6 +5872,14 @@ msgstr "Num Lock"
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "To pokazuje, ile związków twoja komórka potrzebuje, aby się podzielić. Wyższe wartości oznaczają, że rozmnażanie wymaga więcej czasu i wysiłku."
 
+#, fuzzy
+msgid "NUTRIENT_PEAK_RATE"
+msgstr "Siekiera"
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "To pokazuje, ile związków twoja komórka potrzebuje, aby się podzielić. Wyższe wartości oznaczają, że rozmnażanie wymaga więcej czasu i wysiłku."
+
 msgid "N_A"
 msgstr "Nie Dotyczy"
 
@@ -6513,9 +6534,6 @@ msgstr ""
 "Tak więc, zmiana pozycji kursora zmienia kierunek, który jest uznawany za przedni dla komórki. \n"
 "To jest standardowy tryb ruchu w Thrive."
 
-msgid "PLAYER_REPRODUCED"
-msgstr "gracz się rozmnożył"
-
 msgid "PLAYER_SPEED"
 msgstr ""
 "Prędkość\n"
@@ -6862,9 +6880,6 @@ msgstr "Zgłoś Buga"
 
 msgid "REPRODUCE"
 msgstr "Rozmnóż się"
-
-msgid "REPRODUCED"
-msgstr "rozmnożyły się"
 
 msgid "REPRODUCTION"
 msgstr "Rozmnażanie"
@@ -7604,13 +7619,6 @@ msgstr "Gatunki w innych obszarach"
 
 msgid "SPECIES_LIST"
 msgstr "Lista gatunków"
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr "Wpływ śmierci członków gatunku"
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(koszt organelli, błon i innych przedmiotów w edytorze)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr "Nazwa gatunku..."
@@ -8683,13 +8691,6 @@ msgstr ""
 "\n"
 "Musisz opuścić kolonię by móc dostać się do edytora, o ile nie planujesz przejścia do wielokomórkowości.\n"
 "Opuść kolonię by kontynuować swój wzrost, naciskając [thrive:input]g_unbind_all[/thrive:input]."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr ""
-"Członek twojego gatunku właśnie niestety zginął! Wpłynie to na twoją populację jako efekt zewnętrzny, gdy dotrzesz do edytora.\n"
-"\n"
-"Możesz edytować zachowanie swojego gatunku w edytorze, aby dostosować zachowanie SI. Lub wprowadzić pomocne zmiany, takie jak dodanie chemoreceptora, które ułatwią rozgrywkę."
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
@@ -10857,6 +10858,36 @@ msgstr ""
 msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr "Brak ulepszeń."
 
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "Zmniejsza [b]Odporność[/b] na [thrive:compound type=\"oxygen\"][/thrive:compound] o 1%."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr ""
+"Przeprowadza [b]Wiązanie Azotu[/b] w ramach produkcji [thrive:compound type=\"ammonia\"]Amoniaku (NH₃)[/thrive:compound] z gazowego [thrive:compound type=\"nitrogen\"]Azotu (N₂)[/thrive:compound] i [thrive:compound type=\"atp\"][/thrive:compound], wytwarzając jeden z komponentów wzrostu dla rozmnażania komórkowego. Mniej skuteczna od eukariotycznego [b][color=#3796e1][url=thriveopedia:nitrogenfixingplastid]Nitroplastu[/url][/color][/b]. \n"
+" \n"
+"Również przeprowadza nieco [b]Glikolizy[/b], wytwarzając [thrive:compound type=\"atp\"][/thrive:compound] z [thrive:compound type=\"glucose\"]Glukozy (C₆H₁₂O₆)[/thrive:compound]."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "Brak modyfikacji."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr "Brak wymagań, pomijając wystarczającą ilość miejsca."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr ""
+"Zdolność tworzenia kolonii jest potężna, zwłaszcza u organizmów korzystających z [b]Fotosyntezy[/b]. Każda dodatkowa komórka w kolonii zmniejsza całkowity koszt osmoregulacji, co oznacza większą efektywność energetyczną. Dzięki temu gatunki fotosyntetyzujące szybciej produkują [thrive:compound type=\"glucose\"][/thrive:compound], a kolonie drapieżne mogą dłużej przetrwać między posiłkami.\n"
+"\n"
+"Dogonienie komórek sojuszniczych w celu połączenia się z nimi może być jednak trudne, więc warto użyć [b][color=#3796e1][url=thriveopedia:signalingAgent]czynnika sygnalizacji[/url][/color][/b], aby przywołać sojuszników do swojej lokalizacji.\n"
+"\n"
+"Komórki nie mogą dzielić się w kolonii, więc przed wejściem do edytora trzeba się odłączyć.\n"
+"\n"
+"Kolonia może rosnąć bez ograniczeń, ale do przejścia do następnego etapu potrzeba tylko pięciu komórek. Wypatruj przycisku przejścia do wielokomórkowości nad przyciskiem edytora w interfejsie środowiskowym."
+
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr ""
 
@@ -10922,6 +10953,9 @@ msgstr "Wakuola Bioluminescencyjna"
 
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Chemoplast"
+
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "Chemoreceptor"
 
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Proteiny Chemosyntezujące"
@@ -11580,6 +11614,32 @@ msgid "ZOOM_OUT"
 msgstr "Oddal"
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr ""
+#~ "Członek twojego gatunku właśnie niestety zginął! Wpłynie to na twoją populację jako efekt zewnętrzny, gdy dotrzesz do edytora.\n"
+#~ "\n"
+#~ "Możesz edytować zachowanie swojego gatunku w edytorze, aby dostosować zachowanie SI. Lub wprowadzić pomocne zmiany, takie jak dodanie chemoreceptora, które ułatwią rozgrywkę."
+
+#~ msgid "DEATH"
+#~ msgstr "śmierć"
+
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "gameta utworzona"
+
+#~ msgid "PLAYER_REPRODUCED"
+#~ msgstr "gracz się rozmnożył"
+
+#~ msgid "REPRODUCED"
+#~ msgstr "rozmnożyły się"
+
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POP"
+#~ msgstr "Wpływ śmierci członków gatunku"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(koszt organelli, błon i innych przedmiotów w edytorze)"
+
+#, fuzzy
 #~ msgid "MORPHOLOGY_AND_MEMBRANE"
 #~ msgstr "Zasilanie Parowe"
 
@@ -11634,12 +11694,6 @@ msgstr "Oddal"
 
 #~ msgid "WIKI_INJECTISOME_PILUS"
 #~ msgstr "Pilus iniekcyjny"
-
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "Chemoreceptor"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "Wszystkie komórki \"widzą\" jedynie dzięki chemorecepcji. Tak zdobywają informacje o otaczającym je środowisku. Dodanie tego organellum oznacza wyewoluowanie dokładniej skoordynowanej chemorecepcji. Jest ona oznaczona przez linię wskazującą poza pole widzenia, pokazując pobliskie związki, których gracz nie był w stanie zobaczyć."
 
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 #~ msgstr ""
@@ -11725,10 +11779,6 @@ msgstr "Oddal"
 #~ "\n"
 #~ "Tymczasem komórki niesterowane przez gracza chętniej będą się przemieszczać w kierunku związków i/lub gatunków ustawionych dla ich [b]Chemoreceptorów[/b]."
 
-#, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "Zewnętrzne organellum reprezentujące zdolność komórki do wykrywania związków w otoczeniu. [b]Chemoreceptory[/b] mogą być dostosowane do wykrywania specyficznego związku, bądź nawet komórek specyficznego gatunku."
-
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "Modyfikuj [b]Chemoreceptory[/b] by ustawić związek lub gatunek który ma być wykrywany. Można też ustawić promień wykrycia, kolor linii, a także minimalna ilość związku do wykrycia (jeśli szukane są związki)."
 
@@ -11751,14 +11801,8 @@ msgstr "Oddal"
 #~ "\n"
 #~ "Bądź uważny wobec [b]Chemoreceptorów[/b] innych komórek, zarówno twojego jak i innych gatunków. Komórki z [b]Chemoreceptorami[/b] niesterowane przez gracza dążą do swojego wyznaczonego związku, przez co ich nadmierna liczba w środowisku może doprowadzić do nagłych braków tego związku. Jeśli twój własny gatunek rozwinie [b]Chemoreceptory[/b] i jego populacja gwałtownie wzrośnie, może zaistnieć konieczność znalezienia równowagi między wygodą wyszukiwania a degradacją związku w środowisku."
 
-#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-#~ msgstr "Brak ulepszeń."
-
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "Mukocysta"
-
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "Chemoreceptor"
 
 #~ msgid "WIKI_PAGE_SLIME_JET"
 #~ msgstr "Gruczoł Śluzowy"

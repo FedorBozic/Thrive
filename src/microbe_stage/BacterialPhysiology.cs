@@ -101,6 +101,7 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         {
             "cytoplasm" => (0.20f * volume, 0.04f, 0.10f * volume),
             "pilus" => (0.08f, 0.05f, 0.05f),
+            "chemoreceptor" => (0.02f, 0.08f, 0.04f),
             "chromatophore" or "rusticyanin" or "chemoSynthesizingProteins" or "thermosynthase" =>
                 (0.16f, 0.35f, 0.25f),
             _ when definition.PositionedExternally => (0.08f, 0.30f, 0.05f),
@@ -126,6 +127,9 @@ public sealed class BacterialGeometry
         Shape = shape;
         Volume = shape.RelativeVolume;
         Area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
+        AmmoniaTurnover = NutrientUptake.Turnover(shape.AmmoniaBias);
+        PhosphateTurnover = NutrientUptake.Turnover(shape.PhosphateBias);
+        OtherNutrientTurnover = NutrientUptake.Turnover(shape.OtherNutrientBias);
 
         // Projected area approximates the work of propelling the body. The movement system still
         // accounts for actual thrust, direction, sprinting and individual propulsive structures.
@@ -136,6 +140,9 @@ public sealed class BacterialGeometry
     public float Volume { get; }
     public float Area { get; }
     public float Swimming { get; }
+    public double AmmoniaTurnover { get; }
+    public double PhosphateTurnover { get; }
+    public double OtherNutrientTurnover { get; }
     public double VolumeFemtoliters => Volume * AncestralVolumeFemtoliters;
     public double SurfaceAreaSquareMicrometers => Area * (Math.PI * AncestralDiameterMicrometers *
         AncestralDiameterMicrometers);

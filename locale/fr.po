@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: syl <syl@gresille.org>\n"
 "Language-Team: French <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fr/>\n"
@@ -1039,6 +1039,25 @@ msgstr "Le chimioplaste est une structure à double membrane contenant des prot�
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Transforme l'[thrive:compound type=\"hydrogensulfide\"][/thrive:compound] en [thrive:compound type=\"glucose\"][/thrive:compound]. Taux proportionnels à la concentration de [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
+msgid "CHEMORECEPTOR"
+msgstr "Chimiorécepteur"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "Toutes les cellules ne \"voient\" que par le biais de la chimioréception. C'est ainsi que les cellules acquièrent des informations sur leur environnement. L'ajout de cet organite représente l'évolution d'une chimioréception plus fine. Comme le joueur obtient la vision même au stade de la cellule, cela est représenté par une ligne pointant en dehors de la zone visible de l'écran, montrant les composés proches que le joueur ne pouvait pas encore voir."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "Toutes les cellules ne \"voient\" que par le biais de la chimioréception. C'est ainsi que les cellules acquièrent des informations sur leur environnement. L'ajout de cet organite représente l'évolution d'une chimioréception plus fine. Comme le joueur obtient la vision même au stade de la cellule, cela est représenté par une ligne pointant en dehors de la zone visible de l'écran, montrant les composés proches que le joueur ne pouvait pas encore voir."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "Pas d'améliorations."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "Organite externe permettant à une cellule de détecter les composés présents dans l'environnement. Les [b]chimiorécepteurs[/b] peuvent être personnalisés pour détecter un composé spécifique, ou même des cellules d'une espèce spécifique."
+
 msgid "CHEMOSYNTHESIS"
 msgstr "Chimiosynthèse"
 
@@ -1911,9 +1930,6 @@ msgstr "Les calibrations de la zone morte ont été réinitialisées"
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr "Configuration des zones mortes"
-
-msgid "DEATH"
-msgstr "mort"
 
 #, fuzzy
 msgid "DEBUG_CONSOLE"
@@ -3277,10 +3293,6 @@ msgstr "Nom du type de cellule"
 #, fuzzy
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "Créer un nouveau type de cellule"
-
-#, fuzzy
-msgid "GAMETE_PRODUCED"
-msgstr "reproduit"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -6066,6 +6078,14 @@ msgstr "Verr Num"
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "Visitez notre page Patreon"
 
+#, fuzzy
+msgid "NUTRIENT_PEAK_RATE"
+msgstr "Hache"
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "Visitez notre page Patreon"
+
 msgid "N_A"
 msgstr "Aucun"
 
@@ -6737,9 +6757,6 @@ msgstr "Dépend du joueur"
 msgid "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 msgstr "Dépend du joueur"
 
-msgid "PLAYER_REPRODUCED"
-msgstr "le joueur s'est reproduit"
-
 msgid "PLAYER_SPEED"
 msgstr ""
 "Vitesse\n"
@@ -7114,9 +7131,6 @@ msgstr "Rapporter un bogue"
 
 #, fuzzy
 msgid "REPRODUCE"
-msgstr "reproduit"
-
-msgid "REPRODUCED"
 msgstr "reproduit"
 
 msgid "REPRODUCTION"
@@ -7898,12 +7912,6 @@ msgstr "Nombre maximum d'espèces dans un secteur avant des extinctions forcées
 
 msgid "SPECIES_LIST"
 msgstr "Liste des espèces"
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr "Impact de la mort des membres de l'espèce"
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(coefficient de modification de population lors de la mort ou de la reproduction d'individus de l'espèce du joueur gérés par l'ordinateur)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr "Nom de l’espèce..."
@@ -9023,13 +9031,6 @@ msgstr ""
 "\n"
 "Vous devez quitter la colonie pour accéder à l'éditeur, sauf si vous envisagez de devenir multicellulaire.\n"
 "Quittez la colonie pour reprendre votre croissance en appuyant sur [thrive:input]g_unbind_all[/thrive:input]."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr ""
-"Un membre de votre espèce vient de mourir ! Cela affectera votre population en tant qu'effet externe lorsque vous atteindrez l'éditeur.\n"
-"\n"
-"Vous pouvez changer le comportement de votre espèce dand l'éditeur pour changer le comportement de l'IA. Ou faire des modifications utiles comme ajouter un chimiorécepteur, ce qui facilite le jeu."
 
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
 msgstr ""
@@ -11361,6 +11362,35 @@ msgstr ""
 msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr "Pas d'améliorations."
 
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "Pas d'effets."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr ""
+"Réalise la [b]fixation anaérobie de l'azote[/b] pour produire de l'[thrive:compound type=\"ammonia\"][/thrive:compound] à partir d'[thrive:compound type=\"nitrogen\"][/thrive:compound] gazeux et d'[thrive:compound type=\"atp\"][/thrive:compound], produisant un des composés de croissance pour la reproduction. Moins efficace que le [b][color=#3796e1][url=thriveopedia:nitrogenfixingplastid]nitroplaste[/url][/color][/b] eucaryote.\n"
+"\n"
+"Réalise aussi un peu de [b]glycolyse[/b], produisant de l'[thrive:compound type=\"atp\"][/thrive:compound] à partir de [thrive:compound type=\"glucose\"][/thrive:compound]."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "Pas de modifications."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr ""
+"Si les améliorations des organelles sont activées dans les paramètres du jeu, la condition suivante doit être vraie [i]pour la cellule du joueur[/i] :\n"
+"\n"
+"[indent]— Se trouve dans une zone avec au maximum [b]13[/b] [thrive:compound type=\"ammonia\"][/thrive:compound].[/indent]"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr ""
+"L'[thrive:compound type=\"ammonia\"][/thrive:compound] produit par la [b]nitrogénase[/b] contribue à accumuler des resources pour la reproduction. Les cellules ayant de la [b]nitrogénase[/b] doivent donc uniquement trouver du [thrive:compound type=\"phosphates\"][/thrive:compound] dans l'environnement pour se reproduire plus vite que la normale (la normale étant zéro si la reproduction passive est désactivée dans les paramètres de la partie). Une bonne stratégie est de chercher des fragments de [thrive:compound type=\"phosphates\"][/thrive:compound] à ingérer ou auxquels se coller.\n"
+"\n"
+"Puisque la [b]fixation anaérobie de l'azote[/b] consomme de l'[thrive compound type=\"atp\"][/thrive:compound], vous devriez avoir des réserves d'[thrive compound type=\"atp\"][/thrive:compound] disponibles avant d'ajouter cet organite. Le peu de [b]gycolyse[/b] effectuée par la [b]nitrogénase[/b] n'est pas suffisant pour compenser son propre cout d'osmorégulation."
+
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr ""
 "Les organites sont les \"organes\" des organismes unicellulaires. Dans Thrive, ils sont les éléments constitutifs de votre cellule, contrôlant ses fonctions et processus internes.\n"
@@ -11438,6 +11468,9 @@ msgstr "Vacuole bioluminescente"
 
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Chimioplaste"
+
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "Chimiorécepteur"
 
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr "Protéines chimiosynthétiques"
@@ -12191,6 +12224,32 @@ msgid "ZOOM_OUT"
 msgstr "Dézoomer"
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr ""
+#~ "Un membre de votre espèce vient de mourir ! Cela affectera votre population en tant qu'effet externe lorsque vous atteindrez l'éditeur.\n"
+#~ "\n"
+#~ "Vous pouvez changer le comportement de votre espèce dand l'éditeur pour changer le comportement de l'IA. Ou faire des modifications utiles comme ajouter un chimiorécepteur, ce qui facilite le jeu."
+
+#~ msgid "DEATH"
+#~ msgstr "mort"
+
+#, fuzzy
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "reproduit"
+
+#~ msgid "PLAYER_REPRODUCED"
+#~ msgstr "le joueur s'est reproduit"
+
+#~ msgid "REPRODUCED"
+#~ msgstr "reproduit"
+
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POP"
+#~ msgstr "Impact de la mort des membres de l'espèce"
+
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(coefficient de modification de population lors de la mort ou de la reproduction d'individus de l'espèce du joueur gérés par l'ordinateur)"
+
+#, fuzzy
 #~ msgid "MORPHOLOGY_AND_MEMBRANE"
 #~ msgstr "machine à vapeur"
 
@@ -12246,12 +12305,6 @@ msgstr "Dézoomer"
 
 #~ msgid "WIKI_INJECTISOME_PILUS"
 #~ msgstr "Pilus injectisome"
-
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "Chimiorécepteur"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "Toutes les cellules ne \"voient\" que par le biais de la chimioréception. C'est ainsi que les cellules acquièrent des informations sur leur environnement. L'ajout de cet organite représente l'évolution d'une chimioréception plus fine. Comme le joueur obtient la vision même au stade de la cellule, cela est représenté par une ligne pointant en dehors de la zone visible de l'écran, montrant les composés proches que le joueur ne pouvait pas encore voir."
 
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 #~ msgstr ""
@@ -12343,10 +12396,6 @@ msgstr "Dézoomer"
 #~ "\n"
 #~ "De leur côté, les cellules non-joueurs auront tendance à se diriger vers les composés et/ou les espèces spécifiés par leurs [b]chimiorécepteurs[/b]."
 
-#, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "Organite externe permettant à une cellule de détecter les composés présents dans l'environnement. Les [b]chimiorécepteurs[/b] peuvent être personnalisés pour détecter un composé spécifique, ou même des cellules d'une espèce spécifique."
-
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "Modifiez le [b]chimiorécepteur[/b] pour sélectionner le composé à rechercher ou l'espèce à détecter. Définissez le rayon de recherche, la couleur de la ligne et, si vous recherchez des composés, la densité minimale de composés à détecter."
 
@@ -12369,15 +12418,9 @@ msgstr "Dézoomer"
 #~ "\n"
 #~ "Faites attention aux [b]chimiorécepteurs[/b] des autres cellules, qu'elles soient de votre espèce ou d'autres espèces. Les cellules de l'ordinateur dotées de [b]chimiorécepteurs[/b] recherchent leur composé cible, et si elles sont trop nombreuses dans l'environnement, cela peut entrainer une pénurie de ce composé. Si votre espèce développe des [b]chimiorécepteurs[/b] et que sa population explose, vous devrez peut-être trouver un équilibre entre la facilité de la recherche et le pillage d'un composé."
 
-#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-#~ msgstr "Pas d'améliorations."
-
 #, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "Organites"
-
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "Chimiorécepteur"
 
 #~ msgid "WIKI_PAGE_SLIME_JET"
 #~ msgstr "Propulseur gélatineux"

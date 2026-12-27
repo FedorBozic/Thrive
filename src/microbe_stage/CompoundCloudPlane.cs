@@ -47,6 +47,9 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
     // TODO: give each cloud (compound type) a viscosity value in the JSON file and use it instead.
     private const float VISCOSITY = 0.0525f;
 
+    // Retain dilute plume edges between simulation steps, down to 1.25e-8 bag units per grid square.
+    private const float MINIMUM_DENSITY = 0.001f;
+
     private readonly StringName brightnessParameterName = new("BrightnessMultiplier");
     private readonly StringName uvOffsetParameterName = new("UVOffset");
 
@@ -174,11 +177,6 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         instance.IsLoadedFromSave = true;
 
         return instance;
-    }
-
-    public static float AbsorptionFraction(float delta)
-    {
-        return 1.0f - (float)Math.Pow(0.5f, delta / Constants.CLOUD_ABSORPTION_HALF_LIFE);
     }
 
     public void WriteToArchive(ISArchiveWriter writer)
@@ -650,18 +648,9 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
     public bool TakeCompoundInterlocked(int compoundIndex, int x, int y, float fraction, float seenCurrentAmount,
         out float taken)
     {
-        taken = seenCurrentAmount * fraction;
-        float newValue;
-
-        if (seenCurrentAmount - taken < 0.1f)
-        {
-            // Taking basically everything in the cloud
-            newValue = 0;
-        }
-        else
-        {
-            newValue = seenCurrentAmount - taken;
-        }
+        // Preserve the uncollected tail of dilute clouds. Credit only a representable withdrawal.
+        float newValue = seenCurrentAmount - seenCurrentAmount * fraction;
+        taken = seenCurrentAmount - newValue;
 
         // Exact comparisons used to know when the atomic operation really succeeded
         // ReSharper disable CompareOfFloatsByEqualityOperator
@@ -779,84 +768,6 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
     }
 
     /// <summary>
-    ///   Absorbs compounds from this cloud. Doesn't require locking thanks to using atomic updates.
-    /// </summary>
-    public void AbsorbCompounds(int localX, int localY, CompoundBag storage,
-        Dictionary<Compound, float>? totals, float delta, float rate)
-    {
-        AbsorbFraction(localX, localY, storage, totals, AbsorptionFraction(delta), rate);
-    }
-
-    public void AbsorbFraction(int localX, int localY, CompoundBag storage,
-        Dictionary<Compound, float>? totals, float fractionToTake, float rate)
-    {
-        if (rate < 0)
-            throw new ArgumentException("Rate can't be negative");
-
-        for (int i = 0; i < Constants.CLOUDS_IN_ONE; ++i)
-        {
-            var compound = Compounds[i];
-            if (compound == Compound.Invalid)
-                break;
-
-            // Skip if the compound is non-useful or disallowed to be absorbed
-            if (!compoundDefinitions[i]!.IsAbsorbable
-                || (!storage.IsUseful(compound) && !compoundDefinitions[i]!.AlwaysAbsorbable))
-            {
-                continue;
-            }
-
-            // Loop here to retry in case we read stale data
-            while (true)
-            {
-                // Overestimate of how many compounds we get
-                float cloudAmount = HackyAddress(ref Density[localX + localY * PlaneSize], i);
-                float generousAmount = cloudAmount * Constants.SKIP_TRYING_TO_ABSORB_RATIO;
-
-                // Skip if there isn't enough to absorb
-                if (generousAmount < MathUtils.EPSILON)
-                    break;
-
-                float freeSpace = storage.GetFreeSpaceForCompound(compound);
-
-                float multiplier = 1.0f * rate;
-
-                if (freeSpace < generousAmount)
-                {
-                    if (freeSpace < 0.0f)
-                        throw new InvalidOperationException("Free space for compounds is negative");
-
-                    // Allow partial absorption to allow cells to take from high-density clouds
-                    multiplier = freeSpace / generousAmount;
-                }
-
-                float fraction = Math.Min(1, fractionToTake * multiplier);
-                if (!TakeCompoundInterlocked(i, localX, localY, fraction, cloudAmount,
-                        out float taken))
-                {
-                    // Value was updated since we read it, we need to retry
-                    continue;
-                }
-
-                taken *= Constants.ABSORPTION_RATIO;
-
-                // This should never fail to add the full amount of compound as we checked the free space above and
-                // scaled the take amount accordingly
-                storage.AddCompound(compound, taken, false, "FLOW_ABSORPTION");
-
-                if (totals != null)
-                {
-                    // Keep track of total compounds absorbed for the cell
-                    totals.TryGetValue(compound, out var existingValue);
-                    totals[compound] = existingValue + taken;
-                }
-
-                break;
-            }
-        }
-    }
-
-    /// <summary>
     ///   Apply a geological change to one channel, including the previous state used by the fluid solver.
     /// </summary>
     public void ScaleCompound(Compound compound, float fraction)
@@ -893,6 +804,106 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
     public void ClearDensity()
     {
         Array.Clear(Density, 0, Density.Length);
+    }
+
+    /// <summary>
+    ///   Average concentration over the footprint before applying saturation. Each solute has
+    ///   one transport limit per cell, independent of the number of overlapping grid squares.
+    /// </summary>
+    internal void AbsorbCompounds(Vector3 position, BacterialHydrodynamics.AbsorptionFootprint footprint,
+        CompoundBag storage, Dictionary<Compound, float>? totals, float delta, NutrientUptake uptake,
+        SulfideSources water)
+    {
+        ConvertToCloudLocal(position, out int centreX, out int centreY);
+        int firstX = Math.Max(0, centreX - footprint.Extent);
+        int firstY = Math.Max(0, centreY - footprint.Extent);
+        int lastX = Math.Min(PlaneSize - 1, centreX + footprint.Extent);
+        int lastY = Math.Min(PlaneSize - 1, centreY + footprint.Extent);
+        var amounts = Vector4.Zero;
+        float weights = 0;
+        for (int y = firstY; y <= lastY; ++y)
+        {
+            for (int x = firstX; x <= lastX; ++x)
+            {
+                float weight = footprint.Weight(x - centreX, y - centreY);
+                amounts += Density[x + y * PlaneSize] * weight;
+                weights += weight;
+            }
+        }
+
+        if (weights <= 0)
+            return;
+
+        double volume = weights * CloudResolution * CloudResolution * MicrobeSpawner.MicrolitresPerArea;
+        for (int i = 0; i < Constants.CLOUDS_IN_ONE; ++i)
+        {
+            var definition = compoundDefinitions[i];
+            if (definition == null || !definition.IsAbsorbable)
+                continue;
+
+            var compound = definition.ID;
+            float space = storage.GetFreeSpaceForCompound(compound);
+            if (space <= 0)
+                continue;
+
+            double excess = definition.Physical.ToAttomoles(amounts[i] * Constants.ABSORPTION_RATIO) / (1e6 * volume);
+            float request;
+            float taken = 0;
+            if (storage.IsUseful(definition))
+            {
+                taken = water.TakeBackground(position, definition, uptake, excess, delta, space, storage, out request);
+            }
+            else
+            {
+                // Exposure to hazardous sulfide is confined to clouds in cells that cannot use it.
+                request = Math.Min(space, (float)(uptake.For(definition).Rate(excess) * delta));
+            }
+
+            if (request > 0 && amounts[i] > 0)
+            {
+                float collected = Collect(i, request / Constants.ABSORPTION_RATIO) * Constants.ABSORPTION_RATIO;
+                taken += storage.AddCompound(compound, collected, false, "FLOW_ABSORPTION");
+            }
+
+            if (totals != null && taken > 0)
+                totals[compound] = totals.GetValueOrDefault(compound) + taken;
+        }
+
+        // Split the demand across the sampled material. A competing cell can reduce the
+        // available amount between passes, so retry atomic withdrawals against the current stock.
+        float Collect(int channel, float requested)
+        {
+            float fraction = requested / amounts[channel];
+            float collected = 0;
+            for (int y = firstY; y <= lastY; ++y)
+            {
+                for (int x = firstX; x <= lastX; ++x)
+                {
+                    float share = Math.Min(1, fraction * footprint.Weight(x - centreX, y - centreY));
+                    if (share <= 0)
+                        continue;
+
+                    while (true)
+                    {
+                        float available = Density[x + y * PlaneSize][channel];
+                        if (available <= 0)
+                            break;
+
+                        float limit = Math.Min(share, (requested - collected) / available);
+                        if (TakeCompoundInterlocked(channel, x, y, limit, available, out float removed))
+                        {
+                            collected += removed;
+                            if (collected >= requested)
+                                return collected;
+
+                            break;
+                        }
+                    }
+                }
+            }
+
+            return collected;
+        }
     }
 
     protected override void Dispose(bool disposing)
@@ -1243,7 +1254,7 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
                         p2[0] + p2[1] + p2[2] + p2[3],
                         p3[0] + p3[1] + p3[2] + p3[3]);
 
-                    if (Vector128.LessThanAll(sums, Vector128.Create(1.0f)))
+                    if (Vector128.LessThanAll(sums, Vector128.Create(MINIMUM_DENSITY)))
                     {
                         Vector128<byte>.Zero.StoreUnsafe(ref bufferSpan[bufferIdx]);
 
@@ -1285,7 +1296,7 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
 
                         bufferIdx += 4;
 
-                        if (currentDensity.X + currentDensity.Y + currentDensity.Z + currentDensity.W < 1.0f)
+                        if (currentDensity.X + currentDensity.Y + currentDensity.Z + currentDensity.W < MINIMUM_DENSITY)
                             continue;
 
                         float worldX = worldPositionBase.X + (x + i) * resolution;
@@ -1305,7 +1316,7 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
                     bufferSpan[bufferIdx + 3] = (byte)pixel.W;
                     bufferIdx += 4;
 
-                    if (currentDensity.X + currentDensity.Y + currentDensity.Z + currentDensity.W < 1.0f)
+                    if (currentDensity.X + currentDensity.Y + currentDensity.Z + currentDensity.W < MINIMUM_DENSITY)
                         continue;
 
                     float worldX = worldPositionBase.X + x * resolution;

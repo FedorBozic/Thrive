@@ -107,9 +107,6 @@ public partial class MicrobeTutorialGUI : Control, ITutorialGUI
     [Export]
     private CustomWindow pausingTutorial = null!;
 
-    [Export]
-    private CustomWindow speciesMemberDied = null!;
-
 #pragma warning restore CA2213
 
     public ITutorialInput? EventReceiver { get; set; }
@@ -485,25 +482,6 @@ public partial class MicrobeTutorialGUI : Control, ITutorialGUI
             else
             {
                 pausingTutorial.Hide();
-            }
-        }
-    }
-
-    public bool SpeciesMemberDiedVisible
-    {
-        get => speciesMemberDied.Visible;
-        set
-        {
-            if (value == speciesMemberDied.Visible)
-                return;
-
-            if (value)
-            {
-                speciesMemberDied.Show();
-            }
-            else
-            {
-                speciesMemberDied.Hide();
             }
         }
     }

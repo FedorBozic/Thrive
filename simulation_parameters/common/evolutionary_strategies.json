@@ -2,6 +2,10 @@
   "ATPRepairRounds": 3,
   "ATPRepairs": [
     {
+      "Type": "ChangeForaging",
+      "Strategy": "Drift"
+    },
+    {
       "Type": "RepairATPDeficit"
     },
     {
@@ -36,6 +40,94 @@
   "VacancyBoost": 2,
   "Universal": [
     {
+      "Type": "ChangeForaging",
+      "Strategy": "Generalist"
+    },
+    {
+      "Type": "ChangeForaging",
+      "Strategy": "Drift"
+    },
+    {
+      "Type": "ChangeForaging",
+      "Strategy": "Drift",
+      "AmmoniaBias": -3,
+      "PhosphateBias": -3,
+      "OtherNutrientBias": -3
+    },
+    {
+      "Type": "ChangeForaging",
+      "AmmoniaBias": 3,
+      "PhosphateBias": -3,
+      "OtherNutrientBias": 3
+    },
+    {
+      "Type": "ChangeForaging",
+      "Strategy": "Drift",
+      "AmmoniaBias": 3,
+      "PhosphateBias": -3,
+      "OtherNutrientBias": 3
+    },
+    {
+      "Type": "Sequence",
+      "Steps": [
+        {
+          "Type": "AcquireSystem",
+          "System": "flagellum",
+          "Optional": true
+        },
+        {
+          "Type": "AcquireSystem",
+          "System": "chemoreceptor",
+          "Optional": true
+        },
+        {
+          "Type": "ChangeForaging",
+          "Strategy": "FollowSignal"
+        }
+      ]
+    },
+    {
+      "Type": "Sequence",
+      "Steps": [
+        {
+          "Type": "AcquireSystem",
+          "System": "flagellum",
+          "Optional": true
+        },
+        {
+          "Type": "ChangeForaging",
+          "Strategy": "Depletion"
+        }
+      ]
+    },
+    {
+      "Type": "Sequence",
+      "Steps": [
+        {
+          "Type": "AcquireSystem",
+          "System": "flagellum",
+          "Optional": true
+        },
+        {
+          "Type": "AcquireSystem",
+          "System": "chemoreceptor",
+          "Optional": true
+        },
+        {
+          "Type": "ChangeForaging",
+          "Strategy": "Hybrid"
+        }
+      ]
+    },
+    {
+      "Type": "TuneReceptor",
+      "ReceptorUpgrade": "ammonia"
+    },
+    {
+      "Type": "TuneReceptor",
+      "ReceptorUpgrade": "none"
+    },
+    {
       "Type": "AdjustPili"
     },
     {
@@ -57,7 +149,7 @@
       "Type": "DecreaseExpression"
     },
     {
-      "Type": "ReduceActivity"
+      "Type": "AdjustActivity"
     },
     {
       "Type": "ChangeMorphology"

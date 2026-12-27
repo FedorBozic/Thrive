@@ -22,6 +22,243 @@ public class SulfideSourceTests
     private const Compound Sulfide = Compound.Hydrogensulfide;
 
     [TestCase]
+    public void AnInheritedSignalFollowerStartsAndStopsItsMotorInTheLiveSimulation()
+    {
+        var root = new Node3D();
+        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(root);
+        var clouds = new CompoundCloudSystem();
+        root.AddChild(clouds);
+        var environment = new DummyMicrobeSpawnEnvironment();
+        environment.WorldSettings.Seed = 101;
+        using var simulation = new MicrobeWorldSimulation { RunAI = true };
+        simulation.Init(root, clouds, environment);
+        try
+        {
+            var game = GameProperties.StartNewMicrobeGame(environment.WorldSettings);
+            simulation.InitForCurrentGame(game);
+            simulation.SetSimulationBiome(environment.CurrentBiome);
+            simulation.OverrideMicrobeAIRandomSeed(101);
+            var species = game.GameWorld.NewMicrobeSpecies("Test", "follower");
+            species.ApplyMutation(game.GameWorld.PlayerSpecies);
+            foreach (string name in new[] { "flagellum", "chemoreceptor" })
+            {
+                var system = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType(name), default, 0);
+                AssertThat(BacterialSystemLayout.FindSpace(species.Organelles, system)).IsTrue();
+                species.Organelles.Add(system);
+            }
+
+            species.Foraging = ForagingStrategy.FollowSignal;
+            species.OnEdited();
+            SpawnHelpers.SpawnMicrobe(simulation, environment, species, Vector3.Zero, true, GameteType.All);
+            simulation.ProcessDelaySpawnedEntitiesImmediately();
+            var cell = simulation.FindFirstEntityWithComponent<MicrobeAI>();
+            var bag = cell.Get<CompoundStorage>().Compounds;
+            bag.ClearCompounds();
+            AssertThat(clouds.AddCloud(Compound.Phosphates, 500, Vector3.Right * 8)).IsTrue();
+            Think();
+            AssertThat(cell.Get<MicrobeAI>().Foraging?.Swimming == true).IsTrue();
+            AssertThat(cell.Get<MicrobeControl>().LookAtPoint.X).IsGreater(0.0f);
+            AssertThat(cell.Get<MicrobeControl>().MovementDirection.Length()).IsGreater(0.0f);
+
+            clouds.EmptyAllClouds();
+            Think();
+            AssertThat(cell.Get<MicrobeAI>().Foraging?.Swimming == false).IsTrue();
+            AssertThat(cell.Get<MicrobeControl>().MovementDirection).IsEqual(Vector3.Zero);
+
+            void Think()
+            {
+                bag.Compounds[Compound.ATP] = 5;
+                cell.Get<MicrobeAI>().TimeUntilNextThink = 0;
+                simulation.ProcessAll(0.05f);
+                simulation.PhysicalWorld.WaitUntilPhysicsRunEnds();
+            }
+        }
+        finally
+        {
+            simulation.FreeNodeResources();
+            root.Free();
+        }
+    }
+
+    [TestCase]
+    public void EvolvedForagersUseOnlyNeededSignalsAndWaitForGenuineShortages()
+    {
+        var world = NewWorld();
+        using var water = new Water();
+        water.Start(world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic), world);
+        var rules = AutoEvo.CladeRules.For(world)!.Foraging;
+        var here = new Vector3(-6, 0, 40);
+        var normal = water.Sources.Channels[water.Sources.ChannelIndex(Compound.Phosphates)].Background;
+        var bag = new CompoundBag(100000);
+        bag.SetUseful(Compound.Phosphates);
+        var growth = new BacterialForaging.Growth(new(false, 1), new(true, 0), 1, 50, 50);
+        var memory = new BacterialForaging.Memory(rules, here);
+        AssertThat(Decide(ForagingStrategy.FollowSignal) == here).IsTrue();
+        water.Clouds.AbsorbCompounds(here, 2, bag, null, 100000, 1);
+        int index = water.Sources.ChannelIndex(Compound.Phosphates);
+        AssertThat(water.Sources.BackgroundAt(here, index)).IsEqualApprox(0, 0.00001);
+        AssertThat(Decide(ForagingStrategy.Drift) == here).IsTrue();
+        AssertThat(Decide(ForagingStrategy.FollowSignal).X).IsGreaterEqual(0.0f);
+        AssertThat(Decide(ForagingStrategy.FollowSignal, Compound.Ammonia) == here).IsTrue();
+        AssertThat(Decide(ForagingStrategy.Depletion).X).IsGreaterEqual(0.0f);
+        AssertThat(memory.Searching).IsTrue();
+        growth = growth with { Phosphate = new(false, 1) };
+        AssertThat(Decide(ForagingStrategy.Hybrid) == here).IsTrue();
+        AssertThat(memory.Searching).IsFalse();
+        AssertThat(Decide(ForagingStrategy.FollowSignal) == here).IsTrue();
+
+        // Restore 35% of the local concentration using only a cloud, leaving the adjacent
+        // dissolved sample untouched. This qualifies for the hybrid's early approach.
+        float amount = (float)(0.35 * normal * water.Clouds.Resolution * water.Clouds.Resolution *
+            MicrobeSpawner.MicrolitresPerArea / (SulfideSources.Volume * Constants.ABSORPTION_RATIO));
+        AssertThat(water.Clouds.AddCloud(Compound.Phosphates, amount, here)).IsTrue();
+        growth = growth with { Phosphate = new(true, 0) };
+        AssertThat(Decide(ForagingStrategy.Depletion) == here).IsTrue();
+        AssertThat(Decide(ForagingStrategy.Hybrid).X).IsGreaterEqual(0.0f);
+        AssertThat(memory.Searching).IsFalse();
+        AssertThat(water.Sources.BackgroundAt(here, index)).IsEqualApprox(0, 0.00001);
+
+        Vector3 Decide(ForagingStrategy strategy, Compound receptor = Compound.Phosphates)
+        {
+            return BacterialForaging.Decide(memory, strategy, water.Clouds, receptor, here, Vector3.Forward, growth);
+        }
+    }
+
+    [TestCase]
+    public void DepletionSearchReviewsRecentProgressAndLocksUntilRecovery()
+    {
+        var world = NewWorld();
+        using var water = new Water();
+        water.Start(world.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic), world);
+        var rules = AutoEvo.CladeRules.For(world)!.Foraging;
+        var here = new Vector3(-40, 0, 40);
+        var bag = new CompoundBag(100000);
+        bag.SetUseful(Compound.Phosphates);
+        water.Clouds.AbsorbCompounds(here, 2, bag, null, 100000, 1);
+        var memory = new BacterialForaging.Memory(rules, here);
+        for (int second = 0; second < 50; ++second)
+            AssertThat(Step(second, here) != here).IsTrue();
+
+        AssertThat(Step(50, here) == here).IsTrue();
+        AssertThat(memory.Recovering).IsTrue();
+        var edge = new Vector3(-6, 0, 40);
+        AssertThat(Step(55, edge) == edge).IsTrue();
+        AssertThat(Step(56, Vector3.Right) == Vector3.Right).IsTrue();
+        AssertThat(memory.Recovering).IsFalse();
+        AssertThat(Step(57, edge).X).IsGreaterEqual(0.0f);
+
+        Vector3 Step(int second, Vector3 position)
+        {
+            memory.Clock = second;
+            var growth = new BacterialForaging.Growth(new(false, 1), new(true, second >= 38 ? 0.2f : 0), 1, 50, 50);
+            return BacterialForaging.Decide(memory, ForagingStrategy.Hybrid, water.Clouds, Compound.Phosphates,
+                position, Vector3.Forward, growth);
+        }
+    }
+
+    [TestCase]
+    public void ChemoreceptionReadsRenewedBackgroundWithoutWithdrawingIt()
+    {
+        var game = NewWorld();
+        var patch = game.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
+        using var water = new Water();
+        water.Start(patch, game);
+        var here = new Vector3(-6, 0, 40);
+        const Compound Target = Compound.Phosphates;
+        int index = water.Sources.ChannelIndex(Target);
+        var channel = water.Sources.Channels[index];
+        AssertThat(Chemoreception.Sense(water.Clouds, here, Target).HasValue).IsFalse();
+
+        var bag = new CompoundBag(100000);
+        bag.SetUseful(Target);
+        water.Clouds.AbsorbCompounds(here, 2, bag, null, 100000, 1);
+        AssertThat(water.Sources.BackgroundAt(here, index)).IsEqualApprox(0, 0.00001);
+        water.Tick(1);
+        double renewed = Math.Min(channel.Renewal, channel.Background);
+        for (int i = 0; i < 3; ++i)
+        {
+            var signal = Chemoreception.Sense(water.Clouds, here, Target);
+            AssertThat(signal.HasValue).IsTrue();
+            var reading = signal!.Value;
+            AssertThat(reading.Position.X).IsGreaterEqual(0.0f);
+            AssertThat(reading.Position.DistanceTo(here)).IsLessEqual(Chemoreception.Range);
+            AssertThat(reading.There.Background).IsGreater(reading.Here.Background);
+            AssertThat(reading.There.Cloud).IsEqual(0.0);
+            AssertThat(water.Sources.BackgroundAt(here, index)).IsEqualApprox(renewed, 0.00001);
+        }
+
+        // Still in the exhausted tile, but too far from its edge to sense the next sample.
+        AssertThat(Chemoreception.Sense(water.Clouds, new Vector3(-40, 0, 40), Target).HasValue).IsFalse();
+        var second = new CompoundBag(100000);
+        second.SetUseful(Target);
+        water.Clouds.AbsorbCompounds(here, 2, second, null, 100000, 1);
+        AssertThat(second.GetCompoundAmount(Target)).IsEqualApprox((float)renewed, 0.00001f);
+    }
+
+    [TestCase]
+    public void ChemoreceptionCombinesOnlyTheSelectedSoluteAndLeavesCloudsIntact()
+    {
+        var game = NewWorld();
+        using var water = new Water();
+        water.Start(game.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic), game);
+        water.Clouds.EmptyAllClouds();
+        var here = new Vector3(40, 0, 40);
+        var source = here + Vector3.Right * 8;
+        const Compound Target = Compound.Phosphates;
+        const float Amount = 10000;
+        AssertThat(water.Clouds.AddCloud(Target, Amount, source)).IsTrue();
+        AssertThat(Chemoreception.Sense(water.Clouds, here, Compound.Invalid).HasValue).IsFalse();
+        AssertThat(Chemoreception.Sense(water.Clouds, here, Compound.Ammonia).HasValue).IsFalse();
+        var signal = Chemoreception.Sense(water.Clouds, here, Target);
+        AssertThat(signal.HasValue).IsTrue();
+        var reading = signal!.Value;
+        AssertThat(reading.Position.X).IsGreater(here.X);
+        AssertThat(reading.There.Background).IsEqual(reading.Here.Background).IsGreater(0.0);
+        double resolution = water.Clouds.Resolution;
+        double expected = SimulationParameters.GetCompound(Target).Physical.ToAttomoles(
+            Amount * Constants.ABSORPTION_RATIO) / (1e6 * resolution * resolution * MicrobeSpawner.MicrolitresPerArea);
+        AssertThat(reading.There.Total - reading.Here.Total).IsEqualApprox(expected, 0.00001);
+        AssertThat(water.Clouds.AmountAvailable(Target, source, 1)).IsEqual(Amount);
+        AssertThat(Chemoreception.Sense(water.Clouds, here - Vector3.Right * 30, Target).HasValue).IsFalse();
+    }
+
+    [TestCase]
+    public void ChemoreceptionSelectsTheSteepestDetectableCloudForEachTarget()
+    {
+        var game = NewWorld();
+        using var water = new Water();
+        water.Start(game.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic), game);
+        var here = new Vector3(40, 0, 40);
+        var near = here + Vector3.Right * 4;
+        var far = here - Vector3.Right * 16;
+        Compound[] targets =
+        [
+            Compound.Phosphates, Compound.Ammonia, Compound.Iron, Compound.Hydrogensulfide,
+            Compound.Glucose, Compound.DissolvedOrganicMatter,
+        ];
+
+        foreach (var target in targets)
+        {
+            water.Clouds.EmptyAllClouds();
+            if (target is Compound.Glucose or Compound.DissolvedOrganicMatter)
+            {
+                AssertThat(water.Clouds.AddCloud(target, 0.5f, far)).IsTrue();
+                AssertThat(Chemoreception.Sense(water.Clouds, here, target).HasValue).IsFalse();
+            }
+
+            AssertThat(water.Clouds.AddCloud(target, 20000, far)).IsTrue();
+            AssertThat(Chemoreception.Sense(water.Clouds, here, target)!.Value.Position.X).IsLess(here.X);
+
+            // Half the concentration gain a quarter of the distance away gives twice the slope.
+            AssertThat(water.Clouds.AddCloud(target, 10000, near)).IsTrue();
+            var signal = Chemoreception.Sense(water.Clouds, here, target)!.Value;
+            AssertThat(signal.Position.X).IsGreater(here.X);
+            if (target is Compound.Glucose or Compound.DissolvedOrganicMatter)
+                AssertThat(signal.There.Background).IsEqual(0.0);
+        }
+    }
+
+    [TestCase]
     public void OpeningStockSharesOneVolumeBetweenBackgroundAndExcess()
     {
         var game = NewWorld();
@@ -49,7 +286,96 @@ public class SulfideSourceTests
     }
 
     [TestCase]
-    public void StationaryCellsShareOnlyTheRenewedBackgroundEvenAtZeroCloudEfficiency()
+    public void OpeningVentRewardsDifferentTransportersInOpenWaterAndAtTheOutlet()
+    {
+        var game = NewWorld();
+        var trace = SampleVent(-3);
+        var neutral = SampleVent(0);
+        var peak = SampleVent(3);
+        AssertThat(trace.Open).IsGreater(neutral.Open);
+        AssertThat(neutral.Open).IsGreater(peak.Open);
+        AssertThat(peak.Outlet).IsGreater(neutral.Outlet);
+        AssertThat(neutral.Outlet).IsGreater(trace.Outlet);
+
+        (float Open, float Outlet) SampleVent(int bias)
+        {
+            using var water = new Water();
+            water.Start(game.Map.CurrentPatch!, game);
+            var geometry = new BacterialGeometry(new MorphologySettings { OtherNutrientBias = bias });
+            var outlet = water.Sources.Nearby.Single(s => s.Tile == Vector2I.Zero).Outlet;
+
+            // At the origin the edge of the cell already overlaps the seeded plume.
+            var open = Vector3.Left * 20;
+            AssertThat(water.Clouds.AmountAvailable(Sulfide, open, 1)).IsEqual(0.0f);
+            return (SampleAt(open), SampleAt(outlet));
+
+            float SampleAt(Vector3 position)
+            {
+                var bag = new CompoundBag(1);
+                bag.SetUseful(Sulfide);
+                water.Clouds.AbsorbCompounds(position, 3, bag, null, 0.05f, 1, geometry: geometry);
+                return bag.GetCompoundAmount(Sulfide);
+            }
+        }
+    }
+
+    [TestCase]
+    public void RecentVisitorsAffectSensingAndUptakeWithoutChangingThePatch()
+    {
+        var game = NewWorld();
+        var patch = Sample("default", BiomeType.Epipelagic);
+        const Compound Nutrient = Compound.Phosphates;
+        MarineChemistry.SetStock(patch, Nutrient, 1 / MarineChemistry.MicromolarPerUnit);
+        double stock = MarineChemistry.Stock(patch, Nutrient);
+        using var water = new Water();
+        water.Start(patch, game);
+        int index = water.Sources.ChannelIndex(Nutrient);
+        double full = water.Sources.Channels[index].Background;
+        AssertThat(water.Sources.BackgroundAt(Vector3.Zero, index)).IsEqual(full);
+
+        // Half the samples have at least one previous visitor. The player has no extra claim.
+        patch.AddSpecies(game.PlayerSpecies, Math.Log(2) / SulfideSources.Volume);
+        ++game.PlayerSpecies.Generation;
+        water.Start(patch, game);
+        var field = AutoEvo.NutrientField.Read(patch, MarineChemistry.Distribute(game, patch));
+        AutoEvo.NutrientField.ApplyResidents(field, patch.Biome, patch.SpeciesInPatch,
+            new AutoEvo.SimulationCache(game.WorldSettings), AutoEvo.CladeRules.For(game)!.SecondsPerDay);
+        var prior = field[Nutrient].Prior;
+        AssertThat(prior.Chance).IsEqualApprox(0.5, 1e-9);
+        AssertThat(prior.Used).IsGreater(0.0).IsLess(field[Nutrient].Background);
+
+        var positions = Enumerable.Range(-512, 1024).Select(x => new Vector3(x * SulfideSources.Pitch, 0, 0))
+            .ToArray();
+        var readings = positions.Select(p => water.Sources.BackgroundAt(p, index)).ToArray();
+        AssertThat(readings.Average() / full).IsEqualApprox(1 - prior.Mean / field[Nutrient].Background, 0.005);
+        AssertThat(readings.Count(v => v < full)).IsBetween(440, 584);
+        int used = Array.FindIndex(readings, v => v < full);
+        var location = positions[used];
+        var bag = new CompoundBag(100000);
+        bag.SetUseful(Nutrient);
+        var taken = water.Sources.TakeBackground(location, SimulationParameters.GetCompound(Nutrient),
+            new NutrientUptake(1, null), 0, 100000, 100000, bag, out _);
+        AssertThat((double)taken).IsEqualApprox(readings[used], 1e-5);
+        AssertThat(water.Sources.BackgroundAt(location, index)).IsEqualApprox(0.0, 1e-5);
+
+        using var loaded = new Water(water.Clouds);
+        loaded.Start(patch, game);
+        for (int i = positions.Length - 1; i >= 0; --i)
+        {
+            AssertThat(loaded.Sources.BackgroundAt(positions[i], index))
+                .IsEqualApprox(i == used ? 0 : readings[i], 1e-5);
+        }
+
+        ++game.PlayerSpecies.Generation;
+        loaded.Start(patch, game);
+        AssertThat(loaded.Sources.BackgroundAt(location, index)).IsGreater(0.0);
+        AssertThat(positions.Where((p, i) => loaded.Sources.BackgroundAt(p, index) != readings[i]).Count())
+            .IsGreater(300);
+        AssertThat(MarineChemistry.Stock(patch, Nutrient)).IsEqual(stock);
+    }
+
+    [TestCase]
+    public void StationaryCellsNeedTransportAndShareTheRemainingAndRenewedBackground()
     {
         var game = NewWorld();
         var patch = game.Map.Patches.Values.First(p => p.BiomeType == BiomeType.Epipelagic);
@@ -60,10 +386,18 @@ public class SulfideSourceTests
             bag.SetUseful(channel.Compound);
 
         water.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, null, 1, 0);
+        water.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, null, 0, 1);
+        AssertThat(bag.GetCompoundAmount(Compound.Ammonia)).IsEqual(0.0f);
+        water.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, null, 1, 1);
+        float first = bag.GetCompoundAmount(Compound.Ammonia);
+        AssertThat(first).IsGreater(0.0f).IsLess(water.Sources.Channels[2].Background);
+
+        // Exhaust the finite sample without advancing its renewal clock.
+        water.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, null, 100000, 1);
         foreach (var channel in water.Sources.Channels)
         {
             AssertThat(channel.Excess).IsEqual(0.0f);
-            AssertThat(bag.GetCompoundAmount(channel.Compound)).IsEqual(channel.Background);
+            AssertThat(bag.GetCompoundAmount(channel.Compound)).IsEqualApprox(channel.Background, 0.0001f);
         }
 
         water.Tick(1);
@@ -71,11 +405,182 @@ public class SulfideSourceTests
         foreach (var channel in water.Sources.Channels)
             second.SetUseful(channel.Compound);
 
-        water.Clouds.AbsorbCompounds(Vector3.Zero, 2, second, null, 1, 0);
+        water.Clouds.AbsorbCompounds(Vector3.Zero, 2, second, null, 100000, 1);
         foreach (var channel in water.Sources.Channels)
         {
             AssertThat(second.GetCompoundAmount(channel.Compound))
-                .IsEqual(Math.Min(channel.Background, channel.Renewal));
+                .IsEqualApprox(Math.Min(channel.Background, channel.Renewal), 0.00001f);
+        }
+    }
+
+    [TestCase]
+    public void BackgroundAndCloudShareOneTransportLimit()
+    {
+        const Compound nutrient = Compound.Ammonia;
+        const float delta = 0.05f;
+        using var water = new Water();
+        var patch = Sample("default", BiomeType.Epipelagic);
+        MarineChemistry.SetStock(patch, nutrient, 8 / MarineChemistry.MicromolarPerUnit);
+        water.Start(patch, NewWorld());
+
+        // Each of the five covered squares holds the same concentration as the background.
+        int radius = water.Clouds.Resolution;
+        double volume = radius * radius * MicrobeSpawner.MicrolitresPerArea;
+        var calibration = SimulationParameters.GetCompound(nutrient).Physical;
+        float dose = (float)(calibration.FromAttomoles(8e6 * volume) / Constants.ABSORPTION_RATIO);
+        var offsets = new[] { Vector3.Zero, Vector3.Left, Vector3.Right, Vector3.Forward, Vector3.Back };
+        foreach (var offset in offsets)
+            AssertThat(water.Clouds.AddCloud(nutrient, dose, offset * radius)).IsTrue();
+
+        var bag = new CompoundBag(1);
+        bag.SetUseful(nutrient);
+        var totals = new Dictionary<Compound, float>();
+        water.Clouds.AbsorbCompounds(Vector3.Zero, radius, bag, totals, delta, 1);
+        float expected = (float)(new NutrientUptake(1, null).Rate(nutrient, 16) * delta);
+        AssertThat(bag.GetCompoundAmount(nutrient)).IsEqualApprox(expected, 1e-6f);
+        AssertThat(totals[nutrient]).IsEqual(bag.GetCompoundAmount(nutrient));
+        foreach (var offset in offsets)
+        {
+            float remaining = water.Clouds.AmountAvailable(nutrient, offset * radius, 1);
+            AssertThat((dose - remaining) * Constants.ABSORPTION_RATIO).IsEqualApprox(expected / 10, 1e-7f);
+        }
+    }
+
+    [TestCase]
+    public void ACellCanCollectPeakAmmoniaAndTracePhosphateTogether()
+    {
+        var patch = Sample("default", BiomeType.Epipelagic);
+        MarineChemistry.SetStock(patch, Compound.Ammonia, 100 / MarineChemistry.MicromolarPerUnit);
+        MarineChemistry.SetStock(patch, Compound.Phosphates, 0.004 / MarineChemistry.MicromolarPerUnit);
+        var peak = Collect(3, 3);
+        var trace = Collect(-3, -3);
+        var mixed = Collect(3, -3);
+        AssertThat(mixed.Ammonia).IsEqual(peak.Ammonia).IsGreater(trace.Ammonia);
+        AssertThat(mixed.Phosphate).IsEqual(trace.Phosphate).IsGreater(peak.Phosphate);
+
+        (float Ammonia, float Phosphate) Collect(int ammonia, int phosphate)
+        {
+            using var water = new Water();
+            water.Start(patch, NewWorld());
+            var bag = new CompoundBag(1);
+            bag.SetUseful(Compound.Ammonia);
+            bag.SetUseful(Compound.Phosphates);
+            var shape = new MorphologySettings { AmmoniaBias = ammonia, PhosphateBias = phosphate };
+            water.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, null, 0.05f, 1, geometry: new BacterialGeometry(shape));
+            return (bag.GetCompoundAmount(Compound.Ammonia), bag.GetCompoundAmount(Compound.Phosphates));
+        }
+    }
+
+    [TestCase]
+    public void ATraceCanDisperseAndBeCollectedInParts()
+    {
+        using var water = new Water();
+        water.CurrentAt(NewWorld(), Vector3.Zero);
+        AssertThat(water.Clouds.AddCloud(Sulfide, 0.05f, Vector3.Zero)).IsTrue();
+        water.Clouds._Process(0.5);
+        double before = water.Total();
+        AssertThat(before).IsGreater(0.0);
+        var bag = new CompoundBag(1);
+        bag.SetUseful(Sulfide);
+        water.Clouds.AbsorbCompounds(Vector3.Zero, water.Clouds.Resolution, bag, null, 0.05f, 0.001f);
+        double after = water.Total();
+        AssertThat(after).IsGreater(0.0).IsLess(before);
+        AssertThat((double)bag.GetCompoundAmount(Sulfide))
+            .IsEqualApprox((before - after) * Constants.ABSORPTION_RATIO, 1e-12);
+    }
+
+    [TestCase]
+    public void DiluteWaterAndRepeatedCloudCrossingsFavourDifferentTransporters()
+    {
+        // Run the actual absorption and growth systems. Prescribe the route to isolate collection
+        // from steering, energy supply and advection. All comparisons start with empty stores.
+        int resolution = Settings.Instance.CloudResolution.Value;
+        try
+        {
+            Settings.Instance.CloudResolution.Value = 2;
+            var dilute = Compare(0, 0);
+            AssertThat(dilute.Trace).IsLess(dilute.Neutral);
+            AssertThat(dilute.Neutral).IsLess(dilute.Peak);
+
+            var rich = Compare(31, 6);
+            AssertThat(rich.Peak).IsLess(rich.Neutral);
+            AssertThat(rich.Neutral).IsLess(rich.Trace);
+
+            // Repeated visits to depleted clouds reward collecting dilute tails even while swimming.
+            var depleted = Compare(11, 2);
+            AssertThat(depleted.Neutral).IsLess(depleted.Trace);
+            AssertThat(depleted.Trace).IsLess(depleted.Peak);
+        }
+        finally
+        {
+            Settings.Instance.CloudResolution.Value = resolution;
+        }
+
+        static (float Trace, float Neutral, float Peak) Compare(int sites, float dose)
+        {
+            return (TimeToDivide(-3, sites, dose), TimeToDivide(0, sites, dose), TimeToDivide(3, sites, dose));
+        }
+
+        static float TimeToDivide(int bias, int sites, float dose)
+        {
+            const float delta = 0.05f;
+            bool swim = sites > 0;
+            var game = NewWorld();
+            var species = (MicrobeSpecies)game.PlayerSpecies;
+            species.Morphology = species.Morphology with { AmmoniaBias = bias, PhosphateBias = bias };
+            species.OnEdited();
+            using var water = new Water();
+            if (swim)
+            {
+                for (int x = -(sites - 1) * 8; x <= (sites - 1) * 8; x += 16)
+                {
+                    foreach (var compound in new[] { Compound.Ammonia, Compound.Phosphates })
+                        water.Clouds.AddCloud(compound, dose / Constants.ABSORPTION_RATIO, Vector3.Right * x);
+                }
+            }
+            else
+            {
+                var patch = Sample("default", BiomeType.Epipelagic);
+                MarineChemistry.SetStock(patch, Compound.Ammonia, 3.2 / MarineChemistry.MicromolarPerUnit);
+                MarineChemistry.SetStock(patch, Compound.Phosphates, 0.07 / MarineChemistry.MicromolarPerUnit);
+                water.Start(patch, game);
+            }
+
+            using var world = new TestWorldSimulation();
+            var environment = new DummyMicrobeSpawnEnvironment();
+            using var absorption = new CompoundAbsorptionSystem(water.Clouds, world.EntitySystem);
+            using var growth = new MicrobeReproductionSystem(world, environment, new DummySpawnSystem(),
+                world.EntitySystem);
+            growth.SetWorld(game);
+            SpawnHelpers.SpawnMicrobe(world, environment, species, Vector3.Zero, false, GameteType.All);
+            world.ProcessAll(0);
+            var cell = new FirstEntityGrabber(new QueryDescription().WithAll<PlayerMarker>(), world.EntitySystem).Found;
+            bool ready = false;
+            cell.Add(new MicrobeEventCallbacks { OnReproductionStatus = (_, complete) => ready = complete });
+            var bag = cell.Get<CompoundStorage>().Compounds;
+            bag.ClearCompounds();
+            bag.SetUseful(Compound.Ammonia);
+            bag.SetUseful(Compound.Phosphates);
+            for (int step = 1; step <= 12000; ++step)
+            {
+                if (swim)
+                {
+                    float width = 16 * sites;
+                    cell.Get<WorldPosition>().Position = Vector3.Right *
+                        (Math.Abs(step * delta * 8 % (2 * width) - width) - width / 2);
+                }
+
+                water.Tick(delta);
+                absorption.Update(delta);
+                growth.BeforeUpdate(delta);
+                growth.Update(delta);
+                growth.AfterUpdate(delta);
+                world.ProcessAll(delta);
+                if (ready)
+                    return step * delta;
+            }
+
+            throw new InvalidOperationException($"No division within 600 seconds at bias {bias} with {sites} sites");
         }
     }
 
@@ -643,7 +1148,7 @@ public class SulfideSourceTests
         var bag = new CompoundBag(100);
         bag.SetUseful(Sulfide);
         var totals = new Dictionary<Compound, float>();
-        water.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, totals, 1, 0);
+        water.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, totals, 100, 1);
         float expected = bag.GetCompoundAmount(Sulfide);
         AssertThat(expected).IsGreater(0.0f);
         AssertThat(expected).IsEqual(totals[Sulfide]);
@@ -657,7 +1162,7 @@ public class SulfideSourceTests
         AssertThat(bag.GetCompoundAmount(Sulfide)).IsEqual(0.0f);
         ++game.PlayerSpecies.Generation;
         loaded.Start(patch, game);
-        loaded.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, null, 1, 1);
+        loaded.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, null, 100, 1);
         AssertThat(bag.GetCompoundAmount(Sulfide)).IsEqual(expected);
         AssertThat(MarineChemistry.Stock(patch, Sulfide)).IsEqual(stock);
     }

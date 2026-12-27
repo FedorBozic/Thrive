@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2023-09-10 12:18+0000\n"
 "Last-Translator: Mahbeer Alam Sarker <mahbeeralamsarker@gmail.com>\n"
 "Language-Team: Bengali <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/bn/>\n"
@@ -959,6 +959,26 @@ msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr ""
 
 #, fuzzy
+msgid "CHEMORECEPTOR"
+msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
+
+#, fuzzy
 msgid "CHEMOSYNTHESIS"
 msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
 
@@ -1773,9 +1793,6 @@ msgid "DEADZONE_CALIBRATION_IS_RESET"
 msgstr ""
 
 msgid "DEADZONE_CONFIGURATION"
-msgstr ""
-
-msgid "DEATH"
 msgstr ""
 
 msgid "DEBUG_CONSOLE"
@@ -2921,9 +2938,6 @@ msgid "GAMETE_CELL_TYPE_A"
 msgstr ""
 
 msgid "GAMETE_CELL_TYPE_B"
-msgstr ""
-
-msgid "GAMETE_PRODUCED"
 msgstr ""
 
 msgid "GAMETE_TYPE_A"
@@ -5407,6 +5421,13 @@ msgstr ""
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "একটি নতুন কী বাইন্ডিং যোগ করুন"
 
+msgid "NUTRIENT_PEAK_RATE"
+msgstr ""
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "একটি নতুন কী বাইন্ডিং যোগ করুন"
+
 msgid "N_A"
 msgstr ""
 
@@ -6030,9 +6051,6 @@ msgstr ""
 msgid "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 msgstr "উন্নত সেটআপ ভিউ খুলুন"
 
-msgid "PLAYER_REPRODUCED"
-msgstr ""
-
 msgid "PLAYER_SPEED"
 msgstr ""
 
@@ -6393,9 +6411,6 @@ msgstr ""
 #, fuzzy
 msgid "REPRODUCE"
 msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
-
-msgid "REPRODUCED"
-msgstr ""
 
 msgid "REPRODUCTION"
 msgstr ""
@@ -7116,13 +7131,6 @@ msgstr ""
 
 msgid "SPECIES_LIST"
 msgstr ""
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr ""
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(এআই প্রজাতির পরিবর্তনের গতি)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr ""
@@ -7983,10 +7991,6 @@ msgstr ""
 
 msgid "TUTORIAL_MICROBE_STAGE_LEAVE_COLONY_TEXT"
 msgstr ""
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
@@ -9557,6 +9561,26 @@ msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
 msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
+
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr ""
 
@@ -9618,6 +9642,10 @@ msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
 
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOPLAST"
+msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
 msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
 
 #, fuzzy
@@ -10271,19 +10299,19 @@ msgid "ZOOM_OUT"
 msgstr ""
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(এআই প্রজাতির পরিবর্তনের গতি)"
+
+#, fuzzy
 #~ msgid "MUCOCYST_ACTION_TOOLTIP"
 #~ msgstr "একটি নতুন কী বাইন্ডিং যোগ করুন"
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
-#~ msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
-
-#, fuzzy
 #~ msgid "WIKI_MUCOCYST"
-#~ msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
 #~ msgstr "সবাত নাইট্রোজেন ফিক্সেশন"
 
 #, fuzzy

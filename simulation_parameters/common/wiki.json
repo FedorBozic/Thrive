@@ -438,6 +438,77 @@
       "RestrictedToStages": null
     },
     {
+      "Name": "WIKI_PAGE_CHEMORECEPTOR",
+      "InternalName": "chemoreceptor",
+      "Url": "https://wiki.revolutionarygamesstudio.com/wiki/Chemoreceptor",
+      "Sections": [
+        {
+          "SectionHeading": null,
+          "SectionBody": "WIKI_NUTRIENT_SENSOR_INTRO"
+        },
+        {
+          "SectionHeading": "WIKI_HEADING_REQUIREMENTS",
+          "SectionBody": "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+        },
+        {
+          "SectionHeading": "WIKI_HEADING_MODIFICATIONS",
+          "SectionBody": "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+        },
+        {
+          "SectionHeading": "WIKI_HEADING_EFFECTS",
+          "SectionBody": "WIKI_NUTRIENT_SENSOR_EFFECTS"
+        },
+        {
+          "SectionHeading": "WIKI_HEADING_STRATEGY",
+          "SectionBody": "WIKI_NUTRIENT_SENSOR_STRATEGY"
+        }
+      ],
+      "InfoboxData": [
+        {
+          "Name": "INFO_BOX_BASE_COST_MP",
+          "DisplayedValue": "45"
+        },
+        {
+          "Name": "INFO_BOX_REQUIRES_NUCLEUS",
+          "DisplayedValue": "WIKI_NO"
+        },
+        {
+          "Name": "INFO_BOX_PROCESSES",
+          "DisplayedValue": "NONE"
+        },
+        {
+          "Name": "INFO_BOX_ENZYMES",
+          "DisplayedValue": "NONE"
+        },
+        {
+          "Name": "INFO_BOX_DENSITY",
+          "DisplayedValue": "1100"
+        },
+        {
+          "Name": "INFO_BOX_SIZE_HEXES",
+          "DisplayedValue": "1"
+        },
+        {
+          "Name": "INFO_BOX_OSMOREGULATION_COST",
+          "DisplayedValue": "0.04"
+        },
+        {
+          "Name": "INFO_BOX_STORAGE",
+          "DisplayedValue": "0"
+        },
+        {
+          "Name": "INFO_BOX_UNIQUE",
+          "DisplayedValue": "WIKI_YES"
+        },
+        {
+          "Name": "INFO_BOX_UPGRADES",
+          "DisplayedValue": "WIKI_YES"
+        }
+      ],
+      "NoticeSceneName": null,
+      "RestrictedToStages": null
+    },
+    {
       "Name": "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS",
       "InternalName": "chemoSynthesizingProteins",
       "Url": "https://wiki.revolutionarygamesstudio.com/wiki/Chemosynthesizing_Proteins",

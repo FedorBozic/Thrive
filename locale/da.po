@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -1043,6 +1043,25 @@ msgstr "Kemoplasten er en dobbelt membranstruktur der indeholder proteiner der k
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Omdanner [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] til [thrive:compound type=\"glucose\"][/thrive:compound]. Hastigheden skaleres med koncentrationen af [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
+msgid "CHEMORECEPTOR"
+msgstr "Kemoreceptor"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "Celler \"ser\" gennem kemoreception. Det er måden hvorpå celler indhenter oplysninger omkring deres omgivelser. At tilføje denne organel repræsenterer udviklingen af en mere fintunet kemoreception. Da spilleren er givet syn selv i cellestadiet, er dette repræsenteret af en linje der peger uden for det synlige skærmområde, der viser nærliggende stoffer eller arter som spilleren endnu ikke kunne se."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "Celler \"ser\" gennem kemoreception. Det er måden hvorpå celler indhenter oplysninger omkring deres omgivelser. At tilføje denne organel repræsenterer udviklingen af en mere fintunet kemoreception. Da spilleren er givet syn selv i cellestadiet, er dette repræsenteret af en linje der peger uden for det synlige skærmområde, der viser nærliggende stoffer eller arter som spilleren endnu ikke kunne se."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "Ingen opgraderinger."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "Ingen opgraderinger."
+
 msgid "CHEMOSYNTHESIS"
 msgstr "Kemosyntese"
 
@@ -1910,9 +1929,6 @@ msgstr "Dødszone kalibrering er blevet gendannet"
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr "Dødszone konfiguration"
-
-msgid "DEATH"
-msgstr "døden"
 
 msgid "DEBUG_CONSOLE"
 msgstr "Debug konsol"
@@ -3229,9 +3245,6 @@ msgstr "Kønscelle type A"
 
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "Kønscelle type B"
-
-msgid "GAMETE_PRODUCED"
-msgstr "kønscelle produceret"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -5901,6 +5914,14 @@ msgstr "Num Lock"
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "Viser hvor manger stoffer din celle skal bruge for at skille sig. Højere værdier betyder at reproduktion tage mere tid og kræfter."
 
+#, fuzzy
+msgid "NUTRIENT_PEAK_RATE"
+msgstr "Økse"
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "Viser hvor manger stoffer din celle skal bruge for at skille sig. Højere værdier betyder at reproduktion tage mere tid og kræfter."
+
 msgid "N_A"
 msgstr "N/A"
 
@@ -6548,9 +6569,6 @@ msgstr ""
 "Dvs. at bevægelse af musemarkøren ændrer hvad der er fremad for cellen.\n"
 "Dette er standard bevægelsestilstanden for Thrive."
 
-msgid "PLAYER_REPRODUCED"
-msgstr "spilleren reproducerede"
-
 msgid "PLAYER_SPEED"
 msgstr ""
 "Spiller\n"
@@ -6905,9 +6923,6 @@ msgstr "Anmeld en fejl"
 
 #, fuzzy
 msgid "REPRODUCE"
-msgstr "reproduceret"
-
-msgid "REPRODUCED"
 msgstr "reproduceret"
 
 msgid "REPRODUCTION"
@@ -7672,12 +7687,6 @@ msgstr "Art i andre patches"
 
 msgid "SPECIES_LIST"
 msgstr "Artliste"
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr "Påvirkning af artsfællers dødsfald"
-
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(hvor meget AI medlemmer af spillerens art der dør eller reproducerer påvirker bestanden som eksterne effekter)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr "Artens navn..."
@@ -8747,13 +8756,6 @@ msgstr ""
 "\n"
 "Du bliver nødt til at forlade kolonien for at komme til editoren, medmindre du har planer om at blive flercellet.\n"
 "Forlad kolonien for at fortsætte din vækst ved at trykke på [thrive:input]g_unbind_all[/thrive:input]."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
-msgstr ""
-"Sørgeligt nok er et medlem af din art død! Det vil påvirke din bestand som en ekstern effekt så snart du når til editoren.\n"
-"\n"
-"Du kan redigere din arts adfærd i editoren for at finjustere AI'ens adfærd. Eller lave hjælpsomme ændringer, såsom at tilføje kemoreceptoren, der gør spillet nemmere."
 
 msgid "TUTORIAL_MICROBE_STAGE_OPEN_PROCESS_PANEL"
 msgstr ""
@@ -10342,6 +10344,26 @@ msgstr ""
 msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr "Ingen opgraderinger."
 
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "Ingen effekter."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "I en nødeskal: Dette er slutspillet, hvor du kan fare galaksen rundt som en metafysisk skabning, der former og observerer som du ønsker det. Det har været en lang rejse, og du fortjener det."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "Ingen modifikationer."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr "Ingen krav, bortset fra en masse ekstra plads den kan passe ind i."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "3D Bevægelse"
+
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr ""
 
@@ -10397,6 +10419,10 @@ msgstr ""
 
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr ""
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "Kemoreceptor"
 
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
 msgstr ""
@@ -10997,6 +11023,31 @@ msgid "ZOOM_OUT"
 msgstr "Zoom ud"
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr ""
+#~ "Sørgeligt nok er et medlem af din art død! Det vil påvirke din bestand som en ekstern effekt så snart du når til editoren.\n"
+#~ "\n"
+#~ "Du kan redigere din arts adfærd i editoren for at finjustere AI'ens adfærd. Eller lave hjælpsomme ændringer, såsom at tilføje kemoreceptoren, der gør spillet nemmere."
+
+#~ msgid "DEATH"
+#~ msgstr "døden"
+
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "kønscelle produceret"
+
+#~ msgid "PLAYER_REPRODUCED"
+#~ msgstr "spilleren reproducerede"
+
+#~ msgid "REPRODUCED"
+#~ msgstr "reproduceret"
+
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POP"
+#~ msgstr "Påvirkning af artsfællers dødsfald"
+
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(hvor meget AI medlemmer af spillerens art der dør eller reproducerer påvirker bestanden som eksterne effekter)"
+
+#, fuzzy
 #~ msgid "MORPHOLOGY_AND_MEMBRANE"
 #~ msgstr "Dampkræft"
 
@@ -11051,12 +11102,6 @@ msgstr "Zoom ud"
 
 #~ msgid "WIKI_INJECTISOME_PILUS"
 #~ msgstr "Injectisome pilus"
-
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "Kemoreceptor"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "Celler \"ser\" gennem kemoreception. Det er måden hvorpå celler indhenter oplysninger omkring deres omgivelser. At tilføje denne organel repræsenterer udviklingen af en mere fintunet kemoreception. Da spilleren er givet syn selv i cellestadiet, er dette repræsenteret af en linje der peger uden for det synlige skærmområde, der viser nærliggende stoffer eller arter som spilleren endnu ikke kunne se."
 
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 #~ msgstr ""
@@ -11138,9 +11183,6 @@ msgstr "Zoom ud"
 
 #~ msgid "WIKI_CHEMORECEPTOR_REQUIREMENTS"
 #~ msgstr "Ingen krav"
-
-#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-#~ msgstr "Ingen opgraderinger."
 
 #, fuzzy
 #~ msgid "WIKI_MUCOCYST"

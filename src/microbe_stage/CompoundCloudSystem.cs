@@ -279,63 +279,31 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
     }
 
     /// <summary>
-    ///   Absorbs compounds from clouds into a bag
+    ///   Collect dissolved nutrients across the membrane footprint. Rate already includes the
+    ///   membrane type, transport allocation and crowding. Geometry supplies area and specialisation.
     /// </summary>
     public void AbsorbCompounds(Vector3 position, float radius, CompoundBag storage,
         Dictionary<Compound, float>? totals, float delta, float rate, BacterialHydrodynamics? response = null,
-        Quaternion rotation = default)
+        Quaternion rotation = default, BacterialGeometry? geometry = null)
     {
-        // It might be fine to remove this check but this was in the old code
         if (radius < 1.0f)
         {
             GD.PrintErr("Grab radius < 1 is not allowed");
             return;
         }
 
-        // Capture the shared background without the membrane efficiency or cloud rate multiplier.
-        if (delta > 0)
-            Sulfide.AbsorbBackground(position, storage, totals);
+        if (delta <= 0 || rate <= 0)
+            return;
 
-        int resolution = Resolution;
+        var uptake = new NutrientUptake(rate, geometry);
+        float gridRadius = radius / Resolution;
+        var footprint = response?.GetFootprint(gridRadius, rotation) ??
+            new BacterialHydrodynamics.AbsorptionFootprint(Vector2.Right, gridRadius, 1, 1);
 
-        // This version is used when working with cloud local coordinates
-        float localGrabRadius = radius / resolution;
-
-        float localGrabRadiusSquared = localGrabRadius * localGrabRadius;
-
-        // Apply spatial weights to the fraction, as exponential decay is nonlinear in time.
-        float fraction = CompoundCloudPlane.AbsorptionFraction(delta);
-        var footprint = response?.GetFootprint(localGrabRadius, rotation);
-        int extent = footprint?.Extent ?? (int)localGrabRadius;
-        float reach = footprint.HasValue ? extent * resolution : radius;
-
-        // Find clouds that are in range for absorbing
         foreach (var cloud in clouds)
         {
-            // Skip clouds that are out of range
-            if (!cloud.ContainsPositionWithRadius(position, reach))
-                continue;
-
-            cloud.ConvertToCloudLocal(position, out var cloudRelativeX, out var cloudRelativeY);
-
-            int xEnd = cloudRelativeX + extent;
-            int yEnd = cloudRelativeY + extent;
-
-            // No lock needed here now as AbsorbCompounds now uses atomic reads and updates
-            for (int x = cloudRelativeX - extent; x <= xEnd; ++x)
-            {
-                for (int y = cloudRelativeY - extent; y <= yEnd; ++y)
-                {
-                    if (x < 0 || y < 0 || x >= cloud.PlaneSize || y >= cloud.PlaneSize)
-                        continue;
-
-                    int dx = x - cloudRelativeX;
-                    int dy = y - cloudRelativeY;
-                    float weight = footprint?.Weight(dx, dy) ?? (dx * dx + dy * dy <= localGrabRadiusSquared ? 1 : 0);
-                    if (weight > 0)
-                        cloud.AbsorbFraction(x, y, storage, totals, fraction * weight, rate);
-                }
-            }
+            if (cloud.ContainsPositionWithRadius(position, footprint.Extent * Resolution))
+                cloud.AbsorbCompounds(position, footprint, storage, totals, delta, uptake, Sulfide);
         }
     }
 

@@ -32,7 +32,8 @@ internal static class CladePopulation
         foreach (var patch in patches)
         {
             // A single-patch survey still shares incoming flux with occupied neighbouring patches.
-            var community = new CladeCommunity(patch, cache, rules, global, profile);
+            var community = new CladeCommunity(patch, cache, rules, global, profile,
+                distribution: MarineChemistry.Distribute(world, patch));
             communities.Add(patch, community);
             foreach (var resident in residents)
             {
@@ -89,7 +90,8 @@ internal static class CladePopulation
                     if (!current.Cells.Any(c => replacements.ContainsKey(c.Identity)))
                         continue;
 
-                    var updated = new CladeCommunity(current.Patch, cache, rules, global, profile);
+                    var updated = new CladeCommunity(current.Patch, cache, rules, global, profile,
+                        distribution: MarineChemistry.Distribute(world, current.Patch));
                     foreach (var cell in current.Cells)
                         updated.Add(cell.Identity, cache.ResolveSpecies(cell.Identity), cell.Opening);
 

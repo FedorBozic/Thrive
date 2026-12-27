@@ -18,6 +18,7 @@ internal sealed class CladeRules
     public double MinimumTolerance { get; init; }
     public int DivergenceThreshold { get; init; }
     public double OverflowProbability { get; init; }
+    public ForagingRules Foraging { get; init; } = new();
 
     [JsonIgnore]
     public Dictionary<string, EcologicalNiche> Niches { get; set; } = new();
@@ -90,6 +91,9 @@ internal sealed class CladeRules
         {
             throw new InvalidRegistryDataException(name, nameof(CladeRules), "Invalid clade flux settings");
         }
+
+        if (Foraging == null || !Foraging.Valid())
+            throw new InvalidRegistryDataException(name, nameof(CladeRules), "Invalid foraging settings");
 
         Strategies.Check(name);
         foreach (var (id, niche) in Niches)

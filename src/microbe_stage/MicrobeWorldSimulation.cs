@@ -402,7 +402,6 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         microbeMovementSystem.SetWorld(currentGame.GameWorld);
         Encrustation.EnergyCostMultiplier = currentGame.GameWorld.WorldSettings.EnergyCostMultiplier;
         colonyBindingSystem.SetWorld(currentGame.GameWorld);
-        gameteSystem.SetWorld(currentGame.GameWorld);
 
         CloudSystem.Init(FluidCurrentsSystem);
     }

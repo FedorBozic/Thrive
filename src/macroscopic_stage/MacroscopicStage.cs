@@ -291,8 +291,6 @@ public partial class MacroscopicStage : CreatureStageBase<MacroscopicCreature, D
         editor.CurrentGame = CurrentGame;
         editor.ReturnToStage = this;
 
-        GiveReproductionPopulationBonus();
-
         PauseMenu.Instance.ReportStageTransition();
 
         // We don't free this here as the editor will return to this scene

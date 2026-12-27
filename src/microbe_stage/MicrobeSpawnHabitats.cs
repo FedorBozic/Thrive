@@ -46,21 +46,10 @@ internal sealed class MicrobeSpawnHabitats
         for (int i = 0; i < areas.Length; ++i)
             sector[i] = new List<int>();
 
-        var densities = patch.CurrentSnapshot.HabitatDensities;
-        double background = Math.Max(0, 1 - habitats.Sum(h => h.Value.EvolutionArea));
         foreach (var species in patch.SpeciesInPatch.Keys)
         {
-            var weights = new double[areas.Length];
-            weights[0] = background * densities.GetValueOrDefault((species.ID, null));
-            for (int i = 0; i < habitats.Length; ++i)
-            {
-                var (name, habitat) = habitats[i];
-                weights[i + 1] = habitat.EvolutionArea * densities.GetValueOrDefault((species.ID, name));
-            }
-
-            // New arrivals and older saves have no local distribution yet.
-            double mean = weights.Sum();
-            if (mean <= 0)
+            var weights = Shares(patch, species.ID, habitats);
+            if (weights == null)
                 continue;
 
             // Compare actual population shares, including open water. A tie gives no preference.
@@ -68,7 +57,6 @@ internal sealed class MicrobeSpawnHabitats
             double largest = 0;
             for (int i = 0; i < weights.Length; ++i)
             {
-                weights[i] /= mean;
                 if (weights[i] > largest)
                 {
                     largest = weights[i];
@@ -85,6 +73,40 @@ internal sealed class MicrobeSpawnHabitats
     }
 
     public int Count => areas.Length;
+
+    // Index zero is open water. A missing census means uniform spawning, even beside an outlet.
+    public static double[]? Shares(Patch patch, uint species, KeyValuePair<string, Microbiome>[] habitats)
+    {
+        var densities = patch.CurrentSnapshot.HabitatDensities;
+        if (densities.Count == 0)
+            return null;
+
+        var weights = new double[habitats.Length + 1];
+        double area = 0;
+        for (int i = 0; i < habitats.Length; ++i)
+        {
+            var (name, habitat) = habitats[i];
+            area += habitat.EvolutionArea;
+            weights[i + 1] = habitat.EvolutionArea * densities.GetValueOrDefault((species, name));
+        }
+
+        weights[0] = Math.Max(0, 1 - area) * densities.GetValueOrDefault((species, null));
+        double mean = weights.Sum();
+        if (mean <= 0)
+            return null;
+
+        for (int i = 0; i < weights.Length; ++i)
+            weights[i] /= mean;
+
+        return weights;
+    }
+
+    // Distribute a population share over its mapped area. Only the part of the sample
+    // overlapping that area receives groups. The same weights also apply to cell density.
+    public static double ExpectedInSample(double mean, double share, double mapped, double overlap)
+    {
+        return mapped > 0 ? mean * share / mapped * overlap : 0;
+    }
 
     public static MicrobeSpawnHabitats? Create(Patch patch, SulfideSources outlets, VentWalls walls)
     {
@@ -165,11 +187,8 @@ internal sealed class MicrobeSpawnHabitats
 
     public double ExpectedGroups(uint species, double sectorMean, int habitat)
     {
-        if (areas[habitat] == 0)
-            return 0;
-
-        double local = sectorMean * census[species].Shares[habitat] * map.Length / areas[habitat];
-        return local * sector[habitat].Count / (Side * Side);
+        return ExpectedInSample(sectorMean, census[species].Shares[habitat],
+            (double)areas[habitat] / map.Length, (double)sector[habitat].Count / (Side * Side));
     }
 
     public Vector3 Pick(int habitat, Random random)

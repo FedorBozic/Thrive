@@ -191,7 +191,14 @@ public class MicrobeSavingTests
         species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("cytoplasm"), new Hex(0, 0), 0));
         species.Organelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("hydrogenase"), new Hex(1, 0), 0));
         species.OnEdited();
-        species.Morphology = new MorphologySettings(80, 50, -65, 45, 5, -10);
+        species.Morphology = new MorphologySettings(80, 50, -65, 45, 5, -10)
+        {
+            AmmoniaBias = 3,
+            PhosphateBias = -2,
+            OtherNutrientBias = 1,
+        };
+        species.Foraging = ForagingStrategy.Hybrid;
+
         if (form != BacterialForm.Rod)
             species.Morphology = species.Morphology.ChangeForm(form);
 
@@ -259,6 +266,7 @@ public class MicrobeSavingTests
         manager.OnFinishRead(reader);
 
         AssertThat(loaded!.Morphology == species.Morphology).IsTrue();
+        AssertThat(loaded.Foraging == species.Foraging).IsTrue();
         AssertThat(cell.Morphology == species.Morphology).IsTrue();
         AssertThat(cell.AppearanceSample).IsEqual(properties.AppearanceSample);
         AssertThat(cell.GetVisualScale()).IsEqual(properties.GetVisualScale());

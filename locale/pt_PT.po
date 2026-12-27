@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 19:06+0100\n"
+"POT-Creation-Date: 2026-12-27 16:13+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: SylvaGX <tomascsilvapro@gmail.com>\n"
 "Language-Team: Portuguese (Portugal) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pt_PT/>\n"
@@ -1036,6 +1036,25 @@ msgstr "O quimioplasto é uma estrutura de membrana dupla que contém proteínas
 msgid "CHEMOPLAST_PROCESSES_DESCRIPTION"
 msgstr "Transforma [thrive:compound type=\"hydrogensulfide\"][/thrive:compound] em [thrive:compound type=\"glucose\"][/thrive:compound]. A taxa aumenta com a concentração de [thrive:compound type=\"carbondioxide\"][/thrive:compound]."
 
+msgid "CHEMORECEPTOR"
+msgstr "Quimiorreceptor"
+
+#, fuzzy
+msgid "CHEMORECEPTOR_CLOUD_TARGET"
+msgstr "Todas as células apenas \"veem\" através da quimiorrecepção. É assim que as células adquirem informações sobre seus arredores. A adição deste organelo representa a evolução da quimiorrecepção mais afinada. Como o jogador recebe visão, mesmo no estágio de célula, isso é representado por uma linha apontando para fora da área visível da tela, mostrando compostos próximos que o jogador ainda não podia ver."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_DESCRIPTION"
+msgstr "Todas as células apenas \"veem\" através da quimiorrecepção. É assim que as células adquirem informações sobre seus arredores. A adição deste organelo representa a evolução da quimiorrecepção mais afinada. Como o jogador recebe visão, mesmo no estágio de célula, isso é representado por uma linha apontando para fora da área visível da tela, mostrando compostos próximos que o jogador ainda não podia ver."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_HELP"
+msgstr "Sem melhorias."
+
+#, fuzzy
+msgid "CHEMORECEPTOR_GRADIENT_TARGET"
+msgstr "Quimiorreceptor"
+
 msgid "CHEMOSYNTHESIS"
 msgstr "Quimiossíntese"
 
@@ -1894,9 +1913,6 @@ msgstr "As calibrações da zona morta foram repostas"
 
 msgid "DEADZONE_CONFIGURATION"
 msgstr "Configuração de Zonas Mortas"
-
-msgid "DEATH"
-msgstr "morte"
 
 msgid "DEBUG_CONSOLE"
 msgstr "Consola de Depuração"
@@ -3217,10 +3233,6 @@ msgstr "Nome do tipo de célula"
 #, fuzzy
 msgid "GAMETE_CELL_TYPE_B"
 msgstr "Criar um novo tipo de célula"
-
-#, fuzzy
-msgid "GAMETE_PRODUCED"
-msgstr "reproduzido"
 
 #, fuzzy
 msgid "GAMETE_TYPE_A"
@@ -6040,6 +6052,14 @@ msgstr "Num Lock"
 msgid "NUTRIENT_COST_TOOLTIP"
 msgstr "Visite a nossa pagina de Patreon"
 
+#, fuzzy
+msgid "NUTRIENT_PEAK_RATE"
+msgstr "Machado"
+
+#, fuzzy
+msgid "NUTRIENT_TRACE_RATE"
+msgstr "Visite a nossa pagina de Patreon"
+
 msgid "N_A"
 msgstr "N/A"
 
@@ -6722,9 +6742,6 @@ msgstr "Relativo ao jogador"
 msgid "PLAYER_RELATIVE_MOVEMENT_TOOLTIP"
 msgstr "Relativo ao jogador"
 
-msgid "PLAYER_REPRODUCED"
-msgstr "jogador reproduzido"
-
 msgid "PLAYER_SPEED"
 msgstr ""
 "Velocidade\n"
@@ -7097,9 +7114,6 @@ msgstr "Comunicar um erro"
 
 #, fuzzy
 msgid "REPRODUCE"
-msgstr "reproduzido"
-
-msgid "REPRODUCED"
 msgstr "reproduzido"
 
 msgid "REPRODUCTION"
@@ -7889,14 +7903,6 @@ msgstr "Máximo de espécies numa região antes de extinções forçadas"
 
 msgid "SPECIES_LIST"
 msgstr "Lista de Espécies"
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POP"
-msgstr "Nome da espécie é demasiado longo!"
-
-#, fuzzy
-msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
-msgstr "(custo de organelas, membranas e outros itens no editor)"
 
 msgid "SPECIES_NAME_DOT_DOT_DOT"
 msgstr "Nome da espécie..."
@@ -9012,13 +9018,6 @@ msgstr ""
 
 #, fuzzy
 msgid "TUTORIAL_MICROBE_STAGE_LEAVE_COLONY_TEXT"
-msgstr ""
-"Entraste no modo de desvinculação. Neste modo podes clicar num membro da colónia para o desvincular.\n"
-"\n"
-"Para abandonar a colónia totalmente podes clicar na tua própria célula ou pressionar o botão Desvincular tudo."
-
-#, fuzzy
-msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
 msgstr ""
 "Entraste no modo de desvinculação. Neste modo podes clicar num membro da colónia para o desvincular.\n"
 "\n"
@@ -10784,6 +10783,26 @@ msgid "WIKI_NUCLEUS_UPGRADES"
 msgstr ""
 
 #, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_EFFECTS"
+msgstr "Nitrogenase é uma proteína capaz de utilizar o nitrogénio gasoso e a energia celular na forma de ATP para produzir amoníaco, um nutriente chave para o crescimento das células. Isto é um processo referido como Fixação Anaeróbica de Nitrogénio. Uma vez que Nitrogenase está suspenso diretamente no citoplasma, o fluído envolvente efetua alguma glicólise."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_INTRO"
+msgstr "Nitrogenase é uma proteína capaz de utilizar o nitrogénio gasoso e a energia celular na forma de ATP para produzir amoníaco, um nutriente chave para o crescimento das células. Isto é um processo referido como Fixação Anaeróbica de Nitrogénio. Uma vez que Nitrogenase está suspenso diretamente no citoplasma, o fluído envolvente efetua alguma glicólise."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_MODIFICATIONS"
+msgstr "Nitrogenase é uma proteína capaz de utilizar o nitrogénio gasoso e a energia celular na forma de ATP para produzir amoníaco, um nutriente chave para o crescimento das células. Isto é um processo referido como Fixação Anaeróbica de Nitrogénio. Uma vez que Nitrogenase está suspenso diretamente no citoplasma, o fluído envolvente efetua alguma glicólise."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_REQUIREMENTS"
+msgstr "Permite conectar com outras células. Este é o primeiro passo para a multicelularidade. Quando a tua célula pertence a uma colónia, os compostos são partilhados entre células. Não é possível entrar no editor enquanto pertenceres a uma colónia, sendo necessário desconectar-te da mesma assim que tenhas coletado compostos suficientes para dividires a tua célula."
+
+#, fuzzy
+msgid "WIKI_NUTRIENT_SENSOR_STRATEGY"
+msgstr "Nitrogenase é uma proteína capaz de utilizar o nitrogénio gasoso e a energia celular na forma de ATP para produzir amoníaco, um nutriente chave para o crescimento das células. Isto é um processo referido como Fixação Anaeróbica de Nitrogénio. Uma vez que Nitrogenase está suspenso diretamente no citoplasma, o fluído envolvente efetua alguma glicólise."
+
+#, fuzzy
 msgid "WIKI_ORGANELLES_ROOT_INTRO"
 msgstr "Organelos"
 
@@ -10851,6 +10870,10 @@ msgstr "Vacúolo Bioluminescente"
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOPLAST"
 msgstr "Quimioplasto"
+
+#, fuzzy
+msgid "WIKI_PAGE_CHEMORECEPTOR"
+msgstr "Quimiorreceptor"
 
 #, fuzzy
 msgid "WIKI_PAGE_CHEMOSYNTHESIZING_PROTEINS"
@@ -11566,6 +11589,34 @@ msgid "ZOOM_OUT"
 msgstr "Reduzir"
 
 #, fuzzy
+#~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
+#~ msgstr ""
+#~ "Entraste no modo de desvinculação. Neste modo podes clicar num membro da colónia para o desvincular.\n"
+#~ "\n"
+#~ "Para abandonar a colónia totalmente podes clicar na tua própria célula ou pressionar o botão Desvincular tudo."
+
+#~ msgid "DEATH"
+#~ msgstr "morte"
+
+#, fuzzy
+#~ msgid "GAMETE_PRODUCED"
+#~ msgstr "reproduzido"
+
+#~ msgid "PLAYER_REPRODUCED"
+#~ msgstr "jogador reproduzido"
+
+#~ msgid "REPRODUCED"
+#~ msgstr "reproduzido"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POP"
+#~ msgstr "Nome da espécie é demasiado longo!"
+
+#, fuzzy
+#~ msgid "SPECIES_MEMBER_IMPACT_ON_POPULATION_EXPLANATION"
+#~ msgstr "(custo de organelas, membranas e outros itens no editor)"
+
+#, fuzzy
 #~ msgid "MORPHOLOGY_AND_MEMBRANE"
 #~ msgstr "Energia a vapor"
 
@@ -11616,12 +11667,6 @@ msgstr "Reduzir"
 #, fuzzy
 #~ msgid "UPGRADE_PILUS_INJECTISOME_DESCRIPTION"
 #~ msgstr "As entranhas pegajosas de uma célula. O citoplasma é a mistura básica de iões, proteínas e outras substâncias dissolvidas na água que preenchem o interior da célula. Uma das funções que desempenha é a glicólise, a conversão de glicose em energia ATP. Para que células onde faltam organelos tenham metabolismos mais avançados, esta é a sua dependência para obter energia. O citoplasma é também usado para armazenar moléculas na célula e aumentar o seu tamanho."
-
-#~ msgid "CHEMORECEPTOR"
-#~ msgstr "Quimiorreceptor"
-
-#~ msgid "CHEMORECEPTOR_DESCRIPTION"
-#~ msgstr "Todas as células apenas \"veem\" através da quimiorrecepção. É assim que as células adquirem informações sobre seus arredores. A adição deste organelo representa a evolução da quimiorrecepção mais afinada. Como o jogador recebe visão, mesmo no estágio de célula, isso é representado por uma linha apontando para fora da área visível da tela, mostrando compostos próximos que o jogador ainda não podia ver."
 
 #~ msgid "CHEMORECEPTOR_MINIMUM_AMOUNT_TOOLTIP"
 #~ msgstr ""
@@ -11710,10 +11755,6 @@ msgstr "Reduzir"
 #~ msgstr "Todas as células apenas \"vêem\" através da quimiorrecepção. É assim que as células adquirem informações sobre seus arredores. A adição desta organela representa a evolução da quimiorrecepção mais afinada. Como o jogador recebe visão, mesmo no estágio de célula, isso é representado por uma linha apontando para fora da área visível da tela, mostrando compostos próximos que o jogador ainda não podia ver."
 
 #, fuzzy
-#~ msgid "WIKI_CHEMORECEPTOR_INTRO"
-#~ msgstr "Quimiorreceptor"
-
-#, fuzzy
 #~ msgid "WIKI_CHEMORECEPTOR_MODIFICATIONS"
 #~ msgstr "Todas as células apenas \"vêem\" através da quimiorrecepção. É assim que as células adquirem informações sobre seus arredores. A adição desta organela representa a evolução da quimiorrecepção mais afinada. Como o jogador recebe visão, mesmo no estágio de célula, isso é representado por uma linha apontando para fora da área visível da tela, mostrando compostos próximos que o jogador ainda não podia ver."
 
@@ -11733,16 +11774,9 @@ msgstr "Reduzir"
 #~ msgid "WIKI_CHEMORECEPTOR_STRATEGY"
 #~ msgstr "Todas as células apenas \"vêem\" através da quimiorrecepção. É assim que as células adquirem informações sobre seus arredores. A adição desta organela representa a evolução da quimiorrecepção mais afinada. Como o jogador recebe visão, mesmo no estágio de célula, isso é representado por uma linha apontando para fora da área visível da tela, mostrando compostos próximos que o jogador ainda não podia ver."
 
-#~ msgid "WIKI_CHEMORECEPTOR_UPGRADES"
-#~ msgstr "Sem melhorias."
-
 #, fuzzy
 #~ msgid "WIKI_MUCOCYST"
 #~ msgstr "Colocar organelo"
-
-#, fuzzy
-#~ msgid "WIKI_PAGE_CHEMORECEPTOR"
-#~ msgstr "Quimiorreceptor"
 
 #, fuzzy
 #~ msgid "WIKI_SLIME_JET_EFFECTS"

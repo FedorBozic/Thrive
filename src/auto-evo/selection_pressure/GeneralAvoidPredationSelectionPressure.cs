@@ -140,7 +140,7 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
     /// <summary>
     ///   Offer physical alternatives to adhesion without changing the metabolic layout.
     /// </summary>
-    internal sealed class ChangeBacterialDimensions : IMutationStrategy<Species>
+    internal sealed class ChangeBacterialDimensions(bool allowTransportBias = false) : IMutationStrategy<Species>
     {
         private static readonly BacterialForm[] Forms = Enum.GetValues<BacterialForm>();
 
@@ -158,6 +158,18 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
             {
                 Offer(shape with { GrowthChange = Math.Clamp(shape.GrowthChange + step, -15, 15) });
                 Offer(shape with { TransportChange = Math.Clamp(shape.TransportChange + step, -15, 15) });
+
+                // Only clade flux scores transport at the habitat's dissolved concentrations.
+                if (allowTransportBias)
+                {
+                    int ammonia = shape.AmmoniaBias + Math.Sign(step);
+                    if (Math.Abs(ammonia) <= NutrientUptake.MaximumBias)
+                        Offer(shape with { AmmoniaBias = ammonia });
+
+                    int phosphate = shape.PhosphateBias + Math.Sign(step);
+                    if (Math.Abs(phosphate) <= NutrientUptake.MaximumBias)
+                        Offer(shape with { PhosphateBias = phosphate });
+                }
             }
 
             // Loss must remain possible on other branches, even when all local DOM is gone.

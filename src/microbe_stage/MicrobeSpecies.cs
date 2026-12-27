@@ -10,7 +10,7 @@ using Vector3 = Godot.Vector3;
 /// </summary>
 public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 {
-    public const ushort SERIALIZATION_VERSION = 14;
+    public const ushort SERIALIZATION_VERSION = 15;
 
     // One biomass unit is the construction budget of an ancestral sphere with one cytoplasm.
     private const float ReferenceCellCost = Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
@@ -54,6 +54,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         {
             ColonySize = microbe.ColonySize;
             CompactColony = microbe.CompactColony;
+            Foraging = microbe.Foraging;
         }
 
         IsBacteria = withCellDefinition.IsBacteria;
@@ -232,6 +233,8 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
     internal ConservedVisualTraits VisualTraits { get; set; }
 
+    internal ForagingStrategy Foraging { get; set; }
+
     public static bool StateHasStabilizedImpl(IWorldSimulation worldSimulation)
     {
         // This is stabilised as long as the default no background operations check passes.
@@ -284,6 +287,8 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         instance.VisualTraits = version >= 12 ? ConservedVisualTraits.Read(reader, version >= 14) :
             ConservedVisualTraits.ForFounder(0, 0);
+        if (version >= 15)
+            instance.Foraging = (ForagingStrategy)reader.ReadInt32();
 
         return instance;
     }
@@ -303,6 +308,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         writer.Write(BaseRotationSpeed);
         writer.Write(CellTypeSpecializationBonus);
         VisualTraits.Write(writer);
+        writer.Write((int)Foraging);
     }
 
     public void UpdateIsBacteria()
@@ -556,6 +562,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         IsBacteria = casted.IsBacteria;
         Morphology = casted.Morphology;
+        Foraging = casted.Foraging;
         VisualTraits = casted.VisualTraits;
         AssignMissingVisualOrigins();
 
@@ -693,6 +700,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 
         result.IsBacteria = IsBacteria;
         result.Morphology = Morphology;
+        result.Foraging = Foraging;
         result.VisualTraits = VisualTraits;
         result.ColonySize = ColonySize;
         result.CompactColony = CompactColony;
