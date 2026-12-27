@@ -17,6 +17,21 @@ alternatives, survival, descendants, carbon fixation, extinction, runtime and se
 Reject a proposal that creates energy, locks in unviable lineages, masks replacement or simply shifts
 the bottleneck to another pathway. Report the paired distribution alongside differences of medians.
 
+## Swimming and activity
+
+**Proposed tests.** Use the [18-world survey](established_findings.md#swimming-and-activity)
+at `7a8032751` as the baseline. Keep strategy weights fixed and vary one factor at a time.
+
+- **Persistence.** Extend seeds 101–106 to G30 and repeat with fresh seeds. Track descendants
+  of the 203 swimmers at activity 40. Report per-world changes and medians so offshore
+  seeds 103 and 106 cannot obscure the typical outcome.
+- **Live swimming costs.** Compare matched tide pool photoferrotrophs at activity 40 and
+  100 under drift, depletion and hybrid policies. Measure time swimming, ATP spent and
+  divisions under currents and competition. Compare with independent Auto-Evo forecasts.
+- **Idle flagella.** Follow inactive carriers through removal proposals, shortlisting,
+  replacement and splits. Count losses in parents separately from successful daughters
+  to distinguish rare removal proposals from competition for a new niche.
+
 ## Other controls
 
 | Question | Useful comparison | What would change the interpretation |

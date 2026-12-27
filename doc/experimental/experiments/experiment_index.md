@@ -36,7 +36,7 @@ seed, completion time and generation count before using a directory as a baselin
 | New gameplay areas | Does clearing the old residents and sampling previously used water change the late shortages? | [Fresh areas and prior nutrient use](established_findings.md#fresh-areas-and-prior-nutrient-use) checks 75 editor returns and 90 live attempts. |
 | Population density | When does motility pay off under competition? | [Higher-density trials](established_findings.md#foraging-at-higher-population-densities) compare 120 live lineages and Auto-Evo with free and sustained densities on three maps. |
 | Relocation | Does valuing a search from depleted water improve agreement? | [Paired forecasts](established_findings.md#relocation-from-depleted-water) compare both models against the previous 120 trajectories and a full rerun. |
-| Swimming and activity | Can an inactive cell gain a working swimming policy in one mutation? | [Paired trials](established_findings.md#swimming-and-activity) compare 18 ordinary starts through turn 20 with the same strategy weights. |
+| Swimming and activity | Can an inactive cell gain a working swimming policy in one mutation? | [Paired trials](established_findings.md#swimming-and-activity) cover 18 ordinary starts through G20. [Proposed tests](outstanding_hypotheses.md#swimming-and-activity) cover persistence, swimming costs and idle flagella. |
 | Discovery conditions | Do independent origins occur where a clade can use the system? | [Eighteen matched worlds](established_findings.md#discovery-conditions) including a check of ammonia limitation at acquisition. |
 
 ## Rules for comparisons

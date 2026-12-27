@@ -74,7 +74,8 @@ An explicit `FollowSignal`, `Depletion` or `Hybrid` proposal raises activity to 
 swimming threshold of 40 if needed, even when reactivating the same inherited policy.
 It costs no extra MP. The complete candidate must be able to use the requested policy
 and compete under the usual fitness rules. Drift, generalist and transporter-only
-proposals preserve activity. See the [paired trials](../experiments/established_findings.md#swimming-and-activity).
+proposals preserve activity. See the [paired trials](../experiments/established_findings.md#swimming-and-activity)
+and [proposed tests](../experiments/outstanding_hypotheses.md#swimming-and-activity).
 `TuneReceptor` uses the receptor's upgrade keys and prices in
 [organelles.json](../../../simulation_parameters/microbe_stage/organelles.json).
 `none` restores phosphate sensing. Behaviour alone adds no divergence points.
