@@ -269,7 +269,7 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     private SceneWithModelInfo graphics;
 
     /// <summary>
-    ///   Optional alternative for a shared organelle with a distinct bacterial structure.
+    ///   Optional bacterial appendage scene. Its attachment sites use membrane coordinates.
     /// </summary>
     [JsonProperty]
     private SceneWithModelInfo bacterialGraphics;
@@ -351,6 +351,15 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public OrganelleSlider? WallThicknessSlider { get; private set; }
 
     [JsonIgnore]
+    public OrganelleSlider? PenetrationSlider { get; private set; }
+
+    [JsonIgnore]
+    public OrganelleSlider? PayloadStrengthSlider { get; private set; }
+
+    [JsonIgnore]
+    public OrganelleSlider? ReassemblySpeedSlider { get; private set; }
+
+    [JsonIgnore]
     public List<TweakedProcess> RunnableProcesses { get; private set; } = null!;
 
     [JsonIgnore]
@@ -363,7 +372,7 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public bool HasPilusComponent { get; private set; }
     public bool HasMovementComponent { get; private set; }
     public bool HasCiliaComponent { get; private set; }
-    public bool UsesBacterialLayout => HasMovementComponent || HasPilusComponent;
+    public bool UsesBacterialLayout => !string.IsNullOrEmpty(bacterialGraphics.ScenePath);
 
     public bool HasHydrogenSulfideProtection { get; private set; }
 
@@ -680,6 +689,11 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
                 {
                     OrganelleSlider.Kind.WallThickness => !Unique || WallThicknessSlider != null ||
                         InitialComposition?.ContainsKey(Compound.Ammonia) != true,
+                    OrganelleSlider.Kind.Penetration => name != "contractileInjector" || PenetrationSlider != null,
+                    OrganelleSlider.Kind.PayloadStrength => name != "contractileInjector" ||
+                        PayloadStrengthSlider != null,
+                    OrganelleSlider.Kind.ReassemblySpeed => name != "contractileInjector" ||
+                        ReassemblySpeedSlider != null,
                     _ when slider.IsPilusSetting => !HasFeatureTag(OrganelleFeatureTag.Pilus),
                     _ => Processes == null || !Processes.ContainsKey(slider.Process),
                 })
@@ -691,6 +705,18 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
             if (slider.Effect == OrganelleSlider.Kind.WallThickness)
             {
                 WallThicknessSlider = slider;
+            }
+            else if (slider.Effect == OrganelleSlider.Kind.Penetration)
+            {
+                PenetrationSlider = slider;
+            }
+            else if (slider.Effect == OrganelleSlider.Kind.PayloadStrength)
+            {
+                PayloadStrengthSlider = slider;
+            }
+            else if (slider.Effect == OrganelleSlider.Kind.ReassemblySpeed)
+            {
+                ReassemblySpeedSlider = slider;
             }
             else if (slider.Effect == OrganelleSlider.Kind.Expression)
             {
@@ -704,6 +730,12 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
             {
                 throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Duplicate yield for process");
             }
+        }
+
+        if (name == "contractileInjector" &&
+            (PenetrationSlider == null || PayloadStrengthSlider == null || ReassemblySpeedSlider == null))
+        {
+            throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Missing injector setting");
         }
 
         if (HasFeatureTag(OrganelleFeatureTag.Pilus) &&

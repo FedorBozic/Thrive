@@ -11,6 +11,49 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class MicrobeSavingTests
 {
+    [TestCase]
+    public void InjectorDistributionAndFiringSiteSurviveMidCycleSave()
+    {
+        var layout = new InjectorUpgrades(InjectorArrangement.Lateral, 6, 70, -25);
+        var settings = new OrganelleUpgrades { CustomUpgradeData = layout };
+        var definition = SimulationParameters.Instance.GetOrganelleType("contractileInjector");
+        var penetration = definition.PenetrationSlider!;
+        var strength = definition.PayloadStrengthSlider!;
+        var speed = definition.ReassemblySpeedSlider!;
+        settings.SetSlider(penetration, 2);
+        settings.SetSlider(strength, 3);
+        settings.SetSlider(speed, 1);
+        var control = new MicrobeControl(default)
+        {
+            InjectorArmed = true,
+            InjectorFiringSite = 4,
+            InjectorCooldown = 0.45f,
+            InjectorBlockFraction = 0.4f,
+        };
+        var manager = new ThriveArchiveManager();
+        using var data = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.WriteObject(settings);
+        control.WriteToArchive(writer);
+        manager.OnFinishWrite(writer);
+
+        data.Position = 0;
+        using var reader = new SArchiveMemoryReader(data, manager);
+        manager.OnStartNewRead(reader);
+        var loaded = reader.ReadObjectOrNull<OrganelleUpgrades>();
+        var restored = MicrobeControlHelpers.ReadFromArchive(reader, control.CurrentArchiveVersion);
+        manager.OnFinishRead(reader);
+        AssertThat(InjectorUpgrades.From(loaded) == layout).IsTrue();
+        AssertThat(penetration.Level(loaded)).IsEqual(2);
+        AssertThat(strength.Level(loaded)).IsEqual(3);
+        AssertThat(speed.Level(loaded)).IsEqual(1);
+        AssertThat(restored.InjectorArmed).IsTrue();
+        AssertThat(restored.InjectorFiringSite).IsEqual(4);
+        AssertThat(restored.InjectorCooldown).IsEqual(control.InjectorCooldown);
+        AssertThat(restored.InjectorBlockFraction).IsEqual(control.InjectorBlockFraction);
+    }
+
     [TestCase(1)]
     [TestCase(2)]
     public void MineralDepositsSurviveSavingAndOlderBagsKeepExistingContents(int version)

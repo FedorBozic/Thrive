@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 16:13+0100\n"
+"POT-Creation-Date: 2026-12-28 03:41+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: tyttgdnz <noreply+286@revolutionarygamesstudio.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hans/>\n"
@@ -1515,6 +1515,15 @@ msgstr ""
 
 msgid "CONTINUE_TO_PROTOTYPES_PROMPT"
 msgstr "进入尚在开发中的阶段？"
+
+msgid "CONTRACTILE_INJECTOR"
+msgstr ""
+
+msgid "CONTRACTILE_INJECTOR_DESCRIPTION"
+msgstr ""
+
+msgid "CONTRACTILE_INJECTOR_EFFECT"
+msgstr ""
 
 msgid "CONTROLLER_ANY_DEVICE"
 msgstr "任何设备"
@@ -3625,6 +3634,54 @@ msgstr "摄入的物质"
 
 msgid "INIT_NEW_WORLD_TOOLTIP"
 msgstr "新建世界"
+
+msgid "INJECTOR_ABUNDANCE_HINT"
+msgstr ""
+
+msgid "INJECTOR_BIPOLAR_HINT"
+msgstr ""
+
+msgid "INJECTOR_CYCLE"
+msgstr ""
+
+msgid "INJECTOR_EQUATORIAL_HINT"
+msgstr ""
+
+msgid "INJECTOR_LATERAL_HINT"
+msgstr ""
+
+msgid "INJECTOR_PAYLOAD_STRENGTH"
+msgstr ""
+
+msgid "INJECTOR_PAYLOAD_STRENGTH_HELP"
+msgstr ""
+
+msgid "INJECTOR_PENETRATION"
+msgstr ""
+
+msgid "INJECTOR_PENETRATION_HELP"
+msgstr ""
+
+msgid "INJECTOR_PERITRICHOUS_HINT"
+msgstr ""
+
+msgid "INJECTOR_POLAR_HINT"
+msgstr ""
+
+msgid "INJECTOR_REAR_POLAR_HINT"
+msgstr ""
+
+msgid "INJECTOR_REASSEMBLY_SPEED"
+msgstr ""
+
+msgid "INJECTOR_REASSEMBLY_SPEED_HELP"
+msgstr ""
+
+msgid "INJECTOR_ROTATION"
+msgstr ""
+
+msgid "INJECTOR_ROTATION_HINT"
+msgstr ""
 
 msgid "INPUTS"
 msgstr "输入"
@@ -8210,6 +8267,12 @@ msgstr "在普通视图和热成像视图之间切换"
 
 msgid "TOGGLE_HUD_HIDE"
 msgstr "切换HUD"
+
+msgid "TOGGLE_INJECTOR"
+msgstr ""
+
+msgid "TOGGLE_INJECTOR_TOOLTIP"
+msgstr ""
 
 msgid "TOGGLE_INVENTORY"
 msgstr "打开物品栏"

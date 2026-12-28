@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://cuydq87ren242"]
+
+[ext_resource type="Shader" uid="uid://b0wr0bl2p05ih" path="res://shaders/ContractileInjector.gdshader" id="1"]
+[ext_resource type="Texture2D" uid="uid://baxuoyeo83r2u" path="res://assets/textures/dissolve_noise.tres" id="2"]
+[ext_resource type="Script" uid="uid://b5yiynptud22j" path="res://src/microbe_stage/ContractileInjector.cs" id="3"]
+
+[sub_resource type="ShaderMaterial" id="Material"]
+resource_local_to_scene = true
+shader = ExtResource("1")
+shader_parameter/dissolveTexture = ExtResource("2")
+shader_parameter/stroke = Vector3(0, 1, 1)
+
+[sub_resource type="CylinderMesh" id="Assembly"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 2.0
+radial_segments = 16
+rings = 82
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="Animation" id="Strike"]
+resource_name = "fire"
+length = 2.5
+tracks/0/type = "value"
+tracks/0/path = NodePath("Injector:material_override:shader_parameter/stroke")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.09, 0.25, 0.4, 0.6, 1.02, 1.16, 1.3, 2.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 1), Vector3(1, 1, 0), Vector3(1, 1, 0), Vector3(1, 0, 0), Vector3(0, 0, 0), Vector3(0, 0.04, 1), Vector3(0, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="Cycle"]
+_data = {
+&"fire": SubResource("Strike")
+}
+
+[node name="ContractileInjector" type="Node3D" node_paths=PackedStringArray("prototype")]
+script = ExtResource("3")
+prototype = NodePath("Injector")
+
+[node name="Injector" type="MeshInstance3D" parent="."]
+material_override = SubResource("Material")
+cast_shadow = 0
+custom_aabb = AABB(-0.5, -0.5, -1, 1, 1.3, 2.4)
+mesh = SubResource("Assembly")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("Cycle")
+}

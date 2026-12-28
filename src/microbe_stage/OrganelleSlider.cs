@@ -23,6 +23,9 @@ public sealed class OrganelleSlider : IRegistryType
         Adhesion,
         Locomotion,
         WallThickness,
+        Penetration,
+        PayloadStrength,
+        ReassemblySpeed,
     }
 
     [JsonIgnore]
@@ -53,6 +56,9 @@ public sealed class OrganelleSlider : IRegistryType
     [JsonIgnore]
     public bool IsPilusSetting => Effect is Kind.Adhesion or Kind.Locomotion;
 
+    [JsonIgnore]
+    public bool IsInjectorProteinSetting => Effect is Kind.Penetration or Kind.PayloadStrength;
+
     // Pigment and toxin upgrades can replace the expressed process while keeping its machinery.
     [JsonProperty(Required = Required.DisallowNull)]
     public string[] AlternateProcesses { get; init; } = [];
@@ -78,6 +84,11 @@ public sealed class OrganelleSlider : IRegistryType
             if (Min != 0 || Default != 0 || Max != PilusStrength.Maximum || Process.Length > 0 || PerLevel != 0)
                 throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid pilus setting");
         }
+        else if (IsInjectorProteinSetting || Effect == Kind.ReassemblySpeed)
+        {
+            if (Min != 0 || Default != 0 || Max != 3 || Process.Length > 0 || PerLevel <= 0)
+                throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Invalid injector setting");
+        }
         else if (Effect == Kind.WallThickness)
         {
             if (Min != 1 || Default != Min || Process.Length > 0 || PerLevel <= 0 ||
@@ -91,7 +102,7 @@ public sealed class OrganelleSlider : IRegistryType
             throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Missing process or level change");
         }
 
-        if (Effect is Kind.Expression or Kind.Rate && (!float.IsFinite(Factor(Min)) ||
+        if (Effect is Kind.Expression or Kind.Rate or Kind.ReassemblySpeed && (!float.IsFinite(Factor(Min)) ||
                 !float.IsFinite(Factor(Max)) ||
                 Factor(Min) <= 0 || Factor(Max) <= 0))
         {
@@ -156,6 +167,11 @@ public sealed class OrganelleSlider : IRegistryType
     public int WallArmorPoints(int level)
     {
         return level * (int)PerLevel;
+    }
+
+    public float PayloadDamage(int level)
+    {
+        return (float)(25 + level * PerLevel);
     }
 
     public float Factor(int level)

@@ -101,8 +101,18 @@ public partial class CellHexesPhotoBuilder : Node3D
             {
                 var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], species.MembraneType, true,
                     species.Morphology);
-                float reach = organelle.Definition.HasPilusComponent ? BacterialPilus.EditorReach :
-                    BacterialFlagellum.EditorReach(organelle.Upgrades);
+
+                // The loaded injector sits entirely inside the membrane.
+                float reach = 0;
+                if (organelle.Definition.HasPilusComponent)
+                {
+                    reach = BacterialPilus.EditorReach;
+                }
+                else if (organelle.Definition.HasMovementComponent)
+                {
+                    reach = BacterialFlagellum.EditorReach(organelle.Upgrades);
+                }
+
                 farthest = MathF.Max(farthest, data.Radius + reach);
             }
 

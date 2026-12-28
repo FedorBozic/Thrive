@@ -935,6 +935,92 @@ public class MicrobeEditorTests
         }
     }
 
+    [TestCase]
+    public async Task InjectorRingSharesThreeArcsAndLeavesTheUpgradeIconFree()
+    {
+        var definition = SimulationParameters.Instance.GetOrganelleType("contractileInjector");
+        var card = new OrganelleCard();
+        var tree = (SceneTree)Engine.GetMainLoop();
+        try
+        {
+            card.Initialize(definition, () => { }, _ => { }, null, (_, _, _) => { });
+            tree.Root.AddChild(card);
+            card.ShowCopy(new OrganelleTemplate(definition, default, 0));
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+
+            var left = (OrganelleDial)card.FindChild("penetration", owned: false);
+            var top = (OrganelleDial)card.FindChild("reassemblySpeed", owned: false);
+            var right = (OrganelleDial)card.FindChild("payloadStrength", owned: false);
+            var button = (UpgradeIconButton)card.FindChild("UpgradeIcon", owned: false);
+            AssertThat(card.FindChildren("*", "HSlider", true, false).Count).IsEqual(0);
+            AssertThat(left.GetGlobalRect()).IsEqual(top.GetGlobalRect());
+            AssertThat(right.GetGlobalRect()).IsEqual(top.GetGlobalRect());
+            AssertThat(button.GetGlobalRect().GetCenter()).IsEqual(top.GetGlobalRect().GetCenter());
+            AssertThat(button._HasPoint(button.Size / 2)).IsTrue();
+
+            // Sample every degree between the seams, including the gaps next to the handles.
+            OrganelleDial[] arcs = [left, top, right];
+            var centre = top.Size / 2;
+            AssertThat(arcs.Any(dial => dial._HasPoint(centre))).IsFalse();
+            for (int angle = 0; angle < 360; ++angle)
+            {
+                var offset = Vector2.Down.Rotated((angle + 0.5f) * System.MathF.Tau / 360) * (centre.X - 10);
+                AssertThat(arcs.Single(dial => dial._HasPoint(centre + offset)) == arcs[angle / 120]).IsTrue();
+                AssertThat(button._HasPoint(button.Size / 2 + offset)).IsFalse();
+            }
+
+            AssertThat(top.GetNode(top.FocusNeighborBottom) == left).IsTrue();
+            AssertThat(left.GetNode(left.FocusNeighborBottom) == right).IsTrue();
+            AssertThat(right.GetNode(right.FocusNeighborBottom) == button).IsTrue();
+            AssertThat(button.GetNode(button.FocusNeighborTop) == right).IsTrue();
+        }
+        finally
+        {
+            card.Free();
+        }
+    }
+
+    [TestCase]
+    public void InjectorCardPreviewsCycleAndWorldAdjustedRebuildCost()
+    {
+        var definition = SimulationParameters.Instance.GetOrganelleType("contractileInjector");
+        var card = new OrganelleCard { EnergyCostMultiplier = 2 };
+        var edits = new List<(OrganelleSlider Slider, int Level, bool Preview)>();
+        try
+        {
+            card.Initialize(definition, () => { }, _ => { }, null,
+                (slider, level, preview) => edits.Add((slider, level, preview)));
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
+            var copy = new OrganelleTemplate(definition, default, 0);
+            card.ShowCopy(copy);
+            var speed = (OrganelleDial)card.FindChild("reassemblySpeed", owned: false);
+            var cycle = (Label)card.FindChild("InjectorCycle", owned: false);
+            string format = Localization.Translate("INJECTOR_CYCLE");
+            AssertThat(cycle.Text).IsEqual(format.FormatSafe(2.5f, 0.5f));
+            using var press = new InputEventMouseButton
+            {
+                ButtonIndex = MouseButton.Left,
+                Pressed = true,
+                Position = speed.Size / 2 + Vector2.Up.Rotated(System.MathF.PI / 4) * 39,
+            };
+            speed._GuiInput(press);
+            AssertThat(cycle.Text).IsEqual(format.FormatSafe(1.9975f, 0.8f));
+            AssertThat(edits.Single() == (definition.ReassemblySpeedSlider, 3, true)).IsTrue();
+            press.Pressed = false;
+            speed._GuiInput(press);
+            AssertThat(edits.Count).IsEqual(2);
+            AssertThat(edits.Last() == (definition.ReassemblySpeedSlider, 3, false)).IsTrue();
+            card.ShowCopy(copy);
+            AssertThat(speed.Value).IsEqual(0.0);
+            AssertThat(cycle.Text).IsEqual(format.FormatSafe(2.5f, 0.5f));
+        }
+        finally
+        {
+            card.Free();
+        }
+    }
+
     [TestCase(0)]
     [TestCase(1)]
     [TestCase(2)]

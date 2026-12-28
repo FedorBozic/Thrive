@@ -2,8 +2,9 @@ shader_type canvas_item;
 
 #include "res://shaders/HudHex.gdshaderinc"
 
-// The two dial halves fade independently as the pointer crosses the icon.
+// Each dial fades independently. The upper sector is only present on a three-way ring.
 instance uniform vec2 activity = vec2(0.0);
+instance uniform float topActivity = 0.0;
 varying vec4 tint;
 
 void vertex() {
@@ -12,7 +13,7 @@ void vertex() {
 
 void fragment() {
     float mask = texture(TEXTURE, UV).a;
-    float response = mix(activity.x, activity.y, UV.x);
+    float response = max(mix(activity.x, activity.y, UV.x), topActivity * (1.0 - UV.y));
     float scan = 0.5 + 0.5 * cos(FRAGCOORD.y * TAU / 4.0 - TIME * 2.0);
     float sweep_y = fract(TIME * 0.26) * 1.5 - 0.25;
     float sweep = 1.0 - smoothstep(0.0, 0.13, abs(UV.y - sweep_y));

@@ -2546,5 +2546,78 @@
     "IconColour": "#ed81af",
     "IconPath": "res://assets/textures/gui/bevel/parts/RusticyaninIcon.png",
     "EditorButtonGroup": "Protein"
+  },
+  "contractileInjector": {
+    "MPCost": 30,
+    "AvailableFromStart": true,
+    "Unique": true,
+    "AutoEvoCanPlace": false,
+    "ExcludeFromMarineSnow": true,
+    "Sliders": {
+      "penetration": {
+        "Name": "INJECTOR_PENETRATION",
+        "Description": "INJECTOR_PENETRATION_HELP",
+        "Min": 0,
+        "Max": 3,
+        "Default": 0,
+        "IncreaseCost": 5,
+        "DecreaseCost": 2,
+        "Effect": "Penetration",
+        "PerLevel": 0.4
+      },
+      "payloadStrength": {
+        "Name": "INJECTOR_PAYLOAD_STRENGTH",
+        "Description": "INJECTOR_PAYLOAD_STRENGTH_HELP",
+        "Min": 0,
+        "Max": 3,
+        "Default": 0,
+        "IncreaseCost": 5,
+        "DecreaseCost": 2,
+        "Effect": "PayloadStrength",
+        "PerLevel": 5
+      },
+      "reassemblySpeed": {
+        "Name": "INJECTOR_REASSEMBLY_SPEED",
+        "Description": "INJECTOR_REASSEMBLY_SPEED_HELP",
+        "Min": 0,
+        "Max": 3,
+        "Default": 0,
+        "IncreaseCost": 5,
+        "DecreaseCost": 2,
+        "Effect": "ReassemblySpeed",
+        "PerLevel": 0.2
+      }
+    },
+    "InitialComposition": {
+      "ammonia": 1,
+      "phosphates": 1
+    },
+    "Hexes": [
+      {
+        "q": 0,
+        "r": 0
+      }
+    ],
+    "Processes": {},
+    "ShouldScale": false,
+    "RelativeDensityVolume": 0,
+    "BacterialGraphics": {
+      "ScenePath": "res://assets/models/organelles/ContractileInjector.tscn",
+      "ModelPath": "Injector",
+      "AnimationPlayerPath": "AnimationPlayer"
+    },
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
+    },
+    "PositionedExternally": true,
+    "Name": "CONTRACTILE_INJECTOR",
+    "Description": "CONTRACTILE_INJECTOR_DESCRIPTION",
+    "ProcessesDescription": "CONTRACTILE_INJECTOR_EFFECT",
+    "IconColour": "#ff7082",
+    "IconPath": "res://assets/textures/gui/bevel/parts/ContractileInjectorIcon.svg",
+    "UpgradeGUI": "res://src/microbe_stage/editor/upgrades/InjectorUpgradeGUI.tscn",
+    "EditorButtonGroup": "External",
+    "EditorButtonOrder": 4,
+    "SuggestionPlacement": "Front"
   }
 }

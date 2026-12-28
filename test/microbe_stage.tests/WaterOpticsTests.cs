@@ -541,6 +541,100 @@ public class WaterOpticsTests
     }
 
     [TestCase]
+    public async Task EditorCyclesTheInjectorWhilePhotographsStayLoaded()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var root = new Node3D();
+        tree.Root.AddChild(root);
+        try
+        {
+            var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "Test", "single", "cytoplasm", "pilus",
+                "contractileInjector", "rhodopsin");
+            var definition = cell.Organelles[2].Definition;
+            var settings = cell.Organelles[2].ModifiableUpgrades = new OrganelleUpgrades();
+            settings.SetSlider(definition.ReassemblySpeedSlider!, 3);
+            AssertThat(definition.AutoEvoCanPlace).IsFalse();
+            AssertThat(definition.HasPilusComponent).IsFalse();
+            AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, new OrganelleTemplate(definition, default, 0)))
+                .IsFalse();
+
+            using var preview = new CellEditorPreview();
+            preview.Initialize(root, () => cell, _ => { });
+            preview.EnsureCreated(true);
+            preview.UpdateLayoutIfNeeded(true);
+
+            for (int i = 0; i < 25; ++i)
+            {
+                preview.ProcessIfVisible(0.05, true);
+                await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            }
+
+            var model = root.FindChildren("*", "Node3D", true, false).OfType<ContractileInjector>().Single();
+            var pilus = root.FindChildren("*", "Node3D", true, false).OfType<BacterialPilus>().Single();
+            var player = model.GetNode<AnimationPlayer>("AnimationPlayer");
+            AssertThat(model.Attachments.Count).IsEqual(1);
+            AssertThat(model.Attachments[0].Position.DistanceTo(pilus.RestPoses.Span[0].Origin)).IsGreater(0.3f);
+
+            // Only the editor advances this player. The faster rebuild leaves the first 1.16 seconds untouched.
+            AssertThat(player.CurrentAnimationPosition).IsEqualApprox(0.25, 0.001);
+            var material = (ShaderMaterial)model.Attachments[0].MaterialOverride;
+            AssertThat(material.GetShaderParameter("wireframeMode").AsBool()).IsTrue();
+            preview.ProcessIfVisible(1.2, true);
+            AssertThat(player.CurrentAnimationPosition).IsEqualApprox(1.624, 0.001);
+            preview.PreviewReassemblyRate = 1;
+            preview.ProcessIfVisible(0.05, true);
+            AssertThat(player.CurrentAnimationPosition).IsEqualApprox(1.5, 0.001);
+            preview.PreviewReassemblyRate = null;
+            preview.ProcessIfVisible(0.5, true);
+            AssertThat(player.CurrentAnimationPosition).IsEqualApprox(2.5, 0.001);
+            preview.PreviewPenetration(3);
+            AssertThat(material.GetShaderParameter("penetration").AsSingle()).IsEqual(3.0f);
+            AssertThat(definition.PenetrationSlider!.Level(cell.Organelles[2].Upgrades)).IsEqual(0);
+            preview.PreviewPenetration(0);
+            AssertThat(material.GetShaderParameter("penetration").AsSingle()).IsEqual(0.0f);
+
+            // A temporary investment changes the membrane and this injector together, even mid-stroke.
+            var systems = cell.Organelles.Organelles;
+            var membrane = (Membrane)root.FindChild("Membrane", true, false);
+            var film = membrane.MembraneShaderMaterial!;
+            var inherited = material.GetShaderParameter("tint").AsColor();
+            AssertThat(inherited).IsEqual(new Color(film.GetShaderParameter("membranePigment").AsColor(), 1));
+            preview.PreviewExpression(systems, cell.Morphology, systems[3], 2);
+            var changed = material.GetShaderParameter("tint").AsColor();
+            AssertThat(changed).IsNotEqual(inherited);
+            AssertThat(changed).IsEqual(new Color(film.GetShaderParameter("membranePigment").AsColor(), 1));
+            preview.PreviewExpression(systems, cell.Morphology, null, 1);
+            AssertThat(material.GetShaderParameter("tint").AsColor()).IsEqual(inherited);
+
+            using var simulation = new MicrobeVisualOnlySimulation();
+            simulation.Init(root);
+            var photo = simulation.CreateVisualisationMicrobe(cell);
+            await RefreshVisuals(simulation, tree);
+            var other = photo.Get<OrganelleContainer>().Organelles![2];
+            var loaded = (ContractileInjector)other.OrganelleGraphics!;
+            var otherMaterial = (ShaderMaterial)loaded.Attachments[0].MaterialOverride;
+            var ready = new Vector3(0, 1, 1);
+            AssertThat(other.OrganelleAnimation!.IsPlaying()).IsFalse();
+            AssertThat(At(0.17)).IsEqual(Vector3.One);
+            AssertThat(At(0.50)).IsEqual(new Vector3(1, 1, 0));
+            AssertThat(At(1.10).Y).IsEqual(0.0f);
+            AssertThat(otherMaterial.GetShaderParameter("stroke").AsVector3()).IsEqual(ready);
+            AssertThat(At(1.90).Y).IsEqualApprox(0.52f, 0.001f);
+            AssertThat(At(2.50)).IsEqual(ready);
+
+            Vector3 At(double seconds)
+            {
+                player.Seek(seconds, true);
+                return material.GetShaderParameter("stroke").AsVector3();
+            }
+        }
+        finally
+        {
+            root.Free();
+        }
+    }
+
+    [TestCase]
     public async Task BacterialPiliKeepTheirInheritedProfileAcrossDistributionsAndPreviews()
     {
         var tree = (SceneTree)Engine.GetMainLoop();

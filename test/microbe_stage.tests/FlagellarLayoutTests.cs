@@ -7,6 +7,92 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class FlagellarLayoutTests
 {
+    [TestCase(-65, 0, -45)]
+    [TestCase(0, 50, 0)]
+    [TestCase(700, 100, 45)]
+    public void InjectorDistributionsFitTheMeshWithBothOtherSystems(int volume, int spread, int rotation)
+    {
+        var membrane = SimulationParameters.Instance.GetMembrane("single");
+        var motors = new FlagellarDistribution(FlagellarArrangement.Amphilophotrichous, 6);
+        var pili = new PilusUpgrades(PilusArrangement.Peritrichous, 6);
+        foreach (var form in Enum.GetValues<BacterialForm>())
+        {
+            var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], membrane, true, Body(form, volume));
+            var fixedMotors = data.FlagellarLayout(motors).ToArray();
+            var fixedPili = data.PilusLayout(pili, motors).ToArray();
+            var faces = data.GeneratedMesh.GetFaces();
+            using var arrays = data.GeneratedMesh.SurfaceGetArrays(data.SurfaceIndex);
+            var normals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+            var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+            using var hull = new TriangleMesh();
+            hull.CreateFromFaces(faces);
+            foreach (var pattern in Enum.GetValues<InjectorArrangement>())
+            {
+                int count = InjectorUpgrades.Range(pattern).Maximum;
+                var settings = new InjectorUpgrades(pattern, count, spread, rotation);
+                var sites = data.InjectorSites(settings, motors, pili);
+                AssertThat(sites.Length).IsEqual(count);
+                AssertThat(sites.SequenceEqual(data.InjectorSites(settings, motors, pili))).IsTrue();
+                for (int i = 0; i < sites.Length; ++i)
+                {
+                    var root = sites[i].Origin;
+                    var inward = sites[i].Basis.Z;
+                    var context = $"{form} {pattern} {i} at {volume}%";
+                    var normal = SurfaceNormal(root, faces, indices, normals);
+                    AssertThat(normal.Dot(-inward.Normalized()))
+                        .OverrideFailureMessage($"Tilted or detached {context}").IsGreater(0.999f);
+                    using var inside = hull.IntersectSegment(root + 0.01f * inward, root + inward);
+                    using var outside = hull.IntersectSegment(root - 0.01f * inward, root - 0.6f * inward);
+                    AssertThat(inside.Count).OverrideFailureMessage($"Exposed sheath {context}").IsEqual(0);
+                    AssertThat(outside.Count).OverrideFailureMessage($"Blocked spike {context}").IsEqual(0);
+                    foreach (var motor in fixedMotors)
+                        AssertThat(root.DistanceTo(motor.Origin)).OverrideFailureMessage(context).IsGreater(0.12f);
+                    foreach (var fibre in fixedPili)
+                        AssertThat(root.DistanceTo(fibre.Origin)).OverrideFailureMessage(context).IsGreater(0.12f);
+                    for (int j = 0; j < i; ++j)
+                        AssertThat(root.DistanceTo(sites[j].Origin)).OverrideFailureMessage(context).IsGreater(0.06f);
+                }
+            }
+
+            AssertThat(data.FlagellarLayout(motors).SequenceEqual(fixedMotors)).IsTrue();
+            AssertThat(data.PilusLayout(pili, motors).Span.SequenceEqual(fixedPili)).IsTrue();
+        }
+    }
+
+    [TestCase(-65)]
+    [TestCase(0)]
+    [TestCase(700)]
+    public void InjectorPointsForwardAndFitsInsideTheLocalMembrane(int volumeChange)
+    {
+        var membrane = SimulationParameters.Instance.GetMembrane("single");
+        foreach (var form in Enum.GetValues<BacterialForm>())
+        {
+            var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], membrane, true,
+                Body(form, volumeChange));
+            var faces = data.GeneratedMesh.GetFaces();
+            using var hull = new TriangleMesh();
+            hull.CreateFromFaces(faces);
+            foreach (var pose in data.InjectorSites(InjectorUpgrades.Default))
+            {
+                var root = pose.Origin;
+                var inward = pose.Basis.Z;
+                var context = $"{form} at {volumeChange}%, port {root}";
+                AssertThat(OnSurface(root, faces)).OverrideFailureMessage($"Detached {context}").IsTrue();
+
+                // A fork or twisted band can have no flat, forward-facing surface at its leading edge.
+                // Keep the front port in the forward sector while following that local surface.
+                float alignment = inward.Normalized().Dot(Vector3.Back);
+                AssertThat(alignment).OverrideFailureMessage(context).IsGreater(0.70f);
+                if (form is BacterialForm.Coccus or BacterialForm.Rod or BacterialForm.Disc)
+                    AssertThat(alignment).OverrideFailureMessage(context).IsEqualApprox(1.0f, 0.0001f);
+                using var inside = hull.IntersectSegment(root + 0.01f * inward, root + inward);
+                using var outside = hull.IntersectSegment(root - 0.01f * inward, root - 0.6f * inward);
+                AssertThat(inside.Count).OverrideFailureMessage($"Exposed sheath on {context}").IsEqual(0);
+                AssertThat(outside.Count).OverrideFailureMessage($"Blocked spike on {context}").IsEqual(0);
+            }
+        }
+    }
+
     [TestCase]
     public void PilusDistributionUsesOneInheritedSystemAndCountsBothPoles()
     {
@@ -236,28 +322,47 @@ public class FlagellarLayoutTests
     // A short ray can miss a shared edge on the equator. Test the actual rendered triangles instead.
     private static bool OnSurface(Vector3 point, Vector3[] faces)
     {
+        return FindFace(point, faces, out _) >= 0;
+    }
+
+    private static Vector3 SurfaceNormal(Vector3 point, Vector3[] faces, int[] indices, Vector3[] normals)
+    {
+        int index = FindFace(point, faces, out var weights);
+        if (index < 0)
+            return Vector3.Zero;
+
+        return (normals[indices[index]] * weights.X + normals[indices[index + 1]] * weights.Y +
+            normals[indices[index + 2]] * weights.Z).Normalized();
+    }
+
+    private static int FindFace(Vector3 point, Vector3[] faces, out Vector3 weights)
+    {
         const float tolerance = 0.0005f;
+        weights = Vector3.Zero;
         for (int i = 0; i < faces.Length; i += 3)
         {
             var a = faces[i];
             var b = faces[i + 1];
             var c = faces[i + 2];
             if (point.DistanceSquaredTo(a) < tolerance * tolerance)
-                return true;
+            {
+                weights = Vector3.Right;
+                return i;
+            }
 
             var bounds = new Aabb(a, Vector3.Zero).Expand(b).Expand(c).Grow(tolerance);
             if (!bounds.HasPoint(point))
                 continue;
 
-            var weights = Geometry3D.GetTriangleBarycentricCoords(point, a, b, c);
+            weights = Geometry3D.GetTriangleBarycentricCoords(point, a, b, c);
             if (weights.X < -tolerance || weights.Y < -tolerance || weights.Z < -tolerance)
                 continue;
 
             var projected = a * weights.X + b * weights.Y + c * weights.Z;
             if (point.DistanceSquaredTo(projected) < tolerance * tolerance)
-                return true;
+                return i;
         }
 
-        return false;
+        return -1;
     }
 }

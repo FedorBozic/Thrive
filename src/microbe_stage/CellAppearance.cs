@@ -64,7 +64,9 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
                 continue;
             }
 
-            var colour = Photosynthesis.SystemColour(organelle);
+            // The injector takes its colour from the membrane. Count its space without mixing in its card colour.
+            Color? colour = organelle.Definition.PenetrationSlider != null ?
+                null : Photosynthesis.SystemColour(organelle);
             interior.Add(colour, amount);
             surface.Add(colour, area);
 
@@ -116,24 +118,29 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
         private double red;
         private double green;
         private double blue;
+        private double pigmented;
 
         public double Amount { get; private set; }
 
-        public void Add(Color colour, float amount)
+        public void Add(Color? colour, float amount)
         {
-            red += colour.R * amount;
-            green += colour.G * amount;
-            blue += colour.B * amount;
             Amount += amount;
+            if (colour is not { } pigment)
+                return;
+
+            red += pigment.R * amount;
+            green += pigment.G * amount;
+            blue += pigment.B * amount;
+            pigmented += amount;
         }
 
         public readonly Color Colour(double clear)
         {
-            if (Amount <= 0)
+            if (pigmented <= 0)
                 return ClearCytoplasm;
 
-            var mixture = new Color((float)(red / Amount), (float)(green / Amount), (float)(blue / Amount));
-            float tint = (float)(Amount / (Amount + 0.25 * clear));
+            var mixture = new Color((float)(red / pigmented), (float)(green / pigmented), (float)(blue / pigmented));
+            float tint = (float)(pigmented / (pigmented + 0.25 * clear));
             return ClearCytoplasm.Lerp(mixture, tint);
         }
     }

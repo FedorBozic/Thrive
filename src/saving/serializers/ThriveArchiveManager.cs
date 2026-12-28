@@ -246,6 +246,8 @@ public class ThriveArchiveManager : DefaultArchiveManager, ISaveContext
             FlagellumUpgrades.ReadFromArchive);
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.PilusUpgrades, typeof(PilusUpgrades),
             PilusUpgrades.ReadFromArchive);
+        RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.InjectorUpgrades, typeof(InjectorUpgrades),
+            InjectorUpgrades.ReadFromArchive);
         RegisterObjectType((ArchiveObjectType)ThriveArchiveObjectType.StorageComponentUpgrades,
             typeof(StorageComponentUpgrades),
             StorageComponentUpgrades.ReadFromArchive);

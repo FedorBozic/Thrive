@@ -6,6 +6,49 @@ using Godot;
 /// </summary>
 internal static class FlagellarIcon
 {
+    public static UpgradeIconButton.DrawIcon ForInjector(InjectorArrangement pattern)
+    {
+        return (canvas, centre, radius, colour) =>
+        {
+            var width = Math.Max(1.25f, radius * 0.056f);
+            canvas.DrawArc(centre, radius * 0.78f, 0, MathF.Tau, 42, colour, width, true);
+            switch (pattern)
+            {
+                case InjectorArrangement.Polar:
+                    Port(0);
+                    break;
+                case InjectorArrangement.RearPolar:
+                    Port(180);
+                    break;
+                case InjectorArrangement.Bipolar:
+                    Port(0);
+                    Port(180);
+                    break;
+                case InjectorArrangement.Lateral:
+                {
+                    Port(62);
+                    Port(118);
+                    Port(242);
+                    Port(298);
+                    break;
+                }
+
+                default:
+                    for (int i = 0; i < 6; ++i)
+                        Port(60 * i + (pattern == InjectorArrangement.Peritrichous ? 24 : 0));
+
+                    break;
+            }
+
+            void Port(int degrees)
+            {
+                var axis = Vector2.Left.Rotated(float.DegreesToRadians(degrees)) * radius;
+                canvas.DrawLine(centre + axis * 0.34f, centre + axis * 0.78f, colour, width * 2.5f, true);
+                canvas.DrawLine(centre + axis * 0.78f, centre + axis, colour, width, true);
+            }
+        };
+    }
+
     public static UpgradeIconButton.DrawIcon ForPili(PilusArrangement arrangement)
     {
         var settings = new PilusUpgrades(arrangement, arrangement == PilusArrangement.Polar ? 3 : 0);

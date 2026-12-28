@@ -45,7 +45,8 @@ colonies only the unwalled members can enter engulf mode.
 Each level grants 1 armor point (AP). The founder has 1 AP, the thickest wall has
 5 AP and removing the wall leaves 0 AP. Armor is independent of cell area and environmental
 tolerances. Wall thickness no longer changes HP in gameplay, the editor or Auto-Evo.
-Armor tracks reinforcement only. Damage calculations do not use AP yet.
+Each AP left after [injector penetration](#contractile-injector) prevents 20% of the
+strike's original damage. Armor persists after a hit. Other damage sources ignore AP.
 
 The
 [construction cost](../../../src/microbe_stage/BacterialExpression.cs) in ammonia is
@@ -838,6 +839,119 @@ In the [live AI trials](../experiments/pilus_activity.md) active swimming varian
 repeatedly left during setup. Their ATP switching thresholds and the cost of those
 interruptions remain open questions.
 
+### Contractile Injector
+
+A bacterium can carry one [Contractile Injector](../../../src/microbe_stage/ContractileInjector.cs)
+system. The default is a single front site. The [distribution](../../../src/microbe_stage/InjectorUpgrades.cs)
+is inherited independently of penetration. Changing it costs no additional MP. Each
+loaded sheath and spike reserves protein, even while another site is rebuilding.
+
+| Arrangement | Default count | Allowed total | Spread |
+| --- | --- | --- | --- |
+| Front or rear polar | 1 | 1–5 | Open a fan at one end |
+| Bipolar | 2 | 2–8, even | Open equal fans at both ends |
+| Lateral | 4 | 2–8, even | Separate the pairs along the body |
+| Peritrichous | 6 | 4–10 | Stagger sites above and below the midplane |
+| Equatorial | 6 | 4–10 | Expand a forward cluster into a full belt |
+
+Spread runs from 0 to 100%. Rotation turns the desired distribution by up to 45° in
+either direction in the swimming plane. The [surface sampler](../../../src/microbe_stage/BacterialAppendageLayout.cs)
+places motors first, then pili, then injector collars. It searches nearby points on the
+resting mesh when a collar or spike would overlap another attachment. The local surface
+normal sets the direction of the spike and the inward sheath. On a rounded pole the
+collar can sit between vertices. At a fork, the front injector can point along one
+branch. The placement search also favours a visible gap between each sheath and nearby
+pilus bases and motors in the overhead view. Opposing sheaths leave
+room at the centre. Their length is limited by the first exit through the membrane,
+including the inside edge of a ring. A flexible filament carries each collar as it bends.
+
+The [injector model](../../../shaders/ContractileInjector.gdshader) uses a darker shade of the
+individual's membrane pigment, including in Wireframe Mode and during expression previews.
+Its coral card colour stays out of both pigment mixtures. The system still counts towards
+cytoplasmic packing and membrane coverage.
+
+In the [editor preview](hud_and_editor.md#system-cards), nine ribs bunch up against the
+collar and a slender tube projects beyond the membrane. The tube disappears, the spent
+sheath comes apart from its free end and a new sheath grows from the collar. The
+[animation](../../../assets/models/organelles/ContractileInjector.tscn) takes 2.5 seconds at default speed.
+Photographs show the loaded system.
+
+**Contact combat.** Press **T** or the injector button to arm or disarm. While armed,
+the [system](../../../src/microbe_stage/InjectorCombat.cs) checks each site in layout order
+from the moving collar to its fully extended tip. A pilus can cross this line without
+triggering a shot. The first cell body must belong to another species. The first eligible
+site fires and rebuilds. All other sites stay visibly loaded but must wait for the same
+cooldown. A colony shares its leader's toggle and each cell has its own cycle.
+
+Payload strength levels 0–3 deal 25, 30, 35 and 40 HP damage to an unprotected cell.
+Each level costs 5 MP to add or 2 MP to remove. Strength increases damage and protein
+demand. The layout, penetration, construction cost and rebuild cycle stay the same.
+
+Use the struck cell's AP even in a colony. Subtract penetration from its AP and clamp
+the result to 0–5. Each remaining point stops one fifth of the original damage, before
+the usual cell and encrustation reductions. A level 5 wall stops every strength at zero
+penetration. The tip buckles with an amber flash. With penetration 2 the same wall
+lets through 10 damage at strength 0 and 16 at strength 3.
+
+Every shot spends the sheath, including a block. Firing and shedding take 1.16 seconds
+at every speed and use no ATP. Each level of **Reassembly speed** adds 20% of the base
+rebuild rate and 20% of the base ATP cost per sheath. A level costs 5 MP to add or
+2 MP to remove. The table assumes enough ATP and the default world energy cost.
+
+| Level | Rebuild time | Time between shots | ATP per rebuild |
+| --- | ---: | ---: | ---: |
+| 0 | 1.34 s | 2.50 s | 0.25 |
+| 1 | 1.12 s | 2.28 s | 0.30 |
+| 2 | 0.96 s | 2.12 s | 0.35 |
+| 3 | 0.84 s | 2.00 s | 0.40 |
+
+Multiply the ATP cost by the world's energy cost multiplier. The cell pays as the sheath
+grows. A shortfall slows or stalls both the animation and the cooldown. Disarming lets the
+current rebuild finish. The loaded system uses no idle ATP. Speed leaves damage, armor
+penetration, protein demand and construction materials unchanged.
+
+Installation costs 30 MP, one ammonia and one phosphate, with fixed loads of 0.08
+cytoplasm and 0.05 membrane. The first site uses 0.05 protein and each extra site
+adds 0.02 before upgrades. At reference volume and allocation, one, six and ten
+sites with penetration and strength at zero occupy 5%, 15% and 23% of protein capacity.
+Arrangement, spread and rotation have no cost at a fixed count.
+
+Each level of penetration or payload strength adds 40% of the layout's base protein
+demand. The increases add together. Six sites use 15% of reference protein capacity
+with both protein settings at zero, 27% at penetration 2 and 33% at penetration 2 with strength 1.
+Only penetration raises the construction cost, by 20% of base materials per level
+regardless of site count. It costs 5 MP per level to increase and 2 MP to decrease.
+The founder lacks the system. Existing AI carriers pursue prey they can pierce.
+[Auto-Evo](auto_evo.md#contractile-injector) cannot add the system by mutation.
+
+[Placement tests](../../../test/microbe_stage.tests/FlagellarLayoutTests.cs) check 2,760
+sites in 360 maximum-count layouts with six motors and six pili. They check collar
+position, alignment to the interpolated surface normal and clearance along the sheath
+and spike on all 20 resting meshes at 35%, 100% and 800% volume.
+[Preview tests](../../../test/microbe_stage.tests/WaterOpticsTests.cs) check the cycle and
+isolation between cells. [Combat tests](../../../test/microbe_stage.tests/ContractileInjectorTests.cs)
+cover all 96 combinations of strength, penetration and AP, aiming, AI, all four rebuild
+speeds, partial ATP payments and blocked strikes.
+Godot 4.8 captures in `reports/lab/contractile-injector/` cover
+daylight, vent wireframe mode and editor addition, undo, redo and removal. The `slim/`
+captures compare the 30% narrower model on green, blue, orange and purple membranes
+with the original length and stroke. The `distribution/` captures compare all six
+patterns on spheres and rods. The editor run with seed 101 applies six lateral sites
+at 65% spread and +15° rotation, undoes the change and restores it with redo.
+The `protein/` repeat on the same seed raised total protein load from 56.4% to 66.4%.
+In the `payload/` run, raising strength from 0 to 3 changed the tooltip from 25 to
+40 HP. Undo and redo preserved penetration 1 and restored the corresponding damage.
+The `payload-protein/` run used six lateral sites at penetration 2. Raising strength
+from 0 to 1 increased whole-cell protein load from 73.4% to 79.4% during the drag.
+Release, undo and redo reproduced the corresponding readings.
+The `speed/` run on seed 101 kept six sites, penetration 2 and strength 1. Raising speed
+from 0 to 3 changed the card from 2.50 s and 0.25 ATP to 2.00 s and 0.40 ATP. Undo
+and redo restored both readings while protein load stayed at 79.4%.
+The `ring/` run on the same seed used pointer clicks on the left, right and top arcs
+to set penetration 2, strength 1 and speed 3. Undo and redo changed only speed.
+Clicking the centre opened the lateral distribution with all six sites intact.
+Compare the value of the extra coverage in encounters before finalising the per-site cost.
+
 ### Inherited rhodopsin patches
 
 **After `ef80823c1`.** The `rhodopsin` template's `VisualOrigin` selects scattered islands,
@@ -968,7 +1082,8 @@ Auto-Evo and endosymbiosis. Keep the definitions available for later-stage proto
 the transition, placement, unlocks, symbiosis and tutorials together before enabling them.
 
 [organelles.json](../../../simulation_parameters/microbe_stage/organelles.json) marks cytoplasm,
-acetogenesis, pili and peptidoglycan with `AvailableFromStart`. Every other enabled system can originate through
+acetogenesis, pili, peptidoglycan and the [Contractile Injector](#contractile-injector)
+with `AvailableFromStart`. Every other enabled system can originate through
 world discovery, even when it has no `UnlockConditions`. Each entry gives one route. All requirements
 within an entry must hold in one occupied habitat. The player and wild clades use the same
 [discovery conditions](metabolism.md#patch-requirements).

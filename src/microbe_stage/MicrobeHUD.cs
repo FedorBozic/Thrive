@@ -51,6 +51,12 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     private Color instrumentAccent;
 
     [Export]
+    private ActionButton injectorHotkey = null!;
+
+    [Export]
+    private ProgressBar injectorProgress = null!;
+
+    [Export]
     private ActionButton encrustationHotkey = null!;
 
     [Export]
@@ -121,6 +127,9 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
     [Signal]
     public delegate void OnSiderophoreButtonPressedEventHandler();
+
+    [Signal]
+    public delegate void OnToggleInjectorButtonPressedEventHandler();
 
     [Signal]
     public delegate void OnToggleEncrustationButtonPressedEventHandler();
@@ -893,6 +902,11 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
 
         siderophoreHotkey.Visible = showSiderophore;
 
+        injectorHotkey.Visible = InjectorCombat.TryGetCooldown(player, out float remainingFraction);
+        injectorHotkey.ButtonPressed = control.InjectorArmed;
+        injectorProgress.Visible = remainingFraction > 0;
+        injectorProgress.Value = 1 - remainingFraction;
+
         var attachment = stage.WorldSimulation.Encrustation;
         encrustationHotkey.Visible = player.Get<MicrobePhysicsExtraData>().PilusCount > 0;
         encrustationHotkey.ButtonPressed = attachment.Active;
@@ -1316,6 +1330,11 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
     private void OnFireToxinPressed()
     {
         EmitSignal(SignalName.OnFireToxinButtonPressed);
+    }
+
+    private void OnInjectorPressed()
+    {
+        EmitSignal(SignalName.OnToggleInjectorButtonPressed);
     }
 
     private void OnEncrustationPressed()

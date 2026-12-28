@@ -35,6 +35,27 @@ internal sealed class BacterialAppendageLayout : IDisposable
         surface.Dispose();
     }
 
+    /// <summary>
+    ///   Choose the requested part of the swimming silhouette, then seat the collar in the
+    ///   tangent plane there. The membrane normal sets both the sheath and firing direction.
+    /// </summary>
+    public Transform3D[] InjectorSites(InjectorUpgrades settings, ReadOnlySpan<Transform3D> motors,
+        ReadOnlySpan<Transform3D> pili)
+    {
+        var sites = new Transform3D[settings.Abundance];
+
+        // Opposing sheaths need space in the centre, especially across a narrow rod.
+        float length = sites.Length == 1 ? Math.Min(shape.Radius * 0.7f, shape.HalfWidth * 1.3f) :
+            Math.Min(shape.Radius, shape.HalfWidth) * (0.70f - 0.02f * sites.Length);
+        for (int i = 0; i < sites.Length; ++i)
+        {
+            var (root, aim) = InjectorPort(settings, i);
+            sites[i] = FitInjector(root, aim, length, sites.AsSpan(0, i), motors, pili);
+        }
+
+        return sites;
+    }
+
     public Transform3D[] Create(FlagellarDistribution distribution, bool frontPole, bool staggerMotors,
         ReadOnlySpan<Transform3D> motors)
     {
@@ -133,6 +154,179 @@ internal sealed class BacterialAppendageLayout : IDisposable
         }
 
         return penalty;
+    }
+
+    private static float InjectorPenalty(Vector3 point, Vector3 aim, float length, ReadOnlySpan<Transform3D> occupied,
+        ReadOnlySpan<Transform3D> motors, ReadOnlySpan<Transform3D> pili)
+    {
+        float penalty = 0;
+
+        // Reserve the visible stroke as well as the collar. A projected gap helps the player
+        // distinguish the spike from a pilus or a rotating coil in the overhead camera.
+        for (int i = 0; i <= 3; ++i)
+        {
+            var sample = point + aim * (i * length * 0.2f);
+            foreach (ref readonly var motor in motors)
+            {
+                var direction = -motor.Basis.Z / Constants.DEFAULT_HEX_SIZE;
+                float along = Math.Clamp((sample - motor.Origin).Dot(direction), 0, BacterialFlagellum.MaximumReach);
+                float sweep = 0.38f + 0.38f * Math.Clamp((along - 0.42f) / 0.5f, 0, 1);
+                penalty += GapPenalty(sample - motor.Origin - direction * along, sweep);
+            }
+
+            foreach (ref readonly var fibre in pili)
+            {
+                var direction = -fibre.Basis.Z / Constants.DEFAULT_HEX_SIZE;
+                float along = Math.Clamp((sample - fibre.Origin).Dot(direction), 0, BacterialPilus.EditorReach);
+                penalty += GapPenalty(sample - fibre.Origin - direction * along, 0.32f);
+            }
+        }
+
+        foreach (ref readonly var other in occupied)
+        {
+            // Two collars can be far apart but point their sheaths through each other.
+            var shaft = other.Basis.Z;
+            float inverse = 1 / shaft.LengthSquared();
+            for (int i = 0; i <= 5; ++i)
+            {
+                var offset = point - other.Origin - aim * (length * i / 5);
+                float along = Math.Clamp(offset.Dot(shaft) * inverse, 0, 1);
+                penalty += GapPenalty(offset - shaft * along, length * 0.22f);
+            }
+        }
+
+        // From above, a motor or pilus on the upper surface can hide a sheath underneath it.
+        // Prefer a clear view of the loaded ribs when the surrounding membrane has room.
+        var flat = new Vector2(aim.X, aim.Z);
+        float inverseLength = 1 / Math.Max(0.0001f, flat.LengthSquared());
+        foreach (ref readonly var motor in motors)
+            penalty += CollarOverlap(point - motor.Origin);
+
+        foreach (ref readonly var fibre in pili)
+            penalty += CollarOverlap(point - fibre.Origin);
+
+        return penalty;
+
+        float CollarOverlap(Vector3 offset)
+        {
+            var delta = new Vector2(offset.X, offset.Z);
+            float along = Math.Clamp(delta.Dot(flat) * inverseLength, 0, length);
+            return 8 * Math.Max(0, 0.33f * 0.33f - delta.DistanceSquaredTo(flat * along));
+        }
+
+        static float GapPenalty(Vector3 offset, float gap)
+        {
+            float horizontal = offset.X * offset.X + offset.Z * offset.Z;
+            return 100 * Math.Max(0, gap * gap - offset.LengthSquared()) +
+                4 * Math.Max(0, gap * gap * 1.4f - horizontal);
+        }
+    }
+
+    private (Site Root, Vector3 Aim) InjectorPort(InjectorUpgrades settings, int index)
+    {
+        var pattern = settings.Arrangement;
+        int count = settings.Abundance;
+        float width = settings.Spread * 0.01f;
+        var forward = Vector3.Forward.Rotated(Vector3.Up, float.DegreesToRadians(settings.Rotation));
+        if (pattern == InjectorArrangement.Lateral)
+        {
+            int pairs = count / 2;
+            float row = pairs == 1 ? 0 : 1 - 2.0f * (index / 2) / (pairs - 1);
+            var across = Side(forward) * (index % 2 == 0 ? 1 : -1);
+            float extent = Extreme(forward * (row < 0 ? -1 : 1)).Point.Dot(forward);
+            var centre = forward * (Math.Abs(row) * (0.22f + 0.56f * width) * extent);
+            return (Intersect(centre, across, true) ?? Extreme(across), across);
+        }
+
+        if (pattern is InjectorArrangement.Equatorial or InjectorArrangement.Peritrichous)
+        {
+            bool stagger = pattern == InjectorArrangement.Peritrichous;
+            float angle = MathF.Tau * (index + (stagger ? 0.35f : 0)) / count;
+            if (!stagger)
+                angle -= (1 - width) * 0.8f * MathF.Sin(angle);
+
+            var direction = forward.Rotated(Vector3.Up, angle);
+            var centre = Vector3.Zero;
+            if (shape.IsRod)
+                centre = axis * (direction.Dot(axis) * (shape.HalfLength - shape.HalfWidth));
+
+            if (stagger)
+                centre.Y = (index % 2 == 0 ? 1 : -1) * shape.HalfHeight * (0.08f + 0.42f * width);
+
+            return (Intersect(centre, direction, true) ?? Extreme(direction), direction);
+        }
+
+        // Start at the centre of a fan, then alternate sides. Give the forward fan first
+        // choice when several ports could fire on the same tick.
+        int fan = pattern == InjectorArrangement.Bipolar ? count / 2 : count;
+        var pole = pattern == InjectorArrangement.RearPolar || index >= fan ? -forward : forward;
+        int slot = index % fan;
+        int step = slot % 2 == 0 ? slot + 1 - fan % 2 : -(slot + fan % 2);
+        float offset = step * (0.32f + 0.95f * width) / Math.Max(1, fan - 1);
+        var aim = pole.Rotated(Vector3.Up, offset);
+        var tip = Extreme(aim);
+
+        // A rounded pole can fall between vertices. Interpolate the centre of the cap
+        // unless the ray passes into a notch or misses the leading branch altogether.
+        if (Intersect(Vector3.Zero, aim, true) is { } centreHit &&
+            (tip.Point - centreHit.Point).Dot(aim) < shape.HalfWidth * 0.01f)
+        {
+            return (centreHit, aim);
+        }
+
+        return (tip, aim);
+    }
+
+    private Transform3D FitInjector(Site preferred, Vector3 aim, float length, ReadOnlySpan<Transform3D> occupied,
+        ReadOnlySpan<Transform3D> motors, ReadOnlySpan<Transform3D> pili)
+    {
+        // Test the requested site first. On crowded caps search actual vertices, keeping
+        // the outside stroke clear and the whole sheath inside this branch of the cell.
+        float best = float.PositiveInfinity;
+        var chosen = preferred;
+        float size = length;
+        for (int i = -1; i < vertices.Length && best > 0; ++i)
+        {
+            var point = i < 0 ? preferred.Point : vertices[i];
+            float score = point.DistanceSquaredTo(preferred.Point);
+            if (score >= best)
+                continue;
+
+            var outward = (i < 0 ? preferred.Normal : normals[i]).Normalized();
+            float alignment = outward.Dot(aim);
+            if (alignment < 0.3f || Crowded(point, occupied) || Crowded(point, motors) || Crowded(point, pili))
+            {
+                continue;
+            }
+
+            // Prefer a port that can actually hit another cell in the swimming plane.
+            score += length * length * (1 - alignment + 4 * Math.Max(0, Math.Abs(outward.Y) - 0.35f));
+            if (score >= best)
+                continue;
+
+            score += InjectorPenalty(point, outward, length, occupied, motors, pili);
+            if (score >= best)
+                continue;
+
+            // Use the first exit through the tissue, including the inner wall of a ring.
+            var exit = Intersect(point - outward * 0.004f, -outward, false);
+            if (exit == null)
+                continue;
+
+            float scale = Math.Min(length, point.DistanceTo(exit.Value.Point) * 0.65f);
+            if (scale < 0.05f || Intersect(point + outward * 0.004f, outward, false, scale * 0.6f) != null)
+                continue;
+
+            score += 2 * (length - scale) * (length - scale);
+            if (score >= best)
+                continue;
+
+            best = score;
+            chosen = new Site(point, outward);
+            size = scale;
+        }
+
+        return new Transform3D(Basis.LookingAt(chosen.Normal).Scaled(Vector3.One * size), chosen.Point);
     }
 
     private Transform3D MovePastMotors(Transform3D original, ReadOnlySpan<Transform3D> occupied,

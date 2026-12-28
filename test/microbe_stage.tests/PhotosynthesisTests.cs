@@ -124,6 +124,22 @@ public class PhotosynthesisTests
     }
 
     [TestCase]
+    public void InjectorOccupiesSpaceWithoutChangingEitherPigmentMixture()
+    {
+        var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "Test", "single", "cytoplasm", "acetogenesis",
+            "rhodopsin", "contractileInjector");
+        var systems = cell.Organelles.Organelles;
+        var original = CellAppearance.Calculate([systems[0], systems[1], systems[2]], cell.Morphology);
+        var installed = CellAppearance.Calculate(systems, cell.Morphology);
+
+        AssertThat(installed.Colour).IsEqual(original.Colour);
+        AssertThat(installed.MembraneColour).IsEqual(original.MembraneColour);
+        AssertThat(installed.Packing).IsGreater(original.Packing);
+        AssertThat(installed.MembraneCoverage).IsGreater(original.MembraneCoverage);
+        AssertThat(installed.RhodopsinCoverage).IsEqualApprox(original.RhodopsinCoverage, 0.00001f);
+    }
+
+    [TestCase]
     public void EachCompartmentUsesItsOwnInvestmentAndCapacity()
     {
         var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "Test", "single", "cytoplasm", "acetogenesis",

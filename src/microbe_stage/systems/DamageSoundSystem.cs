@@ -64,7 +64,7 @@ public partial class DamageSoundSystem : BaseSystem<World, float>
                 if (!damageEventNotice.PlaySound)
                     continue;
 
-                if (damageSource is "toxin" or "oxytoxy")
+                if (damageSource is "toxin" or "oxytoxy" or "contractileInjector")
                 {
                     // Play the toxin sound
                     soundEffectPlayer.PlaySoundEffect("res://assets/sounds/soundeffects/microbe-toxin-damage.ogg");

@@ -201,7 +201,7 @@ public class OrganelleTemplate : IReadOnlyOrganelleTemplate, IPositionedOrganell
     public ulong GetVisualHashCode()
     {
         // Packing and the thickness of the outer layer can change even when the hue stays the same.
-        var slider = Definition.ExpressionSlider ?? Definition.WallThicknessSlider;
+        var slider = Definition.ExpressionSlider ?? Definition.WallThicknessSlider ?? Definition.PenetrationSlider;
         int investment = slider == null ? 0 : slider.Level(Upgrades) - slider.Default;
         return (ulong)Position.GetHashCode() * 131 ^ (ulong)Orientation * 2909 ^ Definition.GetVisualHashCode() * 947 ^
             (ModifiableUpgrades?.GetVisualHashCode() ?? 1) * 1063 ^ (ulong)investment * 1069 ^

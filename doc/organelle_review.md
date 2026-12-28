@@ -5,7 +5,7 @@ Baseline `b3c15fedf` on `codex/main`. This is a development record. No balance d
 
 | Inventory | Prior focused science | Focused Auto-Evo trial | Both on record |
 | --- | ---: | ---: | ---: |
-| 35 organelles and systems | 5 | 8 | 5 |
+| 37 organelles and systems | 5 | 8 | 5 |
 | 29 process modifiers | 3 | 4 | 0 |
 | 20 individual tolerance changes on 18 systems | 0 | 0 | 0 |
 
@@ -37,7 +37,8 @@ The papers linked in the overlap notes below are additional leads from this revi
 
 Compared [all organelle definitions](../simulation_parameters/microbe_stage/organelles.json) with
 [reaction inputs and outputs](../simulation_parameters/microbe_stage/bio_processes.json), including all 12
-`OverrideProcesses` choices. **23** entries have default reactions. The other **12** use components, tags or physical settings.
+`OverrideProcesses` choices. **23** entries have default reactions. The other **14** use components,
+tags, physical settings or a visual prototype.
 All **36** reactions have an owner. No two nonempty default process maps match. Three groups have identical
 input and output quantities under different reaction IDs. The products alone miss several important overlaps.
 
@@ -275,6 +276,7 @@ in later stages. The tables below give the distinguishing comparison for each.
 | `oxytoxyProteins` | Toxisome | Open | Shared | Toxin, ATP | Bacterial toxin production. Compare all five payloads at equal expression after G1. |
 | `oxytoxy` | Toxin Vacuole | Open | Check | Toxin | Toxin production and storage. Test whether different effects justify the identical oxygenated recipes. |
 | `pilus` | Pili | Open | Open | Traits | Pili enable [encrustation](experimental/systems/cellular_biology.md#pilus-encrustation). Adhesion improves protection and osmoregulation savings. Locomotion permits low-cost crawling on the substrate. |
+| `contractileInjector` | Contractile Injector | Open | Open | [Contact combat](experimental/systems/cellular_biology.md#contractile-injector) | Compare strength, penetration and reassembly speed at equal MP against AP 0–5 under abundant and scarce ATP. Check coverage with pili and flagella, the shared rebuild after a block and pursuit by existing carriers before allowing wild acquisition. |
 | `flagellum` | Flagellum | Open | Open | Motion | Sustained propulsion. Compare with cilia across currents, including ATP use and prey encounters. |
 | `chemoreceptor` | Chemoreceptor | Open | Trial | Sensing | [Phosphate trials](experimental/systems/metabolism.md#compound-specific-chemoreception) compare the cost of carrying the system with the benefit of following dissolved and cloud gradients. Check other targets and search distances. |
 | `cilia` | Cilia | Open | Check | Toxin, Motion | Turning and pulling prey. Isolate the pulling upgrade from ordinary turning and translation. |

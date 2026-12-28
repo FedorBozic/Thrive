@@ -532,7 +532,11 @@ public partial class CellEditorComponent :
         organismStatisticsPanel.EnableProcessInspection(InspectProcess);
         if (!IsMulticellularEditor && !IsMacroscopicEditor)
         {
-            systemsPanel = new BacterialSystemsPanel { Visible = false };
+            systemsPanel = new BacterialSystemsPanel
+            {
+                Visible = false,
+                EnergyCostMultiplier = Editor.CurrentGame.GameWorld.WorldSettings.EnergyCostMultiplier,
+            };
             structureTab.AddChild(systemsPanel);
             systemsPanel.Initialize(placeablePartSelectionElements, AddSystem, RemoveSystem, ModifyOrganelle,
                 ChangeSlider, InspectSystem,
@@ -3022,7 +3026,17 @@ public partial class CellEditorComponent :
 
         // Restore committed stats and appearance on release, including cancelled and unaffordable edits.
         if (slider.Effect == OrganelleSlider.Kind.WallThickness)
+        {
             organismStatisticsPanel.UpdateArmorPoints(preview ? slider.WallArmorPoints(level) : CalculateArmorPoints());
+        }
+        else if (slider.Effect == OrganelleSlider.Kind.Penetration)
+        {
+            cellPreview.PreviewPenetration(preview ? level : slider.Level(previous));
+        }
+        else if (slider.Effect == OrganelleSlider.Kind.ReassemblySpeed)
+        {
+            cellPreview.PreviewReassemblyRate = preview ? slider.Factor(level) : null;
+        }
 
         if (EditingSystems && (slider.IsPilusSetting ||
                 slider.Effect is OrganelleSlider.Kind.Expression or OrganelleSlider.Kind.WallThickness))

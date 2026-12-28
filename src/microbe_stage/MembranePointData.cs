@@ -32,6 +32,9 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
     private Dictionary<(FlagellarDistribution Layout, bool Front, bool Motor, FlagellarDistribution? Neighbours),
         Transform3D[]>? appendageLayouts;
 
+    private Dictionary<(InjectorUpgrades Layout, FlagellarDistribution? Motors, PilusUpgrades? Pili),
+        Transform3D[]>? injectorLayouts;
+
     private float radius;
 
     private float height;
@@ -211,6 +214,27 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
     internal ReadOnlyMemory<Transform3D> PilusLayout(PilusUpgrades settings, FlagellarDistribution? motors = null)
     {
         return AppendageLayout(settings.Layout, settings.Arrangement == PilusArrangement.Polar, false, motors);
+    }
+
+    internal ReadOnlySpan<Transform3D> InjectorSites(InjectorUpgrades settings,
+        FlagellarDistribution? motors = null, PilusUpgrades? pili = null)
+    {
+        injectorLayouts ??= new();
+        var key = (settings, motors, pili);
+        if (!injectorLayouts.TryGetValue(key, out var sites))
+        {
+            // A draft can change any of the three systems without changing the membrane mesh.
+            if (injectorLayouts.Count >= 32)
+                injectorLayouts.Clear();
+
+            var hooks = motors is { } installed ? FlagellarLayout(installed) : default;
+            var fibres = pili == null ? default : PilusLayout(pili, motors).Span;
+            using var generator = new BacterialAppendageLayout(this);
+            sites = generator.InjectorSites(settings, hooks, fibres);
+            injectorLayouts.Add(key, sites);
+        }
+
+        return sites;
     }
 
     private Transform3D[] AppendageLayout(FlagellarDistribution distribution, bool front, bool motor,

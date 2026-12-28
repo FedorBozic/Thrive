@@ -16,6 +16,8 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
 {
     public const ushort SERIALIZATION_VERSION = 6;
 
+    private readonly InjectorCombat injectorCombat = new();
+
     private long appearanceSequence;
 
     // Base systems
@@ -401,6 +403,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         organelleTickSystem.SetWorld(currentGame.GameWorld);
         microbeMovementSystem.SetWorld(currentGame.GameWorld);
         Encrustation.EnergyCostMultiplier = currentGame.GameWorld.WorldSettings.EnergyCostMultiplier;
+        injectorCombat.EnergyCostMultiplier = currentGame.GameWorld.WorldSettings.EnergyCostMultiplier;
         colonyBindingSystem.SetWorld(currentGame.GameWorld);
 
         CloudSystem.Init(FluidCurrentsSystem);
@@ -483,6 +486,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         MicrobeTerrainSystem.PrepareWalls(this, PlayerPosition);
         Encrustation.Update(this, delta);
         AIAttachments.Update(this, delta);
+        injectorCombat.Update(this, delta);
         if (MicrobeTerrainSystem.InVents)
         {
             var heat = microbeHeatAccumulationSystem.VentHeat ??= new VentHeatField();

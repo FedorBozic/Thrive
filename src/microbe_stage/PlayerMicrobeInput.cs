@@ -284,6 +284,16 @@ public partial class PlayerMicrobeInput : NodeWithInput
         }
     }
 
+    [RunOnKeyDown("g_toggle_injector")]
+    public void ToggleInjector()
+    {
+        if (!stage.HasAlivePlayer || !InjectorCombat.TryGetCooldown(stage.Player, out _))
+            return;
+
+        ref var control = ref stage.Player.Get<MicrobeControl>();
+        control.InjectorArmed = !control.InjectorArmed;
+    }
+
     [RunOnKeyDown("g_toggle_encrustation")]
     public void ToggleEncrustation()
     {

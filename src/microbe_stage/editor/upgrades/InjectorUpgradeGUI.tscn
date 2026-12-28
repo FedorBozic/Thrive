@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://sw78rmpg7trp"]
+
+[ext_resource type="PackedScene" uid="uid://b1ypedxx50ycu" path="res://src/microbe_stage/editor/upgrades/PilusUpgradeGUI.tscn" id="1"]
+[ext_resource type="Script" uid="uid://uajftlq3cm1w" path="res://src/microbe_stage/editor/upgrades/InjectorUpgradeGUI.cs" id="2"]
+[ext_resource type="LabelSettings" uid="uid://dvqx73nhtr0y2" path="res://src/gui_common/fonts/Body-Regular-Small.tres" id="3"]
+
+[node name="InjectorUpgradeGUI" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Abundance" parent="Controls" index="1"]
+metadata/thrive_tooltip = "INJECTOR_ABUNDANCE_HINT"
+
+[node name="InclinationTitle" parent="Controls" index="6"]
+text = "INJECTOR_ROTATION"
+
+[node name="Inclination" parent="Controls" index="7"]
+metadata/thrive_tooltip = "INJECTOR_ROTATION_HINT"
+
+[node name="Protein" type="HBoxContainer" parent="." index="2"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Protein"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "PROTEINS"
+label_settings = ExtResource("3")
+
+[node name="Load" type="Label" parent="Protein"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.96, 0.85, 1)

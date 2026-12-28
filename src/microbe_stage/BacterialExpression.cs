@@ -11,6 +11,9 @@ public static class BacterialExpression
         if (definition.HasPilusComponent)
             return PilusStrength.From(definition, upgrades).ProteinFactor;
 
+        if (definition.PenetrationSlider != null)
+            return InjectorInvestment(definition, upgrades);
+
         var slider = definition.ExpressionSlider;
         return slider?.Factor(slider.Level(upgrades)) ?? 1;
     }
@@ -61,9 +64,9 @@ public static class BacterialExpression
     public static float BacterialMaintenance(OrganelleDefinition definition, BacterialGeometry geometry,
         IReadOnlyOrganelleUpgrades? upgrades)
     {
-        // Passive fibres consume protein capacity and construction material. Their motors spend
-        // ATP only while crawling, so they add no idle osmoregulation cost.
-        if (definition.HasPilusComponent)
+        // Passive fibres and the loaded injector take up space and material without idle ATP draw.
+        // Pilus motors spend ATP only while crawling.
+        if (definition.HasPilusComponent || definition.PenetrationSlider != null)
             return 0;
 
         float envelope = definition.InternalName == "cytoplasm" ? 0.90f * geometry.Area : 0;
@@ -78,8 +81,11 @@ public static class BacterialExpression
         if (system.Definition.WallThicknessSlider is { } wall)
             return (system.BacterialGeometry?.Area ?? 1) * wall.Level(system.Upgrades);
 
+        // Stored payload occupies protein capacity. Only reinforcement changes the cost of building the injector.
+        float investment = system.Definition.PenetrationSlider is { } penetration ?
+            penetration.Factor(penetration.Level(system.Upgrades)) : Investment(system.Definition, system.Upgrades);
         float scale = system.Definition.InternalName == "cytoplasm" ? system.BacterialGeometry?.Volume ?? 1 : 1;
-        return scale * 0.5f * (1 + Investment(system.Definition, system.Upgrades));
+        return scale * 0.5f * (1 + investment);
     }
 
     public static void AddComposition(IReadOnlyPositionedOrganelle system, Dictionary<Compound, float> result)
@@ -87,5 +93,18 @@ public static class BacterialExpression
         float factor = Construction(system);
         foreach (var (compound, amount) in system.Definition.InitialComposition)
             result[compound] = result.GetValueOrDefault(compound) + amount * factor;
+    }
+
+    internal static float InjectorInvestment(OrganelleDefinition definition, IReadOnlyOrganelleUpgrades? upgrades,
+        OrganelleSlider? preview = null, int level = 0)
+    {
+        var penetration = definition.PenetrationSlider!;
+        var strength = definition.PayloadStrengthSlider!;
+        int reinforcement = preview == penetration ? level : penetration.Level(upgrades);
+        int payload = preview == strength ? level : strength.Level(upgrades);
+
+        // Both dials add the same fraction of the unmodified layout's protein. The payload
+        // slider's own PerLevel is HP damage, so use the penetration setting's protein rate.
+        return (float)(1 + (reinforcement + payload) * penetration.PerLevel);
     }
 }

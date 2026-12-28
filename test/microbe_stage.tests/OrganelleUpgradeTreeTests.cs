@@ -95,6 +95,81 @@ public class OrganelleUpgradeTreeTests
     }
 
     [TestCase]
+    public void InjectorLayoutPreviewsAllThreeSystemsAndPreservesSliderLevels()
+    {
+        const string Path = "Inspector/Body/Scroll/Content/Settings/";
+        using var session = new Session();
+        var species = SimulationCacheTestFixtures.CreateMicrobe(1, "trio", "single", "cytoplasm",
+            "contractileInjector", "pilus", "flagellum");
+        species.Morphology = species.Morphology with { VolumeChange = 100, TransportChange = 7 };
+        session.Owner.Cell = species;
+        session.Owner.Systems = species.Organelles;
+        session.Owner.FreeBuild = true;
+        var system = species.Organelles[1];
+        system.ModifiableUpgrades = new OrganelleUpgrades();
+        var penetration = system.Definition.PenetrationSlider!;
+        var strength = system.Definition.PayloadStrengthSlider!;
+        var speed = system.Definition.ReassemblySpeedSlider!;
+        system.ModifiableUpgrades.SetSlider(penetration, 2);
+        system.ModifiableUpgrades.SetSlider(strength, 3);
+        system.ModifiableUpgrades.SetSlider(speed, 1);
+        session.Open(system);
+        var controls = session.Tree.GetNode<InjectorUpgradeGUI>(Path + "InjectorUpgradeGUI");
+        var view = controls.GetNode<SubViewport>("Preview/Viewport");
+        var model = view.GetNode<ContractileInjector>("ContractileInjector");
+        var motor = view.GetNode<BacterialFlagellum>("BacterialFlagellum").Motors[0];
+        var fibre = view.GetNode<BacterialPilus>("BacterialPilus").Attachments[0];
+        var hook = motor.Transform;
+        var root = fibre.Transform;
+        AssertThat(session.Choice("Polar").Selected).IsTrue();
+        var abundance = controls.GetNode<Slider>("Controls/Abundance");
+        var spread = controls.GetNode<Slider>("Controls/Spread");
+        var protein = controls.GetNode<Label>("Protein/Load");
+        const float Single = 0.15f / (2 * 48 / 55.0f);
+        AssertThat(protein.Text).IsEqual($"{Single:P1}");
+        AssertThat(spread.Visible).IsFalse();
+        session.Select("Lateral");
+        AssertThat(protein.Text).IsEqual($"{Single:P1} → {Single * 2.2f:P1}");
+        AssertThat(abundance.Step).IsEqual(2.0);
+        abundance.Value = 6;
+        spread.Value = 70;
+        controls.GetNode<Slider>("Controls/Inclination").Value = -15;
+        AssertThat(protein.Text).IsEqual($"{Single:P1} → {Single * 3:P1}");
+        AssertThat(model.Attachments.Count).IsEqual(6);
+        AssertThat(motor.Transform).IsEqual(hook);
+        AssertThat(fibre.Transform).IsEqual(root);
+        session.Select("RearPolar");
+        AssertThat(protein.Text).IsEqual($"{Single:P1}");
+        AssertThat(model.Attachments.Count).IsEqual(1);
+        session.Select("Lateral");
+        AssertThat(abundance.Value).IsEqual(6.0);
+        AssertThat(spread.Value).IsEqual(70.0);
+        AssertThat(system.Upgrades!.CustomUpgradeData == null).IsTrue();
+        session.Confirm();
+        AssertThat(session.Component.Edits).IsEqual(1);
+        AssertThat(penetration.Level(system.Upgrades)).IsEqual(2);
+        AssertThat(strength.Level(system.Upgrades)).IsEqual(3);
+        AssertThat(speed.Level(system.Upgrades)).IsEqual(1);
+        var expected = new InjectorUpgrades(InjectorArrangement.Lateral, 6, 70, -15);
+        AssertThat(InjectorUpgrades.From(system.Upgrades) == expected).IsTrue();
+
+        session.Open(species.Organelles[2]);
+        view = session.Tree.GetNode<SubViewport>(Path + "PilusUpgradeGUI/Preview/Viewport");
+        AssertThat(view.GetNode<ContractileInjector>("ContractileInjector").Attachments.Count).IsEqual(6);
+        session.Select("Peritrichous");
+        session.Close();
+        session.Open(species.Organelles[3]);
+        view = session.Tree.GetNode<SubViewport>(Path + "FlagellumUpgradeGUI/Preview/Viewport");
+        AssertThat(view.GetNode<ContractileInjector>("ContractileInjector").Attachments.Count).IsEqual(6);
+        session.Close();
+        session.Open(system);
+        AssertThat(session.Choice("Lateral").Selected).IsTrue();
+        var installedProtein = session.Tree.GetNode<Label>(Path + "InjectorUpgradeGUI/Protein/Load");
+        AssertThat(installedProtein.Text).IsEqual($"{Single * 3:P1}");
+        AssertThat(session.Apply.Disabled).IsTrue();
+    }
+
+    [TestCase]
     public void PilusDistributionKeepsDraftsAndCommitsOneSystem()
     {
         const string Path = "Inspector/Body/Scroll/Content/Settings/PilusUpgradeGUI";

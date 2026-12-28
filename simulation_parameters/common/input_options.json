@@ -77,6 +77,10 @@
         "Name": "HOLD_PACK_COMMANDS_MENU"
       },
       {
+        "InputName": "g_toggle_injector",
+        "Name": "TOGGLE_INJECTOR"
+      },
+      {
         "InputName": "g_toggle_encrustation",
         "Name": "TOGGLE_ENCRUSTATION"
       },

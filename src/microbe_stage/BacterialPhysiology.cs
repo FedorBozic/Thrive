@@ -28,13 +28,10 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
             proteins += demand.Enzymes;
         }
 
-        // Enzyme supply scales with expressed protein mass.
-        float metabolism = shape.MetabolismShare / 55.0f;
         float transport = shape.TransportShare / 20.0f;
         float interiorLoad = cytoplasm / volume;
-
         float surfaceLoad = CalculateMembraneLoad(shape, membrane, out _);
-        float proteinLoad = proteins / (volume * metabolism);
+        float proteinLoad = CalculateProteinLoad(shape, proteins, out float metabolism);
         float storage = 1 / Math.Max(1, interiorLoad);
         float coverage = 1 / Math.Max(1, surfaceLoad);
         float efficiency = Math.Min(Math.Min(storage, coverage), 1 / Math.Max(1, proteinLoad));
@@ -50,6 +47,13 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         transportArea = (sites.Nutrients + sites.Organics) * shape.RelativeVolume;
         float area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
         return (systemArea + transportArea) / area;
+    }
+
+    internal static float CalculateProteinLoad(MorphologySettings shape, float proteins, out float metabolism)
+    {
+        // Enzyme supply scales with expressed protein mass.
+        metabolism = shape.MetabolismShare / 55.0f;
+        return proteins / (shape.RelativeVolume * metabolism);
     }
 
     internal static (float Nutrients, float Organics) TransportSites(MorphologySettings shape)
@@ -85,6 +89,15 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
 
         float expression = ReferenceEquals(system, preview) ? previewLevel :
             BacterialExpression.Investment(system.Definition, system.Upgrades);
+
+        // Reserve every loaded sheath even though only one can fire. Both injector dials
+        // preview their combined protein investment across the entire installed layout.
+        if (system.Definition.PenetrationSlider != null)
+        {
+            var layout = InjectorUpgrades.From(system.Upgrades);
+            return (demand.Interior, demand.Surface, demand.Enzymes * expression * layout.ProteinFactor);
+        }
+
         return (demand.Interior * expression, demand.Surface * expression, demand.Enzymes * expression);
     }
 
@@ -100,7 +113,7 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         return definition.InternalName switch
         {
             "cytoplasm" => (0.20f * volume, 0.04f, 0.10f * volume),
-            "pilus" => (0.08f, 0.05f, 0.05f),
+            "pilus" or "contractileInjector" => (0.08f, 0.05f, 0.05f),
             "chemoreceptor" => (0.02f, 0.08f, 0.04f),
             "chromatophore" or "rusticyanin" or "chemoSynthesizingProteins" or "thermosynthase" =>
                 (0.16f, 0.35f, 0.25f),

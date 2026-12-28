@@ -12,6 +12,8 @@ using Godot;
 /// </summary>
 public sealed class CellEditorPreview : IDisposable
 {
+    private const float InjectorPreviewInterval = 4;
+
     /// <summary>
     ///   Uses the membrane and organelle systems from the microbe stage for the preview
     /// </summary>
@@ -19,6 +21,9 @@ public sealed class CellEditorPreview : IDisposable
 
     private MicrobeSpecies? previewMicrobeSpecies;
     private Entity previewMicrobe = Entity.Null;
+    private double injectorPreviewDelay;
+    private PlacedOrganelle? firingInjector;
+    private int previewSite = -1;
 
     // The Godot parent owns and frees this node.
 #pragma warning disable CA2213
@@ -34,6 +39,8 @@ public sealed class CellEditorPreview : IDisposable
     private Action<MicrobeSpecies> copyEditedProperties = null!;
 
     public bool IsInitialized => cellPreviewVisualsRoot != null;
+
+    public float? PreviewReassemblyRate { get; set; }
 
     public void Initialize(Node3D parent, Func<MicrobeSpecies> createSpecies,
         Action<MicrobeSpecies> copyEditedProperties)
@@ -123,6 +130,9 @@ public sealed class CellEditorPreview : IDisposable
         // This is now just for applying changes in the species to the preview cell
         previewSimulation!.ApplyNewVisualisationMicrobeSpecies(previewMicrobe, previewMicrobeSpecies);
 
+        injectorPreviewDelay = 1;
+        firingInjector = null;
+        previewSite = -1;
         organellePositionsAreDirty = false;
     }
 
@@ -160,6 +170,14 @@ public sealed class CellEditorPreview : IDisposable
         // The budget rings also preview the requested investment without changing the inherited layout.
         var appearance = CellAppearance.Calculate(systems, morphology, preview, level, slider);
         membrane.SetAppearance(appearance, ref previewMicrobe.Get<ColourAnimation>());
+        if (FindInjector()?.OrganelleGraphics is ContractileInjector injector)
+            injector.SetColour(appearance.MembraneColour);
+    }
+
+    public void PreviewPenetration(int level)
+    {
+        if (FindInjector()?.OrganelleGraphics is ContractileInjector injector)
+            injector.SetPenetration(level);
     }
 
     public void ApplyMembrane(MembraneType membrane)
@@ -183,11 +201,13 @@ public sealed class CellEditorPreview : IDisposable
             previewSimulation!.WireframeMode = wireframeMode;
             previewSimulation.ProcessAll((float)delta);
 
-            // The visual simulation has no Jolt body or ATP pool. Preview a full forward stroke.
+            // The visual simulation has no Jolt body or ATP pool. Preview a full stroke.
             if (previewMicrobe.IsAliveAndNotNull())
             {
                 ref var cell = ref previewMicrobe.Get<CellProperties>();
                 cell.CreatedMembrane?.PreviewStroke = (cell.Morphology.Compliance, cell.Morphology.StrokeStrength);
+
+                PreviewInjector(delta);
             }
         }
     }
@@ -196,5 +216,46 @@ public sealed class CellEditorPreview : IDisposable
     {
         previewSimulation?.Dispose();
         previewMicrobe = Entity.Null;
+    }
+
+    private void PreviewInjector(double delta)
+    {
+        // Leave the rebuilt sheath visible between demonstrations and rotate through the sites.
+        injectorPreviewDelay -= delta;
+        if (injectorPreviewDelay <= 0)
+        {
+            injectorPreviewDelay = InjectorPreviewInterval;
+            firingInjector = FindInjector();
+            ++previewSite;
+        }
+
+        if (firingInjector?.OrganelleGraphics is not ContractileInjector model || model.Attachments.Count == 0)
+            return;
+
+        previewSite %= model.Attachments.Count;
+        var cycle = PreviewReassemblyRate is { } rate ?
+            new InjectorCombat.Cycle(rate) : InjectorCombat.Cycle.From(firingInjector);
+        float remaining = Math.Max(0, cycle.Duration - (float)(InjectorPreviewInterval - injectorPreviewDelay));
+        model.ShowCycle(firingInjector.OrganelleAnimation!, cycle.AnimationTime(remaining), 0, previewSite);
+        if (remaining <= 0)
+            firingInjector = null;
+    }
+
+    private PlacedOrganelle? FindInjector()
+    {
+        if (!previewMicrobe.IsAliveAndNotNull())
+            return null;
+
+        var visuals = previewMicrobe.Get<OrganelleContainer>().CreatedOrganelleVisuals;
+        if (visuals == null)
+            return null;
+
+        foreach (var organelle in visuals.Keys)
+        {
+            if (organelle.OrganelleGraphics is ContractileInjector)
+                return organelle;
+        }
+
+        return null;
     }
 }

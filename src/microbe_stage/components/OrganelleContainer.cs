@@ -152,6 +152,14 @@ public struct OrganelleContainer : IArchivableComponent
     /// </summary>
     internal OrganelleRelease? Release;
 
+    /// <summary>
+    ///   Unique injector from the current layout. Rebuilt on load and whenever the equipment changes.
+    /// </summary>
+    internal PlacedOrganelle? Injector;
+
+    // Turn offset for the AI, computed from the fitted port without reading Godot nodes in the AI thread.
+    internal float InjectorAimOffset;
+
     // TODO: maybe put the process list refresh variable here and a some new system to regenerate the process list?
     // instead of just doing it when changing the organelles?
 
@@ -297,7 +305,10 @@ public static class OrganelleContainerHelpers
             result.Organelles!.SetBacterialShape(MorphologySettings.Read(reader, true, true, true, true, version >= 5));
 
         if (result.Organelles != null)
+        {
             result.Maintenance = CalculateMaintenance(result.Organelles);
+            result.Injector = result.Organelles.Organelles.FirstOrDefault(o => o.Definition.PenetrationSlider != null);
+        }
 
         return result;
     }
@@ -574,6 +585,7 @@ public static class OrganelleContainerHelpers
         float rawToxicityValue = 0;
 
         container.AgentVacuoleCount = 0;
+        container.Injector = null;
         container.AverageToxinToxicity = 0;
         container.IronBreakdownEfficiency = 0;
         container.OrganellesCapacity = 0;
@@ -610,6 +622,9 @@ public static class OrganelleContainerHelpers
 
             if (organelleDefinition.IsOxygenMetabolism)
                 ++container.OxygenUsingOrganelles;
+
+            if (organelleDefinition.PenetrationSlider != null)
+                container.Injector = organelle;
 
             var components = organelle.Components;
             int componentCount = components.Count;

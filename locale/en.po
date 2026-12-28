@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 16:13+0100\n"
+"POT-Creation-Date: 2026-12-28 03:41+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -867,7 +867,7 @@ msgstr ""
 "The bonus increases as more organelles of the most common type are placed, and organelles of other types are removed."
 
 msgid "CELL_STAT_ARMOR_TOOLTIP"
-msgstr "Armor points (AP). Each level of the peptidoglycan wall adds 1 AP. Armor is tracked separately from health."
+msgstr "Armor points (AP). Each wall level adds 1 AP. Each AP left after penetration stops 20% of the injector's damage. A hit does not use up armor."
 
 msgid "CELL_STAT_DISTRIBUTION"
 msgstr ""
@@ -1475,6 +1475,15 @@ msgstr ""
 
 msgid "CONTINUE_TO_PROTOTYPES_PROMPT"
 msgstr "Continue to stage prototypes?"
+
+msgid "CONTRACTILE_INJECTOR"
+msgstr "Contractile Injector"
+
+msgid "CONTRACTILE_INJECTOR_DESCRIPTION"
+msgstr "A ribbed sheath contracts to drive a narrow tube through a nearby cell. Arrange the collars around your membrane to cover different directions. All sites share one rebuild cycle."
+
+msgid "CONTRACTILE_INJECTOR_EFFECT"
+msgstr "When armed, the first site with an enemy in reach strikes for 25–40 damage depending on payload strength. Each armor point left after penetration stops 20% of that damage. Faster reassembly costs more ATP per shot, even when blocked."
 
 msgid "CONTROLLER_ANY_DEVICE"
 msgstr "Any Device"
@@ -3535,6 +3544,54 @@ msgstr "Ingested Matter"
 
 msgid "INIT_NEW_WORLD_TOOLTIP"
 msgstr "Create a new world"
+
+msgid "INJECTOR_ABUNDANCE_HINT"
+msgstr "More sites cover more directions and use more protein. Only one site can fire per rebuild cycle."
+
+msgid "INJECTOR_BIPOLAR_HINT"
+msgstr "Cover both ends with equal numbers of injectors. Spread opens the two fans."
+
+msgid "INJECTOR_CYCLE"
+msgstr "{0:0.00} s  ·  {1:0.00#} ATP"
+
+msgid "INJECTOR_EQUATORIAL_HINT"
+msgstr "Form a belt around the cell. Full spread covers all sides evenly. Lower spread favours the front."
+
+msgid "INJECTOR_LATERAL_HINT"
+msgstr "Guard the flanks with paired rows. Spread moves the outer pairs towards the ends."
+
+msgid "INJECTOR_PAYLOAD_STRENGTH"
+msgstr "Payload strength"
+
+msgid "INJECTOR_PAYLOAD_STRENGTH_HELP"
+msgstr "Deals {0} HP damage before protection. Each armor point left after penetration stops 20% of the hit. Payload strength and penetration together use {1} of this layout's base protein budget."
+
+msgid "INJECTOR_PENETRATION"
+msgstr "Penetration"
+
+msgid "INJECTOR_PENETRATION_HELP"
+msgstr "Ignores {0} AP. Payload strength and penetration together use {1} of this layout's base protein budget. Reinforcement requires {2} of the base construction materials."
+
+msgid "INJECTOR_PERITRICHOUS_HINT"
+msgstr "Stagger the injectors around the cell. Spread separates sites above and below the midplane."
+
+msgid "INJECTOR_POLAR_HINT"
+msgstr "Aim ahead with one injector or open a forward fan using spread."
+
+msgid "INJECTOR_REAR_POLAR_HINT"
+msgstr "Cover the rear with one injector or a fan of several injectors."
+
+msgid "INJECTOR_REASSEMBLY_SPEED"
+msgstr "Reassembly speed"
+
+msgid "INJECTOR_REASSEMBLY_SPEED_HELP"
+msgstr "Rebuilds the sheath in {0:0.00} s for a full cycle of {1:0.00} s. Each rebuild uses {2:0.00#} ATP, even after a blocked shot. Low ATP slows reassembly."
+
+msgid "INJECTOR_ROTATION"
+msgstr "Rotation"
+
+msgid "INJECTOR_ROTATION_HINT"
+msgstr "Turn the firing directions in the swimming plane. Collars shift to make room for flagella and pili."
 
 msgid "INPUTS"
 msgstr "Inputs"
@@ -8012,6 +8069,12 @@ msgstr "Toggle between normal and thermal view"
 
 msgid "TOGGLE_HUD_HIDE"
 msgstr "Toggle HUD"
+
+msgid "TOGGLE_INJECTOR"
+msgstr "Toggle Contractile Injector"
+
+msgid "TOGGLE_INJECTOR_TOOLTIP"
+msgstr "Arm all injector sites. The first site with an enemy in reach fires. An amber flash means armor blocked the shot. Rebuilding uses ATP. Press again to disarm."
 
 msgid "TOGGLE_INVENTORY"
 msgstr "Toggle Inventory"

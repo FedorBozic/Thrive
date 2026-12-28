@@ -34,7 +34,7 @@ public partial class OrganelleUpgradeGUI : Control
 
     public static bool IsAvailable(OrganelleDefinition definition, bool bacterial)
     {
-        if (definition.HasPilusComponent && !bacterial)
+        if ((definition.HasPilusComponent || definition.PenetrationSlider != null) && !bacterial)
             return false;
 
         return !string.IsNullOrEmpty(definition.UpgradeGUI) || definition.AvailableUpgrades.Count > 0;

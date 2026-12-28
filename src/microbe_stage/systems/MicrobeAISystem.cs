@@ -309,6 +309,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
         if (ai.Foraging != null)
             ai.Foraging.Swimming = false;
 
+        entity.Get<MicrobeControl>().InjectorArmed = false;
         ChooseActions(in entity, ref ai, ref absorber, ref health, strain, random, out bool threatened);
 
         if (spawnSystem is SpawnSystem { Habitats: { } habitats } &&
@@ -1203,7 +1204,7 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
         ref Engulfer engulfer, CompoundBag ourCompounds, float speciesFocus, float speciesAggression,
         float speciesOpportunism, Random random)
     {
-        if (!engulfer.CanEngulf && !CanShootToxin(ourCompounds, speciesFocus))
+        if (!engulfer.CanEngulf && organelles.Injector == null && !CanShootToxin(ourCompounds, speciesFocus))
         {
             ai.FocusedPrey = Entity.Null;
             return Entity.Null;
@@ -1426,18 +1427,26 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
 
         ai.TargetPosition = target;
         control.LookAtPoint = ai.TargetPosition;
+        control.InjectorArmed = organelles.Injector != null;
         if (CanShootToxin(ourCompounds, speciesFocus))
         {
             LaunchToxin(ref control, ref organelles, ref position, target, ourCompounds, speciesFocus,
                 speciesActivity);
 
-            if (RollCheck(speciesAggression, Constants.MAX_SPECIES_AGGRESSION / 5, random))
+            if (control.InjectorArmed || RollCheck(speciesAggression, Constants.MAX_SPECIES_AGGRESSION / 5, random))
             {
                 control.SetMoveSpeedTowardsPoint(ref position, target, Constants.AI_BASE_MOVEMENT);
             }
         }
         else
         {
+            // Face the fitted weapon towards the prey even when the cell has to swim backwards or sideways.
+            if (control.InjectorArmed && !engulf)
+            {
+                control.LookAtPoint = position.Position +
+                    (target - position.Position).Rotated(Vector3.Up, organelles.InjectorAimOffset);
+            }
+
             control.SetMoveSpeedTowardsPoint(ref position, target, Constants.AI_BASE_MOVEMENT);
 
             if (strain <= Constants.MAX_STRAIN_PER_ENTITY * 0.5 ||
@@ -1699,10 +1708,11 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
         var choosingToAttackWithToxin = speciesOpportunism
             > Constants.MAX_SPECIES_OPPORTUNISM * 0.3f && CanShootToxin(ourCompounds, speciesFocus);
 
-        return choosingToEngulf &&
-            targetSpecies.ID != ourSpecies.ID && (
-                choosingToAttackWithToxin
-                || canSwallow);
+        // A carrier can hunt without engulfing, but shouldn't chase prey its spike can't pierce.
+        return targetSpecies.ID != ourSpecies.ID &&
+            ((choosingToEngulf && (choosingToAttackWithToxin || canSwallow)) ||
+                (organelles.Injector is { } injector && InjectorCombat.Damage(injector,
+                    target.Get<OrganelleContainer>().ArmorPoints) > 0));
     }
 
     private bool CanShootToxin(CompoundBag compounds, float speciesFocus)

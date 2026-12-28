@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-27 16:13+0100\n"
+"POT-Creation-Date: 2026-12-28 03:41+0100\n"
 "PO-Revision-Date: 2022-03-31 05:02+0000\n"
 "Last-Translator: Apostolos Paschidis <tolissius@gmail.com>\n"
 "Language-Team: Greek <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/el/>\n"
@@ -1378,6 +1378,15 @@ msgid "CONTINUE_TO_PROTOTYPES"
 msgstr ""
 
 msgid "CONTINUE_TO_PROTOTYPES_PROMPT"
+msgstr ""
+
+msgid "CONTRACTILE_INJECTOR"
+msgstr ""
+
+msgid "CONTRACTILE_INJECTOR_DESCRIPTION"
+msgstr ""
+
+msgid "CONTRACTILE_INJECTOR_EFFECT"
 msgstr ""
 
 msgid "CONTROLLER_ANY_DEVICE"
@@ -3279,6 +3288,54 @@ msgid "INGESTED_MATTER"
 msgstr ""
 
 msgid "INIT_NEW_WORLD_TOOLTIP"
+msgstr ""
+
+msgid "INJECTOR_ABUNDANCE_HINT"
+msgstr ""
+
+msgid "INJECTOR_BIPOLAR_HINT"
+msgstr ""
+
+msgid "INJECTOR_CYCLE"
+msgstr ""
+
+msgid "INJECTOR_EQUATORIAL_HINT"
+msgstr ""
+
+msgid "INJECTOR_LATERAL_HINT"
+msgstr ""
+
+msgid "INJECTOR_PAYLOAD_STRENGTH"
+msgstr ""
+
+msgid "INJECTOR_PAYLOAD_STRENGTH_HELP"
+msgstr ""
+
+msgid "INJECTOR_PENETRATION"
+msgstr ""
+
+msgid "INJECTOR_PENETRATION_HELP"
+msgstr ""
+
+msgid "INJECTOR_PERITRICHOUS_HINT"
+msgstr ""
+
+msgid "INJECTOR_POLAR_HINT"
+msgstr ""
+
+msgid "INJECTOR_REAR_POLAR_HINT"
+msgstr ""
+
+msgid "INJECTOR_REASSEMBLY_SPEED"
+msgstr ""
+
+msgid "INJECTOR_REASSEMBLY_SPEED_HELP"
+msgstr ""
+
+msgid "INJECTOR_ROTATION"
+msgstr ""
+
+msgid "INJECTOR_ROTATION_HINT"
 msgstr ""
 
 msgid "INPUTS"
@@ -7650,6 +7707,12 @@ msgid "TOGGLE_HEAT_VIEW_TOOLTIP"
 msgstr ""
 
 msgid "TOGGLE_HUD_HIDE"
+msgstr ""
+
+msgid "TOGGLE_INJECTOR"
+msgstr ""
+
+msgid "TOGGLE_INJECTOR_TOOLTIP"
 msgstr ""
 
 msgid "TOGGLE_INVENTORY"

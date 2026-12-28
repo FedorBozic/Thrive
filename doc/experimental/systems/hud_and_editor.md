@@ -104,6 +104,34 @@ upgrade. If the cell has both flagella and pili, either preview shows both syste
 this generation's edits. Moving flagellar motors also updates nearby pilus sites in the
 preview. The companion system keeps its inherited settings.
 
+**Add New** offers one [Contractile Injector](cellular_biology.md#contractile-injector)
+from the first bacterial editor visit. Select the centre of the card to choose a front
+or rear fan, both poles, lateral rows, staggered sites or an equatorial belt. Adjust
+abundance, spread and rotation, then apply the distribution as one edit. All three
+appendage inspectors show the current motors, pili and injectors together. The translucent
+body exposes the sheaths inside. Each arrangement remembers its draft until closing.
+The **Proteins** row compares the installed and proposed injector shares of this cell's
+protein capacity, including penetration and payload strength. It shows a single value
+when the cost is unchanged.
+
+Three equal 120° arcs surround the injector icon. Each shows its level from 0 to 3.
+The left arc sets penetration. Each level ignores 1 AP. The right arc sets payload
+strength and shows damage before protection, from 25 to 40 HP. Both tooltips show
+the combined protein demand relative to the base layout. Dragging either arc previews
+the new load on the protein ring.
+
+The blue top arc sets **Reassembly speed**. The readout above it shows the time between
+shots and ATP per rebuild, including the world's energy cost multiplier. It assumes
+enough ATP to finish on time. The tooltip also shows how long the rebuild itself takes.
+Use the red × to remove the system.
+
+After a one-second pause the full cell preview demonstrates one site every four seconds,
+in turn, at the selected rebuild speed and without dealing damage. In the stage, **T**
+and the injector hotbar button arm all sites. The first one with an enemy in reach fires.
+The button stays highlighted through the shared rebuild. The progress indicator follows
+assembly and stalls when the cell runs out of ATP. A brief amber flash at the tip marks
+a fully blocked strike.
+
 The [peptidoglycan wall](cellular_biology.md#peptidoglycan-wall) has one thickness dial.
 Drag it to preview the darker rim in the membrane's colour and the shield row below
 the health graph on the right.
@@ -170,13 +198,14 @@ margin and mipmaps on tinted artwork. All built-in organelles specify a tint, in
 systems that share artwork. Each icon uses the same 66 × 66 canvas, with the same space
 reserved for a dial even when there are no sliders. With GUI light effects enabled, a
 scan passes across each card icon. Hovering brightens the whole icon on cards without
-dials and the corresponding side on split dials. Acetogenesis has a dedicated molecule
+dials and the corresponding part of the icon on split dials. Acetogenesis has a dedicated molecule
 icon. The flame remains the hydrogen compound icon.
 
 Cards use only the [sliders in the definition](../../process_modifiers.md#organelle-sliders).
 Zero leaves the icon alone. One uses a single ring starting at the bottom. Two use separate
-halves rising from the bottom, in definition order from left to right. Three or more use
-labelled horizontal sliders. Dials share the capacity charts' outer guide, track and segment
+halves rising from the bottom, in definition order from left to right. The injector uses
+three sectors. Other cards with three or more settings use labelled horizontal sliders.
+Dials share the capacity charts' outer guide, track and segment
 highlights. Highlights fade in and out over 160 ms while the value tracks the pointer
 directly. Each handle marks the end of the filled arc, with its level beside the ring.
 The icon stays visible while adjusting a dial. Hover for the setting, level, effect

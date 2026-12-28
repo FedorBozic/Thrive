@@ -291,6 +291,12 @@ path and later stages retain their miche logic.
 - Preserve source numbering for lab comparisons. Tree-free runs report a null `HoldsNiche`
   and an empty patch `Niches` array. Use `CladeFlux.Niches` for ecological roles.
 
+## Contractile Injector
+
+Existing carriers use the [injector](cellular_biology.md#contractile-injector) in the
+live stage. Wild mutations cannot add it. Auto-Evo accounts for the installed system's
+materials and protein demand. It has no predation benefit or estimated firing rate yet.
+
 ## Pilus use
 
 **After `f5f8f743d`.** The [surface estimate](../../../src/auto-evo/simulation/SurfaceActivity.cs)

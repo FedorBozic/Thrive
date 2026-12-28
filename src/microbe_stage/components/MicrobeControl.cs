@@ -11,7 +11,7 @@ using Systems;
 /// </summary>
 public struct MicrobeControl : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 4;
 
     /// <summary>
     ///   The point towards which the microbe will move to point to
@@ -38,6 +38,23 @@ public struct MicrobeControl : IArchivableComponent
     ///   Time until this microbe can fire agents (toxin) again
     /// </summary>
     public float AgentEmissionCooldown;
+
+    /// <summary>
+    ///   A colony shares its leader's toggle. Each cell rebuilds its own injector, even while disarmed.
+    /// </summary>
+    public bool InjectorArmed;
+
+    public float InjectorCooldown;
+
+    /// <summary>
+    ///   Only this site plays the firing and rebuilding cycle. All sites share the cooldown.
+    /// </summary>
+    public int InjectorFiringSite;
+
+    /// <summary>
+    ///   Distance to a blocking wall as a fraction of the stroke. Zero for a penetrating hit.
+    /// </summary>
+    public float InjectorBlockFraction;
 
     /// <summary>
     ///   How long to remain in <see cref="State"/> even if ATP requirements are not fulfilled (time in seconds)
@@ -109,6 +126,10 @@ public struct MicrobeControl : IArchivableComponent
         writer.Write(OutOfSprint);
         writer.Write(Sprinting);
         writer.Write(GerminatingSpore);
+        writer.Write(InjectorArmed);
+        writer.Write(InjectorCooldown);
+        writer.Write(InjectorBlockFraction);
+        writer.Write(InjectorFiringSite);
     }
 }
 
@@ -132,6 +153,10 @@ public static class MicrobeControlHelpers
             OutOfSprint = reader.ReadBool(),
             Sprinting = reader.ReadBool(),
             GerminatingSpore = version > 1 && reader.ReadBool(),
+            InjectorArmed = version >= 3 && reader.ReadBool(),
+            InjectorCooldown = version >= 3 ? reader.ReadFloat() : 0,
+            InjectorBlockFraction = version >= 3 ? reader.ReadFloat() : 0,
+            InjectorFiringSite = version >= 4 ? reader.ReadInt32() : 0,
         };
     }
 

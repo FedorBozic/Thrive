@@ -486,7 +486,7 @@ void fragment(){
         float halo = smoothstep(0.47, 1.0, radius);
         vec3 colour = wireframeTint(bodyTint);
         float packing = compactCytoplasm * (0.56 + 0.44 * healthFraction);
-        vec3 membrane = mix(wireframeTint(membranePigment.rgb), membranePigment.rgb, 0.42);
+        vec3 membrane = wireframeMembraneTint(membranePigment.rgb);
         colour = mix(colour, membrane, filmWeight);
         colour = mix(colour, bodyTint, flash);
         float grain = 0.81 + 0.19 * scaledNormal2.x;
@@ -695,7 +695,7 @@ void fragment(){
         float strength = band * (0.92 + 0.06 * wallThickness) * (1.0 - flash);
         vec3 pigment = coverage > 0.0 ? membranePigment.rgb : bodyTint;
         if (wireframeMode)
-            pigment = mix(wireframeTint(pigment), pigment, 0.42);
+            pigment = wireframeMembraneTint(pigment);
 
         // A fibrous, darker version of the same pigment, with a little light on the outer lip.
         float lip = 1.0 - smoothstep(0.0, 0.54 * width, inset);

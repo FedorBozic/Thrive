@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <g transform="rotate(42 128 128)" fill="white">
+    <path d="M128 3 145 45 134 41V63H122V41L111 45Z"/>
+    <rect x="70" y="67" width="116" height="18" rx="9"/>
+    <path d="M84 91H172L163 106H93Z"/>
+    <rect x="123" y="110" width="10" height="122" rx="5"/>
+    <g id="rib">
+      <path d="M90 113 115 120V137L90 130Q83 120 90 113ZM166 113 141 120V137L166 130Q173 120 166 113Z"/>
+    </g>
+    <use href="#rib" y="24"/>
+    <use href="#rib" y="48"/>
+    <use href="#rib" y="72"/>
+    <path d="M95 210 128 221 161 210V224Q128 247 95 224Z"/>
+  </g>
+</svg>

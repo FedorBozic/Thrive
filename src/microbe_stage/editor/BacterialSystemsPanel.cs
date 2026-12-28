@@ -57,6 +57,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
     public bool HexMode { get; private set; }
 
+    public float EnergyCostMultiplier { get; init; } = 1;
+
     internal OrganelleTemplate? Cytoplasm =>
         CurrentSystems?.FirstOrDefault(system => system.Definition.InternalName == CytoplasmName);
 
@@ -200,13 +202,21 @@ public partial class BacterialSystemsPanel : VBoxContainer
             plus.RegisterToolTipForControl(definition.InternalName, "organelleSelection");
             plus.Pressed += () => add(definition);
 
-            var card = new OrganelleCard();
+            var card = new OrganelleCard { EnergyCostMultiplier = EnergyCostMultiplier };
             var entry = new SystemRow(definition, selections[definition], card, plus);
             card.Initialize(definition, () => inspect(entry.Selected), icon => modify(entry.Selected, icon),
                 () => remove(entry.Selected), (slider, value, preview) =>
                 {
-                    if (preview && (slider.Effect == OrganelleSlider.Kind.Expression || slider.IsPilusSetting))
+                    if (preview && slider.IsInjectorProteinSetting)
+                    {
+                        float protein = BacterialExpression.InjectorInvestment(definition, entry.Selected.Upgrades,
+                            slider, value);
+                        UpdateBudget(entry.Selected, protein, slider);
+                    }
+                    else if (preview && (slider.IsPilusSetting || slider.Effect == OrganelleSlider.Kind.Expression))
+                    {
                         UpdateBudget(entry.Selected, slider.IsPilusSetting ? value : slider.Factor(value), slider);
+                    }
 
                     change(entry.Selected, slider, value, preview);
                     if (!preview)
@@ -372,7 +382,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             if (definition.InternalName == CytoplasmName)
                 continue;
 
-            var card = new OrganelleCard();
+            var card = new OrganelleCard { EnergyCostMultiplier = EnergyCostMultiplier };
             var copies = group.ToList();
             var selected = copies[0];
             card.Initialize(definition, () => inspect(selected), icon => modify(selected, icon), null,

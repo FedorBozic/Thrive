@@ -479,7 +479,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
         // The calling method ensures graphical instance is not null
         CreateOrganelleVisuals(spatialInstance.GraphicalInstance!, ref organelleContainer, ref cellProperties,
-            membraneMaterial, templates, traits);
+            membraneMaterial, appearance.MembraneColour, templates, traits);
 
         materialStorage.Materials = tempMaterialsList.ToArray();
         if (WireframeMode)
@@ -673,7 +673,7 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
     ///   </para>
     /// </remarks>
     private void CreateOrganelleVisuals(Node3D parentNode, ref OrganelleContainer organelleContainer,
-        ref CellProperties cellProperties, ShaderMaterial membraneMaterial,
+        ref CellProperties cellProperties, ShaderMaterial membraneMaterial, Color membraneColour,
         OrganelleLayout<OrganelleTemplate>? templates, in ConservedVisualTraits traits)
     {
         organelleContainer.CreatedOrganelleVisuals ??= new Dictionary<PlacedOrganelle, Node3D>();
@@ -806,6 +806,12 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                     OrganelleTemplate.FindVisualOrigin(templates, placedOrganelle.Definition);
                 appendage.Apply(membrane.MembraneData, origin, placedOrganelle.Upgrades,
                     organelleContainer.Organelles!.Organelles, membrane);
+                if (appendage is ContractileInjector)
+                {
+                    var port = appendage.Attachments[0].Transform;
+                    var tip = (port.Origin - port.Basis.Z * 0.5f) * cellProperties.GetVisualScale();
+                    organelleContainer.InjectorAimOffset = MathF.Atan2(tip.X, -tip.Z);
+                }
             }
             else
             {
@@ -831,8 +837,9 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
                     placedOrganelle.Upgrades);
             }
 
-            // Refresh reused materials too. Only flagella and pili have their own inherited colours.
-            var tint = traits.OrganelleTint(placedOrganelle.Definition, organelleColour);
+            // Refresh reused materials too. The injector shares this individual's membrane pigment.
+            var tint = graphics is ContractileInjector ? membraneColour :
+                traits.OrganelleTint(placedOrganelle.Definition, organelleColour);
             int count = tempMaterialsList.Count;
             for (int i = start; i < count; ++i)
             {

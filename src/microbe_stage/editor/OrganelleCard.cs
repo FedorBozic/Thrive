@@ -13,6 +13,7 @@ using Systems;
 public partial class OrganelleCard : PanelContainer
 {
     private static readonly StringName Activity = new("activity");
+    private static readonly StringName TopActivity = new("topActivity");
 
     private readonly List<(OrganelleSlider Slider, Godot.Range Range, Label? Label)> controls = new();
 
@@ -40,8 +41,10 @@ public partial class OrganelleCard : PanelContainer
     private readonly List<(HBoxContainer Group, Label Operator, Label Amount, TextureRect Icon)> terms = new();
     private Label? discoveryChance;
     private Label? discoveryRate;
+    private Label? injectorCycle;
     private BioProcess? mainProcess;
     private BioProcess? displayedProcess;
+    private OrganelleTemplate? displayedInjector;
     private float wallAmmoniaPerLevel;
     private float iconProgress;
     private bool iconHovered;
@@ -57,6 +60,8 @@ public partial class OrganelleCard : PanelContainer
     public Button Remove { get; } = ActionButton("Remove", "×", "DELETE_ORGANELLE");
     public OptionButton Copies { get; } = new() { FitToLongestItem = false, Visible = false };
 #pragma warning restore CA2213
+
+    public float EnergyCostMultiplier { get; init; } = 1;
 
     // A nucleated cell may also have incidental glycolysis before the actual pathway.
     public static BioProcess? GetMainProcess(OrganelleTemplate copy)
@@ -110,20 +115,20 @@ public partial class OrganelleCard : PanelContainer
         }
 
         bool canUpgrade = OrganelleUpgradeGUI.IsAvailable(definition, bacterial);
-        face.Visible = canUpgrade || definition.Sliders.Count <= 2;
+        bool useDials = definition.Sliders.Count is 1 or 2 || definition.ReassemblySpeedSlider != null;
+        face.Visible = canUpgrade || definition.Sliders.Count == 0 || useDials;
         if (definition.Sliders.Count > 0)
             AddSettings(face, definition, change);
 
         if (canUpgrade)
         {
-            // Put a circular target above the middle of the dials. The surrounding track and
-            // both halves keep their own mouse capture for the duration of each gesture.
+            // The circular target leaves each surrounding arc in control of its own drag.
             var tooltip = Localization.Translate("MODIFY_ORGANELLE");
             var button = new UpgradeIconButton
             {
                 Name = "UpgradeIcon",
                 Overlay = true,
-                CustomMinimumSize = Vector2.One * (definition.Sliders.Count is 1 or 2 ? 58 : 66),
+                CustomMinimumSize = Vector2.One * (useDials ? 58 : 66),
                 SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
                 SizeFlagsVertical = SizeFlags.ShrinkCenter,
                 AccessibilityName = definition.NameWithoutSpecialCharacters + " " + tooltip,
@@ -131,6 +136,14 @@ public partial class OrganelleCard : PanelContainer
             button.ThriveTooltip = tooltip;
             button.Pressed += () => modify(button);
             face.AddChild(button);
+
+            if (definition.ReassemblySpeedSlider != null)
+            {
+                // The three dials overlap, so directional focus needs an explicit route through the card.
+                LinkFocus(controls[2].Range, controls[0].Range);
+                LinkFocus(controls[0].Range, controls[1].Range);
+                LinkFocus(controls[1].Range, button);
+            }
         }
 
         body.AddChild(Copies);
@@ -187,7 +200,7 @@ public partial class OrganelleCard : PanelContainer
 
     public override void _Process(double delta)
     {
-        // Dials drive the two sides independently. A standalone icon lights up as a whole.
+        // Dials light up their own part of the icon. A standalone icon lights up as a whole.
         float target = iconHovered ? 1 : 0;
         iconProgress = EditorReadoutStyle.AdvanceRingHighlight(iconProgress, target, delta);
         icon.SetInstanceShaderParameter(Activity, Vector2.One * MathUtils.SmoothStep(iconProgress));
@@ -198,6 +211,7 @@ public partial class OrganelleCard : PanelContainer
     public void ShowCopy(OrganelleTemplate copy)
     {
         mainProcess = GetMainProcess(copy);
+        displayedInjector = copy.Definition.PenetrationSlider == null ? null : copy;
         if (copy.Definition.WallThicknessSlider != null)
         {
             wallAmmoniaPerLevel = copy.Definition.InitialComposition[Compound.Ammonia] *
@@ -307,6 +321,12 @@ public partial class OrganelleCard : PanelContainer
             " / " + Localization.Translate("MEGA_YEARS");
     }
 
+    private static void LinkFocus(Control above, Control below)
+    {
+        above.FocusNeighborBottom = above.GetPathTo(below);
+        below.FocusNeighborTop = below.GetPathTo(above);
+    }
+
     private static Button ActionButton(string name, string text, string tooltip)
     {
         var button = new Button
@@ -334,6 +354,27 @@ public partial class OrganelleCard : PanelContainer
         {
             var effect = slider.Description.FormatSafe(slider.WallArmorPoints(level),
                 (level * wallAmmoniaPerLevel).ToString("0.###", CultureInfo.CurrentCulture));
+            range.ThriveTooltip = $"{reading}\n{effect}";
+            return;
+        }
+
+        if (slider.Effect == OrganelleSlider.Kind.ReassemblySpeed)
+        {
+            var cycle = new InjectorCombat.Cycle(slider.Factor(level));
+            float cost = cycle.ReassemblyATP * EnergyCostMultiplier;
+            injectorCycle!.Text = Localization.Translate("INJECTOR_CYCLE").FormatSafe(cycle.Duration, cost);
+            string effect = slider.Description.FormatSafe(cycle.ReassemblyDuration, cycle.Duration, cost);
+            range.ThriveTooltip = $"{reading}\n{effect}";
+            return;
+        }
+
+        if (slider.IsInjectorProteinSetting && displayedInjector != null)
+        {
+            string protein = BacterialExpression.InjectorInvestment(displayedInjector.Definition,
+                displayedInjector.Upgrades, slider, level).ToString("P0");
+            string effect = slider.Effect == OrganelleSlider.Kind.Penetration ?
+                slider.Description.FormatSafe(level, protein, (0.5f * (1 + slider.Factor(level))).ToString("P0")) :
+                slider.Description.FormatSafe(slider.PayloadDamage(level), protein);
             range.ThriveTooltip = $"{reading}\n{effect}";
             return;
         }
@@ -379,6 +420,20 @@ public partial class OrganelleCard : PanelContainer
             warning.AddThemeFontSizeOverride("font_size", 14);
             warning.AddThemeColorOverride("font_color", new Color("ffca80"));
             reaction.AddChild(warning);
+        }
+        else if (definition.ReassemblySpeedSlider != null)
+        {
+            // Leave room for the top sector's level between the timing readout and the ring.
+            face.AddThemeStyleboxOverride("panel", new StyleBoxEmpty { ContentMarginTop = 14 });
+            injectorCycle = new Label
+            {
+                Name = "InjectorCycle",
+                HorizontalAlignment = HorizontalAlignment.Center,
+                MouseFilter = MouseFilterEnum.Ignore,
+            };
+            injectorCycle.AddThemeFontSizeOverride("font_size", 14);
+            injectorCycle.AddThemeColorOverride("font_color", new Color("a8e9ff"));
+            reaction.AddChild(injectorCycle);
         }
 
         icon.Texture = definition.LoadedIcon;
@@ -487,39 +542,64 @@ public partial class OrganelleCard : PanelContainer
     private void AddSettings(PanelContainer face, OrganelleDefinition definition,
         Action<OrganelleSlider, int, bool> change)
     {
-        var ring = definition.Sliders.Count > 2 ? null : CreateRing();
+        var tint = definition.IconTint;
+        if (definition.ReassemblySpeedSlider is { } speed)
+        {
+            // Keep the control order used for icon lighting (left, right, top). The sectors
+            // themselves are numbered clockwise from six o'clock (left, top, right).
+            AddSector(definition.PenetrationSlider!, 0, tint.Darkened(0.24f));
+            AddSector(definition.PayloadStrengthSlider!, 2, tint.Lightened(0.34f));
+            AddSector(speed, 1, new Color("71d8ff"));
+            return;
+        }
+
+        var ring = definition.Sliders.Count <= 2 ? CreateRing() : null;
         if (ring != null)
             face.AddChild(ring);
 
         foreach (var slider in definition.Sliders.Values)
         {
-            Label? label = null;
-            Godot.Range range;
             if (ring != null)
             {
-                var tint = definition.IconTint;
                 var dial = new OrganelleDial
                 {
                     Colour = definition.Sliders.Count == 1 ? tint :
                         controls.Count == 0 ? tint.Darkened(0.24f) : tint.Lightened(0.34f),
                 };
-                range = dial;
-                if (definition.IconColour != null)
-                    dial.HighlightChanged += UpdateProjection;
-
-                ring.AddChild(range);
+                ring.AddChild(dial);
+                Bind(slider, dial);
             }
             else
             {
-                label = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
+                var label = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart };
                 label.AddThemeFontOverride("font", Title.GetThemeFont("font"));
                 label.AddThemeFontSizeOverride("font_size", 13);
                 body.AddChild(label);
-                range = new HSlider { Scrollable = false, CustomMinimumSize = new Vector2(0, 18) };
+                var range = new HSlider { Scrollable = false, CustomMinimumSize = new Vector2(0, 18) };
                 body.AddChild(range);
+                Bind(slider, range, label);
             }
+        }
 
+        void AddSector(OrganelleSlider slider, int index, Color colour)
+        {
+            var dial = new OrganelleDial
+            {
+                Colour = colour,
+                ShowSectorValue = true,
+                CustomMinimumSize = Vector2.One * OrganelleDial.Diameter,
+                SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+                SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            };
+            dial.SetSector(index, 3);
+            face.AddChild(dial);
+            Bind(slider, dial);
+        }
+
+        void Bind(OrganelleSlider slider, Godot.Range range, Label? label = null)
+        {
             range.Name = slider.InternalName;
+            range.AccessibilityName = slider.Name;
             range.MinValue = slider.Min;
             range.MaxValue = slider.Max;
             range.Step = 1;
@@ -548,6 +628,9 @@ public partial class OrganelleCard : PanelContainer
             else
             {
                 var dial = (OrganelleDial)range;
+                if (definition.IconColour != null)
+                    dial.HighlightChanged += UpdateProjection;
+
                 dial.DragStarted += () => dragging = true;
                 dial.DragEnded += EndDrag;
             }
@@ -565,5 +648,7 @@ public partial class OrganelleCard : PanelContainer
         float left = ((OrganelleDial)controls[0].Range).Highlight;
         float right = controls.Count == 1 ? left : ((OrganelleDial)controls[1].Range).Highlight;
         icon.SetInstanceShaderParameter(Activity, new Vector2(left, right));
+        if (controls.Count == 3)
+            icon.SetInstanceShaderParameter(TopActivity, ((OrganelleDial)controls[2].Range).Highlight);
     }
 }
