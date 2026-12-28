@@ -1483,7 +1483,7 @@ msgid "CONTRACTILE_INJECTOR_DESCRIPTION"
 msgstr "A ribbed sheath contracts to drive a narrow tube through a nearby cell. Arrange the collars around your membrane to cover different directions. All sites share one rebuild cycle."
 
 msgid "CONTRACTILE_INJECTOR_EFFECT"
-msgstr "When armed, the first site with an enemy in reach strikes for 25–40 damage depending on payload strength. Each armor point left after penetration stops 20% of that damage. Faster reassembly costs more ATP per shot, even when blocked."
+msgstr "When armed, the first site with an enemy in reach strikes for 25–40 damage depending on payload strength. Each armor point left after penetration stops 20% of that damage. Faster reassembly costs more ATP per shot, even when blocked. After a kill, keep the firing site near the tear to collect food before it disperses. This requires organic transporters or the ability to engulf and digest the prey."
 
 msgid "CONTROLLER_ANY_DEVICE"
 msgstr "Any Device"

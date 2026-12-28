@@ -41,6 +41,74 @@ public class LiveOrganicTests
     }
 
     [TestCase]
+    public void CorpseCloudStaysLocalThroughSaveAndIsOnlyCollectedOnce()
+    {
+        using var sample = new Sample();
+        const Compound food = Compound.Glucose;
+        var here = new Vector3(-3, 0, 3);
+        var away = here + Vector3.Right * 40;
+        sample.Clouds.AddCorpseCloud(food, 1, here);
+        sample.Clouds.AddCloud(food, 1 / Constants.ABSORPTION_RATIO, away);
+        using var loaded = new Sample(sample.Clouds);
+        var clouds = loaded.Clouds;
+        var bag = new CompoundBag(1);
+        bag.SetUseful(food);
+
+        for (int i = 0; i < 10; ++i)
+            clouds._Process(0.2);
+
+        float LocalAmount(Vector3 point) => clouds.AmountAvailable(food, point, 1) * Constants.ABSORPTION_RATIO;
+
+        AssertThat(LocalAmount(here)).IsEqualApprox(1, 0.0001f);
+        AssertThat(LocalAmount(away)).IsLess(0.9f);
+        AssertThat(clouds.FindCorpseCloud(here, bag, 6).HasValue).IsTrue();
+        AssertThat(clouds.FindCorpseCloud(away, bag, 6).HasValue).IsFalse();
+        bag.AddCompound(food, 0.75f);
+        clouds.AbsorbCompounds(here, 3, bag, null, 1000, 1);
+        AssertThat(bag.GetCompoundAmount(food)).IsEqualApprox(1, 0.0001f);
+        AssertThat(clouds.FindCorpseCloud(here, bag, 6).HasValue).IsFalse();
+        clouds._Process(0.5);
+        AssertThat(LocalAmount(here)).IsEqualApprox(0.75f, 0.0001f);
+
+        var rival = new CompoundBag(1);
+        rival.SetUseful(food);
+        clouds.AbsorbCompounds(here, 3, rival, null, 1000, 1);
+        clouds._Process(0.5);
+        AssertThat(rival.GetCompoundAmount(food)).IsEqualApprox(0.75f, 0.0001f);
+        AssertThat(LocalAmount(here)).IsEqualApprox(0, 0.0001f);
+        AssertThat(clouds.FindCorpseCloud(here, rival, 6).HasValue).IsFalse();
+    }
+
+    [TestCase]
+    public void SpillOnlyHoldsItsOwnShareUntilItDisperses()
+    {
+        using var sample = new Sample();
+        var clouds = sample.Clouds;
+        const Compound food = Compound.Glucose;
+        var here = Vector3.Zero;
+        var bag = new CompoundBag(1);
+        bag.SetUseful(food);
+        clouds.AddCloud(food, 1 / Constants.ABSORPTION_RATIO, here);
+        clouds.AddCorpseCloud(food, 1, here);
+        clouds._Process(0.5);
+        float heldAndFree = clouds.AmountAvailable(food, here, 1) * Constants.ABSORPTION_RATIO;
+        AssertThat(heldAndFree).IsGreaterEqual(1.0f);
+        AssertThat(heldAndFree).IsLess(2.0f);
+
+        // Advance only the spill clock to avoid a 90-second fluid simulation in the suite.
+        foreach (var plane in clouds.GetChildren().Cast<CompoundCloudPlane>())
+        {
+            plane.HoldCorpseClouds(90);
+            plane.RestoreCorpseClouds();
+        }
+
+        AssertThat(clouds.FindCorpseCloud(here, bag, 6).HasValue).IsFalse();
+        AssertThat(clouds.AmountAvailable(food, here, 1) * Constants.ABSORPTION_RATIO).IsEqual(heldAndFree);
+        clouds._Process(0.5);
+        AssertThat(clouds.AmountAvailable(food, here, 1) * Constants.ABSORPTION_RATIO).IsLess(heldAndFree);
+    }
+
+    [TestCase]
     public void PatchInventoryIsFiniteAndIndependentOfParticles()
     {
         using var sample = new Sample();

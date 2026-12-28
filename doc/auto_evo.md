@@ -29,6 +29,22 @@ The [ecological niches](experimental/systems/auto_evo.md#ecological-niches) used
 formation measure each diet after competition in each sample. A clade can count fully towards
 several local targets while drawing a single share of each resource. Search and split trials
 use those local memberships. The winning founder must retain its role in that same sample.
+[Predation and selection](experimental/systems/auto_evo.md#predation-and-selection)
+include reciprocal attacks, injector operating costs, recovery of prey material and
+the survival benefit of defence. The clade census can record a kill without a food award.
+Even hunters without organic transporters can feed at the
+[public corpse cloud](experimental/systems/auto_evo.md#feeding-at-a-corpse-cloud).
+They use recovered nitrogen and phosphorus towards replacement and division
+independently of how much glucose they can store or burn.
+Only unmet nutrient demand draws on the water. The [paired lab controls](evolution_lab.md#matched-prey-recovery)
+can withhold either element or both from the diet.
+Wild bacteria can acquire and tune the
+[contractile injector](experimental/systems/auto_evo.md#contractile-injector) through
+ordinary mutation search. The predator role still requires a realised prey diet.
+Wild bacterial species take turns trying to shed systems, including injectors.
+Up to eight existing mutation attempts worldwide can test a deletion each turn.
+The [allocation rule](experimental/systems/auto_evo.md#mutation-search) preserves
+acquisition and repair draws. A failed split gets no second chance at replacement.
 The clade model replaces the exclusive admission test, population step, settling and succession
 rules below. Later stages and the comparison configuration with `CladeFlux.Enabled` off
 retain the original algorithm. See [the laboratory guide](evolution_lab.md#clade-flux-accounting)

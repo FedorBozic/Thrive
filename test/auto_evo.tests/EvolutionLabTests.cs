@@ -523,7 +523,7 @@ public class EvolutionLabTests
             var accounting = root.GetProperty("Accounting");
             bool clades = dynamics == "clade";
             AssertThat(accounting.GetProperty("CladeFluxVersion").GetInt32()).IsEqual(clades ? 1 : 0);
-            AssertThat(accounting.GetProperty("PredationVersion").GetInt32()).IsEqual(3);
+            AssertThat(accounting.GetProperty("PredationVersion").GetInt32()).IsEqual(clades ? 4 : 3);
             AssertThat(accounting.GetProperty("CompetitionVersion").GetInt32()).IsEqual(2);
             AssertThat(accounting.GetProperty("ResourceChanges").EnumerateArray()
                 .Any(c => c.GetProperty("Consumed").GetDouble() > 0)).IsTrue();

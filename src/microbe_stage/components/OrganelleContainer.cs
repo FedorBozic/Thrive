@@ -14,7 +14,7 @@ using Systems;
 /// </summary>
 public struct OrganelleContainer : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 5;
+    public const ushort SERIALIZATION_VERSION = 6;
 
     /// <summary>
     ///   Instances of all the organelles in this entity. This is saved but components are not saved. This means
@@ -152,6 +152,9 @@ public struct OrganelleContainer : IArchivableComponent
     /// </summary>
     internal OrganelleRelease? Release;
 
+    // Set by the lethal strike, cleared when the first public portions leave the tear.
+    internal InjectorWound? Wound;
+
     /// <summary>
     ///   Unique injector from the current layout. Rebuilt on load and whenever the equipment changes.
     /// </summary>
@@ -220,6 +223,14 @@ public struct OrganelleContainer : IArchivableComponent
 
         writer.Write(Organelles?.BacterialGeometry != null);
         Organelles?.BacterialGeometry?.Shape.Write(writer);
+        writer.Write(Wound != null);
+        if (Wound != null)
+        {
+            writer.WriteAnyRegisteredValueAsObject(Wound.Attacker);
+            writer.Write(Wound.Port);
+            writer.Write(Wound.Impact);
+            writer.Write(Wound.Reach);
+        }
     }
 }
 
@@ -303,6 +314,12 @@ public static class OrganelleContainerHelpers
 
         if (version >= 4 && reader.ReadBool())
             result.Organelles!.SetBacterialShape(MorphologySettings.Read(reader, true, true, true, true, version >= 5));
+
+        if (version >= 6 && reader.ReadBool())
+        {
+            result.Wound = new InjectorWound(reader.ReadObject<Entity>(), reader.ReadVector3(),
+                reader.ReadVector3(), reader.ReadFloat());
+        }
 
         if (result.Organelles != null)
         {
@@ -964,11 +981,12 @@ public static class OrganelleContainerHelpers
 
 internal static class OrganelleReleaseHelpers
 {
+    public const float FirstRelease = 0.19f;
     public const float Transit = 0.18f;
 
     public static float Start(int index, int count)
     {
-        return 0.19f + index * Math.Min(0.065f, 0.24f / Math.Max(1, count - 1));
+        return FirstRelease + index * Math.Min(0.065f, 0.24f / Math.Max(1, count - 1));
     }
 
     public static float Phase(int index)

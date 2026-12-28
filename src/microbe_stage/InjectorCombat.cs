@@ -53,7 +53,7 @@ internal sealed class InjectorCombat
         return next != null;
     }
 
-    public static float Damage(PlacedOrganelle injector, int armor)
+    public static float Damage(IReadOnlyPositionedOrganelle injector, int armor)
     {
         int penetration = injector.Definition.PenetrationSlider!.Level(injector.Upgrades);
         var strength = injector.Definition.PayloadStrengthSlider!;
@@ -84,6 +84,17 @@ internal sealed class InjectorCombat
             assembly *= compounds.TakeCompound(Compound.ATP, cost, "CONTRACTILE_INJECTOR", true) / cost;
 
         return remaining - assembly < MathUtils.EPSILON ? 0 : remaining - assembly;
+    }
+
+    private static (Vector3 Position, Quaternion Rotation) BodyFrame(MicrobeWorldSimulation simulation, Entity cell)
+    {
+        if (!cell.Has<MicrobeColonyMember>())
+            return simulation.PhysicalWorld.ReadBodyPosition(cell.Get<Physics>().Body!);
+
+        var leader = cell.Get<MicrobeColonyMember>().ColonyLeader;
+        var (position, rotation) = simulation.PhysicalWorld.ReadBodyPosition(leader.Get<Physics>().Body!);
+        ref var attachment = ref cell.Get<AttachedToEntity>();
+        return (position + rotation * attachment.RelativePosition, rotation * attachment.RelativeRotation);
     }
 
     private void UpdateCell(MicrobeWorldSimulation simulation, Entity cell, ref MicrobeControl control,
@@ -133,13 +144,7 @@ internal sealed class InjectorCombat
         if (ai && (!simulation.RunAI || CheatManager.NoAI))
             return;
 
-        var (position, rotation) = simulation.PhysicalWorld.ReadBodyPosition(leader.Get<Physics>().Body!);
-        if (leader != cell)
-        {
-            ref var attachment = ref cell.Get<AttachedToEntity>();
-            position += rotation * attachment.RelativePosition;
-            rotation *= attachment.RelativeRotation;
-        }
+        var (position, rotation) = BodyFrame(simulation, cell);
 
         // Stable site order breaks ties. A block also consumes this cell's entire cycle.
         var scale = cell.Get<CellProperties>().GetVisualScale();
@@ -164,8 +169,30 @@ internal sealed class InjectorCombat
 
             if (damage > 0)
             {
-                target.Get<Health>().DealMicrobeDamage(ref target.Get<CellProperties>(), target, damage,
+                ref var health = ref target.Get<Health>();
+                float before = health.CurrentHealth;
+                health.DealMicrobeDamage(ref target.Get<CellProperties>(), target, damage,
                     "contractileInjector", HealthHelpers.GetInstantKillProtectionThreshold(target));
+
+                // Death processing runs later. A second injector can hit the same body before
+                // Health.Dead is set. Only the actual lethal transition owns the tear.
+                if (before > 0 && health.CurrentHealth <= 0)
+                {
+                    var victim = BodyFrame(simulation, target);
+                    var impact = victim.Rotation.Inverse() * (start + reach * fraction - victim.Position);
+                    target.Get<OrganelleContainer>().Wound = new InjectorWound(cell, scale * port.Origin,
+                        impact, reach.Length());
+
+                    if (ai)
+                    {
+                        // End the charge on contact, even when the next decision is several ticks away.
+                        ref var steering = ref leader.Get<MicrobeControl>();
+                        steering.Sprinting = false;
+                        steering.SetMoveSpeed(0);
+                        leader.Get<MicrobeAI>().RuptureWait = OrganelleReleaseHelpers.FirstRelease /
+                            Constants.MEMBRANE_DISSOLVE_SPEED + Constants.MICROBE_AI_THINK_INTERVAL;
+                    }
+                }
             }
 
             control.InjectorFiringSite = i;
@@ -240,7 +267,7 @@ internal sealed class InjectorCombat
         public float Duration => SpentDuration + ReassemblyDuration;
         public float ReassemblyATP => 0.25f * Rate;
 
-        public static Cycle From(PlacedOrganelle injector)
+        public static Cycle From(IReadOnlyPositionedOrganelle injector)
         {
             var speed = injector.Definition.ReassemblySpeedSlider!;
             return new Cycle(speed.Factor(speed.Level(injector.Upgrades)));

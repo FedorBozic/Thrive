@@ -36,6 +36,7 @@ public partial class CompoundAbsorptionSystem : BaseSystem<World, float>
         ref WorldPosition position, in Entity entity)
     {
         absorber.OrganicSamplePosition = null;
+        absorber.InCorpseCloud = false;
         absorber.LocalHydrogen = compoundCloudSystem.Sulfide.HydrogenAt(position.Position);
         if (absorber.AbsorbRadius <= 0 || absorber.AbsorbSpeed < 0)
             return;
@@ -62,9 +63,9 @@ public partial class CompoundAbsorptionSystem : BaseSystem<World, float>
         }
 
         var species = entity.Has<MicrobeSpeciesMember>() ? entity.Get<MicrobeSpeciesMember>().Species : null;
-        compoundCloudSystem.AbsorbCompounds(position.Position, absorber.AbsorbRadius, storage.Compounds,
-            absorber.TotalAbsorbedCompounds, delta, absorber.AbsorptionRate, absorber.Hydrodynamics,
-            position.Rotation, species?.Organelles.BacterialGeometry);
+        absorber.InCorpseCloud = compoundCloudSystem.AbsorbCompounds(position.Position, absorber.AbsorbRadius,
+            storage.Compounds, absorber.TotalAbsorbedCompounds, delta, absorber.AbsorptionRate,
+            absorber.Hydrodynamics, position.Rotation, species?.Organelles.BacterialGeometry);
 
         if (species is { IsBacteria: true, Morphology.OrganicShare: > 0 } &&
             (!entity.Has<Engulfable>() || entity.Get<Engulfable>().PhagocytosisStep == PhagocytosisPhase.None))

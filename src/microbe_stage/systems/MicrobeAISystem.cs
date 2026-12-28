@@ -252,6 +252,9 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
             return;
 
         ai.TimeUntilNextThink -= delta;
+        if (ai.RuptureWait > 0)
+            ai.RuptureWait -= delta;
+
         if (ai.Foraging is { } search)
         {
             search.Clock += delta;
@@ -759,6 +762,35 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
         }
 
         bool isSessile = speciesActivity < Constants.SESSILE_ACTIVITY_THRESHOLD;
+
+        // A fresh spill can feed even a walled cell. Keep handling threats and commands above.
+        if (ai.RuptureWait > 0)
+        {
+            control.SetStateColonyAware(entity, MicrobeState.Normal);
+            control.SetMoveSpeed(0);
+            return;
+        }
+
+        if (!isSessile && absorber.AbsorptionRate > 0 && worldSimulation is MicrobeWorldSimulation stage &&
+            stage.CloudSystem.FindCorpseCloud(position.Position, compounds, 4 * absorber.AbsorbRadius)
+                is { } meal)
+        {
+            control.SetStateColonyAware(entity, MicrobeState.Normal);
+            ai.TargetPosition = meal;
+            float stopDistance = absorber.AbsorbRadius * (absorber.InCorpseCloud ? 1.0f : 0.45f);
+            if (position.Position.DistanceSquaredTo(meal) <= stopDistance * stopDistance)
+            {
+                control.SetMoveSpeed(0);
+            }
+            else
+            {
+                // Taper thrust on approach and check for drift again on the next decision.
+                control.LookAtPoint = meal;
+                control.SetMoveSpeedTowardsPoint(ref position, meal, 0.2f * Constants.AI_BASE_MOVEMENT);
+            }
+
+            return;
+        }
 
         // Only multicellular spawns still enter from the edge. Directing every sampled microbe towards
         // the player would concentrate the entire surrounding water sample in the middle of the screen.

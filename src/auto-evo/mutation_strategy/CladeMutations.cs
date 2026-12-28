@@ -40,7 +40,32 @@ internal sealed class CladeMutations
         donors = settings.Difficulty.OrganelleUnlocksEnabled ? patch.GetGeneDonors() : new();
     }
 
-    public Mutant? TryPlan(MicrobeSpecies parent, MutationPlan plan, double mp)
+    // The replay and the extra proposal must remove exactly the same system and preserve transport.
+    public static MicrobeSpecies? WithoutInjector(MicrobeSpecies carrier)
+    {
+        if (!carrier.IsBacteria || carrier.PlayerSpecies)
+            return null;
+
+        var weapon = carrier.Organelles.SingleOrDefault(o => o.Definition.PenetrationSlider != null);
+        if (weapon == null || !BacterialSystemLayout.CanRemove(carrier.Organelles, weapon))
+            return null;
+
+        var copy = WithoutSystem(carrier, weapon.Definition);
+        copy.OnEdited();
+        return copy;
+    }
+
+    // A preselected legal loss always removes the system. The ordinary RemoveSystem
+    // operation may instead sample a single expression decrement.
+    public static MicrobeSpecies WithoutSystem(MicrobeSpecies parent, OrganelleDefinition system)
+    {
+        var copy = parent.Clone(true);
+        copy.Organelles.Remove(copy.Organelles.Single(o => o.Definition == system));
+        copy.OnAttemptedInAutoEvo(true, false);
+        return copy;
+    }
+
+    public Mutant? TryPlan(MicrobeSpecies parent, MutationPlan plan, double mp, int? sliderStart = null)
     {
         // A player can donate a founding cohort. The hypothetical descendant is an AI cell,
         // and CladePopulation never applies a mutation to the player in place.
@@ -52,7 +77,7 @@ internal sealed class CladeMutations
         }
 
         if (plan.Type != Operation.Sequence)
-            return Apply(current, plan, mp, parent.PlayerSpecies);
+            return Apply(current, plan, mp, parent.PlayerSpecies, sliderStart);
 
         foreach (var step in plan.Steps)
         {
@@ -189,15 +214,17 @@ internal sealed class CladeMutations
         return new Mutant(child, mp - cost);
     }
 
-    private Mutant? Apply(MicrobeSpecies cell, MutationPlan plan, double mp, bool player)
+    private Mutant? Apply(MicrobeSpecies cell, MutationPlan plan, double mp, bool player, int? sliderStart = null)
     {
         Mutant? result = plan.Type switch
         {
             Operation.AcquireSystem => Acquire(cell, plan.System, mp, false, player),
             Operation.HorizontalTransfer => Acquire(cell, null, mp, true, player),
-            Operation.IncreaseExpression => Adjust(cell, plan.System, OrganelleSlider.Kind.Expression, 1, mp),
-            Operation.DecreaseExpression => Adjust(cell, plan.System, OrganelleSlider.Kind.Expression, -1, mp),
-            Operation.ImproveEfficiency => Adjust(cell, plan.System, OrganelleSlider.Kind.Yield, 1, mp),
+            Operation.IncreaseExpression =>
+                Adjust(cell, plan.System, OrganelleSlider.Kind.Expression, 1, mp, sliderStart),
+            Operation.DecreaseExpression =>
+                Adjust(cell, plan.System, OrganelleSlider.Kind.Expression, -1, mp, sliderStart),
+            Operation.ImproveEfficiency => Adjust(cell, plan.System, OrganelleSlider.Kind.Yield, 1, mp, sliderStart),
             Operation.RepairATPDeficit => Pick(new RepairAtpDeficit()),
             Operation.AdjustTolerance => Pick(new ModifyEnvironmentalTolerance()),
 
@@ -224,6 +251,7 @@ internal sealed class CladeMutations
             Operation.ImproveMovement => Pick(new UpgradeOrganelle(o => o.HasMovementComponent,
                 new FlagellumUpgrades(1.0f))),
             Operation.AdjustPili => AdjustPili(cell, mp, player),
+            Operation.AdjustInjector => AdjustInjector(cell, mp),
             Operation.ChangeForaging => ChangeForaging(cell, plan, mp),
             Operation.TuneReceptor => cell.IsBacteria &&
                 Chemoreception.Target(cell.Organelles.Organelles) is Compound.Phosphates or Compound.Ammonia ?
@@ -249,6 +277,32 @@ internal sealed class CladeMutations
         {
             return choices is { Count: > 0 } ? choices[random.Next(choices.Count)] : null;
         }
+    }
+
+    private Mutant? AdjustInjector(MicrobeSpecies cell, double mp)
+    {
+        // Acquisition has its own MP cost. An inherited injector can change one paid
+        // setting at a time, leaving its layout and other upgrades intact.
+        var definition = SimulationParameters.Instance.GetOrganelleType("contractileInjector");
+        int index = FindSystem(cell, definition);
+        if (index < 0 || !cell.IsBacteria)
+            return null;
+
+        var slider = random.Next(3) switch
+        {
+            0 => definition.PenetrationSlider,
+            1 => definition.PayloadStrengthSlider,
+            _ => definition.ReassemblySpeedSlider,
+        };
+
+        int step = random.Next(2) == 0 ? 1 : -1;
+        if (TryAdjustSlider(cell, index, slider, step, mp, out var variant) ||
+            TryAdjustSlider(cell, index, slider, -step, mp, out variant))
+        {
+            return variant;
+        }
+
+        return null;
     }
 
     private Mutant? AdjustWallThickness(MicrobeSpecies cell, double mp)
@@ -307,10 +361,11 @@ internal sealed class CladeMutations
         return null;
     }
 
-    private Mutant? Adjust(MicrobeSpecies cell, string? system, OrganelleSlider.Kind kind, int levels, double mp)
+    private Mutant? Adjust(MicrobeSpecies cell, string? system, OrganelleSlider.Kind kind, int levels, double mp,
+        int? sliderStart = null)
     {
         int count = cell.Organelles.Count;
-        int start = random.Next(count);
+        int start = sliderStart ?? random.Next(count);
         for (int i = 0; i < count; ++i)
         {
             int index = (start + i) % count;

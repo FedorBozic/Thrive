@@ -1373,7 +1373,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
             var bag = storage.Compounds;
             (bag.FlowAccount ??= new CompoundFlowAccount()).BeginTick(bag, delta);
         }
-        else
+        else if (storage.Compounds.FlowAccount is not { Cumulative: true })
         {
             storage.Compounds.FlowAccount = null;
         }

@@ -160,4 +160,13 @@ public sealed class BacterialGeometry
     public double SurfaceAreaSquareMicrometers => Area * (Math.PI * AncestralDiameterMicrometers *
         AncestralDiameterMicrometers);
     public double WaterFemtoliters => WaterFraction * VolumeFemtoliters;
+
+    // Split the ancestral budget between bulk cytoplasm and envelope. The same weights
+    // apply to growth, digestion and rupture. Expressed machinery is paid for separately.
+    public static float BodyCostFactor(MorphologySettings shape)
+    {
+        const float envelopeShare = 0.25f;
+        float area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
+        return (1 - envelopeShare) * shape.RelativeVolume + envelopeShare * area;
+    }
 }

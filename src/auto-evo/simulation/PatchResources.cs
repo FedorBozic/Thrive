@@ -116,17 +116,31 @@ internal sealed class PatchResources
     }
 
     public int ReportOffset { get; }
+    public bool OrganicUptake => !global.DisableOrganicUptake;
+    public bool Hydrolysis => !global.DisableHydrolysis;
+    public PreyNutrient.Recovery PreyRecovery => global.PreyRecovery;
+    public bool LegacyInjectorRecovery => global.LegacyInjectorRecovery;
 
     public ForagingEstimate.Pressure ForagingPressure { get; }
     public Dictionary<Compound, NutrientField> Water { get; }
     public double[] Daylight { get; }
 
-    public bool CanFeed(Species design, SimulationCache cache)
+    // The opening list has no entry for a new founder or hypothetical arrival.
+    public SelectionPressure PressureAt(int index, ResourceSupply supply)
+    {
+        return index < Sources.Count ? Sources[index].Pressure : new PredationEffectivenessPressure(supply.Prey!);
+    }
+
+    public bool CanFeed(Species design, SimulationCache cache, bool preyOnly = false)
     {
         foreach (var food in importedFood)
         {
-            if (cache.GetPressureScore(food, patch, design) > 0)
+            if (food is PredationEffectivenessPressure target ?
+                PredationEffectivenessPressure.ScoreAgainst(design, target.Prey, patch, cache, true) > 0 :
+                !preyOnly && cache.GetPressureScore(food, patch, design) > 0)
+            {
                 return true;
+            }
         }
 
         return false;
@@ -151,7 +165,7 @@ internal sealed class PatchResources
             if (!budget.CanHunt.Value)
                 return false;
 
-            attack = PredationEffectivenessPressure.ScoreAgainst(species, prey, patch, cache);
+            attack = PredationEffectivenessPressure.ScoreAgainst(species, prey, patch, cache, true);
             return Positive(attack);
         }
 

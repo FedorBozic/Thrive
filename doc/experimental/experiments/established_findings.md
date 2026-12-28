@@ -5,6 +5,1017 @@ and 239 additional headless Godot runs. The new runs covered 500 Myr without Hea
 migration and settling, 1× hydrogen. The comparison included seeds 101–112 and 2401–2412 with
 51001–51024 added for open water. There were 2,629 new snapshots and 76,453 checked energy sources.
 
+## Evolution with corpse clouds
+
+Compare the [public spill estimate](../systems/auto_evo.md#feeding-at-a-corpse-cloud)
+with the previous whole-meal interception model. Use [paired clade histories](../../evolution_lab.md#paired-corpse-clouds)
+from vents, tide pools and surface water, seeds 101–106 through generation 20.
+Both arms recover nitrogen and phosphorus. Match starting species, patches, turn seeds and build.
+Keep per-species removal, normal acquisition and damage, and no failed-split retries.
+
+**Definitions.** Follow the same wild ID for five consecutive censuses. The energy
+test requires at least 30% of energy from injectors in a local predator niche.
+The nutrient test requires at least 30% of surviving density across the range to
+depend on injector N and P. Withhold those inputs while keeping kills, water shares,
+other claims and operating costs fixed. This measures dependence on the meal.
+Removing the weapon also changes construction costs, resource competition and
+incoming attacks.
+
+**Material and dependence.** Pooled across all generations, hunters collected
+56.3% of the nitrogen and 56.6% of the phosphorus in their injector kills,
+up from 21.2% each. Collection improved for both elements in all 18 pairs.
+Realised carbon fell from 17.3% to 1.9%. Storage and use now cap glucose
+collection even if the attacker can intercept the entire jet. The median
+fraction of wild carriers' surviving density dependent on injector nutrients
+rose from 0.62% to 2.67% across worlds. It rose in 16 pairs and fell in one.
+Pooled dependence rose from 1.27% to 8.83%, or from 1.65% to 4.26% with
+tide pool 101 excluded.
+
+| Measure across 18 worlds per arm | Previous recovery | Public cloud |
+| --- | ---: | ---: |
+| Independent acquisitions | 90 | 91 |
+| Acquisitions still carried at the fifth census, eligible only | 62/74 | 68/78 |
+| Daughters inheriting the system | 93 | 181 |
+| Wild carriers at generation 20 | 147 | 220 |
+| Upgraded carriers at generation 20 | 12 | 14 |
+| Sustained injector energy specialists | 0 | 0 |
+| Sustained injector nutrient specialists | 0 | 2 |
+| Wild lineages at generation 20 | 2,096 | 2,115 |
+
+Carrier counts rose in nine pairs and fell in six. The median paired difference
+was half a lineage. Wild richness rose in eight, fell in seven and was unchanged
+in three, with a median difference of zero. The longest energy-specialist
+stretch was three censuses. Withholding energy alongside N and P identified
+the same two sustained specialists.
+
+**Two distinct routes.** Vent seed 102, ID 14 acquired the injector at generation
+6 in both histories. With public recovery, phosphorus supported 31.6–57.6% of
+its surviving density over generations 9–18. Its injector energy share stayed
+below 0.4%. In the control, nutrient dependence reached 30% for only two
+consecutive censuses. Tide pool 101, ID 27 depended on nitrogen in generations
+14–20, peaking at 59.5% dependence with an injector energy share below 0.1%.
+Neither upgraded the injector during those stretches.
+
+**Inheritance.** Tide pool 101 ended with 15 carriers in the control and 61 with
+public recovery. In the latter, 58 of the 61 including ID 27 descended from
+ID 2's first-generation acquisition. There were three independent acquisitions
+and 74 inherited gains versus six and 13 in the control. Treat all descendants
+as one family when assessing recurrence.
+
+**Is it worth keeping?** In [frozen replays](../../evolution_lab.md#frozen-injector-replays)
+of every generation-20 carrier, firing improved surviving density over a silent
+weapon for 130/220 carriers with public recovery and 115/147 controls. The
+stricter test includes the cost of the weapon. Keeping it beat removal for
+38/220 carriers in 13 worlds, up from 7/147 in six worlds. Of the other 182,
+173 did worse and nine were similar. Replaying a survivor says nothing about
+carriers already lost.
+
+Both specialists still benefited in this comparison. The vent hunter supported
+0.0763 cells/µL compared with 0.0651 stripped (+17.2%). The tide-pool hunter
+supported 3.211 compared with 1.301 (+146.8%). These are patch means including
+empty patches. The normal selection rule also weighs division rate and uses
+provisional water. Offered alone at this late census, removal won for the vent
+hunter and lost for the tide-pool hunter.
+
+**Prey.** A heavy hit killed at least 1% of opening density through injection.
+Compare the next census of the same ID, excluding splits. Armour increased
+after 2/613 heavy hits with public recovery and 6/272 under the old rules.
+Adhesion increased after 1/613 and 0/272. Without a preceding hit of any size,
+armour increased in 3/3,290 and 7/4,183 observations respectively, and adhesion
+in 22/3,290 and 29/4,183. These are repeated observations. Half of the new
+model's heavy hits came from tide pool 101 alone. The counts give little
+evidence of a general rise in defence.
+
+**Testing two observed adaptations.** Recreate the opening immediately before
+each change. Species, patches and turn seeds matched every saved census through
+that point. Advance a separate copy to recover the evolved design. Offer just
+that design as a replacement at the parent's opening density, using provisional
+water and normal range-wide selection. Repeat with the specialist silenced,
+then with all other species' injectors silenced. Keep construction costs.
+
+- In vent seed 102, ID 14 caused all of ID 13's injector losses in generation
+  12, amounting to 3.17% of its opening density. ID 13 increased armour from
+  one to two at generation 13 and retained it. In the replay the thicker wall
+  cut lethal injections by 46.8% and increased the weighted selection rate by
+  0.95%. Silencing ID 14 alone turned this into a 0.33% disadvantage. This is
+  evidence for a specific defensive adaptation. Its immediate surviving density
+  was still 0.33% lower with the thicker wall, since the wall also costs resources.
+- In tide pool 101, ID 12 raised adhesion from one to two after losing 5.15%
+  in generation 15. ID 27 caused only about 0.1% of those losses. The new design
+  won by 6.41% with all attackers firing and by 5.91% with all other injectors
+  silenced. This gain does not require predation.
+
+**Checks.** All 36 worlds completed. The 288 control snapshots through
+generation 15 reproduced the previous combined arm excluding timings, memory,
+transfer order and added fields. Both surface seed 106 histories resumed from
+generation 16. All 720 steps and 638,533 sources passed the lab audits.
+The 9,399 local carrier replays used water solves of 4–29 passes. The batch took
+25 min 45 s with six main workers. Median paired run time increased by 8.6 s.
+Peak managed heap was 787 MiB. The local run is under `reports/lab/spill-evolution`,
+with the comparison, defence replays and report in `analysis`.
+
+| Origin | Median wild carriers at generation 20, old → new | Median paired change in wild richness | Median paired change in mean density (cells/µL) |
+| --- | ---: | ---: | ---: |
+| Vents | 7 → 8 | +1 | +0.026 |
+| Tide pools | 10 → 18 | −1.5 | +1.991 |
+| Surface | 7 → 6.5 | 0 | −0.247 |
+
+## Scavenging after an injector kill
+
+**Concentrated corpse clouds.** In six isolated encounters the AI took up
+essentially **all 15.30 units each of released ammonia and phosphate**, including
+the private jet. This funded **83.8% and 85.0%** of its respective division
+requirements. Its glucose store filled by 15 seconds. After 90 seconds it had
+accepted 1.05 of the 27.54 glucose units and 26.49 remained nearby for other
+cells. All six hunters survived. The baseline AI recovered 0.30% and 0.34% of
+the released nutrients and all six died.
+
+Repeat the [eight conditions](../../evolution_lab.md#scavenging-through-division)
+below with identical seeds, released inventories and division costs. Stop the
+scripted attacker firing after its first kill to keep a nearby rival alive.
+The numbers are means at 90 seconds or death in bag units, including the jet.
+
+| Condition | Glucose received | Ammonia used for growth | Phosphate used for growth | Survived 90 s |
+| --- | ---: | ---: | ---: | ---: |
+| Equal volume, fragment sealed | 0.049 | 0.107 | 0.107 | 0/6 |
+| Equal volume, waits | 1.029 | 15.300 | 15.300 | 6/6 |
+| Equal volume, rival takes fragment | 0.386 | 0.130 | 0.127 | 6/6 |
+| Triple volume, waits | 2.896 | 15.300 | 15.300 | 6/6 |
+| Triple volume, takes fragment | 2.896 | 9.029 | 9.029 | 6/6 |
+| Walled AI, steers throughout | 1.052 | 15.300 | 15.300 | 6/6 |
+| Walled AI, stop at fragment release | 1.029 | 15.300 | 15.300 | 6/6 |
+| Walled AI, hold through rupture then drift | 1.029 | 15.300 | 15.300 | 6/6 |
+
+**What mattered.** A pilot kept the food in place and braked the attacker,
+but left cells exposed to currents. The AI recovered only 2.18% of released
+ammonia and 3.35% of phosphate. All six died. Sheltering the cell while its
+membrane overlaps the spill let it keep feeding. At 15 seconds the AI had
+already taken up 4.59 ammonia and 4.85 phosphate. Stopping the AI at fragment
+release gave the same nutrient uptake in these close encounters. A separate
+test checks that a bystander approaches a spill, feeds and flees a predator.
+
+**Competition and growth.** Capturing a fragment after one tick left only
+0.05 of each nutrient in public water. The rival spent 8.73 ammonia and
+8.74 phosphate on growth. Taking the fragment secured food but cost the
+triple-volume hunter some of it through digestive losses. Waiting over an
+uncontested cloud gave the higher yield. All 42 surviving attackers needed
+supplements to divide. Their growth accounts closed within 0.001 bag units.
+The results measure a single finishing blow on stationary prey. They do not
+establish wild kill frequency or how long a hunter can defend its food.
+
+The local run in `reports/lab/corpse-clouds/` includes `pilot2/` with drift,
+`paired/` with the concentrated clouds and shelter, and `comparison.csv`
+matching the latter against the earlier baseline by seed and compound.
+
+### Baseline with drifting fragments
+
+**Result.** The public fragment supplied most of the food a stationary attacker
+recovered. A reference-volume hunter waiting near the kill paid **2.22% of its
+ammonia bill and 2.45% of its phosphate bill** for one division from that prey.
+At triple volume, taking the fragment into the cell raised the shares to
+**9.63% and 9.64%**. No hunter completed a division on the kill alone.
+
+**Method.** [Live scavenging trials](../../evolution_lab.md#scavenging-through-division)
+in headless Godot 4.8 used eight conditions for each seed 101–106. Start
+in range of a stationary, 1 HP bacterium. Use the [same release](#injector-feeding-at-rupture)
+of 27.54 glucose, 15.30 ammonia and 15.30 phosphate. The hunter has 10%
+organic transport and 5% hydrolases. Start with empty food stores and no
+other supply. Measure bag transfers through 90 seconds after fragment release
+or death. The following means include the initial jet and later food. The first
+five treatments hold the killing pose through rupture and let the cells drift.
+
+| Condition | Glucose received | Ammonia used for growth | Phosphate used for growth | Survived 90 s |
+| --- | ---: | ---: | ---: | ---: |
+| Equal volume, fragment sealed | 0.049 | 0.107 | 0.107 | 0/6 |
+| Equal volume, fragment venting | 0.408 | 0.399 | 0.440 | 6/6 |
+| Equal volume, rival takes fragment | 0.394 | 0.183 | 0.170 | 6/6 |
+| Triple volume, fragment venting | 0.716 | 0.949 | 0.981 | 6/6 |
+| Triple volume, takes fragment | 2.819 | 4.651 | 4.659 | 6/6 |
+| Walled AI, ordinary steering | 0.034 | 0.046 | 0.053 | 0/6 |
+| Walled AI, stop at fragment release | 0.198 | 0.199 | 0.219 | 2/6 |
+| Walled AI, hold through rupture then drift | 0.576 | 0.596 | 0.644 | 6/6 |
+
+**Where the food went.** The equal-sized hunter collected an additional
+0.359 glucose, 0.292 ammonia and 0.333 phosphate from the cloud. A sealed
+fragment gave no further food and all six controls died after 40.45 seconds.
+When a rival four times the prey's volume took the fragment, it spent 4.20
+ammonia and 4.21 phosphate on its own growth. Both capture conditions initiated
+ingestion one tick after release through the live engulfment system. They measure
+the return from a successful capture. Natural capture frequency remains unknown.
+
+The triple-volume hunter recovered about **30.4% of released ammonia and
+30.5% of released phosphate** when it took the fragment. Of each nutrient,
+0.496 entered in the jet, 8.48 vented and 6.32 went through digestion.
+Venting continued inside the eater. Digestion deposited 3.63 of each, and
+cloud pickup added 0.522 ammonia and 0.530 phosphate. The larger cell needed
+48.32 of each to divide, compared with 18 for the reference hunter.
+
+**Steering.** The three AI conditions used a wall to rule out engulfment.
+At 15 seconds, before any deaths, ordinary steering collected 0.0128 ammonia
+and 0.0184 phosphate after the jet. Stopping only at fragment release raised
+these means to 0.0750 and 0.0928 with identical initial deposits. Holding
+both poses from the hit through rupture, then stopping, yielded 0.270 and
+0.318. Stopping also saves swimming ATP. Survival in this isolated sample
+cannot establish the benefit of lingering when other food or threats exist.
+
+**Division check.** Almost all deposited nutrients entered growth. Glucose
+was spent on metabolism or retained in storage. After the isolated phase,
+disable absorption and supply ATP and the remaining nutrients to survivors.
+All 32 produced a daughter. For both nutrients the previous growth,
+prey-funded growth and subsequent spending matched the division recipe
+within 0.001 bag units. Growth in the 16 hunters that died never produced
+a daughter. The experiment measures one finishing blow, with unchanged
+acquisition, damage and split rules. It does not calibrate daily kill rates.
+Local logs are under `reports/lab/injector-scavenging/`. The validated CSVs
+and interactive report are in its `final/` subdirectory.
+
+## Injector feeding at rupture
+
+**Result.** Even with the wound in reach for the entire jet, an equal-sized
+hunter with 10% organic transport and 5% hydrolases deposited **0.177% of
+released glucose and 0.701% each of ammonia and phosphate**. The 45% accessible
+share for that equipment greatly exceeds what the membrane can take in during
+one third of a second. With the usual 90% corpse release, the deposits represent
+0.159% and 0.631% respectively of the corresponding whole-prey inventories.
+
+**Method.** [Headless Godot 4.8 tests](../../evolution_lab.md#live-injector-recovery)
+used live Jolt strikes, 50 ms simulation steps and a reference-volume bacterium
+with one cytoplasm at 1 HP. With empty food stores it released 27.54 glucose,
+15.30 ammonia and 15.30 phosphate in bag units. Measure only the initial jet.
+The controlled runs used seed 101. The flow account and the public fragment
+together matched the opening release within 0.000004 units per compound.
+
+| Hunter and contact | Glucose deposited | Ammonia deposited | Phosphate deposited |
+| --- | ---: | ---: | ---: |
+| Equal size, no organic transport | 0 | 0 | 0 |
+| 5% transport | 0.01896 | 0.04171 | 0.04171 |
+| 10% transport | 0.02528 | 0.05561 | 0.05561 |
+| 10% transport, 5% hydrolases | 0.04875 | 0.10725 | 0.10725 |
+| Same, left after 0.15 seconds of the jet | 0.02194 | 0.04826 | 0.04826 |
+| Same, left before the jet and returned | 0 | 0 | 0 |
+| Same, carcass spinning at 4 rad/s initially | 0 | 0 | 0 |
+| Triple volume, can engulf, no organic transport | 0.22534 | 0.49575 | 0.49575 |
+
+Free drift from rest matched held contact. Adding 0.5 of each compound to
+the prey before the hit increased the release without increasing deposits.
+A hunter starting full accepted no glucose but made room for both nutrients
+before the jet. A separate fixed-capacity check rejected deposits into a full
+store and accepted only the space available in a partly full one. A scavenger
+could start engulfing the public remainder after both held contact and departure.
+
+**AI movement before braking.** Six walled AI attackers with 10% organic transport and 5%
+hydrolases started in striking range of stationary prey, seeds 101–106.
+Pair each kill with the same encounter holding both poses at impact. With
+ordinary steering, five of six got food. Mean deposits including the miss
+were 0.01463 glucose and 0.03218 of each nutrient, **30% of held contact**
+or **0.053% and 0.210% of the release**. All six held controls fed.
+These are short-range finishing blows. The trials do not estimate kill
+frequency, later use of debris or how much of a meal reaches division.
+Local logs and the per-compound table are in `reports/lab/rupture-feeding/`.
+
+## Prey nutrients
+
+**Experiment.** [Four matched recovery settings](../../evolution_lab.md#matched-prey-recovery)
+on Godot 4.8 .NET. Seeds 101–106 in vents, tide pools and surface water through
+generation 15 gave 18 sets of four worlds. Use the combined clade treatment and
+per-species removal from the first eligible turn. No failed-split retries, guaranteed
+losses, acquisition changes or damage changes. The energy-only arm reproduced all
+288 earlier default snapshots including G0 after ignoring timings, memory and
+additional diagnostics. Each pair shared its opening and turn seeds.
+
+**Result.** A hunter can depend heavily on prey phosphorus while getting little
+energy from its injector. This advantage was rare. No wild ID sustained either
+30% local injector energy or 30% range-wide survival dependence on injector
+nutrients for five consecutive censuses. Across settings, 17 of 18 worlds
+had carriers at G15. The combined setting changed final wild richness by a
+median of zero species against energy alone. Three worlds gained species,
+eight lost species and seven were unchanged.
+
+| Recovery beyond energy | Final wild species | Final carriers | Held through five censuses / eligible acquisitions | G15 density from injector nutrients | Armour gains after heavy hit / opportunities |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| None | 1,531 | 109 | 40 / 52 | 0% | 1 / 49 |
+| Nitrogen | 1,530 | 125 | 40 / 51 | 0.53% | 1 / 47 |
+| Phosphorus | 1,523 | 107 | 41 / 53 | 0.21% | 2 / 69 |
+| Both | 1,514 | 109 | 42 / 53 | 0.92% | 2 / 69 |
+
+Counts sum over worlds. Recovery also applies to conventional prey. For the
+density column withhold only the injector nutrients, holding other claims,
+incoming deaths and costs fixed. Sum the lost density and divide by pooled
+surviving carrier density. The combined median among worlds with carriers
+was 0.21%. The armour measure follows the same surviving ID one turn after
+losing at least 1% of opening density to injectors. These few observations
+share ancestry and provide little evidence of increased defensive selection.
+
+**A concrete exception.** Vent seed 102, combined arm, ID 14 reached 33.2%
+and 37.0% dependence in generations 12 and 13. At G13 it got just 3.55% of
+its energy from injector kills. Withholding phosphorus alone cost 3.19 out
+of 8.64 cells/µL summed across patches. Withholding nitrogen alone had no
+measurable effect. This ID accounted for both observations above 30% out
+of 618 combined-arm carrier censuses. It fell to 28.9% and 23.0% at G14–15.
+
+**Does the weapon pay?** [Frozen replays](../../evolution_lab.md#frozen-injector-replays)
+from each G15 checkpoint compare one further allocation. Firing beat silence
+for 54/109, 85/125, 59/107 and 76/109 carriers in table order. Carrying and
+firing beat removing the system for **1/109, 2/125, 5/107 and 5/109**.
+In the combined arm all five wins came from just two vent worlds, seeds 102
+and 104. ID 14 in seed 102 supported 28.9% more survivors firing than stripped.
+Four other combined carriers tied removal within tolerance and 100 lost.
+These replays test immediate survival at the saved density. The
+[first live deposits](#injector-feeding-at-rupture) cover only part of the
+feeding period assumed in the headless forecast.
+
+The lab checked 395,930 sources across 1,080 turns without accounting errors.
+All worlds reached low glucose. The player was absent by G3 in the surface
+starts. Tide pool 104 showed an unrecovered population drop in all four arms.
+Raw histories, paired tables, replays and the local report are under
+`reports/lab/prey-recovery/`.
+
+## Injector persistence under species removal
+
+**Default change and comparison (P10).** Wild species now take turns sharing
+up to eight **existing** mutation attempts per world per turn to try shedding
+systems. The [earlier comparison](#removal-by-patch-or-species) found that
+this gave species with small ranges more opportunities. Start as soon as a
+draw qualifies. No system gets priority in play.
+
+**Main result.** Injectors often persist without a survival advantage. Of 59
+final carriers that had held one for at least five consecutive censuses on the
+same ID, **49 never received a proposal to lose it during that stretch**.
+Removing it increased surviving density for 48 of those 49 in the frozen
+comparison. Selection can also reserve a useful loss for a split, preventing
+the parent from shedding it.
+
+**Design.** On `codex/contractile-injector`, `cc4e1a3b3` plus local changes,
+run [three matched searches](../../evolution_lab.md#tracking-injector-persistence)
+on build `b42283af06e2`. Use seeds 101–106 at vents, in tide pools and in
+epipelagic water, combined clade dynamics through G15 (750 Myr), normal
+hydrogen and phototrophy, with Heat excluded at the surface. Keep acquisition
+weights, damage and recovery unchanged. Disable guaranteed removal and
+failed-split retries. The former search has ordinary mutations only. The
+diagnostic tries the injector first on a carrier's existing removal turn.
+
+| Across 18 starts per search | Former search | Species default | Injector first |
+| --- | ---: | ---: | ---: |
+| New acquisitions | 81 | 74 | 87 |
+| Armed daughters inheriting | 250 | 56 | 24 |
+| Losses on continuing IDs | 16 | 20 | 46 |
+| Extinct carriers | 9 | 1 | 2 |
+| Final carriers | 306 | 109 | 63 |
+| Worlds with final carriers | 18 | 17 | 16 |
+| Acquisitions represented at G15 | 74 | 64 | 53 |
+| Same ID retained for five censuses, gains through G11 | 51/59 | 40/52 | 26/58 |
+| Median final share of wild density | 10.23% | 3.58% | 0.85% |
+
+**Inheritance accounts for most of the difference.** The first two rows add
+carriers and the next two subtract them. There were 194 fewer inherited
+daughters and only four more shedding events under the default than under
+the former search. The 109 final carriers include 49 inheriting descendants.
+Of all 109, 84 descend from acquisitions by G11, including 59 on IDs that
+themselves carried continuously for at least five censuses. Only 12 trace
+back to gains in the last two censuses. No ID in any arm sustained the
+predator role with at least 30% local energy from injectors for five censuses.
+
+The default reduced final counts in 13 of 18 pairs (median change −8.5)
+and density share in 14 (median −6.46 percentage points). Counts rose at
+vents 101 and 104, tide pool 104 and surface 102 and 104. Tide pool 101 and
+surface 106 alone account for 104 of the net reduction of 197. In tide pool
+101 a single G1 gain accounts for all 67 former-search carriers at G15.
+Under the default a better adaptation beat removal at G2. The same parent
+shed the injector at G3 and still left seven armed descendants. These histories
+diverge after the first changed draw. Their differences cannot be assigned
+solely to injector removal.
+
+| Median final carriers across six seeds | Former search | Species default | Injector first |
+| --- | ---: | ---: | ---: |
+| Vents | 11.5 | 4 | 4 |
+| Tide pools | 9.5 | 5.5 | 1.5 |
+| Epipelagic | 17.5 | 6.5 | 3.5 |
+
+**Where loss stalls.** Count each wild carrier once per turn at opening.
+Under the default, 460 of 503 openings had an eligible paid draw, 102 got
+a turn and 25 targeted the injector. Including ordinary losses, just 43
+openings produced a loss proposal. Of the 460 without one, 42 had no eligible
+draw, 343 had a draw but no turn and 75 tried other systems. All 44 proposals
+passed the local viability check. Counting each opening at the furthest stage
+reached, four missed the shortlist, ten were reserved for splits, one had no
+positive gain, eight lost to another improvement and 20 shed the injector.
+None of the split proposals established an unarmed daughter in this arm.
+
+**Targeting test.** The diagnostic targeted the injector in all 77 openings
+where an armed species got a turn. Loss proposals reached 87 of 308 openings
+including ordinary losses. The remaining 221 lacked either a draw (33) or
+a turn (188). Relative to the default, final counts fell in 12 pairs, tied
+in five and rose in one (vents 103), with a median change of −1.5. In-place
+losses increased in 13 pairs. Acquisitions increased in seven and tied in
+eleven. Later communities differed, so those extra gains need not be
+reacquisitions by the same species.
+The priority rule remains a lab diagnostic.
+
+**Frozen G15 replays.** Replace one carrier at a time in 1,817 local comparisons
+across all 18 default worlds. Active injectors produced fewer survivors than
+removal for **105 of 109** carriers, similar densities for three and more
+for one (vents 104, ID 26). Compared with silence at the same construction
+cost, firing helped 54, hurt 34 and tied for 21. Median injector energy share
+was 0.214% across the 17 worlds with carriers. These are independent,
+one-census comparisons at fixed water supply. They cannot test benefits at
+acquisition or indirect effects over multiple generations.
+
+The separate next-turn selection screen uses provisional water and evaluates
+the opening range. The default proposed and shortlisted injector loss for six
+carriers. Four were reserved for splits and two won in-place replacement.
+Offered alone, pure removal won for 63 and was reserved for a split for 46.
+Appended after the ordinary shortlist, it would still win for **61**, including
+the two ordinary winners. Few carriers lose a favourable comparison to a
+better design in this replay. Many never get that comparison. The appended
+offer bypasses the shortlist and does not change the history.
+
+**Checks and limitations.** All 288 former-search snapshots matched the archived
+budget experiment after excluding timing, memory, transfer order and new
+diagnostics. The first targeted draws occurred at G2–G4. Both removal arms
+redirected 1,806 attempts. Eligible draws and assignments matched up to the
+first changed target, which differed in 15 pairs. The other three pairs
+retained identical censuses. The 16 attempts per resident, patch cap of 64 and
+shortlist cap of 20 held throughout. Different communities produced 2,527,
+3,042 and 3,108 injector acquisition proposals under the same weights.
+
+All 810 allocations converged in one to six passes. Audits checked 274,350
+sources with no overdrafts, accounting errors or biomass discrepancies. At G15,
+nitrogen strictly limited 6,607 and phosphorus 408 of 22,211 populated wild
+habitat records under the default. Glucose fell below 10% of its initial mean
+in all 54 worlds. The player was absent by G3 in all 18 surface runs.
+Tide pool 104 fell from 15.94 to 3.30 cells/µL at G2 in all runs, before
+any injector appeared. Only the former search regained its pre-drop density
+by G15. Final mean densities were 28.85, 14.47 and 14.79 cells/µL for the
+former search, default and injector-first diagnostic respectively. Six workers
+finished the histories in 501 seconds. Peak reported managed heap was 262 MiB.
+Local files are under `reports/lab/injector-persistence/`, including
+`analysis/index.html`, `matrix/` and `replay/`.
+
+## Removal by patch or species
+
+**Paired allocation experiment (P9), `codex/contractile-injector`, `cc4e1a3b3`
+plus local changes.** Should removal opportunities go to patches or to
+species? With the same eight paid deletions per world per turn, taking turns
+among species reached more species in every pair. In-place system losses
+increased from **364 to 474**, up in 16 of 18 pairs with a median increase of
+four. The two exceptions were vents 101 and 106. The loss rate per carried
+system rose in 15 pairs. The strongest effect was among species confined to
+one patch. Their loss counts and rates increased in **all 18 pairs**.
+
+**Design.** Run the [two allocation rules](../../evolution_lab.md#dividing-paid-removals-among-patches-or-species)
+for seeds 101–106 at each of three origins through G15 (750 Myr). All 36
+worlds used build `fd3982405ce9`, combined clade dynamics, Heat at vents and
+tide pools and no Heat in epipelagic water. Keep acquisition, damage and
+recovery unchanged. Disable guaranteed removal and failed-split retries.
+
+From G7, either rotate among eligible patches and choose a resident or rotate
+among eligible species IDs and choose an occupied patch. Within a chosen
+species and patch, redirect one paid expression, efficiency or foraging draw.
+Both rules use the same target order for a species at a shared opening and
+never repeat a species/system pair within a turn. Eight draws is close to the
+[previous experiment's](#system-loss-within-the-existing-budget) mean of 8.9.
+The new patch rule can revisit a patch after others have had a turn. Both
+arms use a narrower set of replaceable plans than the previous experiment.
+
+**First turn.** The identical openings had 146 wild species carrying 875
+systems. Of 6,064 paid draws in each arm, 1,321 could be redirected. Both
+arms generated 111 injector proposals and redirected 144 attempts. Rotating
+among patches reached 73 of 144 eligible species. Rotating among species
+reached 122. Of the 47 eligible species confined to one patch, the two rules
+reached 14 and 38 respectively. All in-place losses totalled 22 and 30.
+After G7 the communities diverged.
+
+**G7–G15.** Both arms maintained 16 attempts per resident up to 64 per patch
+and at most 20 shortlisted proposals per patch. Total paid attempts depend
+on the number of residents and occupied patches. Each arm redirected exactly
+1,296 attempts. Count a system once per opening wild ID per turn, excluding
+cytoplasm and nuclei. Count an in-place loss only if that ID survives.
+
+| Select first | Paid draws | Carried systems at opening | In-place losses | Losses per 100 openings | Gains | Daughter losses | Median systems/clade at G15 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Patch | 187,824 | 35,710 | 364 | 1.019 | 863 | 303 | 5.93 |
+| Species | 186,240 | 34,942 | 474 | 1.357 | 857 | 288 | 5.81 |
+
+**Who received the attempts?** Group wild species by the number of patches
+occupied before selection each turn. An ID can move between groups. Count
+it as reached once per turn if it received any targeted deletion. The
+denominator includes only species with a legal target and a replaceable draw.
+Loss counts include ordinary proposals as well as targeted ones.
+
+| Opening range | Select first | Reached / eligible | Attempts | In-place losses | Losses per 100 openings |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1 patch | Patch | 87/899 (9.7%) | 91 | 48 | 0.678 |
+| 1 patch | Species | 259/878 (29.5%) | 264 | 114 | 1.585 |
+| 2–4 patches | Patch | 255/1,995 (12.8%) | 299 | 144 | 1.073 |
+| 2–4 patches | Species | 537/1,953 (27.5%) | 552 | 200 | 1.530 |
+| 5+ patches | Patch | 628/2,439 (25.7%) | 906 | 172 | 1.130 |
+| 5+ patches | Species | 474/2,386 (19.9%) | 480 | 160 | 1.090 |
+
+Among one-patch species, 295 of 1,194 opening observations in the patch arm
+and 309 of 1,187 in the species arm had no eligible draw. Species rotation
+cannot reach those species on those turns. Pooled reach depends on the
+number of competitors each turn, which grows as the community diversifies.
+
+**Selection.** The two arms shortlisted 971 and 963 targeted deletions.
+Of these, 154 and 275 became surviving replacements. Two more species-arm
+winners disappeared before the census. The rules produced 110 and 89
+surviving daughters directly from targeted deletions. One-patch species
+converted 26/91 and 86/264 attempts into surviving replacements. Species
+in five or more patches converted 61/906 and 59/480. This is consistent with
+stronger constraints on a change that must succeed across a wide range.
+Range, species age and the number of competing proposals can covary.
+
+Losses at vents rose from 112 to 130, in tide pools from 79 to 150 and in
+epipelagic water from 173 to 194. Peptidoglycan losses rose from 52 to 83,
+pilus losses from 105 to 131 and rhodopsin losses from 32 to 56. Gains
+increased in eight pairs, decreased in eight and tied in two. Reacquisition
+within four turns occurred in 1/151 and 3/231 losses with enough follow-up.
+
+**Injectors and persistence.** The rules targeted injectors 38 and 39 times.
+Total injector losses rose from 23 to 27, with three increases, four decreases
+and eleven ties. There were 67 and 61 gains. At G15, 271 and 245 carriers
+remained. Both arms had carriers in the same 16 worlds. Neither had carriers
+in vents 103 or tide pools 102. Carrier density share rose in eight pairs
+and fell in eight, with two ties. Only three and two IDs sustained the
+all-prey predator role for five consecutive intervention censuses, all in
+vents 101. The role includes predation through other mechanisms.
+
+**Diversity.** All 146 G6 wild IDs survived to G15 in both arms. Final wild
+ID counts totalled 1,375 and 1,370. Distinct inventories rose in 13 pairs,
+but the effective clade count based on density shares fell in 12. Median
+paired change in occupied roles was zero. These results support species
+rotation for broadening access to removal. They give little evidence of a
+consistent reduction in injector persistence or an increase in ecological diversity.
+
+**Checks.** All 252 G0–G6 snapshots matched the earlier untreated runs after
+excluding timings, memory and transfer order. G7 protected draws matched the
+untreated profiles in every patch. The comparison verified equal spending,
+the full first eligible pool, turn order, target uniqueness, direct outcomes
+and system balances. The audit covered 540 generations and 170,689 source
+budgets with no overdrafts, accounting errors or biomass discrepancies.
+Glucose fell below 10% of the initial mean in every world. The player
+was absent by G3 in all 12 epipelagic runs, before allocation changed.
+Six workers finished the matrix in 357 seconds.
+Local histories and the interactive comparison are under
+`reports/lab/removal-allocation/matrix/` and `reports/lab/removal-allocation/analysis/index.html`.
+Both delayed-start rules remain lab controls. The following experiment
+adopted [species rotation from the first eligible turn](#injector-persistence-under-species-removal).
+
+## System loss within the existing budget
+
+**P8 on `codex/contractile-injector`, `cc4e1a3b3` plus local changes.**
+Redirecting **0.77%** of paid attempts increased deletion coverage in all
+18 matched worlds. In-place losses increased in 17 pairs and tied in vent
+seed 106. The median paired increase was 8.5 losses. Removing injectors from
+the counts still left 17 increases. Under this rule every world fell short
+of [P7's extra deletion budget](#system-loss-and-search-budget) on coverage.
+
+**Design.** Run [two arms](../../evolution_lab.md#system-removal-within-the-existing-budget)
+through G15 (750 Myr), seeds 101–106 in vents, tide pools and epipelagic water.
+All 36 worlds used build `31a1ac2ed8c8`, combined clade dynamics and P7's
+origin settings, with Heat excluded at the surface. No guaranteed removals
+or failed-split retries. Acquisition, damage and recovery settings stayed fixed.
+
+From G7, allow only the final paid draw of a patch to change. Retain its
+parent and habitat. Protect ATP repair, acquisitions, transfers, sequences,
+pilus changes and injector tuning. Choose uniformly among legal single-copy
+losses, skipping clade/system pairs already targeted this turn. No reroll.
+This gives widespread clades more chances than narrow ones. P7 rotated across
+eligible clades and spent 16 extra attempts per world. Both the number and
+distribution of opportunities differ between those experiments.
+
+**Matched openings.** The 18 pairs had identical censuses through G6 with
+146 wild IDs and 875 systems. Both arms spent 6,064 attempts at G7, with
+identical attempts by habitat and 111 injector proposals each. All 71
+redirected draws came from that budget. Of these, 61 reached the shortlist,
+six replaced residents and ten founded surviving daughters. Total in-place
+losses rose from seven to 13, with five increases and 13 ties.
+
+**G7–G15.** Each arm spent 16 attempts per resident up to 64 per patch,
+with at most 20 shortlisted proposals per patch. Total spending diverged as
+communities changed. An opening counts one system per wild ID per turn,
+excluding cytoplasm and nuclei. Coverage requires a shortlisted proposal
+to lose that system. Count a loss in place only on a continuing ID.
+
+| Search | Paid attempts | Openings | Covered | In-place losses | Daughter losses | Gains | Inherited | Median systems/clade at G15 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 185,024 | 34,520 | 1,475 (4.27%) | 233 | 202 | 893 | 6,785 | 6.44 |
+| Budgeted removal | 186,272 | 36,200 | 2,329 (6.43%) | 396 | 334 | 916 | 7,072 | 5.74 |
+
+The loss rate rose from 0.675 to 1.094 per 100 openings. Systems per clade
+fell in 16 pairs. Of 3,388 occupied patch turns in the treatment, 1,440
+redirected a draw. The plans displaced most often were expression increases
+(295), efficiency improvements (233) and foraging changes (219). Of the
+deletions, 1,308 were locally viable, 1,111 reached the shortlist, 154 won
+replacement and 156 founded daughters. All direct winners survived that census.
+The table includes ordinary proposals and discovery grants as well.
+
+| System | Baseline losses | Budgeted losses | Redirected draws | Direct replacements | Direct daughters |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pilus | 67 | 104 | 152 | 33 | 2 |
+| Peptidoglycan | 31 | 56 | 249 | 21 | 4 |
+| Flagellum | 39 | 58 | 61 | 19 | 2 |
+| Rhodopsin | 27 | 50 | 139 | 26 | 8 |
+| Contractile injector | 14 | 25 | 29 | 9 | 4 |
+| Acetogenesis | 0 | 0 | 237 | 0 | 104 |
+| Hydrogenase | 0 | 0 | 217 | 0 | 0 |
+
+**Persistence.** Gains per paid attempt rose in nine pairs and fell in nine.
+Of gains early enough to follow through five censuses, 409/427 and 400/422
+persisted on the same ID. Reacquisition within four turns of an in-place
+loss occurred once in 81 followable losses at baseline (pilus) and twice in
+146 with budgeted removal (peptidoglycan and rhodopsin). Neither arm regained
+an injector in the small eligible sample of seven and ten losses.
+
+Injector proposals totalled 2,362 and 2,463, with 64 and 71 gains. All worlds
+still had carriers at G15. Counts fell from 306 to 295 overall, down in nine
+pairs, up in eight and tied in one. Median carrier shares of wild density
+were 10.23% and 10.32%. Only two baseline IDs and one treatment ID held the
+all-prey predator role for five consecutive intervention censuses, all in
+vent seed 101. This role can draw on other modes of predation.
+
+**Diversity and cost.** All 146 opening IDs survived in both arms.
+Final clade counts totalled 1,306 and 1,402. Distinct inventories increased
+in 17 pairs. Effective clade count rose in 11 and fell in seven. The number
+of distinct ID/role combinations sustained for five consecutive censuses
+rose from 1,134 to 1,200, but the median paired change in the number of
+distinct roles at G15 was zero. Six concurrent workers completed the matrix
+in 354 seconds. Median paired changes in G7–G15 search and total simulation
+time were +0.06% and −3.46% respectively. Concurrent runs with diverging
+communities cannot establish a speedup.
+
+**Checks.** All 288 baseline snapshots matched P7 after excluding timings,
+memory use, search telemetry and transfer order. The comparison checked
+paired seeds, openings, first draws, budget limits, distinct targets, direct
+outcomes and system balances. The accounting audit checked 540 generations
+and 166,665 source budgets with zero overdrafts, accounting errors or biomass
+discrepancies. All worlds depleted glucose below 10% of its initial mean.
+As in P7, the player was absent by G3 in all 12 epipelagic runs.
+Local histories and the interactive report
+are in `reports/lab/removal-budget/matrix/` and
+`reports/lab/removal-budget/analysis/index.html`. Normal play retains its
+existing search rule.
+
+## System loss and search budget
+
+**P7 on `codex/contractile-injector`, `cc4e1a3b3` plus local changes.** Ordinary
+search rarely offered some deletions that went on to win when sampled directly.
+Targeted removal increased in-place losses and reduced the mean number of systems
+per clade in **all 18 matched worlds** against both comparators. This held for
+loss counts even after excluding injectors. The median increase was 22.5 losses
+per world against either comparator. Adding ordinary attempts alone gave a
+median change of zero against baseline.
+
+**Design.** Run [three arms](../../evolution_lab.md#matched-system-removal-trials)
+from G0 through G15 (750 Myr), seeds 101–106 for each of vents, tide pools and
+epipelagic starts. Match P6's combined clade dynamics and origin settings, with
+Heat excluded at the surface. All 54 worlds used build `cac627852e53`. Both
+P6 controls were off. No change to damage, recovery or acquisition settings.
+
+At G6 every baseline world had at least 19 distinct legal clade/system deletions.
+From G7, spend 16 additional attempts per world per turn in the two experimental
+arms. Rotate among wild bacterial clades, sampling without replacement within
+each inventory. Expanded search continues the ordinary local menus. Targeted
+search tries the selected pure deletion. Both face the usual local screening,
+shortlist cap, range-wide adaptation and split tests. Only ordinary draws can
+introduce an injector. The 34 extra draws that would have acquired one were
+charged and discarded. Separate discovery awards still apply after selection.
+
+**First intervention.** All three arms opened G7 with the same 146 wild clades
+and 875 carried systems. Each made 6,064 ordinary attempts including 111
+generated injector proposals. The two experimental arms used the same 288
+opportunities. Baseline and expanded search each produced seven in-place system
+losses. Targeted search produced 36, with more losses in 12 worlds and ties
+in six against either comparator. Later communities and draws diverged.
+
+**G7–G15.** Count a system once per wild ID per turn, excluding cytoplasm and
+nuclei. Coverage is the fraction of these openings with a shortlisted deletion.
+Only a continuing ID shedding a system counts as an in-place loss. A daughter
+can drop a system independently of its parent. Acquisition includes discoveries.
+Inheritance counts systems passed on to a new ID. The last column is the median
+across worlds of the number of systems per wild clade at G15.
+
+| Search | Openings | Coverage | In-place losses | Daughter losses | Gains | Inherited | Systems/clade |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 34,520 | 4.27% | 233 | 202 | 893 | 6,785 | 6.44 |
+| Expanded | 35,266 | 4.12% | 227 | 199 | 906 | 6,754 | 6.49 |
+| Targeted | 34,446 | 8.85% | 677 | 344 | 892 | 6,830 | 5.34 |
+
+Losses per 100 openings rose from 0.675 at baseline and 0.644 under expanded
+search to 1.965 with targeted sampling. The rate increased in all 18 pairs
+against either comparator.
+
+Each experimental arm spent exactly 2,592 extra attempts. Expanded search
+generated 1,474 candidates, of which 734 reached the shortlist, 98 replaced a
+resident and 19 established a daughter. All 2,592 targeted deletions generated
+candidates. Of these, 1,768 reached the shortlist, 497 won replacement and
+151 founded surviving daughters. Seven of the 497 replacement IDs went extinct
+in that census, leaving 490 surviving replacements. These counts measure direct
+wins. The table above also includes changes from ordinary proposals.
+
+| Selected systems | Baseline losses | Expanded losses | Targeted losses | Extra deletion attempts | Direct surviving replacements | Direct daughters |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pilus | 67 | 65 | 174 | 321 | 126 | 11 |
+| Peptidoglycan | 31 | 29 | 135 | 406 | 102 | 6 |
+| Flagellum | 39 | 36 | 88 | 124 | 63 | 8 |
+| Rhodopsin | 27 | 29 | 80 | 233 | 56 | 2 |
+| Contractile injector | 14 | 15 | 37 | 56 | 20 | 2 |
+| Acetogenesis | 0 | 0 | 0 | 366 | 0 | 87 |
+| Hydrogenase | 0 | 0 | 0 | 457 | 0 | 4 |
+
+The ordinary adaptation rule protects existing resource routes. Frequent deletion
+proposals therefore need not translate to losses in place. Acetogenesis and
+hydrogenase illustrate how different the two outcomes can be.
+
+**Injectors.** The three arms had 64, 64 and 66 gains during the intervention.
+At G15 they had 306, 296 and 244 carriers respectively. Median shares of wild
+density were 10.23%, 10.65% and 4.86%. The targeted arm still had carriers in
+17 of 18 worlds. It finished with fewer carriers than expanded search in 12
+pairs, more in four and the same number in two. A shared removal budget put
+much less pressure on one system than [P6's guaranteed removal](#injector-removal-and-failed-splits).
+
+**Survival and diversity.** All 146 G6 wild IDs survived to G15 in every arm.
+Of system gains early enough to follow for five censuses, 409/427, 430/442
+and 368/406 stayed with the same ID throughout. Final wild clade counts totalled
+1,306, 1,304 and 1,421. Targeted removal increased distinct system inventories
+in 15/18 worlds relative to expanded search, but effective clade count (exponential
+of density-weighted Shannon entropy) rose in eight and fell in ten. The median
+paired change in occupied ecological roles was zero. Greater diversity of
+inventories alone gives limited evidence for a broader range of ecological roles.
+
+**Checks.** All 288 baseline snapshots matched P6 after excluding the extra
+telemetry, timings, memory and transfer ordering. The
+[comparison](../../../tools/evolution_system_removal.py) checked opening censuses,
+turn seeds, first schedules, equal spending and inventory balances.
+The habitat audit originally treated all five shortlisted designs in one G12
+vent sample (seed 104, patch 24) as ordinary draws. Four were ordinary and one
+was an extra chemoreceptor loss. Reconcile extra shortlist places against their
+recorded patch and habitat. The corrected audit checked all 810 generations and
+252,381 source budgets on the original histories with no overdrafts, accounting
+errors or biomass discrepancies.
+The unedited player disappeared at G2 in all 18 epipelagic worlds as in P6.
+In tide pool 102, population dropped 53% in the expanded arm between G14 and
+G15. The other arms also fell in the final turn. There is no follow-up census
+to assess recovery. Six concurrent workers completed the matrix in 489 seconds.
+Local results are under `reports/lab/system-removal/`, including
+`matrix/` and `analysis/index.html`. Normal gameplay remains unchanged.
+
+## Injector removal and failed splits
+
+**P6 on `codex/contractile-injector`, `cc4e1a3b3` plus local changes.** Missing removal
+proposals mattered more for injector persistence than the split rule. A guaranteed
+proposal lowered G15 carrier counts in all 18 pairs under ordinary split rules and
+all 18 pairs with retry enabled. The median paired reductions were 9.5 and 7.5
+wild clades. Retry alone lowered counts in 12 pairs and raised them in six. Adding
+retry to guaranteed removal lowered counts in seven pairs, tied in seven and raised
+them in four. These are lab controls. Both remain off in normal play.
+
+Run [four treatments](../../evolution_lab.md#matched-removal-and-split-trials)
+from G0 to G15 (750 Myr) for the same three origins and seeds 101–106 as
+[P4](#wild-injectors). Vents and tide pools include Heat. Epipelagic starts
+exclude it. All 72 worlds used build `6c0f272fc25d`, combined clade dynamics,
+the ordinary acquisition recipes, weights and attempts, and the same damage and
+recovery settings. Every world acquired an injector. G15 density is the median
+share of wild population, including zeros. Retention requires the same ID to stay
+armed for five consecutive censuses from a gain by G11. Feeding counts wild IDs
+with five consecutive positive injector energy awards.
+
+| Search and selection | G15 worlds armed | G15 carriers / wild IDs | G15 density | Gains | Retained | Feeding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ordinary | 18/18 | 306/1,306 | 10.229% | 81 | 51/59 | 138 |
+| Guaranteed removal | 11/18 | 25/1,259 | 0.004% | 85 | 9/62 | 9 |
+| Retry failed splits | 18/18 | 234/1,336 | 9.854% | 89 | 48/56 | 106 |
+| Both | 8/18 | 16/1,330 | 0% | 104 | 2/66 | 1 |
+
+The extra proposal was one pure removal per eligible wild carrier per generation,
+independent of its range. It entered after all ordinary shortlists and competed
+with them. Retry opened in-place competition for one-step changes reserved for a
+new niche when no equivalent daughter established. Structural divergence, viability,
+retaining resource routes, survival and improving the range-wide rate still applied.
+
+| Arm | Carrier openings | Removal proposals | Reserved for niche | Living daughters without injector | In-place losses (via retry) | Extinct carrier IDs | Inherited injectors |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ordinary | 1,371 | 55 | 24 | 3 | 16 (0) | 9 | 250 |
+| Guaranteed removal | 210 | 215 | 52 | 4 | 103 (0) | 2 | 45 |
+| Retry failed splits | 1,125 | 39 | 17 | 0 | 27 (11) | 0 | 172 |
+| Both | 187 | 198 | 37 | 6 | 130 (22) | 0 | 42 |
+
+An opening is one armed ID at the preceding census. Ordinary removal proposals
+reached the shortlist in just 50 of 1,371 openings. The 210 extra proposals
+alone produced 101 replacements and four daughters. Of the 50 extra proposals
+reserved for a niche, only three established daughters. With both controls,
+the 187 extra proposals produced 121 replacements and six daughters. Of their
+35 niche candidates, five established and 20 won in place. A daughter starts a
+new ID. Only a surviving resident losing its weapon counts as an in-place loss.
+The reduction in carriers came from shedding and reduced inheritance. Fewer
+carrier IDs went extinct in both guaranteed arms than in ordinary search.
+
+**Other changes.** Retry affected many traits. With retry alone, 499 shortlisted
+losses of other systems were reserved for a niche. Forty established daughters
+and 185 won in place, including 47 pilus losses. With both controls, these
+counts were 517, 36 and 195. Across all changes, 457 and 484 retries won
+respectively, including seven and five injector acquisitions. Only five of
+the 941 winners had actually won a provisional founding slot and then lost
+support. Most never won the slot. Altered communities change later draws,
+so a fixed acquisition menu can yield different numbers of gains. These
+experiments do not isolate a weapon's survival benefit or justify changing damage.
+
+**Checks.** All 288 ordinary snapshots through G15 matched the earlier enabled
+runs for simulation data after excluding timings, memory, new trial records and
+the ordering of transfers. The [comparison](../../../tools/evolution_removal.py)
+matched G0, run seeds, removal coverage and carrier accounting for all 18 quartets.
+The standard lab reports audited 1,080 generations and 299,498 source budgets
+with no overdrafts, accounting errors or biomass discrepancies. As in P4, the
+unedited player disappeared at G2 in all 24 epipelagic runs. Wild counts exclude
+the player throughout. Six concurrent workers completed the matrix in 458 seconds.
+Local histories, standard lab reports and the paired comparison are under
+`reports/lab/injector-removal/` (`matrix/` and `analysis/index.html`).
+
+## Injector recovery and persistence
+
+**P5 diagnostic on `codex/contractile-injector`, `cc4e1a3b3` plus P1–P5.**
+Use the 18 enabled [P4 starts](#wild-injectors), seeds 101–106 per origin, with
+1× hydrogen and normal light. All use combined clade flux. Only the epipelagic
+scenario excludes Heat. The [replay](../../evolution_lab.md#frozen-injector-replays)
+loaded G20 checkpoints from `b1016fbe2768` into build `2a7485b1176f`. For each
+living wild carrier, compare the working weapon with a silent weapon of identical
+construction and with removal alone. Hold other residents and the solved water
+supply fixed. Recompute local competition for each alternative. Never pool the
+replacements into one changed community.
+
+The table counts carriers whose surviving density improved when firing (active
+versus silent) or carrying (active versus removed). The last three columns are
+medians across worlds. The survivor change compares sums over the original
+carriers relative to removal. Recovery is the fraction of potential energy from
+lethal injections actually awarded. Diet divides that award by all carrier energy.
+
+| Start | Carriers | Firing helped | Carrying helped | Survivor change | Recovery | Diet |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vents | 101 | 53 | 2 | −6.56% | 14.99% | 0.091% |
+| Tide pools | 172 | 53 | 0 | −6.28% | 17.27% | 0.115% |
+| Epipelagic | 158 | 105 | 0 | −9.44% | 15.61% | 0.128% |
+| All | 431 | 211 | 2 | −7.74% | 15.61% | 0.094% |
+
+**Survival.** Carrying an injector lowered surviving density for 416 clades,
+raised it for two and made little difference for 13. Treat differences within
+1e-12 cells/µL or one part per million as similar. Both gains occurred in vent
+101. Clade 66 gained 4.4% (0.1300 versus 0.1245 cells/µL). Clade 93 started at
+3.57e-11 cells/µL. The fraction surviving incoming attacks rose in 62 cases,
+fell in 305 and was similar in 64. The median change was −0.0042 percentage
+points. The main effect was on capacity. Even a silent weapon reduced surviving
+density by a median 6.69% per carrier. Reassembly cost a median 0.00097 ATP/cell/s.
+Firing raised the median paired world total by just 0.036% relative to silence.
+In this model victims can still attack in the same census.
+
+**Recovery.** All 431 carriers killed prey and 357 recovered energy. The median
+world intercepted 22.33% of potential energy. Catabolic capacity imposed no
+measurable further loss. Nutrient ceilings reduced the median realised fraction
+to 15.61%. For example, five organic transport points without hydrolases intercept
+half of the 35% soluble share when engulfment is unavailable. Even granting all
+prey energy at fixed catches, other food, costs and nutrient ceilings left 410
+clades below their removal alternative and seven above it. All 18 paired world
+totals remained lower. This upper bound says nothing about changing encounters.
+
+**Persistence.** Of the 431 carrier IDs, 352 began their current armed streak
+through inheritance. Of 98 historical gains, 79 had a parent or preceding self
+with organic transport, and only six newly gained transport alongside the weapon.
+Ambient dissolved and particulate organics contributed a median 9.76% of carrier
+energy in the replay. Keeping the same transport after removal preserved access.
+
+Under the normal next-turn search budget, eight carriers generated an alternative
+without the injector, six reached the shortlist and none lost it in place. When
+offered on its own, removal won the in-place comparison for 174 carriers. Only
+one of these 174 had a removal on the ordinary shortlist. For 255 others the
+minority qualified for a new niche somewhere, so the rules reserved the design
+for a possible split. The remaining two failed to improve the range-wide
+selection rate. No founders were established during the diagnostic. Inheritance,
+rare loss proposals and the split rule can explain retention despite low returns.
+This single census of surviving carriers cannot establish selection at acquisition
+or the longer-term effect of suppressing competitors.
+
+**Checks.** All 10,971 local comparisons reconciled against the G20 openings.
+Water converged in 4–7 passes. No replay failed. The selection diagnostic run
+(`e9302d2be4cd`, four workers) took up to 58.7 seconds per checkpoint with a
+peak working set of 820.1 MiB. It reproduced the original replay's carrier budgets.
+Ordinary P5 runs through G5 for vent 105, tide pool 101 and epipelagic 106 matched
+all 18 P4 snapshots including G0 apart from time and memory. Local histories and
+tables are under `reports/lab/injector-replay/`, including `final/index.html`.
+See the
+[next controls](outstanding_hypotheses.md#wild-contractile-injectors).
+
+## Wild injectors
+
+On `codex/contractile-injector` at `cc4e1a3b3` plus P1–P4, compare ordinary starts
+from seeds 101–106 for each of `Default` (vents), `PondOrigin` (tide pools) and
+`SunlitOrigin` (epipelagic, Heat off). Run the [paired lab trials](../../evolution_lab.md#matched-wild-injector-trials)
+for 20 generations of 50 Myr with clade flux, combined treatment, normal discovery,
+settlement and migration. No clade starts armed. Controls exclude acquisition and
+transfer. All runs use build `b1016fbe2768` with the same predator recipes and attempt
+limits. The controls spend attempts on ineligible recipes. Later mutation draws and
+community histories can diverge. This comparison measures the effect of availability
+under the P4 menu.
+
+Local histories and checks are under `reports/lab/injector-wild/`. The
+[comparison](../../../tools/evolution_injectors.py) counts surviving wild IDs across
+the map. It compares daughters with the parent's previous census to separate
+inheritance from gains. A gain can come from a system proposal or a transfer.
+Retention requires the same armed ID at acquisition and four further censuses.
+Only gains through G16 qualify. The table shows medians across worlds for first
+detection, carrier share of wild density and injector share of carrier energy.
+Armor increases compare successive observations of the same ID.
+
+| Start | First generation | Gains | Retained | G20 carriers | G20 density | G20 diet | Armor increases on / off |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vents | 9 | 40 | 30/36 | 101/594 | 10.95% | 0.072% | 16 / 6 |
+| Tide pools | 3.5 | 20 | 15/19 | 172/626 | 5.40% | 0.089% | 45 / 10 |
+| Epipelagic | 5.5 | 38 | 34/35 | 158/612 | 23.03% | 0.122% | 17 / 9 |
+| All 18 pairs | 5.5 | 98 | 79/90 | 431/1,832 | 10.95% | 0.086% | 78 / 25 |
+
+All 18 enabled worlds evolved carriers by G14, including 14 by G10. All retained
+carriers at G20. No control acquired one. Of 4,454 generated proposals that added
+an injector, 2,801 reached the shortlist. The censuses show 86 gains at a split,
+12 in existing clades and 373 daughters that inherited the system. In tide pool
+101 a single gain at G1 led to 103 living carriers and 94% of wild density at G20.
+Seven worlds produced upgraded injectors.
+
+Every enabled world had a clade feeding by injection for five consecutive censuses.
+Across worlds 347 IDs sustained lethal strikes and 280 sustained energy recovery
+for that long. Even a tiny positive award counts. At G20, 357 of 431 carriers
+recovered energy. None of 3,639 armed clade observations received 30% of map-wide
+energy from injection. The maximum was 17.37%. The G20 ledgers put the median
+injector share of all predation deaths at 39.3%. The median unrecovered fraction
+of those injector deaths was 84.7%, measured in victim equivalents.
+
+The predator role requires 30% of local energy from any prey. Counting all predators,
+three worlds in each arm had a clade holding this role for five consecutive censuses.
+Six enabled worlds had an armed predator at some point. Only vent seed 101 sustained
+one for five censuses. Clade 66 held the role from G14 through G20. At G20 it received
+96.5% of its energy in the alkaline vent from prey, including 29.0% from injection.
+Across the map injection supplied 8.1% of its energy. Only vent seed 103 met the
+local threshold on injections alone, for one census (clade 81, G14, 41.7%).
+
+Armor increased in 78 of 13,307 surviving transitions with injectors available
+and 25 of 12,787 in controls. Ten pairs had more increases with injectors, one
+had fewer and seven tied. Tide pools 101 and 106 accounted for 40 of the 78
+increases. Removing both pairs leaves 38 versus 23. At G20 the fraction of
+wild density with at least two armor points was higher in 11 pairs, lower in
+five and tied in two. The median paired difference was +0.41 percentage points.
+
+Of 847 transitions after injector mortality of at least 1% of opening density,
+34 gained armor and none lost it. Of 9,825 after smaller positive losses, 43
+gained armor. Of all 77 increases after a hit, 37 occurred in unarmed prey,
+including 13 after losses of at least 1%. Armor reached three points with
+injectors and two in controls. Neither reached the five points that fully block
+an unupgraded injector. Pilus adhesion rose 156 times versus 124 in controls.
+Its other uses make this change harder to attribute to defence.
+
+Repeated exposure, survival and ancestry affect these comparisons. These results
+are consistent with defensive selection. The [P5 replays](#injector-recovery-and-persistence)
+test the weapon at G20. The [wall comparison](outstanding_hypotheses.md#wild-contractile-injectors)
+remains open.
+
+The lab checked 720 generation steps and 463,613 source budgets without overdrafts
+or accounting errors. Epipelagic runs in both arms logged blank player results
+after the player population fell to zero at G2. The comparison excludes the player
+from clade counts. The mortality ledger includes all targets.
+Local tables and charts are in `reports/lab/injector-wild/comparison/`.
+
+Large armed communities were expensive. In tide pool 101 at G19, adaptation took
+88.6 of 101.5 simulation seconds. The generation included 18,140 trial allocations.
+Concurrent workers limit comparisons of wall time.
+
+## Contact predation
+
+On `codex/contractile-injector` at `cc4e1a3b3` plus P1–P3, the
+[controlled communities](../../../test/auto_evo.tests/InjectorEcologyTests.cs)
+test equipped carriers directly. With a neighbour at 500 cells/µL, the same
+five-point wall mutation lost to the faster-dividing resident in the unarmed
+control and won when the neighbour had an injector.
+
+For the [headless lab](../../evolution_lab.md#predation-accounting) pilot, start
+seeds 101 and 102 at the vents with thermosynthesis disabled. Put the player
+and a wild copy of the ancestral design at 100 cells/µL each. Equip the player
+manually. Leave wild acquisition off. Run ten generations per arm with ordinary
+mutation and settlement. Local histories and the driver are in
+`reports/lab/injector-ecology/`. The first census gave these area-weighted totals
+across prey cohorts in the starting patch, rounded to three decimals.
+
+| Initial treatment | Injector kills/µL, 101 | Injector kills/µL, 102 | Player prey energy, 101 | Player prey energy, 102 |
+| --- | ---: | ---: | ---: | ---: |
+| Unarmed control | 0 | 0 | 0 | 0 |
+| Front injector | 2.875 | 2.859 | 0 | 0 |
+| Front injector and 10 organic uptake points | 2.875 | 2.859 | 0.765 | 0.762 |
+| Front injector against 5 AP | 0 | 0 | 0 | 0 |
+| Penetration 2 against 5 AP | 0.592 | 0.587 | 0 | 0 |
+
+The default injector left the full victim mass for recycling. Organic uptake
+recovered part of that mass at the same first-census kill rate. Splits were
+possible from the first turn and the initially blocked worlds also recorded
+kills in later generations. The ten histories cover 100 census steps and 8,703
+source budgets. The lab reported zero overdrafts or accounting errors. These
+checks establish the direction of the effects under the provisional contact
+model. Live encounter frequency and recovery still need calibration.
+
 ## Swimming and activity
 
 On `codex/granular-uptake` at `8dc0f1321` plus pending changes, repeat the ordinary

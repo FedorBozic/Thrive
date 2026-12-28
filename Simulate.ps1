@@ -16,6 +16,16 @@ param(
     [ValidateRange(0, 10)][double]$Hydrogen,
     [switch]$NoHeat,
     [switch]$NoPhototrophy,
+    [switch]$NoInjectors,
+    [switch]$GuaranteeInjectorRemoval,
+    [switch]$RetryFailedSplits,
+    [ValidateSet("Expanded", "Removal")][string]$ExtraSearch,
+    [switch]$BudgetedRemoval,
+    [ValidateSet("Patch", "Species")][string]$RemovalAllocation,
+    [switch]$OriginalSearch,
+    [switch]$InjectorFirst,
+    [ValidateSet("Energy", "Nitrogen", "Phosphorus", "Combined")][string]$PreyRecovery,
+    [switch]$LegacyInjectorRecovery,
     [switch]$Background
 )
 
@@ -30,6 +40,16 @@ if ($PSBoundParameters.ContainsKey("Hydrogen")) {
 }
 if ($NoHeat) { $arguments += "--no-heat" }
 if ($NoPhototrophy) { $arguments += "--no-phototrophy" }
+if ($NoInjectors) { $arguments += "--no-injectors" }
+if ($GuaranteeInjectorRemoval) { $arguments += "--guarantee-injector-removal" }
+if ($RetryFailedSplits) { $arguments += "--retry-failed-splits" }
+if ($ExtraSearch) { $arguments += @("--extra-search", $ExtraSearch.ToLowerInvariant()) }
+if ($BudgetedRemoval) { $arguments += "--budgeted-removal" }
+if ($RemovalAllocation) { $arguments += @("--removal-allocation", $RemovalAllocation.ToLowerInvariant()) }
+if ($OriginalSearch) { $arguments += "--original-search" }
+if ($InjectorFirst) { $arguments += "--injector-first" }
+if ($PreyRecovery) { $arguments += @("--prey-recovery", $PreyRecovery.ToLowerInvariant()) }
+if ($LegacyInjectorRecovery) { $arguments += "--legacy-injector-recovery" }
 if ($Modifiers) { $arguments += "--modifiers" }
 if ($ReportOnly) {
     $arguments += "--report-only"

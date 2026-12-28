@@ -254,15 +254,16 @@ internal sealed class HabitatWater
             foreach (var (habitat, local) in site.Habitats)
             {
                 var pool = habitat.Water[Compound.Phosphates];
-                double weight = local.Cells.Sum(c => c.Fitness);
+                double weight = local.Cells.Where(c => c.Uses(Compound.Phosphates)).Sum(c => c.Fitness);
                 foreach (var cell in local.Cells)
                 {
-                    if (cell.Fitness <= 0)
+                    if (!cell.Uses(Compound.Phosphates))
                         continue;
 
                     double share = cell.Fitness / weight;
-                    double maximum = Math.Min(share * pool.Concentration,
-                        cell.Phosphorus * Math.Min(cell.NitrogenLimit, cell.Primary + cell.Food));
+                    double energy = cell.Primary + cell.Food;
+                    double maximum = Math.Min(share * pool.Concentration, cell.DietaryPhosphorus.WaterDemand(
+                        cell.Phosphorus, Math.Min(cell.NitrogenLimit, energy), energy));
                     if (maximum <= share * local.Supply[Compound.Phosphates])
                     {
                         fixedDemand += habitat.Area * maximum;

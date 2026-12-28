@@ -432,7 +432,8 @@ public static class EngulfableHelpers
 
                     MicrobeDeathSystem.SpawnCorpseChunks(ref organelleContainer,
                         entity.Get<CompoundStorage>().Compounds, spawnSystem, worldSimulation, recorder,
-                        position.Position, new XoShiRo128starstar(), customizeCallback, isBacteria);
+                        position.Position, new XoShiRo128starstar(), customizeCallback, isBacteria,
+                        remainingStructure: engulfable.AdditionalEngulfableCompounds);
 
                     SpawnHelpers.FinalizeEntitySpawn(recorder, worldSimulation);
 
@@ -523,23 +524,18 @@ public static class EngulfableHelpers
     {
         var glucoseToAdd = 0.0f;
 
+        if (organelles.BacterialGeometry is { } geometry)
+        {
+            float body = BacterialGeometry.BodyCostFactor(geometry.Shape);
+            AddStructure(Compound.Ammonia, body * Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA);
+            AddStructure(Compound.Phosphates, body * Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES);
+        }
+
         foreach (var organelle in organelles.Organelles)
         {
             foreach (var entry in organelle.Definition.InitialComposition)
             {
-                var amount = entry.Value * releaseFraction * BacterialExpression.Construction(organelle);
-
-                if (result.TryGetValue(entry.Key, out var existing) && existing > 0)
-                {
-                    result[entry.Key] = existing + amount;
-                }
-                else
-                {
-                    result[entry.Key] = amount;
-                }
-
-                // Add glucose representing the organic molecules that the organelle is made of
-                glucoseToAdd += amount * Constants.ADDITIONAL_DIGESTIBLE_GLUCOSE_AMOUNT_MULTIPLIER;
+                AddStructure(entry.Key, entry.Value * BacterialExpression.Construction(organelle));
             }
         }
 
@@ -554,6 +550,15 @@ public static class EngulfableHelpers
         {
             result[Compound.Glucose] = glucoseToAdd;
         }
+
+        void AddStructure(Compound compound, float amount)
+        {
+            amount *= releaseFraction;
+            result[compound] = MathF.Max(0, result.GetValueOrDefault(compound)) + amount;
+
+            // Glucose represents the organic molecules that the cell is made of.
+            glucoseToAdd += amount * Constants.ADDITIONAL_DIGESTIBLE_GLUCOSE_AMOUNT_MULTIPLIER;
+        }
     }
 
     private static Dictionary<Compound, float> CalculateMicrobeAdditionalDigestibleCompounds(
@@ -564,7 +569,7 @@ public static class EngulfableHelpers
 
         var result = new Dictionary<Compound, float>();
 
-        // Add some part of the build cost of all the organelles, plus glucose based on that
+        // Include the structural growth cost and its glucose equivalent, separately from stores.
         CalculateDigestibleCompoundsFromOrganelles(organelleContainer.Organelles, result);
         return result;
     }

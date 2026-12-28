@@ -14,6 +14,7 @@ using Components;
 [WritesToComponent(typeof(Physics))]
 [WritesToComponent(typeof(MicrobeShaderParameters))]
 [ReadsComponent(typeof(WorldPosition))]
+[ReadsComponent(typeof(Engulfable))]
 [RunsAfter(typeof(PhysicsUpdateAndPositionSystem))]
 [RuntimeCost(4)]
 public partial class AllCompoundsVentingSystem : BaseSystem<World, float>
@@ -41,6 +42,13 @@ public partial class AllCompoundsVentingSystem : BaseSystem<World, float>
         if (venter.VentingPrevented)
             return;
 
+        // Once swallowed the remainder belongs to digestion. An expelled fragment can leak again.
+        if (venter.CorpseOrigin.HasValue && entity.Has<Engulfable>() &&
+            entity.Get<Engulfable>().PhagocytosisStep != PhagocytosisPhase.None)
+        {
+            return;
+        }
+
         var compounds = compoundStorage.Compounds;
 
         if (compounds.Compounds.Count < 1)
@@ -57,8 +65,8 @@ public partial class AllCompoundsVentingSystem : BaseSystem<World, float>
         bool vented = false;
         foreach (var compound in processedCompoundKeys)
         {
-            if (compoundStorage.VentChunkCompound(compound, delta * venter.VentEachCompoundPerSecond, position.Position,
-                    compoundCloudSystem))
+            if (compoundStorage.VentChunkCompound(compound, delta * venter.VentEachCompoundPerSecond,
+                    position.Position, compoundCloudSystem, venter.CorpseOrigin))
             {
                 vented = true;
             }

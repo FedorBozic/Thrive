@@ -347,6 +347,44 @@ public class MicrobeDeathSystemTests
     }
 
     [TestCase]
+    public void PendingInjectorMealRetainsItsAttackerAndRemainingMaterial()
+    {
+        using var world = new TestWorldSimulation();
+        var hunter = world.EntitySystem.Create(new WorldPosition(Vector3.Zero));
+        var victim = new OrganelleContainer
+        {
+            Wound = new InjectorWound(hunter, Vector3.Forward, Vector3.Back, 0.3f),
+            Release = new OrganelleRelease
+            {
+                Progress = 0.15f,
+                Compounds = new Dictionary<Compound, float> { [Compound.Phosphates] = 0.25f },
+            },
+        };
+
+        var manager = new ThriveArchiveManager();
+        using var data = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        victim.WriteToArchive(writer);
+        manager.OnFinishWrite(writer);
+        data.Position = 0;
+        using var reader = new SArchiveMemoryReader(data, manager);
+        manager.OnStartNewRead(reader);
+        manager.ProcessedEntityWorld = world.EntitySystem;
+        var remapped = world.EntitySystem.Create(new WorldPosition(Vector3.Zero));
+        manager.OldToNewEntityMapping.Add(hunter, remapped);
+        var loaded = OrganelleContainerHelpers.ReadFromArchive(reader, OrganelleContainer.SERIALIZATION_VERSION);
+        manager.ProcessedEntityWorld = null;
+        manager.OnFinishRead(reader);
+        AssertThat(loaded.Wound!.Attacker).IsEqual(remapped);
+        AssertThat(loaded.Wound.Port).IsEqual(Vector3.Forward);
+        AssertThat(loaded.Wound.Impact).IsEqual(Vector3.Back);
+        AssertThat(loaded.Wound.Reach).IsEqual(0.3f);
+        AssertThat(loaded.Release!.Progress).IsEqual(0.15f);
+        AssertThat(loaded.Release.Compounds[Compound.Phosphates]).IsEqual(0.25f);
+    }
+
+    [TestCase]
     public void RuptureReleasesEdibleBodiesOnceAcrossSaveAndLoad()
     {
         using var world = new TestWorldSimulation();
@@ -429,6 +467,7 @@ public class MicrobeDeathSystemTests
                 AssertThat(chunk.Get<WorldPosition>().Position.Y).IsEqual(0.0f);
                 AssertThat(chunk.Get<Physics>().Velocity.Y).IsEqual(0.0f);
                 AssertThat(chunk.Get<CompoundVenter>().DestroyOnEmpty).IsTrue();
+                AssertThat(chunk.Get<CompoundVenter>().CorpseOrigin.HasValue).IsTrue();
                 glucose += chunk.Get<CompoundStorage>().Compounds.GetCompoundAmount(Compound.Glucose);
             }
 
@@ -456,9 +495,10 @@ public class MicrobeDeathSystemTests
         }
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public void CorpseChunksContainExpectedAmountOfCompounds(bool bacterial)
+    [TestCase(true, false)]
+    [TestCase(true, true)]
+    [TestCase(false, false)]
+    public void CorpseChunksContainExpectedAmountOfCompounds(bool bacterial, bool digested)
     {
         using var world = new TestWorldSimulation();
         var spawnEnvironment = new DummyMicrobeSpawnEnvironment();
@@ -497,6 +537,21 @@ public class MicrobeDeathSystemTests
         if (!bacterial)
             organelles.Organelles!.SetBacterialShape(null);
 
+        var structure = new Dictionary<Compound, float>();
+        EngulfableHelpers.CalculateDigestibleCompoundsFromOrganelles(organelles.Organelles!, structure);
+        if (bacterial)
+        {
+            foreach (var element in new[] { Compound.Ammonia, Compound.Phosphates })
+                AssertThat(structure[element]).IsEqualApprox(species.TotalReproductionCost[element], 0.0001f);
+        }
+
+        if (digested)
+        {
+            structure[Compound.Ammonia] = 0;
+            structure[Compound.Phosphates] *= 0.5f;
+            structure[Compound.Glucose] = 0.25f;
+        }
+
         organelles.HexCount = 30;
 
         var spawnSystem = new DummySpawnSystem();
@@ -506,7 +561,7 @@ public class MicrobeDeathSystemTests
 
         var recorder = world.StartRecordingEntityCommands();
         MicrobeDeathSystem.SpawnCorpseChunks(ref organelles, storage.Compounds, spawnSystem, world, recorder,
-            Vector3.Zero, new Random(1), null, bacterial);
+            Vector3.Zero, new Random(1), null, bacterial, remainingStructure: digested ? structure : null);
         world.FinishRecordingEntityCommands(recorder);
         world.ProcessAll(0.1f);
 
@@ -515,7 +570,7 @@ public class MicrobeDeathSystemTests
         world.EntitySystem.Query(new QueryDescription().WithAll<CompoundVenter, CompoundStorage>(),
             spawnedChunks.Add);
 
-        if (spawnedChunks.Count < 0)
+        if (spawnedChunks.Count == 0)
             throw new InvalidOperationException("No chunks spawned / found");
 
         // Calculate how much stuff will be released.
@@ -524,6 +579,27 @@ public class MicrobeDeathSystemTests
         foreach (var compound in simulationParameters.GetCloudCompounds())
         {
             var released = storedAmountPerCompound * Constants.COMPOUND_RELEASE_FRACTION;
+            if (digested)
+            {
+                released += structure.GetValueOrDefault(compound.ID) * Constants.COMPOUND_MAKEUP_RELEASE_FRACTION;
+                expectedAmounts[compound.ID] = released / expectedChunkCount;
+                continue;
+            }
+
+            if (bacterial)
+            {
+                float body = compound.ID switch
+                {
+                    Compound.Ammonia => Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA,
+                    Compound.Phosphates => Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES,
+                    Compound.Glucose => (Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
+                        Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES) *
+                        Constants.ADDITIONAL_DIGESTIBLE_GLUCOSE_AMOUNT_MULTIPLIER,
+                    _ => 0,
+                };
+                released += Constants.COMPOUND_MAKEUP_RELEASE_FRACTION * body;
+            }
+
             foreach (var organelle in organelles.Organelles!)
             {
                 foreach (var composition in organelle.Definition.InitialComposition)
@@ -605,6 +681,7 @@ public class MicrobeDeathSystemTests
         {
             var chunkPosition = chunk.Get<WorldPosition>().Position;
             AssertThat(chunkPosition.Y).IsEqualApprox(0.0f, 0.0001f);
+            AssertThat(chunk.Get<CompoundVenter>().CorpseOrigin == new Vector3(10, 0, 20)).IsTrue();
         }
     }
 

@@ -147,7 +147,8 @@ public class PredationEffectivenessPressure : SelectionPressure
         return $"{Name} ({Prey.FormattedName})";
     }
 
-    internal static float ScoreAgainst(Species species, Species prey, Patch patch, SimulationCache cache)
+    internal static float ScoreAgainst(Species species, Species prey, Patch patch, SimulationCache cache,
+        bool simultaneous = false)
     {
         // No Cannibalism
         // Compared by ID here to make sure temporary species variants are not allowed to predate themselves
@@ -157,6 +158,12 @@ public class PredationEffectivenessPressure : SelectionPressure
         }
 
         var predatorScore = cache.GetPredationScore(species, prey, patch.Biome);
+
+        // Clade flux freezes the supported prey before hunting. Both directions can therefore
+        // contribute mortality without either catch providing food for the other.
+        if (simultaneous || predatorScore <= 0)
+            return predatorScore;
+
         var reversePredatorScore = cache.GetPredationScore(prey, species, patch.Biome);
 
         // Explicitly prohibit circular predation relationships

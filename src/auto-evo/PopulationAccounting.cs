@@ -14,6 +14,10 @@ internal sealed class PopulationAccounting
     public List<ColonySearch> ColonyTrials { get; } = new();
 
     public List<MutationProfile> MutationProfiles { get; } = new();
+    public IEnumerable<object> AdaptationTrials { get; set; } = Array.Empty<object>();
+    public ExtraMutationSearch? ExtraSearch { get; set; }
+    public PreyNutrient.Recovery PreyRecovery { get; set; }
+    public bool LegacyInjectorRecovery { get; set; }
 
     public AllocationProfile? Allocation { get; set; }
     public double MigrationMs { get; set; }
@@ -33,16 +37,32 @@ internal sealed class PopulationAccounting
         row.Budget.Opening,
         row.Budget.Capacity,
         row.Budget.Killed,
+        row.Budget.InjectorKills,
+        row.Budget.Unrecovered,
+        ShotsPerSecond = row.Budget.Injector?.ShotsPerSecond ?? 0,
+        InjectorATPPerSecond = row.Budget.Injector?.ATPPerSecond ?? 0,
+        row.Budget.SelectionRate,
         row.Budget.Cost,
         FeedingDensity = row.Budget.ExposedPopulation,
         Population = Math.Max(0, row.Budget.Capacity - row.Budget.Killed),
         Failure = row.Budget.Failure.ToString(),
         row.Budget.Fitness,
+        row.Budget.FedFitness,
         row.Budget.NetATP,
         row.Budget.Nitrogen,
         row.Budget.Phosphorus,
+        row.Budget.BodyNitrogen,
+        row.Budget.BodyPhosphorus,
+        UsesWaterNitrogen = row.Budget.Uses(Compound.Ammonia),
+        UsesWaterPhosphorus = row.Budget.Uses(Compound.Phosphates),
+        row.Budget.PreySupport,
+        row.Budget.PreyNitrogen,
+        row.Budget.PreyPhosphorus,
+        WaterNitrogenLimit = double.IsFinite(row.Budget.WaterNitrogenLimit) ?
+            (double?)row.Budget.WaterNitrogenLimit : null,
+        row.Budget.WaterPhosphorusLimit,
         NitrogenLimit = double.IsFinite(row.Budget.NitrogenLimit) ? (double?)row.Budget.NitrogenLimit : null,
-        row.Budget.PhosphorusLimit,
+        PhosphorusLimit = double.IsFinite(row.Budget.PhosphorusLimit) ? (double?)row.Budget.PhosphorusLimit : null,
         row.Budget.Primary,
         row.Budget.Food,
         Niches = row.Budget.Niches.Order(StringComparer.Ordinal).ToArray(),
@@ -125,6 +145,18 @@ internal sealed class PopulationAccounting
             s.Supply.EnergyPerKill,
             s.Demand,
             s.Killed,
+            s.InjectorKills,
+            s.Unrecovered,
+            Injectors = s.Injectors?.Select(i => new
+            {
+                successors.GetValueOrDefault(i.Hunter, i.Hunter).ID,
+                i.Founder,
+                i.Kills,
+                i.Energy,
+                Recovered = i.Capture,
+                i.Nitrogen,
+                i.Phosphorus,
+            }),
         }
         : null,
         s.Supply.Chunk,
@@ -202,6 +234,8 @@ internal sealed class PopulationAccounting
 
     internal readonly record struct PressureComparison(string Pressure, float Candidate, float Opponent,
         float? Margin);
+
+    internal readonly record struct InjectorRemoval(uint Parent, bool Viable, bool Targeted);
 
     // The top-level phases are disjoint. The detailed timers measure work inside those phases.
     internal sealed class AllocationProfile
@@ -312,6 +346,11 @@ internal sealed class PopulationAccounting
         public int Repairs { get; set; }
         public int CompositeAttempts { get; set; }
         public int CompositeCandidates { get; set; }
+        public int InjectorProposals { get; set; }
+        public int InjectorShortlisted { get; set; }
+        public List<InjectorRemoval> InjectorRemovals { get; } = new();
+        public int ArmorProposals { get; set; }
+        public int ArmorShortlisted { get; set; }
         public int Shortlisted { get; set; }
         public long Sorted { get; set; }
         public int SkippedSelf { get; set; }
@@ -334,6 +373,10 @@ internal sealed class PopulationAccounting
         public bool PreyFounder { get; set; }
         public string? Habitat { get; init; }
         public double Killed { get; set; }
+        public double InjectorKills { get; set; }
+        public double Unrecovered { get; set; }
+        public List<(Species Hunter, bool Founder, double Kills, float Energy, double Capture, double Nitrogen,
+            double Phosphorus)>? Injectors { get; set; }
         public double Demand { get; set; }
         public int Patch => patch;
         public int Leaf => leaf;

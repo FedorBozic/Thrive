@@ -529,7 +529,7 @@ public class PlacedOrganelle : IPositionedOrganelle, ICloneable, IArchivable
             // We can take some
             var amountToTake = MathF.Min(allowedUseAmount, amountAvailable);
 
-            usedAmount += compounds.TakeCompound(compoundType, amountToTake);
+            usedAmount += compounds.TakeCompound(compoundType, amountToTake, "REPRODUCTION");
         }
 
         if (usedAmount < MathUtils.EPSILON)

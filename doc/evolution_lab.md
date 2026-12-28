@@ -1653,20 +1653,577 @@ every field of the organic ledger. See [the transport model](auto_evo.md#persist
 
 ### Predation accounting
 
+Clade histories from injector P1–P3 use `PredationVersion` 4. Each `Hunt` includes
+the area-weighted `InjectorKills` and `Unrecovered` in victim equivalents per µL.
+Multiply `Killed − Unrecovered` by `EnergyPerKill` to reconcile the awards. A kill
+with no recovery has an empty award list. The matching local `CladeFlux` row uses
+unweighted densities and reports the cell's `ShotsPerSecond`, `InjectorATPPerSecond`
+and `SelectionRate`. `Fitness` still determines nutrient shares. The organic audit
+returns unrecovered material to debris before applying the ingestion fraction to
+the recovered portion.
+
+P4 adds `Species.ArmorPoints` and a breakdown of lethal strikes in `Hunt.Injectors`.
+Each entry identifies the attacker and founder flag, the area-weighted `Kills`
+and the realised `Energy` specific to that attack. The food award already includes
+this energy. An attacker can also hunt the same prey by other means. A null list
+means no lethal injections in this catch. Histories before P4 lack this field.
+`MutationProfiles` counts generated gains over the parent and their shortlisted
+subset in `InjectorProposals`, `InjectorShortlisted`, `ArmorProposals` and
+`ArmorShortlisted`. A proposal may fail later selection.
+
+#### Paired corpse clouds
+
+Clade worlds default to the [public spill estimate](experimental/systems/auto_evo.md#feeding-at-a-corpse-cloud).
+Use `-LegacyInjectorRecovery` (`--legacy-injector-recovery` in Python) to apply the
+former interception and catabolism estimate to the entire victim. This affects
+the forecast, including candidate comparisons and replays. The manifest fixes
+`corpseClouds` on resume. Both arms below recover both growth nutrients.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$root = "reports/lab/cloud-pair"
+$origins = "Default", "PondOrigin", "SunlitOrigin"
+foreach ($scenario in $origins) {
+    $settings = @{ Seed = 101; Worlds = 6; Workers = 6; Generations = 20; Scenario = $scenario }
+    .\Simulate.ps1 @settings -Output "$root/$scenario/legacy" -LegacyInjectorRecovery
+    .\Simulate.ps1 @settings -Output "$root/$scenario/clouds"
+}
+$paths = $origins | ForEach-Object { "$root/$_" }
+python -B tools/evolution_prey_recovery.py --corpse-clouds @paths --output "$root/analysis"
+```
+
+Use the tables below with `pairs.csv` giving clouds minus legacy. Divide summed
+`injectedCarbon`, `injectedNitrogen` or `injectedPhosphorus` by the corresponding
+`injectedBody` total to measure the share of killed material. Carbon is realised
+after clipping. Nutrients are collected before the daily requirement cap.
+`jointSpecialist5` applies the same five-census test as `nutrientSpecialist5`
+while withholding injector energy too. `adhesionAfterHeavyHit` counts increased
+pilus adhesion in the next census of a continuing victim. Exclude new daughters.
+For a baseline without prior hits subtract `afterHit` from `continued` and
+`armorAfterHit` from `armorGains`, or use the corresponding adhesion counts.
+
+#### Matched prey recovery
+
+Clade runs default to `-PreyRecovery Combined`. Energy is present in every
+arm. `Energy` withholds both growth nutrients.
+`Nitrogen` and `Phosphorus` add one element each. This applies to all prey
+catches. The manifest fixes `preyRecovery` on resume. Earlier trials below
+predate this change. Use `-PreyRecovery Energy -LegacyInjectorRecovery` to
+reproduce their food rules.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$root = "reports/lab/prey-recovery-example"
+$origins = "Default", "PondOrigin", "SunlitOrigin"
+foreach ($scenario in $origins) {
+    foreach ($mode in "energy", "nitrogen", "phosphorus", "combined") {
+        $settings = @{ Seed = 101; Worlds = 6; Workers = 6; Generations = 15; Scenario = $scenario }
+        .\Simulate.ps1 @settings -PreyRecovery $mode -Output "$root/$scenario/$mode"
+    }
+}
+$paths = $origins | ForEach-Object { "$root/$_" }
+python -B tools/evolution_prey_recovery.py @paths --output "$root/analysis"
+```
+
+The [comparison](../tools/evolution_prey_recovery.py) checks manifests, initial
+species, patches and turn seeds. Leave per-species removal at its default.
+Keep wild acquisition on and split retries off.
+
+- `worlds.csv` includes every world. `pairs.csv` subtracts the energy control
+  for each seed and origin. Compare richness, persistence, energy specialists
+  and the frequency of armour gains in the turn after a heavy hit. A heavy hit
+  costs at least 1% of the species' opening density to lethal injections.
+- `turns.csv` sums local fluxes weighted by habitat area across patches. Carbon
+  uses the biomass conversion. For each element, killed material equals debris,
+  ingested waste and used nutrient in pmol/µL. This is the actual clade diet.
+  The older `nutrients.csv` and sediment scenarios still describe hypothetical
+  whole-cohort production with their own reference quotas.
+- `carriers.csv` follows wild carriers at each census. `nutrientGain` estimates
+  surviving density lost if only injector N and P were withheld.
+  `nitrogenGain` and `phosphorusGain` withhold one at a time. `allGain`
+  also withholds injector energy. Keep other claims, water shares, operating
+  costs and incoming deaths fixed. Recompute the usable fraction of ordinary
+  claims. Each estimate is a separate comparison. Neither measures the net
+  benefit of building the weapon. `nutrientSpecialist5` counts IDs sustaining
+  at least 30% dependence on injector nutrients across their range for five
+  consecutive censuses. The existing energy specialist measure is local.
+- `defenses.csv` follows increases in armour or pilus adhesion within a wild
+  ID. `priorLoss` and `currentLoss` are fractions of opening density lost to
+  injectors. `retained5` requires the same ID to stay above its previous trait
+  value for five consecutive censuses. Late gains have a blank result.
+
+In the raw records `Hunt.Injectors[].Recovered` counts area-weighted victim
+equivalents after interception and processing, before carbon clipping.
+`Nitrogen` and `Phosphorus` on the same strike count their own area-weighted
+victim equivalents before clipping to demand. They already include ingestion.
+`CladeFlux.BodyNitrogen` and `BodyPhosphorus` are whole-cell quotas in pmol.
+`PreyNitrogen` and `PreyPhosphorus` are local incorporated amounts in pmol/µL/day.
+`WaterNitrogenLimit` and `WaterPhosphorusLimit` describe the original shares.
+The final limits include the diet. Null denotes an unbounded limit.
+`FedFitness` prices realised uptake for division while `Fitness` prices claims.
+
+#### Live injector recovery
+
+Run the [rupture tests](../test/microbe_stage.tests/ContractileInjectorTests.cs)
+with real Jolt strikes and the live microbe systems in headless Godot.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+dotnet run --project Scripts -- test --godot true --filter "FullyQualifiedName~MeasureInjectorMeal"
+```
+
+Use the `Godot /out:` copy of each record once. `Injector meal` reports organic
+transport and hydrolase percentages, treatment, compound, opening release,
+accepted deposit and fragment amount at spawn. Measure deposits through the
+attacker's flow account so spending during the spill does not hide a gain.
+`Injector AI` reports seed, whether both poses are held at impact, compound,
+opening release and accepted deposit. AI cells have no HUD account. Use the
+withdrawal from the release, which is debited only when the attacker takes food.
+For each compound divide the deposit by its own opening release. Compare
+[live results](experimental/experiments/established_findings.md#injector-feeding-at-rupture)
+in bag units per kill separately from the daily clade budget.
+
+#### Scavenging through division
+
+The [live scavenging tests](../test/microbe_stage.tests/InjectorScavengingTests.cs)
+start with an injector kill in a seafloor sample. Each water sample has one
+fragment, no external food source and no starting glucose, ammonia or phosphate
+in the participants' bags. The usual regression run follows three seconds after
+fragment release with seed 101. To run all eight conditions for seeds 101–106,
+use PowerShell from the repository root.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$root = "reports/lab/corpse-clouds"
+New-Item -ItemType Directory -Force -Path $root | Out-Null
+$previous = $env:THRIVE_SCAVENGING_FULL
+$env:THRIVE_SCAVENGING_FULL = "1"
+try {
+    dotnet run --project Scripts -- test --godot true --filter "FullyQualifiedName~InjectorScavengingTests" |
+        Out-File -FilePath "$root/paired.log" -Encoding utf8
+    if ($LASTEXITCODE) { throw "Scavenging tests failed. See $root/paired.log" }
+} finally {
+    $env:THRIVE_SCAVENGING_FULL = $previous
+}
+python -B tools/evolution_scavenging.py "$root/paired.log" --output "$root/paired"
+```
+
+Let the membrane, physics, cloud grid, digestion and reproduction advance in
+50 ms steps. Disarm the scripted hunter after the first kill so it cannot shoot
+the rival. Leave AI steering enabled in `ai`. Measure at 15 seconds and at
+90 seconds or death. The
+[analysis](../tools/evolution_scavenging.py) reads one copy of each Godot record
+and checks opening releases, matched jet deposits, bag balances and division costs.
+
+- `summary.csv` gives means over all six attackers per condition, including those
+  that died. `ReleasePercent` gives the fraction of the opening release recovered
+  and `QuotaPercent` gives the fraction of one hunter's division recipe paid.
+- `trials.csv` gives cumulative bag units by compound and actor. `Jet` is the
+  private deposit. `Scavenged` adds later cloud pickup and accepted digestion.
+  `Recovered` includes both periods. `Reproduction` counts growth withdrawals
+  checked against changes in the base and organelle recipes. `QuotaPercent` is
+  blank for glucose, which fuels metabolism. Fragment and water readings refer
+  to the whole trial and repeat on the rival row. `Water` converts the remaining
+  grid density to potential bag units using `ABSORPTION_RATIO`.
+- `pairs.csv` subtracts the named reference for each seed, compound and checkpoint.
+  Use `early` to compare equal exposure times. At `end` a dead hunter has had
+  less time to feed. Compare `stop` with `ai` to isolate the effect of disabling
+  steering and removing residual velocity at fragment release. Both now brake
+  at the lethal strike. `guard` also holds the killing pose through rupture.
+- `divisions.csv` covers surviving attackers only. After the isolated phase,
+  disable uptake and supply ATP and the remaining nutrients until a daughter
+  appears. Check that earlier growth, prey contributions and supplementary
+  withdrawals sum to the full recipe. Only those trials have a value for
+  `ConfirmedAtDivision` in the final hunter rows.
+
+See the [paired results](experimental/experiments/established_findings.md#scavenging-after-an-injector-kill).
+
+#### Matched wild injector trials
+
+`-NoInjectors` (`--no-injectors` in Python) disables wild acquisition and transfer
+before creating or restoring the lab world. The manifest keeps this setting on resume.
+The control uses the same recipes and attempt limits. A prohibited acquisition spends
+an attempt. The sequence of random draws may diverge once the legal choices differ.
+
+```powershell
+$pair = "reports/lab/injector-example/Default"
+.\Simulate.ps1 -Seed 101 -Worlds 6 -Workers 4 -Generations 20 -Output "$pair/control" -NoInjectors
+.\Simulate.ps1 -Seed 101 -Worlds 6 -Workers 4 -Generations 20 -Output "$pair/enabled"
+python -B tools/evolution_injectors.py $pair --output "$pair/analysis"
+```
+
+Pass several pair folders to combine origins. The [comparison](../tools/evolution_injectors.py)
+checks build fingerprints, conditions, seeds, opening species and patches, run seeds
+and completion. It writes `worlds.csv`, `generations.csv` and `clades.csv`.
+It uses living wild IDs across the map. A new ID is compared with its parent in
+the preceding census. An inherited weapon starts a fresh streak without counting
+as a gain. `eligible` counts gains with four further observations possible.
+`retained` requires five consecutive armed censuses starting at acquisition.
+`killing5` and `feeding5` count IDs with five consecutive positive injector kills
+or energy returns. `hunting5` counts IDs that hold the predator role somewhere
+in each of five consecutive censuses. The role includes all prey. `specialising5`
+also requires an injector throughout the streak. `injectorSpecialist5` requires
+injections alone to meet the P4 predator threshold of 30% of local energy.
+`peakLocalDiet` gives the highest injector share among habitats where the clade
+holds that role. `diet` measures the injector share of all energy across the map.
+Compare `organic` and `hydrolase` with `priorOrganic` and `priorHydrolase` to
+distinguish existing transport from a change observed at acquisition.
+
+Defence changes compare surviving IDs across successive censuses. `afterHit`
+counts transitions following any injector mortality. `afterHeavyHit` requires
+injector deaths of at least 1% of the preceding opening density across the map.
+Armor increases and adhesion increases are separate. Adhesion has other uses
+and only protects an attached cell.
+
+#### Frozen injector replays
+
+P5 compares each wild carrier with two alternatives using the saved final
+`world.bin` from an enabled experiment. Use ordinary `Default`, `PondOrigin` or
+`SunlitOrigin` clade worlds with combined treatment. For example, after running
+the [matched trials](#matched-wild-injector-trials), run
+
+```powershell
+python -B tools/evolution_injector_replay.py "$pair/enabled" --workers 4 --output "$pair/replay"
+```
+
+Pass multiple enabled folders before the options to combine origins from one
+source build. Use a new output directory. The [runner](../tools/evolution_injector_replay.py)
+records the checkpoint and replay builds separately. It checks seed, generation,
+carrier IDs, transport settings, global density and patch openings. Add
+`--report-only` to check the same inputs and rebuild the tables without Godot.
+The original workers, checkpoints and histories stay untouched.
+
+The [replay](../src/tools/InjectorReplay.cs) starts from the saved community.
+It forecasts one census before mutation, migration or external effects. It
+keeps the community's solved water supply fixed for the independent trials.
+All local competitors keep their opening densities and designs. Reprice attacks,
+ATP demand and competition against each alternative. No trial spends stocks.
+
+| Arm | Focal design |
+| --- | --- |
+| Active | Actual carrier, normal competition and firing |
+| Silent | Same structure and protein investment, firing and reassembly off |
+| Removed | Delete the injector alone, recalculate the design and retain transport, hydrolases and behaviour |
+
+`replay.json` records each habitat before weighting. In `clades.csv` multiply
+local density and energy by area once and take the mean across all patches.
+Per-cell rates use opening-density weights. `Reassembly` is ATP/cell/s.
+`Survivors` is capacity less incoming predation deaths, in cells/µL.
+`Survival` is the fraction of that capacity surviving. `CarryingGain` compares
+active survivors with removal. `FiringGain` compares them with silence.
+Differences within 1e-12 cells/µL or one part per million are labelled similar.
+Summing independent trials in `worlds.csv` describes the paired effects on
+the original carriers. Simultaneously removing all weapons would change opponents.
+
+Start with the prey energy of actual lethal strikes (`Potential`). Apply the
+glucose collection estimate (`Accessible`, interception alone in legacy), then catabolic
+capacity (`Processed`) and nutrient limits (`Realised`). `SupportFromRecovery`
+is the extra supported density over zero injector energy with the nutrient
+ceilings held fixed. `FullRecoveryGain` is the
+additional density possible with complete recovery up to the nutrient ceiling.
+These bounds hold other awards, costs, attacks and incoming deaths fixed.
+
+The selection test uses the normal provisional water, next generation seed and
+mutation budget. `RemovalProposals` counts generated designs lacking an inherited
+injector. `RemovalShortlisted` and `RemovalSelected` indicate a surviving proposal
+and an in-place win against the other proposals respectively. Separately offer
+only removal to each carrier under the same range-wide adaptation rules.
+`RemovalWinsAlone` records acceptance. `RemovalBarrier` records the first failed
+check. `NewNiche` means a minority could split in some habitat, which precludes
+in-place replacement even if no founder would eventually establish.
+`RemovalWithOffer` asks whether an injector loss would win if a pure removal
+were appended after the ordinary shortlist. A tie leaves the incumbent in
+place. This includes any ordinary loss that already won. No other candidate
+is displaced and the extra offer does not enter the history. The replay uses
+the current default search across all patches, including ones without carriers.
+
+#### Matched removal and split trials
+
+P6 uses two independent clade lab switches. Both default to off and the manifest
+preserves them on resume. Keep wild acquisition enabled in all four arms.
+These historical switches use the former search, as does the explicit
+`-OriginalSearch` baseline in the historical comparisons below.
+
+- `-GuaranteeInjectorRemoval` (`--guarantee-injector-removal`) appends one extra
+  pure removal per eligible wild bacterial carrier after ordinary search. The
+  system must be removable within the usual MP allowance. All other traits stay
+  with the parent. The densest opening patch supplies the split opportunity
+  (lowest patch ID breaks a tie). All occupied habitats there may qualify.
+  Ordinary proposals retain priority on equal scores.
+- `-RetryFailedSplits` (`--retry-failed-splits`) lets a proposal reserved for
+  splitting solely by its new niche compete in place if it fails to establish.
+  This includes losing the local vacancy and losing support during settlement.
+  The rule covers all such changes, including gains. It retains the structural
+  divergence limit and the normal viability, diet and survival checks. A retry
+  must improve the opening range-wide rate and beat the ordinary winner. An
+  established daughter blocks the same structure from the same parent. Re-solve
+  after changes, refund unsupported founders and publish only the settled census.
+
+```powershell
+$root = "reports/lab/removal-example"
+$origins = "Default", "PondOrigin", "SunlitOrigin"
+foreach ($scenario in $origins) {
+    $settings = @{ Seed = 101; Worlds = 6; Workers = 6; Generations = 15; Scenario = $scenario }
+    $path = "$root/$scenario"
+    .\Simulate.ps1 @settings -Output "$path/ordinary" -OriginalSearch
+    .\Simulate.ps1 @settings -Output "$path/guaranteed" -GuaranteeInjectorRemoval
+    .\Simulate.ps1 @settings -Output "$path/retry" -RetryFailedSplits
+    .\Simulate.ps1 @settings -Output "$path/combined" -GuaranteeInjectorRemoval -RetryFailedSplits
+}
+$paths = $origins | ForEach-Object { "$root/$_" }
+python -B tools/evolution_removal.py @paths --output "$root/analysis"
+```
+
+`Accounting.AdaptationTrials` records shortlisted wild system losses, injector
+gains and candidates reserved for a new niche. `PositiveGain` is null for a niche
+proposal left unscored in the ordinary rule. `Attempted` means the provisional
+founder won its patch. `Daughter` identifies a founder after joint settlement.
+`Replaced` identifies the selected in-place winner before final survival.
+The [comparison](../tools/evolution_removal.py) checks the quartet settings, G0
+census, run seeds, offer coverage and final carrier counts. In `trials.csv`,
+`established` and `retainedID` require the daughter or replaced ID to be alive
+in that census. `fallback` is an in-place win by a niche candidate. A lost ID
+counts as an extinction. A daughter lacking the system leaves the parent's own
+status independent. `worlds.csv` uses the [wild trial](#matched-wild-injector-trials)
+retention definition. `pairs.csv` gives treatment minus baseline within each
+origin and seed. Always include the zero-carrier worlds in paired comparisons.
+
+#### Matched system removal trials
+
+Use the P7 controls to separate a larger search budget from extra opportunities
+to lose a system. Keep ordinary acquisition enabled. Neither P6 switch can be
+combined with `-ExtraSearch`. The manifest fixes the arm on resume. The first
+six generations use the former search. Starting at G7, spend one additional clade
+budget (currently 16 attempts) **per world per turn**, shared across all patches.
+
+- `-ExtraSearch Expanded` continues the selected habitat's ordinary weighted menu
+  without replacement. Charge unavailable mutations and exhausted menus. Charge
+  and discard any extra plan that would add an injector, including by transfer.
+  This leaves all opportunities for acquiring an injector in the ordinary draws.
+- `-ExtraSearch Removal` tries a pure deletion of the selected system. The target
+  must be fully removable by one legal, affordable bacterial deletion. Preserve
+  other systems, morphology and transport. No system gets preferential treatment.
+
+Both treatments rotate across wild bacterial clades in seeded order without
+repeating a clade/system pair. For each draw, choose an occupied patch uniformly
+and then one of its occupied habitats. The same opening and seed give the same
+schedule. Use a separate random stream for the extra plans. Both arms compete
+for the usual 20 shortlist places per patch and face ordinary replacement and
+split tests. Adding a proposal can displace another one. Later openings, ordinary
+attempt totals and realised acquisitions can therefore differ.
+
+```powershell
+$root = "reports/lab/system-search-example"
+$origins = "Default", "PondOrigin", "SunlitOrigin"
+foreach ($scenario in $origins) {
+    $settings = @{ Seed = 101; Worlds = 6; Workers = 6; Generations = 15; Scenario = $scenario }
+    $path = "$root/$scenario"
+    .\Simulate.ps1 @settings -Output "$path/baseline" -OriginalSearch
+    .\Simulate.ps1 @settings -Output "$path/expanded" -ExtraSearch Expanded
+    .\Simulate.ps1 @settings -Output "$path/removal" -ExtraSearch Removal
+}
+$paths = $origins | ForEach-Object { "$root/$_" }
+python -B tools/evolution_system_removal.py @paths --output "$root/analysis"
+```
+
+The Python worker flags are `--extra-search expanded` and `--extra-search removal`.
+`Accounting.ExtraSearch` records the cap and each scheduled trial through selection.
+If the world runs out of distinct legal targets it leaves slots unused. The
+[P7 comparison](../tools/evolution_system_removal.py) rejects such histories,
+unequal settings, different openings through G6, different G7 ordinary attempt
+and injector proposal counts, or different first extra schedules. In
+`MutationProfiles`, attempts and generated proposals describe ordinary search.
+Shortlist counts include the extra candidates that won a place. The habitat
+audit subtracts those exact places before checking the ordinary attempt limit.
+
+- `attempts.csv` follows each extra slot to a surviving replacement or daughter.
+  `Opportunity` is the matched possible deletion. Only the removal arm must try it.
+  Check separately for a discovery grant after selection.
+- `systems.csv` counts presence by ID, excluding cytoplasm and nuclei. An opening
+  counts once per system per wild ID per turn. Coverage requires a shortlisted
+  proposal losing that system. A surviving daughter is compared with its parent's
+  previous census. A disappearing ID counts as an extinction per carried system.
+  Gains include discoveries. Retention requires five consecutive censuses with
+  the same ID and system from the gain, excluding gains too late to follow.
+- `worlds.csv` covers G7 through the last census. The `first` columns isolate
+  G7 while the openings still match. Survivors are G6 IDs still
+  present at the end. Effective clades are the exponential of Shannon entropy
+  of wild density shares. Inventories count distinct sets of systems. Roles
+  count the distinct realised niches of surviving wild IDs at the last selection.
+  `pairs.csv` gives within-seed differences, treatment minus comparator.
+
+#### System removal within the existing budget
+
+The P8 control `-BudgetedRemoval` (`--budgeted-removal`) redirects at most one
+paid attempt per occupied patch from G7. The switch is fixed in the manifest
+and excludes extra search, guaranteed removal, split retries and injector
+exclusion. Use ordinary clade dynamics in both arms.
+
+Draw the last plan normally, retaining its parent and habitat. Protect ATP
+repair, acquisition, transfer, composite plans, pilus changes and injector
+tuning. Leave the plan alone if the parent is the player, is eukaryotic or
+lacks an affordable single-copy deletion. Otherwise use a separate seeded
+draw to choose a legal loss, excluding clade/system pairs already targeted
+this turn. Run only the chosen deletion. Even an unsuccessful deletion costs
+its slot. No other patch inherits an unused opportunity.
+
+```powershell
+$root = "reports/lab/removal-budget-example"
+$origins = "Default", "PondOrigin", "SunlitOrigin"
+foreach ($scenario in $origins) {
+    $settings = @{ Seed = 101; Worlds = 6; Workers = 6; Generations = 15; Scenario = $scenario }
+    $path = "$root/$scenario"
+    .\Simulate.ps1 @settings -Output "$path/baseline" -OriginalSearch
+    .\Simulate.ps1 @settings -Output "$path/budgeted" -BudgetedRemoval
+}
+$paths = $origins | ForEach-Object { "$root/$_" }
+python -B tools/evolution_system_removal.py @paths --budgeted --output "$root/analysis"
+```
+
+In `Accounting.ExtraSearch`, mode `WithinBudget` records the number of occupied
+patches as the cap. Each row in `attempts.csv` records a substitution and the
+original operation in `Displaced`. These draws are **already included** in
+`ordinaryAttempts` and in both patch and habitat profiles. The comparison
+requires the full 16 attempts per resident up to 64 per patch and a shortlist
+of at most 20. Check G7 paid attempts, ATP repairs, composite draws and
+injector proposals against the paired baseline. A redirected plan can produce
+a candidate where the original plan would have failed.
+
+The same ID must lose a system and regain it within the next four censuses
+to count in `reacquired`. Include only in-place losses with four turns of
+follow-up in `followedLosses`. A sustained role is a distinct wild ID and
+niche observed in five consecutive post-intervention censuses anywhere in
+the world. `sustainedPredators` counts the all-prey role. These counts do
+not identify which weapon supplied the energy.
+
+#### Dividing paid removals among patches or species
+
+Use `-RemovalAllocation Patch` or `-RemovalAllocation Species` to compare
+which species get a chance to shed a system. Both historical rules spend up to **eight**
+existing mutation attempts per world per turn from G7. This is close to
+the 8.9 mean under the earlier final-draw rule. Here both treatments draw
+from the same kinds of attempts and use the same limits.
+
+- **Per patch** gives each eligible patch a turn, then chooses one eligible
+  species in that patch. A widespread species can participate in many patches.
+- **Per species** gives each eligible wild species ID a turn, then chooses one
+  eligible patch in its range. Each species ID represents one microbial clade.
+
+Take turns among groups with the fewest selections so far. Choose uniformly
+among ties, then among eligible partners, then among their paid draws. A
+species with multiple draws in a patch still has one vote there. Both rules
+use the same separately shuffled list of single-copy losses for each species
+at a matched opening. Never repeat a paid draw or a species/system combination
+in one turn. If no eligible draws remain, leave the balance unused.
+
+Only a standalone adjustment of expression, efficiency or foraging can be
+redirected. These plans' random choices are known before trying the mutation.
+This keeps the original sequence of draws, including acquisition, transfer,
+ATP repair and composite plans. Run the selected operation once and restore
+the original draw order before shortlisting. Use ordinary clade dynamics and
+keep guaranteed injector removal, split retries and all other search controls
+off. The manifest fixes the rule on resume.
+
+```powershell
+$root = "reports/lab/allocation-example"
+$origins = "Default", "PondOrigin", "SunlitOrigin"
+foreach ($scenario in $origins) {
+    $settings = @{ Seed = 101; Worlds = 6; Workers = 6; Generations = 15; Scenario = $scenario }
+    .\Simulate.ps1 @settings -Output "$root/$scenario/patch" -RemovalAllocation Patch
+    .\Simulate.ps1 @settings -Output "$root/$scenario/species" -RemovalAllocation Species
+}
+$paths = $origins | ForEach-Object { "$root/$_" }
+python -B tools/evolution_system_removal.py @paths --allocation --output "$root/analysis"
+```
+
+The worker uses `--removal-allocation patch` or `--removal-allocation species`.
+`Accounting.ExtraSearch.Allocation.Slots` lists every eligible paid draw.
+Match `Patch` and the one-based `Draw` to the selected attempt's parent,
+habitat and displaced plan. The comparison rejects incomplete spending,
+unequal G7 pools, inconsistent first targets, repeated slots and out-of-turn
+selections. Each paired difference is the species result minus the patch result.
+
+`ranges.csv` records one row per wild species per turn, including species with
+no eligible draws. Count its occupied patches using positive `Previous` density
+before founder transfers. This range can change between turns. Count the ID
+once if it received any targeted attempt. Use `slots > 0` as the denominator
+filter when measuring the fraction of eligible species reached. The loss rate
+uses all systems carried at opening, including those with no targeted attempt.
+Compare G7 separately, while the opening inventories and distributions still match.
+
+#### Tracking injector persistence
+
+Ordinary clade runs now use [per-species removal](#dividing-paid-removals-among-patches-or-species)
+from the first eligible turn. Omit all search switches for this default.
+`-RemovalAllocation Species` retains the historical G7 start. The former
+search (`-OriginalSearch`) leaves all ordinary mutation plans in place.
+The lab diagnostic `-InjectorFirst` moves the injector to the front of an
+armed species' removal list. A species still has to get a turn. Both switches
+exclude other search controls, guaranteed offers and split retries.
+The manifest records `systemRemoval` as `species`, `original` or `injector-first`.
+
+```powershell
+$root = "reports/lab/persistence-example"
+$origins = "Default", "PondOrigin", "SunlitOrigin"
+foreach ($scenario in $origins) {
+    $settings = @{ Seed = 101; Worlds = 6; Workers = 6; Generations = 15; Scenario = $scenario }
+    .\Simulate.ps1 @settings -Output "$root/$scenario/original" -OriginalSearch
+    .\Simulate.ps1 @settings -Output "$root/$scenario/species"
+    .\Simulate.ps1 @settings -Output "$root/$scenario/injector-first" -InjectorFirst
+}
+$paths = $origins | ForEach-Object { "$root/$_" }
+python -B tools/evolution_persistence.py @paths --output "$root/analysis"
+$defaults = $paths | ForEach-Object { "$_/species" }
+python -B tools/evolution_injector_replay.py @defaults --workers 2 --output "$root/replay"
+```
+
+The [comparison](../tools/evolution_persistence.py) matches openings and run
+seeds. Check protected attempts and the census through the common history.
+At the first change of target between default and priority, the eligible pool,
+selected species, patch, habitat, draw and displaced operation must still match.
+Later budgets can differ with the communities. Unused early turns require
+exhausted draws or targets. Keep worlds with no carriers.
+
+- `worlds.csv` balances acquisitions plus armed daughters of armed parents,
+  less losses on continuing IDs and disappearances. `pairs.csv` subtracts the
+  baseline from each treatment within origin and seed.
+- `carriers.csv` follows the acquisition behind each final carrier, including
+  daughters born as the parent sheds its own injector. Reacquisition starts a
+  new lineage. `old` counts acquisitions at least five censuses old including
+  the acquisition census. `recent` covers the last two censuses. Count
+  proposals on the carrier's own uninterrupted run, starting one turn
+  after it gained or inherited the injector.
+- `openings.csv` follows every opening carrier through eligibility, selection
+  for a turn and actual target. `MutationProfiles[].InjectorRemovals` includes
+  ordinary and targeted losses before the shortlist. Count each opening once
+  at the furthest stage reached. `AdaptationTrials[].Barrier` identifies the
+  range check or split reservation. A positive in-place gain can still lose
+  to another design. A daughter without an injector leaves its parent's own
+  status independent.
+
+See [results and limitations](experimental/experiments/established_findings.md#injector-persistence-under-species-removal).
+
+#### Interpreting catches across versions
+
 From `Accounting.PredationVersion` 1 onward, each prey budget has a `Hunt` record.
 Several budgets may share the parent's leaf. Match the prey outcome using
 patch, `Prey` and `PreyFounder`. The biomass per prey is fixed at feeding
 time, before a mutation can change the parent's phenotype. The report checks
-exposure against opening count, reconstructs the catch from handling demand,
-and verifies total energy, shares, deaths and the resulting population.
+exposure against opening count, bounds the recovered catch by demand in clade runs
+and reconstructs the catch from handling demand in miche runs. It also checks
+energy, shares, deaths and the resulting population.
 
-`preyKilled` measures the mean density eaten across patches, including `founderKills`.
+`preyKilled` measures mean mortality from hunting across patches, including `founderKills`.
+`injectorKills` counts lethal strikes and `unrecoveredPrey` measures the portion left
+unclaimed, both in the same density units.
 `sharedCatches` counts prey cohorts that fed more than one hunter cohort.
-`preyEnergy` and `biomassEaten` sum the energy received and biomass lost.
+`preyEnergy` and `biomassEaten` sum the energy received and the recovered prey biomass.
+`injectorEnergy` measures the portion attributed to lethal injections from P4 onward.
 These are flows per generation, distinct from the surviving population.
 A zero `predationSteps` count indicates that mortality observations are unavailable.
 
-Version 3 retains fractional exposure and catch. Versions 2 and 3 use a yield of 0.96 per unit of biomass. The report retains version
+Versions 3 and 4 retain fractional exposure and catch. Versions 2–4 use a yield
+of 0.96 per unit of recovered biomass. The report retains version
 1's 0.32 for historical samples. `hunters` counts local cohorts with prey
 awards. `majorityHunters` obtain at least half their energy from prey,
 `viableHunters` receive positive prey energy and

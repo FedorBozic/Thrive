@@ -85,9 +85,36 @@ keep each hypothetical cohort isolated. Only an accepted move changes patch dens
 
 ## Resource flow
 
+**P1–P3.** [Contact predation](auto_evo.md#predation-and-selection) can remove cells
+without feeding the attacker. For K total deaths from predation and U unrecovered
+victim equivalents, reserve 70% of (K − U) times unit mass for ingestion. The remainder
+of K times unit mass enters debris alongside replacement and shortfall deaths.
+The same 35% soluble fraction applies to this debris. Apply the area weight once.
+The realised energy award already accounts for feeding. Never credit that energy
+again when releasing dissolved or particulate material.
+
+For N and P, take the victim's whole growth quota before fixation and turnover.
+Apply 70% ingestion to actual ordinary kills. For lethal injections use the
+[compound-specific collection estimate](auto_evo.md#feeding-at-a-corpse-cloud)
+for each nutrient, up to 90% of the body even when little carbon is usable.
+Charge each hunter at most its remaining daily requirement.
+For each element, killed tissue equals uncollected debris plus ingested surplus plus
+the amount used. Debris and surplus remain outside this turn's usable nutrient supply.
+There is no extra mineral pulse. The stationary water model recycles only residual
+water withdrawals. The [lab comparison](../../evolution_lab.md#matched-prey-recovery)
+reports the unused material separately from the existing organic carbon reservoirs.
+The [live rupture measurements](../experiments/established_findings.md#injector-feeding-at-rupture)
+count immediate deposits in the hunter's bag. [Subsequent scavenging](../experiments/established_findings.md#scavenging-after-an-injector-kill)
+adds cloud and digestion deposits. The fraction of a victim recovered and the
+fraction of a hunter's division cost paid have different denominators. In the
+triple-volume capture trial these were about 59% and 19% for each nutrient.
+Waiting at the uncontested spill instead recovered nearly all released nutrients,
+paying 32% of the larger hunter's division costs for each.
+The clade estimate allows one day of collection per hunter across all such kills.
+
 For [clade flux](auto_evo.md#clade-flux), one representative day is provisionally 60 gameplay seconds.
 Replace 10% of cell mass per day. Molecular N and P costs use the actual reproduction recipe converted
-through `CompoundCalibration`. Credit only the cell's own feasible fixed nitrogen. Daily ATP demand
+through `CompoundCalibration`. Credit only the cell's own feasible fixed nitrogen before prey. Daily ATP demand
 includes upkeep and replacement synthesis. For glucose-producing routes, convert ATP through the
 rate-weighted glucose catabolism yield, add replacement carbon divided by six and allow 10% exudation.
 Use the reaction's donor-to-product ratio. A direct iron-to-ATP reaction pays its own ATP yield.

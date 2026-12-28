@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Arch.Core;
 using Arch.Core.Extensions;
 using Components;
@@ -140,6 +141,7 @@ public class ContractileInjectorTests
         session.Aim(Vector3.Forward);
         session.Tick();
         AssertThat(session.Other.Get<Health>().CurrentHealth).IsEqual(before - 25);
+        AssertThat(session.Other.Get<OrganelleContainer>().Wound == null).IsTrue();
         AssertThat(control.InjectorCooldown).IsEqualApprox(1.16f + seconds, 0.0001f);
         AssertThat(InjectorCombat.TryGetCooldown(session.Player, out float fraction)).IsTrue();
         AssertThat(fraction).IsEqual(1.0f);
@@ -342,6 +344,212 @@ public class ContractileInjectorTests
         AssertThat(control.InjectorBlockFraction).IsEqual(0.0f);
     }
 
+    [TestCase(0, 0, "stay")]
+    [TestCase(5, 0, "stay")]
+    [TestCase(10, 0, "stay")]
+    [TestCase(10, 5, "stay")]
+    [TestCase(10, 5, "leave")]
+    [TestCase(10, 5, "partial")]
+    [TestCase(10, 5, "full")]
+    [TestCase(10, 5, "stocked")]
+    [TestCase(10, 5, "drift")]
+    [TestCase(10, 5, "turn")]
+    [TestCase(0, 0, "large")]
+    public void MeasureInjectorMeal(int transport, int hydrolases, string treatment)
+    {
+        using var session = new Session(transport: transport, hydrolases: hydrolases,
+            volumeChange: treatment == "large" ? 200 : 0);
+        var predator = session.Player;
+        var prey = session.Other;
+        var bag = predator.Get<CompoundStorage>().Compounds;
+        var food = new[] { Compound.Glucose, Compound.Ammonia, Compound.Phosphates };
+        foreach (var compound in food)
+        {
+            bag.SetUseful(compound);
+            bag.Compounds[compound] = treatment == "full" ? bag.GetCapacityForCompound(compound) : 0;
+            prey.Get<CompoundStorage>().Compounds.Compounds[compound] = treatment == "stocked" ? 0.5f : 0;
+        }
+
+        session.Aim(Vector3.Forward);
+        predator.Get<MicrobeControl>().LookAtPoint = Vector3.Forward * 10;
+        prey.Get<MicrobeControl>().LookAtPoint = Vector3.Back * 10;
+        var physics = session.Simulation.PhysicalWorld;
+        physics.SetBodyVelocity(predator.Get<Physics>().Body!, Vector3.Zero, Vector3.Zero);
+        physics.SetBodyVelocity(prey.Get<Physics>().Body!, Vector3.Zero, Vector3.Zero);
+        predator.Get<MicrobeControl>().InjectorArmed = true;
+        prey.Get<Health>().CurrentHealth = 1;
+        session.Tick();
+        AssertThat(prey.Get<Health>().CurrentHealth).IsEqual(0.0f);
+        AssertThat(prey.Get<OrganelleContainer>().Wound?.Attacker == predator).IsTrue();
+        session.Step();
+        if (treatment == "turn")
+            physics.SetBodyVelocity(prey.Get<Physics>().Body!, Vector3.Zero, Vector3.Up * 4);
+
+        var release = prey.Get<OrganelleContainer>().Release!;
+        var opening = new Dictionary<Compound, float>(release.Compounds);
+        var account = bag.FlowAccount = new CompoundFlowAccount { Cumulative = true };
+        var scavenger = transport == 10 && hydrolases == 5 && treatment is ("stay" or "leave") ?
+            session.SpawnScavenger() :
+            Entity.Null;
+        var query = new QueryDescription().WithAll<CompoundStorage, CompoundVenter>();
+        var debris = new List<Entity>();
+        for (int step = 0; step < 20 && prey.Get<OrganelleContainer>().Wound != null; ++step)
+        {
+            if (treatment is not ("drift" or "turn"))
+            {
+                bool leave = (treatment == "leave" && step < 5) || (treatment == "partial" && step >= 9);
+                session.Aim(Vector3.Forward);
+                if (leave)
+                {
+                    physics.SetBodyPositionAndRotation(predator.Get<Physics>().Body!, Vector3.Back * 6,
+                        Quaternion.Identity);
+                }
+            }
+
+            session.Simulation.EntitySystem.Query(query, debris.Add);
+            AssertThat(debris.Count).IsEqual(0);
+            session.Step();
+        }
+
+        session.Simulation.EntitySystem.Query(query, debris.Add);
+        AssertThat(debris.Count).IsEqual(1);
+        foreach (var compound in food)
+        {
+            float gain = account.Totals.GetValueOrDefault((compound, "CONTRACTILE_INJECTOR", true)).Actual;
+            float remains = debris[0].Get<CompoundStorage>().Compounds.GetCompoundAmount(compound);
+            GD.Print(FormattableString.Invariant(
+                $"Injector meal {transport} {hydrolases} {treatment} {compound} {opening[compound]} {gain} {remains}"));
+            AssertThat(opening[compound]).IsEqualApprox(gain + remains, 0.0001f);
+            AssertThat(remains).IsGreater(0.0f);
+            if (treatment is "leave" or "turn" || (transport == 0 && treatment != "large"))
+            {
+                AssertThat(gain).IsEqual(0.0f);
+            }
+            else if (treatment is "stay" or "partial" or "large" or "stocked")
+            {
+                AssertThat(gain).IsGreater(0.0f);
+            }
+        }
+
+        if (scavenger != Entity.Null)
+        {
+            // Let the fragment's model load before starting the engulfment animation.
+            session.Step();
+            using var engulfing = new EngulfingSystem(session.Simulation, new DummySpawnSystem(),
+                session.Simulation.EntitySystem);
+            AssertThat(engulfing.CheckStartEngulfingOnCandidate(ref scavenger.Get<CellProperties>(),
+                ref scavenger.Get<Engulfer>(), ref scavenger.Get<SpeciesMember>(), scavenger, debris[0])).IsTrue();
+            session.Step();
+            AssertThat(debris[0].Get<AttachedToEntity>().AttachedTo).IsEqual(scavenger);
+        }
+    }
+
+    [TestCase(101, false)]
+    [TestCase(101, true)]
+    [TestCase(102, false)]
+    [TestCase(102, true)]
+    [TestCase(103, false)]
+    [TestCase(103, true)]
+    [TestCase(104, false)]
+    [TestCase(104, true)]
+    [TestCase(105, false)]
+    [TestCase(105, true)]
+    [TestCase(106, false)]
+    [TestCase(106, true)]
+    public void MeasureInjectorMealWithAISteering(int seed, bool hold)
+    {
+        using var session = new Session(aiCarrier: true, transport: 10, hydrolases: 5, seed: seed);
+        var prey = session.Player;
+        var hunter = session.Other;
+        var food = new[] { Compound.Glucose, Compound.Ammonia, Compound.Phosphates };
+        foreach (var compound in food)
+        {
+            hunter.Get<CompoundStorage>().Compounds.Compounds[compound] = 0;
+            prey.Get<CompoundStorage>().Compounds.Compounds[compound] = 0;
+        }
+
+        prey.Get<Health>().CurrentHealth = 1;
+        prey.Get<MicrobeControl>().LookAtPoint = Vector3.Forward * 10;
+        session.Simulation.RunAI = true;
+        session.Aim(Vector3.Forward);
+        var world = session.Simulation.PhysicalWorld;
+        var hunterBody = hunter.Get<Physics>().Body!;
+        var preyBody = prey.Get<Physics>().Body!;
+        var firing = world.ReadBodyPosition(hunterBody);
+        var target = world.ReadBodyPosition(preyBody);
+        for (int i = 0; i < 50 && prey.Get<OrganelleContainer>().Wound == null; ++i)
+        {
+            firing = world.ReadBodyPosition(hunterBody);
+            target = world.ReadBodyPosition(preyBody);
+            session.Step();
+        }
+
+        AssertThat(prey.Get<OrganelleContainer>().Wound?.Attacker == hunter).IsTrue();
+        var release = prey.Get<OrganelleContainer>().Release!;
+        var opening = new Dictionary<Compound, float>(release.Compounds);
+        for (int i = 0; i < 20 && prey.Get<OrganelleContainer>().Wound != null; ++i)
+        {
+            if (hold)
+            {
+                world.SetBodyPositionAndRotation(hunterBody, firing.Position, firing.Rotation);
+                world.SetBodyPositionAndRotation(preyBody, target.Position, target.Rotation);
+            }
+
+            session.Step();
+        }
+
+        AssertThat(prey.Get<OrganelleContainer>().Wound == null).IsTrue();
+
+        // AI bags have no HUD account. Only successful deposits debit the private release.
+        foreach (var compound in food)
+        {
+            float taken = opening[compound] - release.Compounds[compound];
+            GD.Print(FormattableString.Invariant($"Injector AI {seed} {hold} {compound} {opening[compound]} {taken}"));
+            AssertThat(taken).IsGreaterEqual(0.0f);
+            AssertThat(taken).IsLess(opening[compound]);
+            if (hold)
+                AssertThat(taken).IsGreater(0.0f);
+        }
+    }
+
+    [TestCase(1)]
+    [TestCase(25)]
+    public void InjectorSpillRespectsSmallPortionsAndRoomPerCompound(int ticks)
+    {
+        using var session = new Session(transport: 10, hydrolases: 5);
+        var bag = session.Player.Get<CompoundStorage>().Compounds;
+        var wound = new InjectorWound(session.Player, Vector3.Zero, Vector3.Zero, 20);
+        var release = new OrganelleRelease
+        {
+            Compounds = new Dictionary<Compound, float>
+            {
+                [Compound.Glucose] = 0.01f,
+                [Compound.Ammonia] = 1,
+                [Compound.Phosphates] = 1,
+            },
+        };
+
+        foreach (var id in release.Compounds.Keys)
+            bag.SetUseful(id);
+
+        bag.Compounds[Compound.Glucose] = 0;
+        bag.Compounds[Compound.Ammonia] = bag.GetCapacityForCompound(Compound.Ammonia);
+        bag.Compounds[Compound.Phosphates] = bag.GetCapacityForCompound(Compound.Phosphates) - 0.002f;
+
+        // Span both edges of the jet. Only 45% of this tiny glucose portion is accessible.
+        for (int i = 1; i <= ticks; ++i)
+        {
+            float previous = release.Progress;
+            release.Progress = 0.25f * i / ticks;
+            wound.Feed(session.Other, release, previous);
+        }
+
+        AssertThat(bag.GetCompoundAmount(Compound.Glucose)).IsEqualApprox(0.0045f, 0.00001f);
+        AssertThat(release.Compounds[Compound.Glucose]).IsEqualApprox(0.0055f, 0.00001f);
+        AssertThat(release.Compounds[Compound.Ammonia]).IsEqual(1.0f);
+        AssertThat(release.Compounds[Compound.Phosphates]).IsEqualApprox(0.998f, 0.00001f);
+    }
+
     [TestCase]
     public void StrikeHitsOnlyTheColonyMemberUnderTheTip()
     {
@@ -399,8 +607,10 @@ public class ContractileInjectorTests
         AssertThat((control.LookAtPoint - origin).Dot(prey - origin) < 0).IsEqual(rear);
     }
 
-    private sealed class Session : IDisposable
+    internal sealed class Session : IDisposable
     {
+        public const float Delta = 0.05f;
+
 #pragma warning disable CA2213 // The root and its children are freed in Dispose.
         private readonly Node3D root = new();
 #pragma warning restore CA2213
@@ -408,22 +618,27 @@ public class ContractileInjectorTests
         private readonly InjectorCombat combat = new();
 
         public Session(int armor = 0, int penetration = 0, bool aiCarrier = false, InjectorUpgrades? layout = null,
-            int strength = 0, int speed = 0)
+            int strength = 0, int speed = 0, int transport = 0, int hydrolases = 0, int volumeChange = 0,
+            int seed = 101)
         {
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(root);
             var clouds = new CompoundCloudSystem();
             root.AddChild(clouds);
             var environment = new DummyMicrobeSpawnEnvironment("seafloor");
-            environment.WorldSettings.Seed = 101;
+            environment.WorldSettings.Seed = seed;
             var game = GameProperties.StartNewMicrobeGame(environment.WorldSettings);
             Simulation.Init(root, clouds, environment);
             Simulation.InitForCurrentGame(game);
             Simulation.SetSimulationBiome(environment.CurrentBiome);
             Simulation.MicrobeTerrainSystem.SetDensityModifier(0);
-            Simulation.OverrideMicrobeAIRandomSeed(101);
+            Simulation.OverrideMicrobeAIRandomSeed(seed);
 
             var carrier = SimulationCacheTestFixtures.CreateMicrobe(2, "carrier", "single", "cytoplasm",
                 "contractileInjector");
+            carrier.Morphology = carrier.Morphology with
+            {
+                OrganicShare = transport, HydrolaseShare = hydrolases, VolumeChange = volumeChange,
+            };
             var injector = carrier.Organelles[1];
             injector.ModifiableUpgrades = new OrganelleUpgrades { CustomUpgradeData = layout };
             injector.ModifiableUpgrades.SetSlider(injector.Definition.PenetrationSlider!, penetration);
@@ -466,6 +681,19 @@ public class ContractileInjectorTests
         public Entity Player { get; }
         public Entity Other { get; }
 
+        public Entity SpawnScavenger()
+        {
+            var scavenger = SimulationCacheTestFixtures.CreateMicrobe(4, "scavenger", "single", "cytoplasm");
+            scavenger.Morphology = scavenger.Morphology with { VolumeChange = 300 };
+            scavenger.OnEdited();
+            SpawnHelpers.SpawnMicrobe(Simulation, new DummyMicrobeSpawnEnvironment("seafloor"), scavenger,
+                Vector3.Right * 4, true, GameteType.All);
+            Simulation.ProcessDelaySpawnedEntitiesImmediately();
+            var cells = new List<Entity>();
+            Simulation.EntitySystem.Query(new QueryDescription().WithAll<SpeciesMember>(), cells.Add);
+            return cells.Find(cell => cell.Get<SpeciesMember>().ID == scavenger.ID);
+        }
+
         public void Aim(Vector3 direction)
         {
             var world = Simulation.PhysicalWorld;
@@ -476,14 +704,14 @@ public class ContractileInjectorTests
             world.SetBodyPositionAndRotation(other, direction * distance, new Quaternion(Vector3.Up, MathF.PI));
         }
 
-        public void Tick(float delta = 0.05f)
+        public void Tick(float delta = Delta)
         {
             combat.Update(Simulation, delta);
         }
 
         public void Step()
         {
-            Simulation.ProcessAll(0.05f);
+            Simulation.ProcessAll(Delta);
             Simulation.PhysicalWorld.WaitUntilPhysicsRunEnds();
         }
 

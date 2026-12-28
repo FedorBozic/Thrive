@@ -2,6 +2,59 @@
 
 Use these as experiment designs. None of the interventions here is authorised by opening a new thread.
 
+## Wild contractile injectors
+
+[Scavenging after a kill](established_findings.md#scavenging-after-an-injector-kill)
+recovered almost all released nutrients for an uncontested hunter. How often
+does a hunter keep the spill when other cells can feed there? Measure approach
+and residence times, the fraction taken by bystanders and ATP spent with
+alternative food, rivals and threats. Check when securing a fragment by
+engulfment pays for the digestive loss.
+
+[Evolution with corpse clouds](established_findings.md#evolution-with-corpse-clouds)
+produced a phosphorus specialist in vent seed 102 and a nitrogen specialist in
+tide pool 101. Only the vent wall increase required the specialist to fire.
+Measure wild feeding times and occupied storage before revising the one-day
+collection budget. Compare the estimated share of the public spill with actual
+deposits across densities and rival types. Repeat the comparison with fresh
+seeds and longer histories to distinguish stable specialization from transient
+nutrient shortages and expansion of a single family.
+
+[Tracking injector persistence](established_findings.md#injector-persistence-under-species-removal)
+found that most long-lived carriers never tested loss. Among the remaining
+carriers, how often does a split reservation protect an injector across many
+turns? Follow the same IDs through repeated opportunities. Record the proposed
+role, founder competition, alternative adaptation and descendants even after
+the parent sheds the system. Check whether the large inherited families and
+the unrecovered tide pool 104 population recur in fresh seeds and longer runs.
+Keep split retries off and the current mutation, damage and recovery settings fixed.
+
+[Rotating among species](established_findings.md#removal-by-patch-or-species)
+increased shedding particularly in species confined to one patch. Determine
+why a proposed loss less often wins replacement in a widespread species.
+Compare local gains with the range-wide decision, stratifying by species age,
+system, occupied patches and the number of other shortlisted alternatives.
+Check whether displacing expression, efficiency and foraging changes reduces
+later adaptation. Compare longer histories for reacquisition, sustained roles
+and density-weighted diversity. Keep split retries off and acquisition, damage
+and recovery fixed.
+
+Replay earlier acquisitions and follow lineages through multiple censuses with
+or without fire. A frozen census cannot capture future competitive release from
+removing rivals, indirect feeding on recycled prey, or an early benefit that is
+absent at G20. Include clades that go extinct before G20.
+
+Compare wall alternatives against identical opponents before and after removing
+the injection threat. Include rare residents and highly exposed prey. Check whether
+a thicker wall wins the same comparison without injectors before attributing
+observed increases to defensive selection.
+
+In large communities, measure the cost of repricing armed residents during in-place
+trials. Test reuse of unchanged attacker–target calculations against the same seeded
+histories. Preserve the shared firing cycle, changed density of the donor, altered
+uptake and the ordered sum of target rates. Check the full census and source ledgers
+alongside time and allocation counts.
+
 ## U3.2 · Establishment across pathways
 
 **Hypothesis.** Requiring immediate expansion can exclude transiently supported intermediate forms

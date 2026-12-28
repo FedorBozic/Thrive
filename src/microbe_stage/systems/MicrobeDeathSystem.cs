@@ -33,6 +33,8 @@ using World = Arch.Core.World;
 [ReadsComponent(typeof(WorldPosition))]
 [ReadsComponent(typeof(MicrobeEventCallbacks))]
 [WritesToComponent(typeof(CompoundAbsorber))]
+[WritesToComponent(typeof(CompoundStorage))]
+[ReadsComponent(typeof(Engulfer))]
 [WritesToComponent(typeof(MulticellularGrowth))]
 [WritesToComponent(typeof(Health))]
 [WritesToComponent(typeof(MicrobeColony))]
@@ -82,7 +84,7 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
     public static void SpawnCorpseChunks(ref OrganelleContainer organelleContainer, CompoundBag compounds,
         ISpawnSystem spawnSystem, IWorldSimulation worldSimulation, CommandBuffer recorder,
         Vector3 basePosition, Random random, CustomizeSpawnedChunk? customizeCallback, bool isBacteria,
-        Membrane? membrane = null, float ruptureLocation = 0)
+        Membrane? membrane = null, float ruptureLocation = 0, Dictionary<Compound, float>? remainingStructure = null)
     {
         if (organelleContainer.Organelles == null)
             throw new InvalidOperationException("Organelles can't be null when determining chunks to drop");
@@ -110,9 +112,20 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
             compoundsToRelease[type.ID] = amount;
         }
 
-        // Eject some part of the build cost of all the organelles, plus glucose based on that
-        EngulfableHelpers.CalculateDigestibleCompoundsFromOrganelles(organelleContainer.Organelles, compoundsToRelease,
-            Constants.COMPOUND_MAKEUP_RELEASE_FRACTION);
+        // A lethally digested cell already has a depleted structural inventory, including glucose.
+        if (remainingStructure != null)
+        {
+            foreach (var (compound, amount) in remainingStructure)
+            {
+                compoundsToRelease[compound] = compoundsToRelease.GetValueOrDefault(compound) +
+                    amount * Constants.COMPOUND_MAKEUP_RELEASE_FRACTION;
+            }
+        }
+        else
+        {
+            EngulfableHelpers.CalculateDigestibleCompoundsFromOrganelles(organelleContainer.Organelles,
+                compoundsToRelease, Constants.COMPOUND_MAKEUP_RELEASE_FRACTION);
+        }
 
         if (!compoundsToRelease.Any(entry => entry.Value > 0 && !float.IsNaN(entry.Value)))
         {
@@ -138,7 +151,7 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
                     }
                 }
 
-                if (release.Models.Count > 0)
+                if (release.Models.Count > 0 || organelleContainer.Wound != null)
                 {
                     // Release the nearest models first. Allocate the food once, including any generic fragments.
                     release.Models.Sort((left, right) => Hex.AxialToCartesian(left.Position)
@@ -154,10 +167,38 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
             }
         }
 
+        // Cytoplasm and dispersed proteins may have no model to launch. Hold even those
+        // portions until the initial jet has passed, then divide the remaining food once.
+        if (organelleContainer.Wound != null && customizeCallback == null)
+        {
+            organelleContainer.Release ??= new OrganelleRelease { Compounds = compoundsToRelease };
+            return;
+        }
+
+        SpawnGenericChunks(ref organelleContainer, spawnSystem, worldSimulation, recorder, basePosition, random,
+            customizeCallback, isBacteria, compoundsToRelease, reserved, chunksToSpawn);
+    }
+
+    public void SetWorld(GameWorld world)
+    {
+        gameWorld = world;
+    }
+
+    public override void BeforeUpdate(in float delta)
+    {
+        if (gameWorld == null)
+            throw new InvalidOperationException("GameWorld not set");
+    }
+
+    private static void SpawnGenericChunks(ref OrganelleContainer organelleContainer, ISpawnSystem spawnSystem,
+        IWorldSimulation worldSimulation, CommandBuffer recorder, Vector3 basePosition, Random random,
+        CustomizeSpawnedChunk? customizeCallback, bool isBacteria, Dictionary<Compound, float> compoundsToRelease,
+        int reserved, int chunksToSpawn)
+    {
         // An enumerator to step through all available organelles in a random order when making chunks
         // TODO: fix the closure allocation here
         using var candidates =
-            organelleContainer.Organelles.Organelles.OrderBy(_ => random.Next()).GetEnumerator();
+            organelleContainer.Organelles!.Organelles.OrderBy(_ => random.Next()).GetEnumerator();
 
         // The default model for chunks is the cytoplasm model in case there isn't a model left in the species
         if (!SimulationParameters.Instance
@@ -220,21 +261,10 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
             // Finally, spawn a chunk with the settings
 
             var chunk = SpawnHelpers.SpawnChunkWithoutFinalizing(worldSimulation, recorder, chunkType,
-                position, random, true, velocity);
+                position, random, true, velocity, corpseOrigin: customizeCallback == null ? basePosition : position);
 
             RegisterChunk(chunk, spawnSystem, recorder);
         }
-    }
-
-    public void SetWorld(GameWorld world)
-    {
-        gameWorld = world;
-    }
-
-    public override void BeforeUpdate(in float delta)
-    {
-        if (gameWorld == null)
-            throw new InvalidOperationException("GameWorld not set");
     }
 
     private static ChunkConfiguration CreateCorpseChunk(float chunkScale,
@@ -247,7 +277,9 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
             PhysicsDensity = 1200.0f,
             Radius = chunkScale,
             Size = 3 * chunkScale,
-            VentAmount = 0.4f,
+
+            // Build a visible pool faster than a single starter cell can drain it.
+            VentAmount = 1.0f,
 
             // Add compounds
             Compounds = new Dictionary<Compound, ChunkConfiguration.ChunkCompound>(),
@@ -286,8 +318,12 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
     {
         if (health.DeathProcessed)
         {
-            if (entity.Get<OrganelleContainer>().Release is { } release && release.Spawned < release.Models.Count)
+            ref var organelles = ref entity.Get<OrganelleContainer>();
+            if (organelles.Release is { } release &&
+                (organelles.Wound != null || release.Spawned < release.Models.Count))
+            {
                 ReleaseOrganelles(entity, ref cellProperties, release, delta);
+            }
 
             return;
         }
@@ -321,8 +357,44 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
     private void ReleaseOrganelles(in Entity entity, ref CellProperties cell, OrganelleRelease release, float delta)
     {
         // Advance on the simulation clock even off screen or while a saved membrane is being rebuilt.
+        float previous = release.Progress;
         release.Progress += delta * Constants.MEMBRANE_DISSOLVE_SPEED;
         CommandBuffer? recorder = null;
+        ref var container = ref entity.Get<OrganelleContainer>();
+        if (container.Wound is { } wound)
+        {
+            wound.Feed(entity, release, previous);
+            if (release.Progress < OrganelleReleaseHelpers.FirstRelease)
+                return;
+
+            container.Wound = null;
+            int count = CalculateCorpseChunkCount(container.BodySize());
+            if (count > release.Models.Count)
+            {
+                ref var body = ref entity.Get<WorldPosition>();
+                var origin = body.Position + body.Rotation * wound.Impact;
+                origin.Y = 0;
+                var direction = release.Normal != Vector2.Zero ?
+                    new Vector3(release.Normal.X, 0, release.Normal.Y) :
+                    wound.Impact.Normalized();
+                var jetDirection = body.Rotation * direction;
+                var movement = entity.Get<Physics>().Velocity;
+                int portion = release.Models.Count;
+                recorder = worldSimulation.StartRecordingEntityCommands();
+                SpawnGenericChunks(ref container, spawnSystem, worldSimulation, recorder, origin, random, Launch,
+                    cell.IsBacteria, release.Compounds, release.Models.Count, count);
+
+                // Fragments without an animated model also leave from the puncture.
+                Vector3 Launch(ref Vector3 location)
+                {
+                    location = origin;
+                    var impulse = OrganelleReleaseHelpers.Launch(new Vector2(jetDirection.X, jetDirection.Z),
+                        new Vector2(movement.X, movement.Z), OrganelleReleaseHelpers.Phase(portion++));
+                    return new Vector3(impulse.X, 0, impulse.Y).LimitLength(6);
+                }
+            }
+        }
+
         while (release.Spawned < release.Models.Count)
         {
             int index = release.Spawned;
@@ -373,7 +445,7 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
 
             recorder ??= worldSimulation.StartRecordingEntityCommands();
             var body = SpawnHelpers.SpawnChunkWithoutFinalizing(worldSimulation, recorder, chunk, location, random,
-                true, velocity, (rotation, axis * (2.5f + MathF.Cos(phase))));
+                true, velocity, (rotation, axis * (2.5f + MathF.Cos(phase))), mouth);
             RegisterChunk(body, spawnSystem, recorder);
             ++release.Spawned;
         }
@@ -608,8 +680,12 @@ public partial class MicrobeDeathSystem : BaseSystem<World, float>
 
         ref var shaderParameters = ref entity.Get<MicrobeShaderParameters>();
 
-        // Vary the tear without consuming gameplay RNG or biasing it towards densely tessellated tips.
-        shaderParameters.RuptureLocation = (1 + ((entity.Id * 40503) & 65535)) / 65536.0f;
+        // Use the puncture when available. Otherwise vary the tear without consuming
+        // gameplay RNG or biasing it towards densely tessellated tips.
+        shaderParameters.RuptureLocation = organelleContainer.Wound is { } wound &&
+            cellProperties.CreatedMembrane?.MembraneData != null ?
+            cellProperties.CreatedMembrane.RuptureAt(wound.Impact, cellProperties.GetVisualScale()) :
+            (1 + ((entity.Id * 40503) & 65535)) / 65536.0f;
         shaderParameters.DissolveAnimationSpeed = Constants.MEMBRANE_DISSOLVE_SPEED;
         shaderParameters.PlayAnimations = true;
         shaderParameters.ParametersApplied = false;

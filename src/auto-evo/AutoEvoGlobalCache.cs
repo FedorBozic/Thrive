@@ -133,6 +133,15 @@ public class AutoEvoGlobalCache
     internal bool DisableHydrolysis { get; init; }
     internal bool DisableThermosynthesis { get; init; }
     internal bool DisableFounderReconsideration { get; init; }
+
+    // Normal clade searches share the paid deletion budget across species. Laboratory
+    // controls can replace that policy or change split handling independently.
+    internal bool GuaranteeInjectorRemoval { get; init; }
+    internal bool RetryFailedSplits { get; init; }
+    internal ExtraMutationSearch.Treatment ExtraSearch { get; init; } = ExtraMutationSearch.Default;
+
+    internal PreyNutrient.Recovery PreyRecovery { get; init; } = PreyNutrient.Recovery.Combined;
+    internal bool LegacyInjectorRecovery { get; init; }
     internal bool FractionalMigration { get; init; } = true;
     internal bool UseMichePopulation { get; init; }
     internal bool EcologicalSettling { get; init; } = true;

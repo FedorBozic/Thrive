@@ -25,6 +25,9 @@ public struct CompoundAbsorber : IArchivableComponent
     // Rebuilt with the membrane after loading.
     public BacterialHydrodynamics? Hydrodynamics;
 
+    // Refreshed by absorption each tick. The viscous spill shelters a feeding cell from currents.
+    public bool InCorpseCloud;
+
     // Captured during absorption, consumed by ProcessSystem in the same tick. Attached cells
     // can have their world position updated concurrently with metabolism.
     public Vector3? OrganicSamplePosition;

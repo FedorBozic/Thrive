@@ -1846,6 +1846,7 @@ public class RunResults : IArchivable
         // Index in the current patch partition only. Unscoped proposals may be tried anywhere.
         internal int? HabitatIndex { get; init; }
         internal string? FounderNiche { get; init; }
+        internal bool GuaranteedRemoval { get; init; }
     }
 
     // Persist the supplying lineage itself. Names can collide and founders receive their IDs after allocation.

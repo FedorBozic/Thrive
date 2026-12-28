@@ -18,6 +18,9 @@ public struct MicrobeAI : IArchivableComponent
 
     public float TimeUntilNextThink;
 
+    // Transient pause between a lethal strike and the first public cloud.
+    public float RuptureWait;
+
     // Transient intent only. Physical anchors are owned by the simulation between ECS updates.
     public bool WantsAttachment;
     public float SwimTime;

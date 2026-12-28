@@ -36,6 +36,40 @@ The quickest way to find a double conversion is to follow one cell and one compo
 
 ## Evolutionary habitat budgets
 
+**Contact predation P1–P3.** Estimate shots per cell per gameplay second and charge
+reassembly ATP in the [local budget](systems/auto_evo.md#contractile-injector).
+Use the clade day for lethal contacts. In each habitat, `Killed`, `InjectorKills` and
+`Unrecovered` are densities in cells/µL, with the last two nested inside the first.
+Only `Killed − Unrecovered` earns prey energy. All deaths reduce survival. See the
+[mass balance](systems/population_and_ecology.md#resource-flow).
+
+**Prey nutrients.** Use the victim's full growth recipe in pmol per cell for body N and P.
+The hunter's daily demand is a replacement fraction, net of its own fixation for N.
+Include only the used dietary amount in division and subtract it from water uptake once.
+An injector's processed energy equivalents precede the final carbon limit.
+Its [collected N and P](systems/auto_evo.md#feeding-at-a-corpse-cloud) each have
+their own victim equivalents, already including release and uptake. Multiply by the
+respective whole-cell quota once. Ordinary victims contribute 70% of each quota
+only as they are killed. Keep all three elements separate in the
+[paired lab accounting](../evolution_lab.md#matched-prey-recovery).
+
+**Live injector feeding.** Use the ordinary corpse inventory in compound bag units.
+Only the cell that delivered the lethal hit has [first access](systems/cellular_biology.md#contractile-injector).
+For each compound, initial release equals direct deposits plus the sum of the public
+portions at spawn. Exclude later venting and scavenging from this comparison. Keep
+these deposits separate from the forecast's daily incorporated nitrogen and phosphorus.
+
+**Subsequent scavenging.** After release, fragment debits for venting and
+digestion plus the remaining contents equal the opening public portion.
+Pause corpse venting throughout engulfment. For corpse material, divide the
+vented bag amount by `ABSORPTION_RATIO` on deposit and multiply on collection.
+The corpse release fraction has already been applied. The retained concentration
+is a cap on part of the normal grid density and adds no second stock. Ordinary
+environmental chunks still use `CHUNK_VENT_COMPOUND_MULTIPLIER` on deposit.
+For [isolated trials](../evolution_lab.md#scavenging-through-division) count
+accepted deposits once by route. Growth spends those deposits and cannot
+also count as income. Exclude later supplements from the prey contribution.
+
 **M1–M2.** Use one sample per active physical microbiome. Each unit of `SourcesPerScreen`
 represents 1% of the patch, assuming equal sampling depth. Reject totals above 100% after
 spring selection. Assign the remainder to surrounding water. Abstract inputs take no area.

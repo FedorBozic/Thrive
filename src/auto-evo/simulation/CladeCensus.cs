@@ -57,7 +57,7 @@ internal static class CladeCensus
         foreach (var group in site.Awards.GroupBy(a => (a.Index, a.Supply)))
         {
             var (index, supply) = group.Key;
-            var pressure = site.Resources.Sources[index].Pressure;
+            var pressure = site.Resources.PressureAt(index, supply);
             double allocated = 0;
             var portion = supply with
             {
@@ -76,6 +76,16 @@ internal static class CladeCensus
                 var cell = award.Cell;
                 double density = award.Density * cell.UsedFraction;
                 float energy = (float)(area * density * cell.Cost);
+
+                // Keep the attacker even when it recovers no food. A hunter can also have a
+                // conventional award against the same prey, so attribute only this strike.
+                if (source != null && award.Injected > 0)
+                {
+                    source.Injectors ??= new();
+                    source.Injectors.Add((cell.Identity, cell.Identity == founder, area * award.Injected, energy,
+                        area * award.Recovered, area * award.Nitrogen, area * award.Phosphorus));
+                }
+
                 if (energy <= 0)
                     continue;
 
@@ -97,7 +107,7 @@ internal static class CladeCensus
             var victim = supply.Prey == null ? null : site.Cells.First(c => c.Design == supply.Prey);
             if (config.CollectEnergyInformation)
             {
-                double total = group.Select(a => a.Cell).Distinct().Sum(c => c.Fitness);
+                double total = group.Where(a => a.Density > 0).Select(a => a.Cell).Distinct().Sum(c => c.Fitness);
 
                 // A mixed photosystem is still one light claim in the editor. Track the original
                 // prey identity even if its temporary design won an adaptation.
@@ -115,12 +125,13 @@ internal static class CladeCensus
 
             if (victim != null)
             {
-                victim.Killed = Math.Min(supply.Exposed, allocated / (area * supply.EnergyPerKill));
                 if (source != null)
                 {
                     source.Killed = area * victim.Killed;
+                    source.InjectorKills = area * victim.InjectorKills;
+                    source.Unrecovered = area * victim.Unrecovered;
                     source.PreyFounder = victim.Identity == founder;
-                    source.Demand = area * group.Sum(a => a.Density * a.Cell.Cost);
+                    source.Demand = source.Awards.Sum(a => a.Limit);
                 }
             }
             else if (allocated > 0)
@@ -135,15 +146,17 @@ internal static class CladeCensus
                 }
             }
 
-            if (source != null && allocated > 0)
+            if (source != null && (allocated > 0 || source.Killed > 0))
             {
                 source.RecordCladeAccess(area * group.Sum(a => a.Density * a.Cell.Cost));
                 accounting!.Sources.Add(source);
             }
         }
 
-        used[Compound.Phosphates] = site.Cells.Sum(c => c.Capacity * c.Phosphorus);
-        used[Compound.Ammonia] = site.Cells.Sum(c => c.Capacity * c.Nitrogen);
+        // Only residual uptake participates in the water cycle. Direct prey transfer
+        // cannot also generate a local return or phosphate export from a water withdrawal.
+        used[Compound.Phosphates] = site.Cells.Sum(c => c.Capacity * c.Phosphorus - c.PreyPhosphorus);
+        used[Compound.Ammonia] = site.Cells.Sum(c => c.Capacity * c.Nitrogen - c.PreyNitrogen);
         foreach (var (compound, amount) in site.Supply)
         {
             habitat.Water[compound] = habitat.Water[compound] with
@@ -164,6 +177,7 @@ internal static class CladeCensus
         bool child = identity == founder?.Species;
         double capacity = 0;
         double killed = 0;
+        double unrecovered = 0;
         double exposed = 0;
         double energy = 0;
         double energyLimit = 0;
@@ -183,6 +197,7 @@ internal static class CladeCensus
             double supported = area * local.Capacity;
             capacity += supported;
             killed += area * local.Killed;
+            unrecovered += area * local.Unrecovered;
             exposed += area * local.ExposedPopulation;
             energyLimit += area * (local.Primary + local.Food);
             nitrogen += area * local.NitrogenLimit;
@@ -190,7 +205,7 @@ internal static class CladeCensus
             if (supported > 0)
             {
                 energy += supported * local.Cost;
-                reproduction += supported * local.Fitness;
+                reproduction += supported * local.FedFitness;
                 fixation += supported * local.Fixation;
                 energyLimited |= local.Capacity == local.Primary + local.Food;
                 if (local.Capacity == local.NitrogenLimit)
@@ -230,7 +245,7 @@ internal static class CladeCensus
 
         float cost = capacity > 0 ? (float)(energy / capacity) : cell.Cost;
         var flux = OrganicMatterFlux.Estimate(cell.Opening, density, killed, cell.Mass,
-            OrganicMatterFlux.Reference, true);
+            OrganicMatterFlux.Reference, true, unrecovered);
         results.ResourceUse.RecordRelease(patch.ID, flux, identity.PlayerSpecies && !child);
         if (config.CollectEnergyInformation)
         {

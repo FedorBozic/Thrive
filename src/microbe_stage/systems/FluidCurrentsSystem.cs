@@ -2,6 +2,8 @@
 
 using System;
 using System.Runtime.CompilerServices;
+using Arch.Core;
+using Arch.Core.Extensions;
 using Arch.System;
 using Components;
 using Godot;
@@ -13,6 +15,8 @@ using World = Arch.Core.World;
 ///   Only acts on entities marked with <see cref="CurrentAffected"/>.
 /// </summary>
 [ReadsComponent(typeof(CurrentAffected))]
+[ReadsComponent(typeof(CompoundAbsorber))]
+[RunsAfter(typeof(CompoundAbsorptionSystem))]
 [ReadsComponent(typeof(Physics))]
 [ReadsComponent(typeof(WorldPosition))]
 [RuntimeCost(8)]
@@ -141,9 +145,14 @@ public partial class FluidCurrentsSystem : BaseSystem<World, float>, IArchiveUpd
     [Query(Parallel = true)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Update([Data] in float delta, ref Physics physics, ref WorldPosition position,
-        ref ManualPhysicsControl physicsControl, ref CurrentAffected currentAffected)
+        ref ManualPhysicsControl physicsControl, ref CurrentAffected currentAffected, in Entity entity)
     {
         if (physics.Body == null)
+            return;
+
+        // A cell immersed in viscous cytoplasm can stay to feed. Swimming, inertia and
+        // collision impulses still work, and the current resumes as soon as it leaves.
+        if (entity.Has<CompoundAbsorber>() && entity.Get<CompoundAbsorber>().InCorpseCloud)
             return;
 
         float effectStrength = currentAffected.EffectStrength;

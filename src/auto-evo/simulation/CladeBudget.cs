@@ -16,19 +16,32 @@ internal sealed class CladeBudget
     public readonly HashSet<string> Niches = new();
     public readonly Dictionary<EcologicalNiche.Source, double> Energy = new();
 
+    public PreyNutrient DietaryNitrogen;
+    public PreyNutrient DietaryPhosphorus;
+
     private readonly Barrier missingSource = Barrier.NoSource;
+    private readonly double division;
+    private readonly double nitrogen;
+    private readonly double phosphorus;
+    private readonly double ammonia;
+    private readonly double phosphate;
+    private readonly double secondsPerDay;
+    private CladeBudget? trial;
 
     public CladeBudget(Species identity, Species design, Patch patch, SimulationCache cache, CladeRules rules,
-        PatchResources resources)
+        PatchResources resources, List<CladeBudget>? opponents = null, bool disableInjector = false)
     {
         Identity = identity;
         Design = design;
         var biome = patch.Biome;
         var balance = cache.GetEnergyBalanceForSpecies(design, biome);
         var costs = cache.GetTotalReproductionCost(design);
-        double nitrogen = costs[Compound.Ammonia];
-        double phosphorus = costs[Compound.Phosphates];
-        double division = (nitrogen + phosphorus) * rules.ReproductionATPPerUnit;
+        nitrogen = costs[Compound.Ammonia];
+        phosphorus = costs[Compound.Phosphates];
+        BodyNitrogen = DailyCost(Compound.Ammonia, nitrogen);
+        BodyPhosphorus = DailyCost(Compound.Phosphates, phosphorus);
+        division = (nitrogen + phosphorus) * rules.ReproductionATPPerUnit;
+        secondsPerDay = rules.SecondsPerDay;
         Fixation = ReproductionCompoundPressure.FeasibleAmmonia(design, patch, cache);
         var transport = design is MicrobeSpecies bacterium ?
             new NutrientUptake(bacterium.MembraneType.ResourceAbsorptionFactor *
@@ -58,33 +71,67 @@ internal sealed class CladeBudget
         double catabolism = cache.GetCatabolicCapacity(design, biome, out float pumping, out double burned);
 
         // Imported food can fuel the same catabolic machinery when no glucose cloud exists.
-        if (canFeed)
+        double fed = catabolism;
+        if (pumping > 0 && (canFeed || design is MicrobeSpecies { IsBacteria: true }))
         {
-            double fed = catabolism;
-            if (pumping > 0)
+            fed += cache.GetCompoundGeneratedFrom(SimulationParameters.GetCompound(Compound.Sunlight),
+                atp, design, biome);
+        }
+
+        if (canFeed)
+            production = Math.Max(production, fed);
+
+        // A silent weapon still has its full construction and protein costs in a lab replay.
+        Injector = disableInjector ? null : InjectorHunt.Plan(design, patch, cache, rules, opponents,
+            Math.Max(production, fed) - maintenance, resources, catabolism, burned, maintenance);
+        if (Injector != null)
+        {
+            if (Injector.CanFeed)
             {
-                fed += cache.GetCompoundGeneratedFrom(SimulationParameters.GetCompound(Compound.Sunlight),
-                    atp, design, biome);
+                canFeed = true;
+                production = Math.Max(production, fed);
+            }
+            else if (fed > production && Injector.ShotsPerSecond > 0)
+            {
+                // A defensive kill supplies no substrate. Price its reassembly against
+                // the available production alone, even when glycolytic capacity is high.
+                Injector = InjectorHunt.Plan(design, patch, cache, rules, opponents, production - maintenance,
+                    resources, catabolism, burned, maintenance)!;
             }
 
-            production = Math.Max(production, fed);
+            maintenance += Injector.ATPPerSecond;
+            Cost = PopulationDynamics.CalculateIndividualCost(design, maintenance);
         }
 
         NetATP = production - maintenance;
 
         // The shared daily flux still caps support separately, including the cost after fixation.
-        double uptake = foraging.Ammonia;
-        double phosphate = foraging.Phosphate;
-        Fitness = PopulationDynamics.ReproductiveRate(division, NetATP, nitrogen, uptake + Fixation, phosphorus,
-            phosphate);
+        ammonia = foraging.Ammonia + Fixation;
+        phosphate = foraging.Phosphate;
+        double turnover = OrganicMatterFlux.Reference.Turnover;
+        double initialN = ammonia;
+        double initialP = phosphate;
+
+        // A predator with no ambient route needs a chance to bid for food. Price only the
+        // missing route at replacement demand. It receives no water for that element and
+        // must actually catch enough prey to divide or support a single cell.
+        if ((ammonia <= 0 || phosphate <= 0) && resources.PreyRecovery != PreyNutrient.Recovery.Energy &&
+            (Injector?.CanCollectNutrients == true || resources.CanFeed(design, cache, true)))
+        {
+            if (ammonia <= 0 && (resources.PreyRecovery & PreyNutrient.Recovery.Nitrogen) != 0)
+                initialN = nitrogen * turnover / secondsPerDay;
+            if (phosphate <= 0 && (resources.PreyRecovery & PreyNutrient.Recovery.Phosphorus) != 0)
+                initialP = phosphorus * turnover / secondsPerDay;
+        }
+
+        Fitness = PopulationDynamics.ReproductiveRate(division, NetATP, nitrogen, initialN, phosphorus, initialP);
         if (Fitness <= 0)
         {
-            Failure = NetATP <= 0 ? Barrier.Maintenance : uptake + Fixation <= 0 ? Barrier.Ammonia :
+            Failure = NetATP <= 0 ? Barrier.Maintenance : ammonia <= 0 ? Barrier.Ammonia :
                 phosphate <= 0 ? Barrier.Phosphate : Barrier.Reproduction;
             return;
         }
 
-        double turnover = OrganicMatterFlux.Reference.Turnover;
         Nitrogen = DailyCost(Compound.Ammonia, Math.Max(0, nitrogen * turnover - Fixation * rules.SecondsPerDay));
         Phosphorus = DailyCost(Compound.Phosphates, phosphorus * turnover);
         double dailyATP = DailyCost(Compound.ATP, maintenance * rules.SecondsPerDay + division * turnover);
@@ -165,23 +212,83 @@ internal sealed class CladeBudget
     public double NetATP { get; }
     public LocalMetabolism.Result? Exposure { get; }
     public double Fixation { get; }
+    public double BodyNitrogen { get; }
+    public double BodyPhosphorus { get; }
+    public double NitrogenUnits => nitrogen;
+    public double PhosphorusUnits => phosphorus;
     public double Nitrogen { get; }
     public double Phosphorus { get; }
+    public double WaterNitrogenLimit { get; private set; }
+    public double WaterPhosphorusLimit { get; private set; }
+    public double PreyNitrogen => DietaryNitrogen.Used(Nitrogen, Capacity, UsedFraction);
+    public double PreyPhosphorus => DietaryPhosphorus.Used(Phosphorus, Capacity, UsedFraction);
     public double Opening { get; set; }
     public double Primary { get; set; }
     public double Food { get; set; }
+    public InjectorHunt? Injector { get; }
+    public double Meals { get; set; }
+    public double PreySupport { get; set; }
+    public double InjectorKills { get; set; }
+    public double Unrecovered { get; set; }
     public double Killed { get; set; }
     public double ExposedPopulation { get; set; }
-    public double NitrogenLimit { get; set; }
-    public double PhosphorusLimit { get; set; }
+    public double NitrogenLimit { get; private set; }
+    public double PhosphorusLimit { get; private set; }
     public double NutrientLimit => Math.Min(NitrogenLimit, PhosphorusLimit);
     public double Capacity => Math.Min(NutrientLimit, Primary + Food);
     public double UsedFraction => Primary + Food > 0 ? Capacity / (Primary + Food) : 0;
+    public double Survivors => Math.Max(0, Capacity - Killed);
+
+    // The water competition weight stays fixed. Only realised dietary inputs can shorten
+    // the final division waits. Share these across at least the opening hunter population.
+    public double FedFitness
+    {
+        get
+        {
+            if (Fitness <= 0 || (PreyNitrogen <= 0 && PreyPhosphorus <= 0))
+                return ammonia > 0 && phosphate > 0 ? Fitness : 0;
+
+            double interval = secondsPerDay * Math.Max(Opening, Capacity);
+            double intakeN = PreyNitrogen / BodyNitrogen * nitrogen / interval;
+            double intakeP = PreyPhosphorus / BodyPhosphorus * phosphorus / interval;
+            return PopulationDynamics.ReproductiveRate(division, NetATP, nitrogen, ammonia + intakeN,
+                phosphorus, phosphate + intakeP) * (Exposure?.Powered ?? 1);
+        }
+    }
+
+    // The share of a cohort supported by hunting and the fraction surviving attacks
+    // affect design selection only. Never apply either again to the resource weights.
+    public double SelectionRate => Capacity > 0 ?
+        FedFitness * (Survivors / Capacity) * (1 + PreySupport * UsedFraction / Math.Max(Opening, Capacity)) :
+        FedFitness;
 
     // These checks depend on design and patch alone. Trials can change the clade's density,
     // exposure and opponents, so attack strength and handling must still be evaluated each time.
     public bool? CanForage { get; set; }
     public bool? CanHunt { get; set; }
+
+    public void BeginDiet(double nitrogenLimit, double phosphorusLimit)
+    {
+        DietaryNitrogen = default;
+        DietaryPhosphorus = default;
+        NitrogenLimit = WaterNitrogenLimit = nitrogenLimit;
+        PhosphorusLimit = WaterPhosphorusLimit = phosphorusLimit;
+    }
+
+    public void ApplyDiet()
+    {
+        NitrogenLimit = DietaryNitrogen.Limit(WaterNitrogenLimit, Nitrogen, Primary + Food);
+        PhosphorusLimit = DietaryPhosphorus.Limit(WaterPhosphorusLimit, Phosphorus, Primary + Food);
+    }
+
+    // Only the candidate's membership and diet collections are written during previews.
+    // Give each resident private scalar totals while sharing its immutable design budget.
+    public CladeBudget TrialCopy()
+    {
+        trial ??= (CladeBudget)MemberwiseClone();
+        trial.Opening = Opening;
+        return trial;
+    }
 
     public Barrier GetSupportBarrier()
     {
@@ -202,8 +309,8 @@ internal sealed class CladeBudget
     {
         return Fitness > 0 && compound switch
         {
-            Compound.Ammonia => Nitrogen > 0,
-            Compound.Phosphates => Phosphorus > 0,
+            Compound.Ammonia => Nitrogen > 0 && ammonia > 0,
+            Compound.Phosphates => Phosphorus > 0 && phosphate > 0,
             _ => Routes.Any(r => r.Source == compound || r.Donor == compound),
         };
     }

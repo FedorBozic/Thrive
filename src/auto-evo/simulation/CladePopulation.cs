@@ -12,6 +12,14 @@ using Xoshiro.PRNG64;
 /// </summary>
 internal static class CladePopulation
 {
+    internal enum AdaptationBarrier
+    {
+        Divergence,
+        Viability,
+        NewNiche,
+        Survival,
+    }
+
     public static void Simulate(SimulationConfiguration config, GameWorld world, CladeRules rules,
         SimulationCache cache, List<Species> residents)
     {
@@ -24,6 +32,8 @@ internal static class CladePopulation
         {
             profile = new PopulationAccounting.AllocationProfile();
             results.Accounting.Allocation = profile;
+            results.Accounting.PreyRecovery = global.PreyRecovery;
+            results.Accounting.LegacyInjectorRecovery = global.LegacyInjectorRecovery;
         }
 
         long start = profile == null ? 0 : Stopwatch.GetTimestamp();
@@ -49,6 +59,7 @@ internal static class CladePopulation
         var timer = Stopwatch.StartNew();
         var water = new HabitatWater(world, patches, true);
         var ordered = patches.Select(p => communities[p]).ToArray();
+        CladeAdaptations? adaptations = null;
         if (config.MutationSearch != null || results.GetPossibleSpeciesList().Count > 0)
         {
             foreach (var site in ordered)
@@ -57,6 +68,15 @@ internal static class CladePopulation
             SupplyWater(water, patches, ordered, true, profile);
             if (profile != null)
                 profile.OpeningWaterMs = timer.Elapsed.TotalMilliseconds;
+
+            ExtraMutationSearch? extra = null;
+            if (config.MutationSearch != null && global.ExtraSearch != ExtraMutationSearch.Treatment.None)
+            {
+                extra = new ExtraMutationSearch(global.ExtraSearch, rules.Strategies.AttemptsPerClade,
+                    config.SelectionSeed, Constants.BASE_MUTATION_POINTS * config.WorldSettings.AIMutationMultiplier,
+                    ordered);
+                results.Accounting?.ExtraSearch = extra;
+            }
 
             foreach (var site in ordered)
             {
@@ -67,7 +87,15 @@ internal static class CladePopulation
 
                 // Keep the habitat and mutation timers disjoint for the laboratory.
                 timer.Stop();
-                config.MutationSearch?.Generate(site, rules, config);
+                config.MutationSearch?.Generate(site, rules, config, extra: extra);
+                timer.Start();
+            }
+
+            // The default and its lab comparisons need all paid draws before any patch shortlists.
+            if (extra?.Allocation is { } allocation)
+            {
+                timer.Stop();
+                allocation.Complete(extra.Attempts);
                 timer.Start();
             }
 
@@ -75,30 +103,21 @@ internal static class CladePopulation
                 profile.OpeningAllocationMs = timer.Elapsed.TotalMilliseconds - profile.OpeningWaterMs;
 
             start = Stopwatch.GetTimestamp();
-            var proposals = results.GetPossibleSpeciesList().OrderBy(p => p.InitialPopulationInPatches.Key.ID)
-                .ToArray();
-            results.GetPossibleSpeciesList().Clear();
-            var replacements = SelectAdaptations(communities, results, proposals, rules);
-            if (replacements.Count > 0)
+            var candidates = results.GetPossibleSpeciesList();
+            if (global.GuaranteeInjectorRemoval && config.MutationSearch != null)
             {
-                // Every family was compared against the same opening residents. Rebuild affected
-                // communities together so vacancy trials see the new local prey and water users.
-                cache.SetSpeciesReplacements(replacements);
-                for (int i = 0; i < ordered.Length; ++i)
-                {
-                    var current = ordered[i];
-                    if (!current.Cells.Any(c => replacements.ContainsKey(c.Identity)))
-                        continue;
+                CladeMutationSearch.OfferRemovals(ordered,
+                    Constants.BASE_MUTATION_POINTS * config.WorldSettings.AIMutationMultiplier, candidates);
+            }
 
-                    var updated = new CladeCommunity(current.Patch, cache, rules, global, profile,
-                        distribution: MarineChemistry.Distribute(world, current.Patch));
-                    foreach (var cell in current.Cells)
-                        updated.Add(cell.Identity, cache.ResolveSpecies(cell.Identity), cell.Opening);
-
-                    updated.PrepareHabitats(world);
-                    ordered[i] = communities[current.Patch] = updated;
-                }
-
+            var proposals = candidates.OrderBy(p => p.GuaranteedRemoval)
+                .ThenBy(p => p.InitialPopulationInPatches.Key.ID).ToArray();
+            candidates.Clear();
+            adaptations = SelectAdaptations(communities, proposals, rules, retry: global.RetryFailedSplits,
+                observe: results.Accounting != null);
+            if (adaptations.Winners.Count > 0)
+            {
+                ApplyReplacements(adaptations);
                 SupplyWater(water, patches, ordered, true, profile);
             }
 
@@ -113,6 +132,7 @@ internal static class CladePopulation
                 var random = new XoShiRo256starstar(WorldSeed.Derive(config.SelectionSeed,
                     WorldSeed.Domain.AutoEvoModifySpecies, patch.ID));
                 community.SelectFounder(proposals, random);
+                adaptations.ObserveFounder(community);
             }
 
             if (profile != null)
@@ -136,9 +156,18 @@ internal static class CladePopulation
             rejected = false;
             foreach (var community in ordered)
                 rejected |= community.RejectUnsupportedFounder();
+
+            // Retry only after every provisional founder has survived the joint allocation.
+            // Winners strictly improve and founders can only drop out. Never redraw vacancies.
+            if (!rejected && adaptations != null && adaptations.Retry(ordered))
+            {
+                ApplyReplacements(adaptations);
+                rejected = true;
+            }
         }
         while (rejected);
 
+        adaptations?.Publish(results, ordered);
         results.ResourceUse.RecordFluxSolve(pass, timer.Elapsed.TotalMilliseconds);
         if (profile != null)
         {
@@ -156,9 +185,29 @@ internal static class CladePopulation
 
         if (profile != null)
             profile.PublishMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+
+        void ApplyReplacements(CladeAdaptations selection)
+        {
+            // Use a fresh mapping so indirect prey and habitat scores cannot cross solve contexts.
+            var replacements = new Dictionary<Species, Species>(ReferenceEqualityComparer.Instance);
+            foreach (var (parent, winner) in selection.Winners)
+                replacements.Add(parent, winner.Design);
+
+            cache.SetSpeciesReplacements(replacements);
+            for (int i = 0; i < ordered.Length; ++i)
+            {
+                var current = ordered[i];
+                if (!current.Cells.Any(c => c.Design != cache.ResolveSpecies(c.Identity)))
+                    continue;
+
+                var updated = current.WithReplacements();
+                updated.PrepareHabitats(world);
+                ordered[i] = communities[current.Patch] = updated;
+            }
+        }
     }
 
-    private static void SupplyWater(HabitatWater water, Patch[] patches, CladeCommunity[] sites, bool trial,
+    internal static void SupplyWater(HabitatWater water, Patch[] patches, CladeCommunity[] sites, bool trial,
         PopulationAccounting.AllocationProfile? profile)
     {
         var supply = new WaterSupply(water, patches, sites, profile);
@@ -166,7 +215,7 @@ internal static class CladePopulation
             supply.Apply(sites[i], i, trial && sites[i].Cells.Count > 0);
     }
 
-    private static int Solve(HabitatWater water, Patch[] patches, CladeCommunity[] ordered,
+    internal static int Solve(HabitatWater water, Patch[] patches, CladeCommunity[] ordered,
         PopulationAccounting.AllocationProfile? profile)
     {
         SupplyWater(water, patches, ordered, false, profile);
@@ -205,10 +254,11 @@ internal static class CladePopulation
 
     // A local improvement becomes the representative everywhere. Compare density-weighted rates
     // across the original range and never sacrifice a viable population for an adaptation elsewhere.
-    private static Dictionary<Species, Species> SelectAdaptations(Dictionary<Patch, CladeCommunity> communities,
-        RunResults results, RunResults.PossibleSpecies[] proposals, CladeRules rules)
+    internal static CladeAdaptations SelectAdaptations(Dictionary<Patch, CladeCommunity> communities,
+        RunResults.PossibleSpecies[] proposals, CladeRules rules,
+        Dictionary<Species, AdaptationBarrier>? barriers = null, bool retry = false, bool observe = false)
     {
-        var replacements = new Dictionary<Species, Species>(ReferenceEqualityComparer.Instance);
+        var selection = new CladeAdaptations(retry, observe);
         foreach (var family in proposals.GroupBy(p => p.ParentSpecies))
         {
             if (family.Key is not MicrobeSpecies { PlayerSpecies: false } parent)
@@ -231,8 +281,9 @@ internal static class CladePopulation
                 }
             }
 
-            double best = 0;
-            MicrobeSpecies? winner = null;
+            if (range.Count == 0)
+                continue;
+
             foreach (var proposal in family)
             {
                 if (proposal.Species is not MicrobeSpecies design)
@@ -240,39 +291,60 @@ internal static class CladePopulation
 
                 int points = CladeRules.Divergence(parent, design);
                 if (points >= rules.DivergenceThreshold)
+                {
+                    barriers?[design] = AdaptationBarrier.Divergence;
+                    selection.Consider(proposal, range[0].Patch, 0, false, AdaptationBarrier.Divergence);
                     continue;
+                }
 
                 double gain = 0;
+                bool newNiche = false;
+                AdaptationBarrier? barrier = null;
                 foreach (var (_, site, current, area, fraction) in range)
                 {
                     var next = site.Evaluate(parent, design);
-                    if ((current.Fitness > 0 && next.Fitness <= 0) || current.Routes.Any(r => !next.Uses(r.Source)) ||
-                        (points > 0 && points + 1 == rules.DivergenceThreshold &&
-                            site.TrialSplit(current, next, fraction)))
+                    if ((current.Fitness > 0 && next.Fitness <= 0) || current.Routes.Any(r => !next.Uses(r.Source)))
                     {
+                        barrier = AdaptationBarrier.Viability;
                         gain = 0;
                         break;
                     }
 
-                    gain += (next.Fitness - current.Fitness) * current.Opening * area;
+                    if (!newNiche && points > 0 && points + 1 == rules.DivergenceThreshold &&
+                        site.TrialSplit(current, next, fraction))
+                    {
+                        barrier = AdaptationBarrier.NewNiche;
+                        newNiche = true;
+                        if (!retry)
+                        {
+                            gain = 0;
+                            break;
+                        }
+
+                        // The minority trial wrote local density and awards. Score a fresh
+                        // full-density replacement against the same unmodified opening census.
+                        next = site.Evaluate(parent, design);
+                    }
+
+                    double rate = site.ReplacementRate(current, next);
+                    if (current.Survivors > 0 && rate <= 0)
+                    {
+                        barrier = AdaptationBarrier.Survival;
+                        gain = 0;
+                        break;
+                    }
+
+                    gain += (rate - current.SelectionRate) * current.Opening * area;
                 }
 
-                if (gain > best)
-                {
-                    best = gain;
-                    winner = design;
-                }
+                if (barrier.HasValue)
+                    barriers?[design] = barrier.Value;
+
+                selection.Consider(proposal, range[0].Patch, gain, newNiche, barrier);
             }
-
-            if (winner == null)
-                continue;
-
-            replacements.Add(parent, winner);
-            results.Accounting?.Rebind(winner, parent);
-            results.AddMutationResultForSpecies(parent, winner, new KeyValuePair<Patch, double>(range[0].Patch, 0));
         }
 
-        return replacements;
+        return selection;
     }
 
     /// <summary>

@@ -20,12 +20,14 @@ public readonly record struct OrganicMatterFlux(double UnitMass, double Recruits
     ///   twice or assume that cells removed by the numerical viability floor became corpses.
     /// </summary>
     public static OrganicMatterFlux Estimate(double opening, double capacity, double killed, double unitMass,
-        Rates rates, bool settled = false)
+        Rates rates, bool settled = false, double unrecovered = 0)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(opening);
         ArgumentOutOfRangeException.ThrowIfNegative(capacity);
         ArgumentOutOfRangeException.ThrowIfNegative(killed);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(killed, opening);
+        ArgumentOutOfRangeException.ThrowIfNegative(unrecovered);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(unrecovered, killed);
         if (!double.IsFinite(unitMass) || unitMass <= 0)
             throw new ArgumentOutOfRangeException(nameof(unitMass));
 
@@ -46,7 +48,10 @@ public readonly record struct OrganicMatterFlux(double UnitMass, double Recruits
         double replacements = supported * rates.Turnover;
         double leakage = supported * unitMass * rates.Leakage;
         double captured = killed * unitMass;
-        double ingested = captured * rates.Ingestion;
+
+        // A lethal strike may release the entire victim. Only the recovered fraction
+        // follows the normal ingestion split, even when a hunter is nutrient limited.
+        double ingested = (killed - unrecovered) * unitMass * rates.Ingestion;
         double residue = captured - ingested;
         double debris = (deaths + replacements) * unitMass + residue;
         double soluble = debris * rates.Soluble;

@@ -921,8 +921,51 @@ demand. The increases add together. Six sites use 15% of reference protein capac
 with both protein settings at zero, 27% at penetration 2 and 33% at penetration 2 with strength 1.
 Only penetration raises the construction cost, by 20% of base materials per level
 regardless of site count. It costs 5 MP per level to increase and 2 MP to decrease.
-The founder lacks the system. Existing AI carriers pursue prey they can pierce.
-[Auto-Evo](auto_evo.md#contractile-injector) cannot add the system by mutation.
+The founder lacks the system. AI carriers pursue prey they can pierce.
+[Wild bacteria](auto_evo.md#contractile-injector) can acquire it by mutation or local
+transfer and tune penetration, payload strength and reassembly speed.
+
+**Feeding after a kill.** Bacterial digestion and corpse release now include the
+body and envelope as well as expressed machinery. The base uses the same 75% volume
+and 25% surface weighting as growth. Convert structural material to the usual glucose
+equivalent and add stored compounds separately. A bite can draw on both stores and
+structure but spends its amount once. A lethally digested, ejected cell releases
+only the remaining inventory at the usual corpse fraction.
+
+The [lethal strike](../../../src/microbe_stage/InjectorCombat.cs) puts the tear at the
+puncture. Only the firing cell gets [first access](../../../src/microbe_stage/InjectorWound.cs)
+to the jet. Keep the firing collar within one stroke of the wound, including while
+the victim turns. Losing contact, dying or getting engulfed ends access for good.
+The jet opens 0.30 seconds into dissolution. At 0.63 seconds the first fragment
+leaves the tear and all remaining material is public.
+
+A hunter able to engulf and digest a victim-sized portion can sample the whole jet.
+Otherwise organic transporters intercept soluble material and hydrolases expose more
+of the debris. Apply the [same fraction as Auto-Evo](auto_evo.md#contractile-injector)
+to each compound's saturated uptake rate and available portion. The cell's usable
+storage sets the final limit. Only glucose, ammonia and phosphate actually accepted
+by the cell leave the corpse budget. The compound flow view credits these amounts
+to the Contractile Injector. The fragments share the rest once, including any
+compounds the hunter cannot use. See the [first deposits](../experiments/established_findings.md#injector-feeding-at-rupture).
+
+**Feeding on a corpse.** Stop over the spill where the cell broke open.
+The solid pieces move on, but each deposits up to one bag unit of each compound
+per second at the release site. This applies to deaths from all causes. Engulfing
+a fragment stops its leak and reserves the remaining contents for digestion.
+An expelled fragment can vent again. The public food already in the water stays
+available to everyone, including cells with walls.
+
+The [cloud grid](../../../src/microbe_stage/CompoundCloudPlane.cs) keeps fresh
+cytoplasm concentrated for 90 seconds after the last deposit in that square.
+Then currents and diffusion spread the leftovers normally. The viscous patch
+shelters overlapping cells from current impulses. Cells can swim out and
+collisions can still push them out. Storage and membrane uptake limits still apply.
+
+An AI injector carrier stops charging on a lethal strike and waits for rupture.
+Mobile AI cells seek nearby spills within four absorption radii if they have
+room for a useful compound. They slow on approach and stop to feed. Danger
+and direct movement commands take precedence. [Scavenging trials](../experiments/established_findings.md#scavenging-after-an-injector-kill)
+track accepted food and spending on the cell body and organelles through division.
 
 [Placement tests](../../../test/microbe_stage.tests/FlagellarLayoutTests.cs) check 2,760
 sites in 360 maximum-count layouts with six motors and six pili. They check collar

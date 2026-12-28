@@ -1,5 +1,6 @@
 ﻿namespace Components;
 
+using Godot;
 using SharedBase.Archive;
 
 /// <summary>
@@ -7,12 +8,18 @@ using SharedBase.Archive;
 /// </summary>
 public struct CompoundVenter : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 1;
+    public const ushort SERIALIZATION_VERSION = 2;
 
     /// <summary>
     ///   How much of each compound is vented per second
     /// </summary>
     public float VentEachCompoundPerSecond;
+
+    /// <summary>
+    ///   Where the cell spilled its contents. Solid debris can travel beyond the soluble meal.
+    ///   Ordinary mineral chunks vent at their current position.
+    /// </summary>
+    public Vector3? CorpseOrigin;
 
     /// <summary>
     ///   When true venting is prevented (used, for example, when a chunk is engulfed)
@@ -39,6 +46,9 @@ public struct CompoundVenter : IArchivableComponent
         writer.Write(DestroyOnEmpty);
         writer.Write(UsesMicrobialDissolveEffect);
         writer.Write(RanOutOfVentableCompounds);
+        writer.Write(CorpseOrigin.HasValue);
+        if (CorpseOrigin.HasValue)
+            writer.Write(CorpseOrigin.Value);
     }
 }
 
@@ -56,6 +66,7 @@ public static class CompoundVenterHelpers
             DestroyOnEmpty = reader.ReadBool(),
             UsesMicrobialDissolveEffect = reader.ReadBool(),
             RanOutOfVentableCompounds = reader.ReadBool(),
+            CorpseOrigin = version >= 2 && reader.ReadBool() ? reader.ReadVector3() : null,
         };
     }
 

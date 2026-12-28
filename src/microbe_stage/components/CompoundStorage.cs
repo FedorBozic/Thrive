@@ -59,14 +59,22 @@ public static class CompoundStorageHelpers
     }
 
     public static bool VentChunkCompound(this ref CompoundStorage storage, Compound compound, float amount,
-        Vector3 position, CompoundCloudSystem compoundClouds)
+        Vector3 position, CompoundCloudSystem compoundClouds, Vector3? corpseOrigin = null)
     {
         amount = storage.Compounds.TakeCompound(compound, amount);
 
         if (amount <= 0)
             return false;
 
-        compoundClouds.AddCloud(compound, amount * Constants.CHUNK_VENT_COMPOUND_MULTIPLIER, position);
+        if (corpseOrigin.HasValue)
+        {
+            compoundClouds.AddCorpseCloud(compound, amount, corpseOrigin.Value);
+        }
+        else
+        {
+            compoundClouds.AddCloud(compound, amount * Constants.CHUNK_VENT_COMPOUND_MULTIPLIER, position);
+        }
+
         return amount > MathUtils.EPSILON;
     }
 }

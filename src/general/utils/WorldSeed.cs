@@ -25,6 +25,7 @@ public static class WorldSeed
         VisualFounder = 11,
         VisualBranch = 12,
         VisualSystemOrigin = 13,
+        AutoEvoExtraSearch = 14,
     }
 
     /// <summary>

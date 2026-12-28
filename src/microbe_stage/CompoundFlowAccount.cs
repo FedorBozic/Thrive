@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 
 /// <summary>
-///   A short, simulation-time account of transfers into and out of the controlled cell's compound bag.
-///   Samples are transient. Reserves are measured independently of attributed transfers.
+///   Simulation-time transfers into and out of a compound bag. HUD samples are transient.
+///   Reserves are measured independently of attributed transfers.
 /// </summary>
 public sealed class CompoundFlowAccount
 {
@@ -24,6 +24,11 @@ public sealed class CompoundFlowAccount
     public Dictionary<(Compound Compound, string Source, bool Gain), Flow> Rates { get; } = new();
     public Dictionary<Compound, float> Net { get; } = new();
     public int Revision { get; private set; }
+
+    // In controlled experiments keep the same account on a cell or fragment for its
+    // whole observation period. These are actual bag transfers, before rate conversion.
+    internal bool Cumulative { get; init; }
+    internal IReadOnlyDictionary<(Compound Compound, string Source, bool Gain), Flow> Totals => pending;
 
     public void Record(Compound compound, string source, bool gain, float actual, float extra = 0,
         Limit reason = Limit.None, Compound limiter = Compound.Invalid)
@@ -48,6 +53,9 @@ public sealed class CompoundFlowAccount
 
     public void BeginTick(CompoundBag bag, float delta)
     {
+        if (Cumulative)
+            return;
+
         if (started)
         {
             elapsed += delta;

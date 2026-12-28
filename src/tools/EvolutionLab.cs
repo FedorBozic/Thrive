@@ -23,6 +23,11 @@ public partial class EvolutionLab : Node
     private int interval;
     private bool inspectModifiers;
     private bool noHeat;
+    private bool guaranteeInjectorRemoval;
+    private bool legacyInjectorRecovery;
+    private bool retryFailedSplits;
+    private PreyNutrient.Recovery preyRecovery = PreyNutrient.Recovery.Combined;
+    private ExtraMutationSearch.Treatment? extraSearch;
     private FileStream? lease;
 
     private string Checkpoint => Path.Combine(directory, "world.bin");
@@ -45,6 +50,9 @@ public partial class EvolutionLab : Node
 
             inspectModifiers = arguments.Contains("--modifiers");
             noHeat = arguments.Contains("--no-heat");
+            guaranteeInjectorRemoval = arguments.Contains("--guarantee-injector-removal");
+            legacyInjectorRecovery = arguments.Contains("--legacy-injector-recovery");
+            retryFailedSplits = arguments.Contains("--retry-failed-splits");
             bool noPhototrophy = arguments.Contains("--no-phototrophy");
             double hydrogen = 1;
             foreach (var argument in arguments.Skip(6))
@@ -53,17 +61,88 @@ public partial class EvolutionLab : Node
                 {
                     dynamics = argument["--dynamics=".Length..];
                 }
+                else if (argument.StartsWith("--prey-recovery=", StringComparison.Ordinal))
+                {
+                    preyRecovery = argument["--prey-recovery=".Length..] switch
+                    {
+                        "energy" => PreyNutrient.Recovery.Energy,
+                        "nitrogen" => PreyNutrient.Recovery.Nitrogen,
+                        "phosphorus" => PreyNutrient.Recovery.Phosphorus,
+                        "combined" => PreyNutrient.Recovery.Combined,
+                        _ => throw new ArgumentException("Unknown prey recovery treatment"),
+                    };
+                }
                 else if (argument.StartsWith("--hydrogen=", StringComparison.Ordinal))
                 {
                     hydrogen = double.Parse(argument["--hydrogen=".Length..], CultureInfo.InvariantCulture);
+                }
+                else if (argument is "--original-search" or "--injector-first")
+                {
+                    if (extraSearch != null)
+                        throw new ArgumentException("Select only one mutation search treatment");
+
+                    extraSearch = argument == "--original-search" ?
+                        ExtraMutationSearch.Treatment.None : ExtraMutationSearch.Treatment.InjectorFirst;
+                }
+                else if (argument.StartsWith("--extra-search=", StringComparison.Ordinal))
+                {
+                    if (extraSearch != null)
+                        throw new ArgumentException("Select only one mutation search treatment");
+
+                    extraSearch = argument["--extra-search=".Length..] switch
+                    {
+                        "expanded" => ExtraMutationSearch.Treatment.Expanded,
+                        "removal" => ExtraMutationSearch.Treatment.Removal,
+                        _ => throw new ArgumentException("Unknown extra search treatment"),
+                    };
+                }
+                else if (argument.StartsWith("--removal-allocation=", StringComparison.Ordinal))
+                {
+                    if (extraSearch != null)
+                        throw new ArgumentException("Select only one mutation search treatment");
+
+                    extraSearch = argument["--removal-allocation=".Length..] switch
+                    {
+                        "patch" => ExtraMutationSearch.Treatment.PerPatch,
+                        "species" => ExtraMutationSearch.Treatment.PerSpecies,
+                        _ => throw new ArgumentException("Unknown removal allocation"),
+                    };
                 }
             }
 
             if (!double.IsFinite(hydrogen) || hydrogen is < 0 or > 10)
                 throw new ArgumentOutOfRangeException(nameof(hydrogen));
 
+            if (arguments.Contains("--budgeted-removal"))
+            {
+                if (extraSearch != null)
+                    throw new ArgumentException("Select only one mutation search treatment");
+
+                extraSearch = ExtraMutationSearch.Treatment.WithinBudget;
+            }
+
+            if (extraSearch != null && (guaranteeInjectorRemoval || retryFailedSplits))
+                throw new ArgumentException("Search trials cannot use guaranteed removal or split retries");
+
+            if ((guaranteeInjectorRemoval || retryFailedSplits || extraSearch != null) &&
+                (dynamics != "clade" ||
+                scenario == "Calibration" || arguments.Contains("--no-injectors") ||
+                arguments.Any(a => a.StartsWith("--replay-injectors=", StringComparison.Ordinal))))
+            {
+                throw new ArgumentException("Removal trials require evolving clade worlds with acquisition enabled");
+            }
+
             // Each lab process owns one isolated world. Apply exclusions before constructing
             // any mutation strategies, including when resuming from a checkpoint.
+            if (arguments.Contains("--no-injectors"))
+            {
+                // Keep the same mutation menu and attempt budget. Both independent
+                // acquisition and transfer must reject the system in this control.
+                var injector = SimulationParameters.Instance.GetOrganelleType("contractileInjector");
+                injector.AutoEvoCanDevelop = false;
+                injector.AutoEvoCanPlace = false;
+            }
+
             if (noHeat || noPhototrophy)
             {
                 var light = SimulationParameters.GetCompound(Compound.Sunlight);
@@ -85,6 +164,26 @@ public partial class EvolutionLab : Node
                 EvolutionCalibration.Write(directory, seed, target);
                 generation = target;
                 WriteProgress();
+                Finish(0);
+                return;
+            }
+
+            // Read a completed, separate checkpoint without resuming its worker or writing progress.
+            var replay = arguments.SingleOrDefault(a => a.StartsWith("--replay-injectors=", StringComparison.Ordinal));
+            if (replay != null)
+            {
+                if (scenario is not ("Default" or "PondOrigin" or "SunlitOrigin") ||
+                    treatment != "combined" || dynamics != "clade")
+                {
+                    throw new ArgumentException("Injector replay requires an ordinary combined clade world");
+                }
+
+                world = LoadWorld(replay["--replay-injectors=".Length..]);
+                if (world.WorldSettings.Seed != seed || world.GenerationHistory.Keys.Max() != target)
+                    throw new InvalidDataException("Wrong injector replay checkpoint");
+
+                InjectorReplay.Write(Path.Combine(directory, "replay.json"), world, target,
+                    noHeat || IsSurfaceScenario(scenario), preyRecovery, legacyInjectorRecovery);
                 Finish(0);
                 return;
             }
@@ -189,7 +288,8 @@ public partial class EvolutionLab : Node
             var run = Advance(world, seed, scenario == "FullSearch", scenario is "NoUptake" or "FadeNoUptake",
                 scenario is "NoHydrolysis" or "FadeNoHydrolysis",
                 noHeat || scenario == "NoThermosynthesis" || IsSurfaceScenario(scenario), scenario == "NoPlume", fade,
-                treatment, dynamics);
+                treatment, dynamics, guaranteeInjectorRemoval, retryFailedSplits,
+                SearchForTurn(extraSearch, generation), preyRecovery, legacyInjectorRecovery);
             EvolutionTelemetry.Write(SnapshotPath(), world, generation, seed, run);
             if (inspectModifiers)
                 EvolutionModifierTelemetry.Write(SnapshotPath(), world, generation);
@@ -223,10 +323,26 @@ public partial class EvolutionLab : Node
         }
     }
 
+    // Only the historical matched trials have a six-turn untreated opening. Ordinary
+    // evolution and the injector priority diagnostic start on the first eligible turn.
+    internal static ExtraMutationSearch.Treatment? SearchForTurn(ExtraMutationSearch.Treatment? policy, int turn)
+    {
+        if (turn < 7 && policy is ExtraMutationSearch.Treatment.Expanded or ExtraMutationSearch.Treatment.Removal or
+            ExtraMutationSearch.Treatment.WithinBudget or ExtraMutationSearch.Treatment.PerPatch or
+            ExtraMutationSearch.Treatment.PerSpecies)
+        {
+            return ExtraMutationSearch.Treatment.None;
+        }
+
+        return policy;
+    }
+
     internal static AutoEvoRun Advance(GameWorld world, long seed, bool exhaustivePreySearch = false,
         bool disableOrganicUptake = false, bool disableHydrolysis = false, bool disableThermosynthesis = false,
         bool disablePlumes = false, bool useLegacyGlucoseDecay = false, string treatment = "combined",
-        string dynamics = "clade")
+        string dynamics = "clade", bool guaranteeInjectorRemoval = false, bool retryFailedSplits = false,
+        ExtraMutationSearch.Treatment? extraSearch = null,
+        PreyNutrient.Recovery preyRecovery = PreyNutrient.Recovery.Combined, bool legacyInjectorRecovery = false)
     {
         if (treatment is not ("reference" or "ammonia" or "founders" or "combined"))
             throw new ArgumentException("Unknown lab treatment", nameof(treatment));
@@ -241,6 +357,12 @@ public partial class EvolutionLab : Node
             DisableOrganicUptake = disableOrganicUptake,
             DisableHydrolysis = disableHydrolysis,
             DisableThermosynthesis = disableThermosynthesis,
+            GuaranteeInjectorRemoval = guaranteeInjectorRemoval,
+            RetryFailedSplits = retryFailedSplits,
+            PreyRecovery = preyRecovery,
+            LegacyInjectorRecovery = legacyInjectorRecovery,
+            ExtraSearch = extraSearch ?? (guaranteeInjectorRemoval || retryFailedSplits ?
+                ExtraMutationSearch.Treatment.None : ExtraMutationSearch.Default),
             UseMichePopulation = dynamics != "clade",
             FractionalMigration = dynamics is "migration" or "both" or "clade",
             EcologicalSettling = dynamics is "settling" or "both",

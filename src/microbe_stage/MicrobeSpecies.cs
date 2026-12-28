@@ -818,11 +818,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         if (!IsBacteria)
             return;
 
-        // Split the ancestral budget between bulk cytoplasm and envelope. These are balance weights.
-        // The usual organelle growth step pays separately for expressed machinery.
-        const float envelopeShare = 0.25f;
-        float area = Morphology.SurfaceArea / default(MorphologySettings).SurfaceArea;
-        float factor = (1 - envelopeShare) * Morphology.RelativeVolume + envelopeShare * area;
+        float factor = BacterialGeometry.BodyCostFactor(Morphology);
 
         foreach (var compound in result.Keys)
             result[compound] *= factor;

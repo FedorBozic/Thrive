@@ -328,7 +328,8 @@ public static class SpawnHelpers
 
     public static Entity SpawnChunkWithoutFinalizing(IWorldSimulation worldSimulation,
         CommandBuffer commandRecorder, ChunkConfiguration chunkType, Vector3 location, Random random,
-        bool microbeDrop, Vector3 initialVelocity, (Quaternion Rotation, Vector3 Spin)? organelleMotion = null)
+        bool microbeDrop, Vector3 initialVelocity, (Quaternion Rotation, Vector3 Spin)? organelleMotion = null,
+        Vector3? corpseOrigin = null)
     {
         // Resolve the final chunk settings as the chunk configuration is a group of potential things
         var selectedMesh = chunkType.Meshes.Random(random);
@@ -504,6 +505,7 @@ public static class SpawnHelpers
                 commandRecorder.Set(entity, new CompoundVenter
                 {
                     VentEachCompoundPerSecond = chunkType.VentAmount,
+                    CorpseOrigin = corpseOrigin,
                     DestroyOnEmpty = chunkType.DespawnMode == ChunkConfiguration.ChunkDespawnMode.Dissolves,
                     UsesMicrobialDissolveEffect = hasMicrobeShaderParameters,
                 });

@@ -282,29 +282,33 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
     ///   Collect dissolved nutrients across the membrane footprint. Rate already includes the
     ///   membrane type, transport allocation and crowding. Geometry supplies area and specialisation.
     /// </summary>
-    public void AbsorbCompounds(Vector3 position, float radius, CompoundBag storage,
+    /// <returns>Whether the membrane overlaps a fresh corpse spill.</returns>
+    public bool AbsorbCompounds(Vector3 position, float radius, CompoundBag storage,
         Dictionary<Compound, float>? totals, float delta, float rate, BacterialHydrodynamics? response = null,
         Quaternion rotation = default, BacterialGeometry? geometry = null)
     {
         if (radius < 1.0f)
         {
             GD.PrintErr("Grab radius < 1 is not allowed");
-            return;
+            return false;
         }
 
         if (delta <= 0 || rate <= 0)
-            return;
+            return false;
 
         var uptake = new NutrientUptake(rate, geometry);
         float gridRadius = radius / Resolution;
         var footprint = response?.GetFootprint(gridRadius, rotation) ??
             new BacterialHydrodynamics.AbsorptionFootprint(Vector2.Right, gridRadius, 1, 1);
 
+        bool inSpill = false;
         foreach (var cloud in clouds)
         {
             if (cloud.ContainsPositionWithRadius(position, footprint.Extent * Resolution))
-                cloud.AbsorbCompounds(position, footprint, storage, totals, delta, uptake, Sulfide);
+                inSpill |= cloud.AbsorbCompounds(position, footprint, storage, totals, delta, uptake, Sulfide);
         }
+
+        return inSpill;
     }
 
     public Vector3? FindCompoundNearPoint(Vector3 position, Compound compound, float searchRadius = 200,
@@ -456,6 +460,33 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
             Sulfide.Read(reader, version);
     }
 
+    /// <summary>
+    ///   A corpse already paid the release loss. Convert its actual bag debit back to grid units.
+    ///   The single chunk venting pass writes these deposits separately from absorption and AI.
+    /// </summary>
+    internal void AddCorpseCloud(Compound compound, float amount, Vector3 position)
+    {
+        foreach (var cloud in clouds)
+        {
+            if (cloud.HandlesCompound(compound) && cloud.ContainsPositionWithRadius(position, 0) &&
+                cloud.ContainsPosition(position, out var x, out var y))
+            {
+                cloud.AddCorpseCloud(compound, amount / Constants.ABSORPTION_RATIO, position, x, y);
+                return;
+            }
+        }
+    }
+
+    internal Vector3? FindCorpseCloud(Vector3 position, CompoundBag storage, float radius)
+    {
+        Vector3? target = null;
+        float distanceSquared = radius * radius;
+        foreach (var cloud in clouds)
+            cloud.FindCorpseCloud(position, storage, ref distanceSquared, ref target);
+
+        return target;
+    }
+
     internal void SetPatchLight(float maximumSunlight)
     {
         // A surface patch at night still has daylight in its biome conditions.
@@ -503,6 +534,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         // Do moving compounds on the edges of the clouds serially
         foreach (var cloud in clouds)
         {
+            cloud.HoldCorpseClouds(delta);
             cloud.DiffuseEdges(delta);
         }
 
@@ -531,6 +563,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
 
         foreach (var cloud in clouds)
         {
+            cloud.RestoreCorpseClouds();
             cloud.UpdateTexture();
         }
     }

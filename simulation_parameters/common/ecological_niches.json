@@ -638,6 +638,25 @@
         "Type": "GrowForPrey"
       },
       {
+        "Type": "AcquireSystem",
+        "System": "contractileInjector"
+      },
+      {
+        "Type": "Sequence",
+        "Steps": [
+          {
+            "Type": "AcquireSystem",
+            "System": "contractileInjector"
+          },
+          {
+            "Type": "IncreaseOrganicTransport"
+          }
+        ]
+      },
+      {
+        "Type": "AdjustInjector"
+      },
+      {
         "Type": "IncreaseAggression"
       },
       {

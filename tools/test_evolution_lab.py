@@ -8,11 +8,21 @@ import math
 from pathlib import Path
 import tempfile
 import unittest
+from collections import Counter, defaultdict
 
 from compare_evolution_lab import compare
 from evolution_calibration import MineralCost, Yields, inputs, scenarios, snapshot
+from evolution_injectors import census, generation_row, paired_runs, world_row
+from evolution_injector_replay import check_local, compare as compare_carrier
+from evolution_persistence import (ARMS as POLICIES, experiments as persistence_experiments, first_difference,
+                                   lineages, outcome)
+from evolution_removal import ARMS, experiments as removal_experiments, trial_rows
+from evolution_system_removal import (BUDGET, DELETIONS, check_allocation, check_budget, experiments as search_experiments,
+                                      extra_rows, range_rows, transitions)
 from evolution_local import Habitat, Trial, available, check_day, delivery, finite_window, perturb, solve, source, summarize
 from evolution_phosphorus import PhosphorusLedger, Stock, move_cells, route_organics, settle, water_links
+from evolution_prey_recovery import (ARMS as RECOVERY, defense_gains, experiments as recovery_experiments, supported)
+from evolution_scavenging import budget as scavenging_budget, records as scavenging_records, tables as scavenging_tables
 from evolution_planet import Community, Experiment, Planet, mix, replacement_density
 from evolution_recycling import CARBON, Recycling, Routing, reduction
 from evolution_turnover import Rates, ecological_metrics, supported_cells, window
@@ -23,7 +33,7 @@ from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, a
                            habitat_selection_errors, hunt_trials,
                            habitat_metrics, invasion_trials, mineral_metrics, organic_metrics, organic_trials, recovery_trials, resource_metrics,
                            modifier_report, nutrient_metrics, phototrophy_rows, specialist_trials, summarise, uptake_trials,
-                           predation_metrics, selected_cells, withdrawal_trials)
+                           predation_metrics, prey_diets, selected_cells, withdrawal_trials)
 
 
 def sample(generation, populations, glucose):
@@ -124,6 +134,25 @@ class DensityTests(unittest.TestCase):
         hunt["Exposed"] = 0
         self.assertGreater(predation_metrics(ledger)["predationErrors"], 0)
 
+    def test_unrecovered_injector_kill_releases_the_whole_victim(self):
+        prey = dict(Patch=0, ID=1, Founder=False, Opening=4, Deaths=1, Killed=1,
+                    InjectorKills=1, Unrecovered=1)
+        hunt = dict(Prey=1, PreyFounder=False, Biomass=1, EnergyPerKill=0.96, Demand=0,
+                    Killed=1, Exposed=1, InjectorKills=1, Unrecovered=1)
+        source = dict(Available=0.96, Patch=0, IsPrey=True, Hunt=hunt, Awards=[])
+        ledger = dict(PredationVersion=4, CladeFluxVersion=1, Outcomes=[prey], Budgets=[source])
+        metrics = predation_metrics(ledger)
+        self.assertEqual(metrics["predationErrors"], 0)
+        self.assertEqual(metrics["injectorKills"], 1)
+        self.assertEqual(metrics["unrecoveredPrey"], 1)
+        self.assertEqual(metrics["biomassEaten"], 0)
+        flux = dict(UnitMass=1, Recruits=0, ShortfallDeaths=0, BelowThreshold=0, Replacements=0.3,
+                    Leakage=0.06, GrazingResidue=1, Ingested=0, Production=0.36, Dissolved=0.515, Particulate=0.845)
+        self.assertTrue(balanced_flux(flux, ORGANIC_RATES, 4, 4, 1, 3, True, True, 1))
+        self.assertFalse(balanced_flux(flux, ORGANIC_RATES, 4, 4, 1, 3, True, True, 0))
+        hunt["Unrecovered"] = 0
+        self.assertGreater(predation_metrics(ledger)["predationErrors"], 0)
+
     def test_dilution_charges_phosphorus_once(self):
         rows = {i: dict(selected=1 if i == 1 else 0, removed=0, movement=0) for i in (1, 2)}
         move = {"From": 1, "To": 2, "ID": 7, "Moved": 0.025, "DepartureLimit": 0.025, "Delivery": 0.001}
@@ -131,6 +160,508 @@ class DensityTests(unittest.TestCase):
         self.assertAlmostEqual(rows[1]["live"], 0.9)
         self.assertAlmostEqual(rows[2]["live"], 0.0001)
         self.assertAlmostEqual(rows[1]["removed"], 0.0999)
+
+
+class InjectorTests(unittest.TestCase):
+    def test_local_specialisation_is_separate_from_conventional_catches_and_map_diet(self):
+        species = [dict(ID=1, Population=5, ArmorPoints=1, OrganicShare=5, HydrolaseShare=0,
+                        Systems=[dict(InternalName="contractileInjector", Sliders=None)])]
+        cells = census(dict(Generation=0, Species=species), {})
+        ledger = dict(CladeFlux=[dict(ID=1, Patch=2, Habitat="vent", Niches=["predator"])],
+                      Budgets=[dict(Patch=2, Habitat="vent", Awards=[dict(ID=1, Energy=5)],
+                                    Hunt=dict(Prey=2, InjectorKills=3, Injectors=[dict(ID=1, Kills=3, Energy=3)])),
+                               dict(Patch=2, Habitat="vent", Awards=[dict(ID=1, Energy=5)]),
+                               dict(Patch=2, Habitat=None, Awards=[dict(ID=1, Energy=40)]),
+                               dict(Patch=1, Habitat="vent", Awards=[dict(ID=1, Energy=50)])],
+                      Outcomes=[dict(ID=1, Opening=5, Energy=100)])
+        for g in range(1, 6):
+            cells = census(dict(Generation=g, Species=species, Events=[], Accounting=ledger), cells)
+        self.assertEqual(cells[1]["diet"], 0.03)
+        self.assertEqual(cells[1]["peakLocalDiet"], 0.30)
+        self.assertEqual(cells[1]["injectorSpecialist"], 5)
+        ledger["Budgets"][0]["Hunt"]["Injectors"][0]["Energy"] = 2
+        cells = census(dict(Generation=6, Species=species, Events=[], Accounting=ledger), cells)
+        self.assertEqual(cells[1]["specialising"], 6)
+        self.assertEqual(cells[1]["injectorSpecialist"], 0)
+
+    def test_attackers_include_kills_without_food_and_exclude_other_catches(self):
+        hunters = [dict(Patch=0, ID=k, Founder=False, Opening=1, Killed=0, Energy=1, Cost=1) for k in (2, 3)]
+        prey = dict(Patch=0, ID=1, Founder=False, Opening=8, Deaths=1, Killed=1, InjectorKills=0.75,
+                    Unrecovered=0.5)
+        strikes = [dict(ID=2, Founder=False, Kills=0.5, Energy=0), dict(ID=3, Founder=False, Kills=0.25, Energy=0.24)]
+        hunt = dict(Prey=1, PreyFounder=False, Biomass=1, EnergyPerKill=0.96, Demand=0.48, Killed=1,
+                    Exposed=2, InjectorKills=0.75, Unrecovered=0.5, Injectors=strikes)
+        source = dict(Available=1.92, Patch=0, IsPrey=True, Hunt=hunt,
+                      Awards=[dict(ID=3, Founder=False, Energy=0.24, Limit=0.24) for _ in range(2)])
+        ledger = dict(PredationVersion=4, CladeFluxVersion=1, Outcomes=[prey, *hunters], Budgets=[source])
+        result = predation_metrics(ledger)
+        self.assertEqual(result["predationErrors"], 0)
+        self.assertEqual(result["injectorEnergy"], 0.24)
+        self.assertEqual(result["preyEnergy"], 0.48)
+        self.assertEqual(result["sharedCatches"], 0)
+        source["Awards"][0]["ID"] = 2
+        self.assertEqual(predation_metrics(ledger)["sharedCatches"], 1)
+        strikes[0]["ID"] = 1
+        self.assertGreater(predation_metrics(ledger)["predationErrors"], 0)
+        strikes.pop(0)
+        self.assertGreater(predation_metrics(ledger)["predationErrors"], 0)
+
+    def test_inheritance_exposure_and_right_censored_acquisitions(self):
+        def strain(key, armed=False, armor=1):
+            systems = [dict(InternalName="contractileInjector", Sliders=None)] if armed else []
+            return dict(ID=key, Population=1, ArmorPoints=armor, Systems=systems,
+                        OrganicShare=5 if armed else 0, HydrolaseShare=0)
+
+        cells = census(dict(Generation=0, Species=[strain(1), strain(2)]), {})
+        turns, rows = [], []
+        for g in range(1, 6):
+            species = [strain(1, True), strain(2, armor=1 if g == 1 else 2)]
+            if g >= 2:
+                species.append(strain(3, True))
+            if g == 5:
+                species.append(strain(4, True))
+            hunt = dict(Prey=2, InjectorKills=0.1, Injectors=[dict(ID=1, Kills=0.1, Energy=0.01 if g > 1 else 0)])
+            ledger = dict(Budgets=[dict(Hunt=hunt)], Outcomes=[dict(ID=1, Energy=1, Opening=1),
+                                                              dict(ID=2, Energy=1, Opening=10)],
+                          MutationProfiles=[], CladeFlux=[])
+            state = dict(Generation=g, Species=species, Accounting=ledger,
+                         Events=[dict(ID=3, Parent=1), dict(ID=4, Parent=2)])
+            cells = census(state, cells)
+            turns.append(generation_row(state, list(cells.values())))
+            rows.extend(dict(generation=g, **c) for c in cells.values())
+
+        result = world_row(turns, rows)
+        self.assertEqual((result["gains"], result["inherited"]), (2, 1))
+        self.assertEqual((result["eligible"], result["retained"]), (1, 1))
+        self.assertEqual((result["killing5"], result["feeding5"]), (1, 0))
+        self.assertEqual((result["armorGains"], result["armorAfterHit"]), (1, 1))
+        self.assertEqual((result["afterHeavyHit"], result["armorAfterHeavyHit"]), (4, 1))
+        self.assertEqual(result["maxDiet"], 0.01)
+        self.assertEqual(cells[3]["priorOrganic"], 5)
+        self.assertEqual((cells[4]["priorOrganic"], cells[4]["organic"]), (0, 5))
+
+    def test_replay_weights_habitats_and_checks_firing_and_recovery(self):
+        silent = dict(Capacity=5, Survivors=4, Killed=1, InjectorKills=0.5, Mass=2, Energy=10,
+                      Shots=0, Reassembly=0, Fitness=1, SelectionRate=1, PreyEnergy=0, NutrientLimited=False)
+        active = dict(silent, Capacity=6, Survivors=5, Energy=12, Shots=1, Reassembly=0.25, PreyEnergy=2)
+        removed = dict(silent, Capacity=7, Survivors=6, Mass=1, Energy=14)
+        recovery = dict(Kills=4, Potential=6, Accessible=4, Processed=3, Realised=2,
+                        Dissolved=1, Particulate=0, SupportFromRecovery=1, FullRecoveryGain=2)
+        local = dict(Area=0.25, Opening=8, Active=active, Silent=silent, Removed=removed, Recovery=recovery)
+        other = dict(local, Area=0.75, Opening=0, Active=silent, Removed=silent,
+                     Recovery={k: 0 for k in recovery})
+        check_local(local)
+        row = compare_carrier(dict(ID=1, Population=1), [local, other], 2)
+        self.assertEqual((row["FiringGain"], row["CarryingGain"]), (0.125, -0.125))
+        self.assertEqual(row["ActiveReassembly"], 0.25)
+        self.assertAlmostEqual(row["RecoveryFraction"], 1 / 3)
+        self.assertEqual(row["FullRecoveryResult"], "higher")
+        self.assertEqual(row["CarryingResult"], "lower")
+        with self.assertRaisesRegex(ValueError, "Opening mismatch"):
+            compare_carrier(dict(ID=1, Population=2), [local, other], 2)
+        with self.assertRaisesRegex(ValueError, "Silent"):
+            check_local(dict(local, Silent=active))
+        with self.assertRaisesRegex(ValueError, "Recovery"):
+            check_local(dict(local, Recovery=dict(recovery, Processed=5)))
+
+    def test_removal_quartet_requires_all_four_settings_and_the_same_build(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            config = dict(schema=1, dynamics="clade", seed=3, build="same")
+            for arm, (guarantee, retry) in ARMS.items():
+                (root / arm).mkdir()
+                manifest = root / arm / "experiment.json"
+                settings = dict(config, guaranteeInjectorRemoval=guarantee, retryFailedSplits=retry)
+                manifest.write_text(json.dumps(settings), encoding="utf-8")
+            self.assertEqual(len(removal_experiments(root)), 4)
+            manifest.write_text(json.dumps(dict(settings, build="different")), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "build"):
+                removal_experiments(root)
+            manifest.write_text(json.dumps(dict(settings, noInjectors=True)), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "settings"):
+                removal_experiments(root)
+
+    def test_guaranteed_proposal_must_cover_each_carrier_once_and_have_one_outcome(self):
+        previous = {2: dict(armed=True)}
+        cells = {2: dict(parent=None), 3: dict(parent=2)}
+        trial = dict(Parent=2, Patch=1, GuaranteedRemoval=True, Lost=["contractileInjector"], Acquired=False,
+                     NewNiche=True, PositiveGain=True, Attempted=True, Daughter=3, Replaced=False)
+        sample = dict(Generation=1, Player=1, Species=[dict(ID=key, Systems=[]) for key in cells],
+                      Accounting=dict(AdaptationTrials=[trial]))
+        row, = trial_rows(sample, previous, cells, True, True)
+        self.assertTrue(row["established"])
+        self.assertFalse(row["retainedID"])
+        trial["Replaced"] = True
+        with self.assertRaisesRegex(ValueError, "replacement"):
+            list(trial_rows(sample, previous, cells, True, True))
+        trial["Daughter"] = None
+        with self.assertRaisesRegex(ValueError, "replacement"):
+            list(trial_rows(sample, previous, cells, True, False))
+        row, = trial_rows(sample, previous, cells, True, True)
+        self.assertTrue(row["fallback"] and row["retainedID"])
+        row, = trial_rows(sample, previous, {}, True, True)
+        self.assertFalse(row["retainedID"])
+        sample["Accounting"]["AdaptationTrials"].append(trial)
+        with self.assertRaisesRegex(ValueError, "one removal"):
+            list(trial_rows(sample, previous, cells, True, True))
+
+    def test_pair_requires_same_build_and_explicit_control(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            config = dict(scenario="Default", seed=1, generations=1, worlds=1, checkpoint=1, schema=1,
+                          build="same", dynamics="clade", treatment="combined")
+            for arm in ("enabled", "control"):
+                (root / arm).mkdir()
+                (root / arm / "experiment.json").write_text(json.dumps(config), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "exclusion"):
+                list(paired_runs(root))
+            config.update(noInjectors=True, build="different")
+            (root / "control/experiment.json").write_text(json.dumps(config), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "build"):
+                list(paired_runs(root))
+
+
+class ScavengingTests(unittest.TestCase):
+    def test_count_late_feeding_separately_and_confirm_only_completed_growth(self):
+        row = dict(Treatment="engulf", Seed=101, Compound="Ammonia", Released=10,
+                   Hunter=dict(Jet=1, Cloud=2, Digestion=3, Reproduction=4, Stored=2, OtherUse=0, Quota=20))
+        meal = scavenging_budget(row, "Hunter")
+        self.assertEqual(meal["Scavenged"], 5)
+        self.assertEqual(meal["ReleasePercent"], 60)
+        self.assertEqual(meal["QuotaPercent"], 20)
+        self.assertIsNone(meal["ConfirmedAtDivision"])
+        birth = dict(Prior=0, Prey=4, Supplement=16, Quota=20)
+        self.assertEqual(scavenging_budget(row, "Hunter", birth)["ConfirmedAtDivision"], 4)
+        with self.assertRaises(ValueError):
+            scavenging_budget(row, "Hunter", dict(birth, Supplement=18))
+        row["Hunter"]["Stored"] = 0
+        with self.assertRaises(ValueError):
+            scavenging_budget(row, "Hunter")
+
+    def test_use_one_godot_copy_and_reject_duplicate_or_partial_runs(self):
+        line = 'Scavenging {"Treatment":"wait","Seed":101,"Compound":"Ammonia","Seconds":15}'
+        record = "[Thrive] Godot /out: " + line
+        samples, births = scavenging_records([record, line])
+        self.assertEqual(len(samples), 1)
+        self.assertFalse(births)
+        with self.assertRaises(ValueError):
+            scavenging_records([record, record])
+        with self.assertRaises(ValueError):
+            scavenging_tables([record])
+
+
+class PreyRecoveryTests(unittest.TestCase):
+    def test_defense_follow_up_excludes_splits_and_requires_uninterrupted_retention(self):
+        cell = dict(id=3, parent=None, armor=2, priorArmor=2, adhesion=0, priorAdhesion=0,
+                    priorLossFraction=0.1, lossFraction=0)
+        observations = [dict(cell, generation=g) for g in range(1, 6)]
+        observations[0].update(priorArmor=1)
+        observations[4].update(adhesion=1)
+        observations.append(dict(cell, generation=1, id=4, parent=3, priorArmor=0))
+        early, late = defense_gains(observations, 5)
+        self.assertEqual(early["priorLoss"], 0.1)
+        self.assertTrue(early["retained5"])
+        self.assertIsNone(late["retained5"])
+        observations[2].update(armor=1)
+        self.assertFalse(next(defense_gains(observations, 5))["retained5"])
+
+    def test_paired_recovery_permits_only_the_element_switch(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            for arm in RECOVERY:
+                (root / arm).mkdir()
+                manifest = root / arm / "experiment.json"
+                config = dict(systemRemoval="species", preyRecovery=arm, build="same", seed=101,
+                              dynamics="clade", treatment="combined")
+                manifest.write_text(json.dumps(config), encoding="utf-8")
+            self.assertEqual(tuple(recovery_experiments(root)), RECOVERY)
+            for change in (dict(systemRemoval="original"), dict(noInjectors=True), dict(seed=102),
+                           dict(retryFailedSplits=True), dict(preyRecovery="energy"), dict(build="other")):
+                manifest.write_text(json.dumps({**config, **change}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    recovery_experiments(root)
+
+    def test_cloud_pair_isolates_only_the_recovery_model(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            for arm in ("legacy", "clouds"):
+                (root / arm).mkdir()
+                manifest = root / arm / "experiment.json"
+                config = dict(systemRemoval="species", preyRecovery="combined", corpseClouds=arm == "clouds",
+                              dynamics="clade", treatment="combined", seed=101, build="same")
+                manifest.write_text(json.dumps(config), encoding="utf-8")
+            self.assertEqual(tuple(recovery_experiments(root, True)), ("legacy", "clouds"))
+            for change in (dict(corpseClouds=False), dict(preyRecovery="energy"), dict(retryFailedSplits=True),
+                           dict(noInjectors=True), dict(seed=102), dict(build="other")):
+                manifest.write_text(json.dumps({**config, **change}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    recovery_experiments(root, True)
+
+    def test_intercepted_and_ordinary_meals_get_one_area_correction(self):
+        victim = dict(Patch=1, ID=2, Habitat="edge", BodyNitrogen=20, BodyPhosphorus=2)
+        hunter = dict(Patch=1, ID=1, Habitat="edge", Primary=5, Food=5, Capacity=5)
+        strike = dict(ID=1, Kills=2, Recovered=1, Energy=1)
+        hunt = dict(Prey=2, Killed=3, EnergyPerKill=2, InjectorKills=2, Injectors=[strike])
+        source = dict(Patch=1, Habitat="edge", Hunt=hunt, Awards=[dict(ID=1, Limit=2), dict(ID=1, Limit=4)])
+        ledger = dict(HabitatCompetitionVersion=1, Habitats={"1": [dict(Name="edge", Area=0.5)]},
+                      OrganicMatter=dict(Rates=dict(Ingestion=0.7)), CladeFlux=[victim, hunter], Budgets=[source])
+        diets, errors = prey_diets(ledger)
+        self.assertEqual(errors, 0)
+        diet = diets[1, "edge", 1]
+        self.assertAlmostEqual(diet["InjectedNitrogen"], 28)
+        self.assertAlmostEqual(diet["OrdinaryNitrogen"], 56)
+        self.assertAlmostEqual(diet["InjectedPhosphorus"], 2.8)
+        strike["Recovered"] = 3
+        self.assertGreater(prey_diets(ledger)[1], 0)
+        ledger["CorpseClouds"] = True
+        strike.update(Recovered=1, Nitrogen=1.8, Phosphorus=1.5)
+        diets, errors = prey_diets(ledger)
+        self.assertEqual(errors, 0)
+        diet = diets[1, "edge", 1]
+        self.assertAlmostEqual(diet["InjectedNitrogen"], 72)
+        self.assertAlmostEqual(diet["InjectedPhosphorus"], 6)
+        self.assertAlmostEqual(diet["OrdinaryNitrogen"], 56)
+        strike["Nitrogen"] = 1.81
+        self.assertGreater(prey_diets(ledger)[1], 0)
+
+    def test_fixed_contact_comparison_keeps_other_food_and_limits(self):
+        row = dict(Primary=6, Food=4, Cost=2, Nitrogen=2, Phosphorus=1,
+                   WaterNitrogenLimit=2, WaterPhosphorusLimit=3)
+        diet = dict(InjectedEnergy=4, InjectedNitrogen=6, InjectedPhosphorus=4, OrdinaryNitrogen=4)
+        self.assertEqual(supported(row, diet, "energy"), 2)
+        self.assertEqual(supported(row, diet, "nitrogen"), 3)
+        self.assertEqual(supported(row, diet, "phosphorus"), 2)
+        self.assertEqual(supported(row, diet, "combined"), 6.25)
+        self.assertEqual(supported(row, diet, "combined", nutrients=False), 2.5)
+        self.assertAlmostEqual(supported(row, diet, "combined", nutrients=False, energy=False), 4 / 1.5)
+        row.update(Nitrogen=0, WaterNitrogenLimit=None)
+        self.assertEqual(supported(row, diet, "combined"), 7)
+
+
+class PersistenceTests(unittest.TestCase):
+    def test_matched_runs_require_explicit_whole_history_policies(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            for arm in POLICIES:
+                (root / arm).mkdir()
+                manifest = root / arm / "experiment.json"
+                config = dict(schema=1, systemRemoval=arm, build="same", generations=15,
+                              dynamics="clade", treatment="combined")
+                manifest.write_text(json.dumps(config), encoding="utf-8")
+            self.assertEqual(tuple(persistence_experiments(root)), POLICIES)
+            for change in (dict(systemRemoval="species"), dict(removalAllocation="species"), dict(noInjectors=True),
+                           dict(retryFailedSplits=True), dict(guaranteeInjectorRemoval=True), dict(build="other")):
+                manifest.write_text(json.dumps({**config, **change}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    persistence_experiments(root)
+
+    def test_split_inherits_original_gain_even_as_parent_sheds_and_reacquires(self):
+        parent = dict(parent=None, armed=False, gain=False)
+        daughter = dict(parent=2, armed=True, gain=False)
+        roots = lineages(5, {2: parent, 3: daughter}, {2: (1, 2)})
+        self.assertEqual(roots, {3: (1, 2)})
+        cells = {2: dict(parent, armed=True, gain=True), 3: dict(daughter, parent=None)}
+        self.assertEqual(lineages(6, cells, roots), {2: (6, 2), 3: (1, 2)})
+
+    def test_opening_carrier_counted_once_at_furthest_stage(self):
+        viable = dict(Viable=True)
+        niche = dict(Replaced=False, PositiveGain=None, Barrier="NewNiche")
+        gain = dict(Replaced=False, PositiveGain=True, Barrier=None)
+        self.assertEqual(outcome([], []), "noProposal")
+        self.assertEqual(outcome([dict(Viable=False)], []), "localFailure")
+        self.assertEqual(outcome([viable], []), "offShortlist")
+        self.assertEqual(outcome([viable], [niche]), "NewNiche")
+        self.assertEqual(outcome([viable] * 2, [gain, niche]), "outcompeted")
+        self.assertEqual(outcome([viable] * 2, [gain, dict(gain, Replaced=True)]), "replaced")
+        with self.assertRaisesRegex(ValueError, "viable"):
+            outcome([dict(Viable=False)], [gain])
+
+    def test_priority_must_change_the_target_before_any_other_difference(self):
+        normal = ([16], [2], [1], ["pilus"], [], [])
+        priority = ([16], [2], [1], ["contractileInjector"], [3], [])
+        self.assertIsNone(first_difference([normal], [normal], True))
+        self.assertEqual(first_difference([normal, normal], [normal, priority], True), 2)
+        with self.assertRaisesRegex(ValueError, "paid draws"):
+            first_difference([normal], [([17], *priority[1:])], True)
+        with self.assertRaisesRegex(ValueError, "target"):
+            first_difference([priority], [normal], True)
+
+
+class SystemSearchTests(unittest.TestCase):
+    def test_only_extra_shortlist_wins_in_the_same_habitat_can_exceed_ordinary_attempts(self):
+        attempt = dict(Patch=24, Habitat=1, Shortlisted=True)
+        habitats = [dict(Name="hot", Attempts=1, Shortlisted=0), dict(Name=None, Attempts=4, Shortlisted=5)]
+        profile = dict(Patch=24, Habitats=habitats, Attempts=5, Shortlisted=5)
+        ledger = dict(CladeFlux=[], Outcomes=[], DispersalTrials=[], MutationProfiles=[profile],
+                      ExtraSearch=dict(Attempts=[attempt]))
+        self.assertEqual(habitat_selection_errors(ledger), 0)
+        for mode in ("WithinBudget", "PerPatch", "PerSpecies", "InjectorFirst"):
+            ledger["ExtraSearch"]["Mode"] = mode
+            self.assertGreater(habitat_selection_errors(ledger), 0)
+        ledger["ExtraSearch"]["Mode"] = "Removal"
+        attempt["Habitat"] = 0
+        self.assertGreater(habitat_selection_errors(ledger), 0)
+        attempt["Habitat"] = 1
+        attempt["Patch"] = 23
+        self.assertGreater(habitat_selection_errors(ledger), 0)
+        attempt.update(Patch=24, Shortlisted=False)
+        self.assertGreater(habitat_selection_errors(ledger), 0)
+
+    def test_search_requires_matched_arms_and_excludes_p6(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            base = dict(schema=1, dynamics="clade", generations=15, seed=101, build="same")
+            for arm in ("baseline", "expanded", "removal"):
+                (root / arm).mkdir()
+                manifest = root / arm / "experiment.json"
+                settings = base if arm == "baseline" else dict(base, extraSearch=arm)
+                manifest.write_text(json.dumps(settings), encoding="utf-8")
+            self.assertEqual(len(search_experiments(root)), 3)
+            for flag in ("retryFailedSplits", "guaranteeInjectorRemoval", "noInjectors", "budgetedRemoval"):
+                manifest.write_text(json.dumps(dict(settings, **{flag: True})), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "configuration"):
+                    search_experiments(root)
+            manifest.write_text(json.dumps(dict(settings, seed=102)), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Different build"):
+                search_experiments(root)
+            (root / "budgeted").mkdir()
+            manifest = root / "budgeted/experiment.json"
+            settings = dict(base, budgetedRemoval=True)
+            manifest.write_text(json.dumps(settings), encoding="utf-8")
+            self.assertEqual(len(search_experiments(root, True)), 2)
+            for change in (dict(extraSearch="removal"), dict(retryFailedSplits=True), dict(budgetedRemoval=False)):
+                manifest.write_text(json.dumps({**settings, **change}), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "configuration"):
+                    search_experiments(root, True)
+
+    def test_allocation_pair_requires_explicit_policies_no_extra_draws_and_no_retries(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            base = dict(schema=1, dynamics="clade", generations=15, seed=101, build="same")
+            for arm in ("patch", "species"):
+                (root / arm).mkdir()
+                manifest = root / arm / "experiment.json"
+                settings = dict(base, removalAllocation=arm)
+                manifest.write_text(json.dumps(settings), encoding="utf-8")
+            self.assertEqual(len(search_experiments(root, allocation=True)), 2)
+            for change in (dict(removalAllocation="patch"), dict(budgetedRemoval=True), dict(noInjectors=True),
+                           dict(extraSearch="removal"), dict(retryFailedSplits=True), dict(guaranteeInjectorRemoval=True)):
+                manifest.write_text(json.dumps({**settings, **change}), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "configuration"):
+                    search_experiments(root, allocation=True)
+
+    def test_rotation_uses_distinct_paid_draws_and_gives_eligible_groups_a_turn(self):
+        slots = [dict(Parent=2 + i % 2, Patch=5, Draw=i + 1, Habitat=0, Operation="IncreaseExpression")
+                 for i in range(DELETIONS)]
+        trials = [dict(s, Displaced=s["Operation"], Operation="RemoveSystem") for s in slots]
+        data = dict(Mode="PerSpecies", Budget=DELETIONS, Attempts=trials, Allocation=dict(Slots=slots))
+        residents = [dict(ID=i, Patch=5, Founder=False, Previous=1) for i in (2, 3)]
+        profiles = [dict(Patch=5, Residents=2, Attempts=32, Habitats=[dict(Attempts=32)])]
+        ledger = dict(ExtraSearch=data, MutationProfiles=profiles, Outcomes=residents)
+        sample = dict(Generation=7, Player=1, Accounting=ledger)
+        before = {2: set(range(6)), 3: set(range(6))}
+        check_allocation(sample, "species", before)
+        trials[1], trials[2] = trials[2], trials[1]
+        with self.assertRaisesRegex(ValueError, "out-of-turn"):
+            check_allocation(sample, "species", before)
+        data["Mode"] = "PerPatch"
+        check_allocation(sample, "patch", before)
+        trials[1] = trials[0]
+        with self.assertRaisesRegex(ValueError, "repeated"):
+            check_allocation(sample, "patch", before)
+        trials.pop()
+        with self.assertRaisesRegex(ValueError, "paid deletions"):
+            check_allocation(sample, "patch", before)
+
+    def test_partial_early_budget_requires_exhaustion_and_priority_checks_first_turn(self):
+        slot = dict(Parent=2, Patch=1, Draw=1, Habitat=0, Operation="ImproveEfficiency")
+        data = dict(Mode="InjectorFirst", Budget=DELETIONS, Attempts=[], Allocation=dict(Slots=[slot]))
+        profile = dict(Patch=1, Residents=1, Attempts=16, Habitats=[dict(Attempts=16)])
+        ledger = dict(ExtraSearch=data, MutationProfiles=[profile], Outcomes=[dict(
+            ID=2, Patch=1, Previous=1, Founder=False)])
+        sample = dict(Generation=2, Player=1, Accounting=ledger)
+        before = {2: {"pilus", "contractileInjector"}}
+        with self.assertRaisesRegex(ValueError, "Unspent"):
+            check_allocation(sample, "injector-first", before, allow_unused=True)
+        trial = dict(slot, Displaced=slot["Operation"], Opportunity="pilus")
+        data["Attempts"].append(trial)
+        with self.assertRaisesRegex(ValueError, "first turn"):
+            check_allocation(sample, "injector-first", before, allow_unused=True)
+        trial["Opportunity"] = "contractileInjector"
+        check_allocation(sample, "injector-first", before, allow_unused=True)
+
+    def test_range_uses_opening_residents_including_those_with_no_draw(self):
+        residents = [dict(ID=i, Patch=p, Founder=False, Previous=1) for i, p in [(2, 1), (2, 3), (3, 1)]]
+        residents.append(dict(ID=4, Patch=2, Founder=True, Previous=0))
+        ledger = dict(ExtraSearch=dict(Allocation=dict(Slots=[dict(Parent=2, Patch=1)])), Outcomes=residents)
+        sample = dict(Generation=7, Player=1, Accounting=ledger)
+        before = {1: set(), 2: {"pilus"}, 3: {"wall"}}
+        rows = list(range_rows(sample, before, {2: set(), 4: {"wall"}}, {(2, "pilus")}, []))
+        self.assertEqual([(r["parent"], r["patches"], r["slots"], r["losses"], r["extinct"]) for r in rows],
+                         [(2, 2, 1, 1, 0), (3, 1, 0, 0, 1)])
+
+    def test_redirects_use_one_paid_slot_in_their_own_patch_and_preserve_acquisition(self):
+        profile = dict(Patch=3, Residents=5, Attempts=64, Generated=24, Shortlisted=20,
+                       Habitats=[dict(Attempts=64, Shortlisted=20)])
+        check_budget([profile])
+        for change in (dict(Attempts=65), dict(Residents=3), dict(Shortlisted=21), dict(Generated=19)):
+            with self.assertRaisesRegex(ValueError, "budget"):
+                check_budget([{**profile, **change}])
+        data = dict(Mode="WithinBudget", Budget=1, Attempts=[])
+        sample = dict(Generation=7, Player=1, Accounting=dict(ExtraSearch=data, MutationProfiles=[profile],
+                                                             DiscoveryAwards=[]))
+        opening = {2: {"pilus", "wall"}}
+
+        def validate():
+            return list(extra_rows(sample, "budgeted", opening, opening, {}))
+
+        self.assertEqual(validate(), [])
+        trial = dict(Parent=2, Patch=3, Habitat=0, Opportunity="wall", Operation="RemoveSystem",
+                     Displaced="AdjustActivity", Generated=True, Viable=False, Shortlisted=False,
+                     Replaced=False, Daughter=None, ExcludedInjector=False)
+        data["Attempts"].append(trial)
+        self.assertEqual(len(validate()), 1)
+        data["Attempts"].append(dict(trial, Opportunity="pilus"))
+        with self.assertRaisesRegex(ValueError, "redirected"):
+            validate()
+        data["Attempts"].pop()
+        for change in (dict(Displaced="HorizontalTransfer"), dict(Displaced="AcquireSystem"),
+                       dict(Displaced="Sequence"), dict(Habitat=1), dict(Patch=4)):
+            data["Attempts"] = [{**trial, **change}]
+            with self.assertRaisesRegex(ValueError, "redirected"):
+                validate()
+
+    def test_system_counts_use_previous_parent_for_daughters_and_exclude_deaths_from_losses(self):
+        stats = defaultdict(Counter)
+        before = {1: {"wall"}, 2: {"wall", "pilus"}, 3: {"pilus"}}
+        after = {2: {"wall", "pump"}, 4: {"pilus", "pump"}}
+        gains = transitions(stats, before, after, {4: 2}, 1)
+        self.assertEqual(gains, [(2, "pump"), (4, "pump")])
+        self.assertEqual(stats["wall"], dict(openings=1, daughterLosses=1))
+        self.assertEqual(stats["pilus"], dict(openings=2, inherited=1, extinctions=1, losses=1))
+        self.assertEqual(stats["pump"], dict(residentGains=1, daughterGains=1))
+
+    def test_system_removal_requires_exact_budget_unique_targets_and_logged_discoveries(self):
+        before = {i + 2: {"pilus"} for i in range(BUDGET)}
+        attempts = [dict(Parent=k, Opportunity="pilus", Operation="RemoveSystem", Generated=True,
+                         Viable=True, Shortlisted=True, Replaced=True, Daughter=None, ExcludedInjector=False)
+                    for k in before]
+        data = dict(Mode="Removal", Budget=BUDGET, Attempts=attempts)
+        grants = [dict(ID=2, System="pump", Offer=False)]
+        sample = dict(Generation=7, Player=1, Accounting=dict(ExtraSearch=data, DiscoveryAwards=grants))
+        after = {k: set() for k in before}
+        after[2].add("pump")
+        self.assertEqual(len(list(extra_rows(sample, "removal", before, after, {}))), BUDGET)
+        grants[0]["Offer"] = True
+        with self.assertRaisesRegex(ValueError, "pure removal"):
+            list(extra_rows(sample, "removal", before, after, {}))
+        grants[0]["Offer"] = False
+        attempts[-1] = attempts[0]
+        with self.assertRaisesRegex(ValueError, "repeated"):
+            list(extra_rows(sample, "removal", before, after, {}))
+        attempts.pop()
+        with self.assertRaisesRegex(ValueError, "budget"):
+            list(extra_rows(sample, "removal", before, after, {}))
 
 
 class PhysicalUnitTests(unittest.TestCase):

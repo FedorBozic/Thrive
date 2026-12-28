@@ -477,6 +477,42 @@ public partial class Membrane : MeshInstance3D
         return default;
     }
 
+    // Use the same perimeter coordinate as CalculateRupture. A ray can hit between vertices,
+    // including on a stretched or bent cell. Measure distance in the physical frame.
+    internal float RuptureAt(Vector3 impact, Vector3 scale)
+    {
+        var data = MembraneData;
+        int count = data.Morphology.IsRing ? BacterialShell.Sections : data.VertexCount;
+        var points = data.Vertices2D.AsSpan(0, count);
+        if (count < 3)
+            return 0;
+
+        float perimeter = 0;
+        float closest = float.PositiveInfinity;
+        float location = 0;
+        var start = GetDeformedFrame(points[0]).Origin * scale;
+        for (int i = 0; i < count; ++i)
+        {
+            var next = points[(i + 1) % count];
+            float length = points[i].DistanceTo(next);
+            var end = GetDeformedFrame(next).Origin * scale;
+            var edge = end - start;
+            float fraction = Math.Clamp((impact - start).Dot(edge) / Math.Max(edge.LengthSquared(), 1e-12f), 0, 1);
+            float distance = impact.DistanceSquaredTo(start + edge * fraction);
+            if (distance < closest)
+            {
+                closest = distance;
+                location = perimeter + fraction * length;
+            }
+
+            perimeter += length;
+            start = end;
+        }
+
+        // Zero means no rupture. The closing edge ends at the first vertex.
+        return perimeter > 0 && location > 0 ? location / perimeter : 1;
+    }
+
     internal void RegisterAppendageMaterial(ShaderMaterial material)
     {
         appendageMaterials ??= new List<ShaderMaterial>();

@@ -34,6 +34,7 @@ internal sealed class ResourceCompetition
 
     public Dictionary<Species, double> Opening { get; } = new(ReferenceEqualityComparer.Instance);
     public List<Claim> Claims { get; } = new();
+    public List<(CladeBudget Hunter, double Kills, double Recovery)> Injections { get; } = new();
 
     // During ecological relaxation only, feed back the provisional support from the previous pass.
     internal HabitatSupport? ProvisionalSupport { get; set; }
@@ -154,8 +155,7 @@ internal sealed class ResourceCompetition
             if (pressure is PredationEffectivenessPressure target)
             {
                 var prey = cache.ResolveSpecies(target.Prey);
-                if (preyLeaves.TryAdd(prey, i))
-                    Add(i, ResourceSupply.FromPrey(prey, Opening.GetValueOrDefault(prey)));
+                preyLeaves.TryAdd(prey, i);
             }
             else
             {
@@ -165,25 +165,60 @@ internal sealed class ResourceCompetition
         }
     }
 
+    // Freeze every target at once. The saturation denominator and the actual catch must use
+    // the same exposed biomass, including distinct trial cohorts and recently split founders.
+    public void PreparePrey(PatchResources resources, List<CladeBudget> cells)
+    {
+        if (cells.Count < 2)
+            return;
+
+        int extra = resources.Sources.Count;
+        foreach (var cell in cells)
+        {
+            cell.ExposedPopulation = Math.Min(cell.Opening, cell.Capacity);
+            if (cell.ExposedPopulation <= 0)
+                continue;
+
+            if (!preyLeaves.TryGetValue(cell.Design, out int index))
+                index = extra++;
+
+            Add(index, ResourceSupply.FromPrey(cell.Design, cell.ExposedPopulation));
+        }
+    }
+
     public void ScoreFood(PatchResources resources, int index, ResourceSupply supply, Patch patch,
         SimulationCache cache, Dictionary<Species, CladeBudget> clades)
     {
         scores.Clear();
         Claims.Clear();
+        Injections.Clear();
         double pool = pools.GetValueOrDefault(supply.Compound);
-        var pressure = resources.Sources[index].Pressure;
+        var pressure = resources.PressureAt(index, supply);
         foreach (var (species, count) in Opening)
         {
             var consumer = clades[species];
-            if (count <= 0 || consumer.Fitness <= 0 ||
-                !resources.CanConsume(consumer, pressure, supply, cache, out float attack))
+            if (count <= 0 || consumer.Fitness <= 0)
+                continue;
+
+            // A cell can kill without being able to metabolise the victim. The opening
+            // schedule already includes encounters with the entire local target density.
+            if (consumer.Injector != null && supply.Prey is { } prey)
+            {
+                var attack = consumer.Injector.Against(prey);
+                var victim = clades[prey];
+                double kills = count * attack.Kills * (victim.ExposedPopulation / victim.Opening);
+                if (kills > 0)
+                    Injections.Add((consumer, kills, attack.Recovery));
+            }
+
+            if (!resources.CanConsume(consumer, pressure, supply, cache, out float attackScore))
             {
                 continue;
             }
 
             double capture = supply.CaptureFactor(species, cache, pool);
             if (capture > 0 && double.IsFinite(capture))
-                scores.Add((species, count, 0, attack));
+                scores.Add((species, count, 0, attackScore));
         }
 
         AllocateClaims(supply, patch, cache, pool, 0, false, clades);
@@ -379,7 +414,7 @@ internal sealed class ResourceCompetition
             double ironFraction = 0;
             double uptake = supply.IsPrey ?
                 consumers * supply.HuntingLimit(cache.GetBaseHexSizeForSpecies(species),
-                    AccessiblePrey(species, patch, cache), attack, LinearHandling) :
+                    AccessiblePrey(species, patch, cache, clades != null), attack, LinearHandling) :
                 consumers * supply.Uptake(species, patch, cache, pool, out ironFraction);
 
             // Apply the last committed assessment equally in trials, migration and resident competition.
@@ -415,7 +450,18 @@ internal sealed class ResourceCompetition
         if (supply.Prey is { } prey && available > 0)
         {
             // Expected deaths are a density, bounded by both exposed biomass and handling capacity.
-            double expected = supply.Exposed * (demand / (supply.ExposedBiomass + demand));
+            double combined = demand;
+            foreach (var injection in Injections)
+                combined += injection.Kills * supply.PreyBiomass;
+
+            double denominator = supply.ExposedBiomass + combined;
+            for (int i = 0; i < Injections.Count; ++i)
+            {
+                var (hunter, attempts, recovery) = Injections[i];
+                Injections[i] = (hunter, attempts * (supply.ExposedBiomass / denominator), recovery);
+            }
+
+            double expected = supply.Exposed * (demand / denominator);
             double killed = Math.Min(expected, demand / supply.PreyBiomass);
             Kills.Add(prey, killed);
             available = killed * supply.EnergyPerKill;
@@ -436,6 +482,7 @@ internal sealed class ResourceCompetition
 
     private void ResetSupplies()
     {
+        Injections.Clear();
         pools.Clear();
         Supplies.Clear();
         SourceIndices.Clear();
@@ -543,7 +590,7 @@ internal sealed class ResourceCompetition
         }
     }
 
-    private double AccessiblePrey(Species predator, Patch patch, SimulationCache cache)
+    private double AccessiblePrey(Species predator, Patch patch, SimulationCache cache, bool simultaneous)
     {
         if (accessiblePrey.TryGetValue(predator, out double total))
             return total;
@@ -553,7 +600,7 @@ internal sealed class ResourceCompetition
         foreach (var source in Supplies)
         {
             if (source.Prey is { } prey && source.Available > 0 &&
-                PredationEffectivenessPressure.ScoreAgainst(predator, prey, patch, cache) > 0)
+                PredationEffectivenessPressure.ScoreAgainst(predator, prey, patch, cache, simultaneous) > 0)
             {
                 total += source.ExposedBiomass;
             }

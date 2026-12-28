@@ -16,25 +16,41 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
 {
     public readonly PatchResources Resources = new(patch, cache, global, migration, distribution, sample, neighbours,
         rules.SecondsPerDay);
-    public readonly List<CladeBudget> Cells = new();
     public readonly Dictionary<Compound, double> Supply = new();
     public readonly List<(HabitatResources Habitat, CladeCommunity Site)> Habitats = new();
 
     private readonly ResourceCompetition competition = new();
     private readonly Dictionary<Species, CladeBudget> consumers = new(ReferenceEqualityComparer.Instance);
-    private readonly List<Award> awards = new();
     private readonly Dictionary<Compound, double> weights = new();
     private readonly Dictionary<string, double> vacancies = new();
+    private List<Award> awards = new();
+    private List<Award> trialAwards = new();
+    private List<CladeBudget> trialCells = new();
     private RunResults.PossibleSpecies? founder;
 
     public Patch Patch => patch;
+    public List<CladeBudget> Cells { get; private set; } = new();
     public IReadOnlyList<Award> Awards => awards;
     public RunResults.PossibleSpecies? Founder => founder;
 
-    public CladeBudget Evaluate(Species identity, Species design)
+    // A late replacement changes the resident design, not the already partitioned openings.
+    // Preserve the donor link so the next solve can still reject and refund the minority.
+    public CladeCommunity WithReplacements()
+    {
+        var updated = new CladeCommunity(patch, cache, rules, global, profile, distribution: distribution)
+        {
+            founder = Founder,
+        };
+        foreach (var cell in Cells)
+            updated.Add(cell.Identity, cache.ResolveSpecies(cell.Identity), cell.Opening);
+
+        return updated;
+    }
+
+    public CladeBudget Evaluate(Species identity, Species design, bool assembling = false)
     {
         long start = profile == null ? 0 : Stopwatch.GetTimestamp();
-        var budget = new CladeBudget(identity, design, patch, cache, rules, Resources);
+        var budget = new CladeBudget(identity, design, patch, cache, rules, Resources, assembling ? null : Cells);
         if (profile != null)
         {
             ++profile.Budgets;
@@ -46,13 +62,13 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
 
     public void Add(Species identity, Species design, double opening)
     {
-        var budget = Evaluate(identity, design);
+        var budget = Evaluate(identity, design, true);
         budget.Opening = opening;
         Cells.Add(budget);
     }
 
     // A migrant brings its own cohort. A discovery tests a minority of an existing lineage.
-    // Only opening residents are prey. Neither trial needs a niche vacancy or structural change.
+    // Each trial includes the applicant's own exposure, without changing the resident census.
     public double TrialCapacity(MicrobeSpecies design, double density, CladeBudget? donor)
     {
         if (density <= 0)
@@ -63,7 +79,42 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
             return 0;
 
         Preview(candidate, density, donor, false);
-        return candidate.Capacity;
+        return candidate.Survivors;
+    }
+
+    // Diagnostics need the full allocation even when the selection shortcut would suffice.
+    // The candidate's own fire can be suppressed independently of all other attackers.
+    public CladeBudget TrialReplacement(CladeBudget parent, Species design, bool disableInjector = false)
+    {
+        var candidate = new CladeBudget(parent.Identity, design, patch, cache, rules, Resources, Cells,
+            disableInjector);
+        Preview(candidate, parent.Opening, parent, false, true);
+        return candidate;
+    }
+
+    // Compare the candidate at exactly its parent's density. Skip the allocation when
+    // neither side of any changed pair can attack and the parent has no hunting returns.
+    public double ReplacementRate(CladeBudget parent, CladeBudget candidate)
+    {
+        if (candidate.Fitness <= 0)
+            return 0;
+
+        foreach (var other in Cells)
+        {
+            if (other == parent || other.Opening <= 0)
+                continue;
+
+            if (parent.Killed > 0 || parent.PreySupport > 0 || candidate.Injector != null ||
+                other.Injector != null ||
+                cache.GetPredationScore(candidate.Design, other.Design, patch.Biome, false) > 0 ||
+                cache.GetPredationScore(other.Design, candidate.Design, patch.Biome, false) > 0)
+            {
+                Preview(candidate, parent.Opening, parent, false, true);
+                return candidate.Survivors > 0 || parent.Survivors <= 0 ? candidate.SelectionRate : 0;
+            }
+        }
+
+        return candidate.FedFitness;
     }
 
     // Test the same minority that a split would introduce. Leave the resident memberships
@@ -115,7 +166,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
                 var child = site.Evaluate(proposal.Species, proposal.Species);
                 double fraction = PopulationDynamics.MinorityDensity(Cells[index].Opening) / Cells[index].Opening;
                 if (!site.TrialSplit(parent, child, fraction) ||
-                    habitat.Area * child.Capacity <= PopulationDynamics.Resolution)
+                    habitat.Area * child.Survivors <= PopulationDynamics.Resolution)
                 {
                     continue;
                 }
@@ -123,7 +174,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
                 // A role can only contribute its own local vacancy, diet and fitness together.
                 foreach (var id in child.Niches)
                 {
-                    double score = site.vacancies.GetValueOrDefault(id) * child.Fitness;
+                    double score = site.vacancies.GetValueOrDefault(id) * child.SelectionRate;
                     if (score <= best)
                         continue;
 
@@ -259,6 +310,9 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         }
 
         // A failed split cannot dilute any resident's share, spend stock or claim a permanent ID.
+        // A rejected daughter may still compete in place and must retain its parent's name.
+        trial.Species.Genus = trial.ParentSpecies.Genus;
+        trial.Species.Epithet = trial.ParentSpecies.Epithet;
         Cells[index].Opening += Cells[^1].Opening;
         Cells.RemoveAt(Cells.Count - 1);
         Habitats.Clear();
@@ -285,23 +339,39 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         }
     }
 
-    private void Preview(CladeBudget candidate, double density, CladeBudget? donor, bool measureNiches)
+    private void Preview(CladeBudget candidate, double density, CladeBudget? donor, bool measureNiches,
+        bool replace = false)
     {
-        double opening = donor?.Opening ?? 0;
         candidate.Opening = density;
-        if (donor != null)
-            donor.Opening -= density;
+        trialCells.Clear();
+        foreach (var cell in Cells)
+        {
+            if (cell == donor && replace)
+            {
+                trialCells.Add(candidate);
+                continue;
+            }
 
-        Cells.Add(candidate);
+            var copy = cell.TrialCopy();
+            if (cell == donor)
+                copy.Opening -= density;
+
+            trialCells.Add(copy);
+        }
+
+        if (!replace)
+            trialCells.Add(candidate);
+
+        (Cells, trialCells) = (trialCells, Cells);
+        (awards, trialAwards) = (trialAwards, awards);
         try
         {
             AllocateResources(candidate, measureNiches);
         }
         finally
         {
-            Cells.RemoveAt(Cells.Count - 1);
-            if (donor != null)
-                donor.Opening = opening;
+            (Cells, trialCells) = (trialCells, Cells);
+            (awards, trialAwards) = (trialAwards, awards);
         }
     }
 
@@ -310,9 +380,21 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         long start = profile == null ? 0 : Stopwatch.GetTimestamp();
         awards.Clear();
         weights.Clear();
-        foreach (var cell in Cells)
+        for (int i = 0; i < Cells.Count; ++i)
         {
+            var cell = Cells[i];
+
+            // Reprice resident weapons against the actual trial or split, including the
+            // attacker's new ATP demand if a formerly impervious target has lost its wall.
+            if (cell.Injector != null && cell != candidate)
+            {
+                var updated = Evaluate(cell.Identity, cell.Design);
+                updated.Opening = cell.Opening;
+                Cells[i] = cell = updated;
+            }
+
             cell.Primary = cell.Food = cell.ExposedPopulation = 0;
+            cell.Killed = cell.InjectorKills = cell.Unrecovered = cell.PreySupport = cell.Meals = 0;
             if (candidate == null || candidate == cell)
             {
                 cell.Energy.Clear();
@@ -345,7 +427,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         foreach (var award in awards)
         {
             var cell = award.Cell;
-            if (candidate != null && candidate != cell)
+            if (award.Density <= 0 || (candidate != null && candidate != cell))
                 continue;
 
             var source = EcologicalNiche.Classify(award.Supply, award.Donor);
@@ -386,9 +468,10 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
             if (cell.Fitness <= 0)
                 continue;
 
-            cell.NitrogenLimit = cell.Nitrogen > 0 ? Share(Compound.Ammonia, cell) / cell.Nitrogen :
-                double.PositiveInfinity;
-            cell.PhosphorusLimit = Share(Compound.Phosphates, cell) / cell.Phosphorus;
+            double nitrogen = cell.Uses(Compound.Ammonia) ? Share(Compound.Ammonia, cell) / cell.Nitrogen :
+                cell.Nitrogen > 0 ? 0 : double.PositiveInfinity;
+            double phosphorus = cell.Uses(Compound.Phosphates) ? Share(Compound.Phosphates, cell) / cell.Phosphorus : 0;
+            cell.BeginDiet(nitrogen, phosphorus);
         }
 
         for (int i = 0; i < Resources.Sources.Count; ++i)
@@ -464,42 +547,96 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
 
         competition.PrepareFood(Resources, patch, cache);
 
-        // Freeze prey eligibility before any hunting awards. No catch can fund another catch.
-        bool hunting = false;
-        long preyStart = 0;
-
-        // PatchResources always lists all other food before prey.
-        for (int i = 0; i < competition.Supplies.Count; ++i)
+        int firstPrey = competition.Supplies.Count;
+        for (int i = 0; i < firstPrey; ++i)
         {
             int index = competition.SourceIndices[i];
             var supply = competition.Supplies[i];
-            if (supply.Prey is { } prey)
-            {
-                if (!hunting)
-                {
-                    if (profile != null)
-                        preyStart = Stopwatch.GetTimestamp();
-
-                    foreach (var cell in Cells)
-                        cell.ExposedPopulation = Math.Min(cell.Opening, cell.Capacity);
-
-                    hunting = true;
-                }
-
-                if (!consumers.TryGetValue(prey, out var victim))
-                    continue;
-
-                supply = ResourceSupply.FromPrey(prey, victim.ExposedPopulation);
-            }
-            else if (supply.Organic == null && supply.Compound != Compound.Glucose &&
+            if (supply.Organic == null && supply.Compound != Compound.Glucose &&
                 supply.Chunk == null && Resources.Sources[index].Pressure is not EndosymbiosisPressure)
             {
                 continue;
             }
 
-            if (supply.Compound == Compound.Radiation || supply.Available <= 0)
-                continue;
+            if (supply.Compound != Compound.Radiation && supply.Available > 0)
+                AllocateSource(index, supply);
+        }
 
+        // A catch cannot fund another catch, even when both cells are armed.
+        long start = profile == null ? 0 : Stopwatch.GetTimestamp();
+        competition.PreparePrey(Resources, Cells);
+        int firstCatch = awards.Count;
+        for (int i = firstPrey; i < competition.Supplies.Count; ++i)
+        {
+            var supply = competition.Supplies[i];
+            if (supply.Available > 0)
+                AllocateSource(competition.SourceIndices[i], supply);
+        }
+
+        // Share handling across actual kills after competition. No feeding can expose
+        // more targets this turn. The control has already priced carbon in AllocateSource.
+        if (!global.LegacyInjectorRecovery)
+        {
+            for (int i = firstCatch; i < awards.Count; ++i)
+            {
+                var award = awards[i];
+                if (award.Injected <= 0)
+                    continue;
+
+                var hunter = award.Cell;
+                var victim = consumers[award.Supply.Prey!];
+                var meal = hunter.Injector!.Recover(victim, hunter.Meals / hunter.Opening, award.Supply.EnergyPerKill);
+                double density = award.Injected * meal.Energy * award.Supply.EnergyPerKill / hunter.Cost;
+                hunter.Food += density;
+                hunter.PreySupport += density;
+                awards[i] = award with { Density = density, Spill = meal };
+            }
+        }
+
+        // All prey supplies and competing claims are now frozen. A whole victim carries
+        // the full growth recipe, including any nitrogen it fixed itself. Interception and
+        // ingestion precede the hunter's use of each element, including carbon.
+        if (global.PreyRecovery != PreyNutrient.Recovery.Energy && firstCatch < awards.Count)
+        {
+            for (int i = firstCatch; i < awards.Count; ++i)
+            {
+                var award = awards[i];
+                var victim = consumers[award.Supply.Prey!];
+                if ((global.PreyRecovery & PreyNutrient.Recovery.Nitrogen) != 0)
+                    award.Cell.DietaryNitrogen.Offer(award.Nitrogen * victim.BodyNitrogen, award.Injected > 0);
+                if ((global.PreyRecovery & PreyNutrient.Recovery.Phosphorus) != 0)
+                    award.Cell.DietaryPhosphorus.Offer(award.Phosphorus * victim.BodyPhosphorus, award.Injected > 0);
+            }
+
+            foreach (var cell in Cells)
+            {
+                if (cell.PreySupport > 0 || cell.Meals > 0)
+                    cell.ApplyDiet();
+            }
+        }
+
+        // All diets now have their final nutrient ceilings. Conventional hunters take only
+        // usable food. A lethal injection still removes the victim if none can be recovered.
+        for (int i = firstCatch; i < awards.Count; ++i)
+        {
+            var award = awards[i];
+            var victim = consumers[award.Supply.Prey!];
+            double taken = award.Density * award.Cell.UsedFraction * award.Cell.Cost / award.Supply.EnergyPerKill;
+            if (award.Injected > 0)
+            {
+                victim.InjectorKills += award.Injected;
+                victim.Unrecovered += Math.Max(0, award.Injected - taken);
+                taken = award.Injected;
+            }
+
+            victim.Killed = Math.Min(award.Supply.Exposed, victim.Killed + taken);
+        }
+
+        if (profile != null)
+            profile.PreyMs += Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+
+        void AllocateSource(int index, ResourceSupply supply)
+        {
             competition.ScoreFood(Resources, index, supply, patch, cache, consumers);
             foreach (var claim in competition.Claims)
             {
@@ -509,14 +646,32 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
                 var cell = consumers[claim.Species];
                 double density = claim.Energy / (double)cell.Cost;
                 cell.Food += density;
+                if (supply.IsPrey)
+                    cell.PreySupport += density;
+
                 awards.Add(new Award(index, supply, cell, density, Compound.Invalid, 0, claim.RunoffOnly));
             }
-        }
 
-        if (profile != null && hunting)
-            profile.PreyMs += Stopwatch.GetElapsedTime(preyStart).TotalMilliseconds;
+            foreach (var (hunter, kills, recovery) in competition.Injections)
+            {
+                hunter.Meals += kills;
+                double density = kills * recovery * supply.EnergyPerKill / hunter.Cost;
+                hunter.Food += density;
+                hunter.PreySupport += density;
+                awards.Add(new Award(index, supply, hunter, density, Compound.Invalid, 0, Injected: kills));
+            }
+        }
     }
 
     internal readonly record struct Award(int Index, ResourceSupply Supply, CladeBudget Cell, double Density,
-        Compound Donor, double Need, bool Runoff = false);
+        Compound Donor, double Need, bool Runoff = false, double Injected = 0, InjectorHunt.Meal? Spill = null)
+    {
+        public double Recovered => Density * Cell.Cost / Supply.EnergyPerKill;
+
+        // Whole victim equivalents for each element, before clipping to the hunter's remaining needs.
+        public double Nitrogen => Spill is { } meal ? Injected * meal.Nitrogen :
+            Recovered * OrganicMatterFlux.Reference.Ingestion;
+        public double Phosphorus => Spill is { } meal ? Injected * meal.Phosphorus :
+            Recovered * OrganicMatterFlux.Reference.Ingestion;
+    }
 }

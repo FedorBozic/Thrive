@@ -30,8 +30,9 @@ The remaining sections describe the earlier experiments and comparison path.
    primary producers, scale it by the time [reserves](#local-metabolism-and-reserves) can
    fund maintenance.
    The [daily budget](population_and_ecology.md) still limits the number of supported cells.
-3. For a small change, weight each change in reproductive rate by habitat area times the parent's
-   local opening density. Sum across the parent's range. Reject loss of viability or a previously
+3. For a small change, weight each change in [selection rate](#predation-and-selection)
+   by habitat area times the parent's local opening density. Sum across the parent's range.
+   Reject loss of viability or a previously
    used primary route in any occupied sample. Apply the best improvement under the same ID.
    The player retains control of their design. A candidate may split at two divergence points.
    Changing form, membrane, system types,
@@ -42,7 +43,7 @@ The remaining sections describe the earlier experiments and comparison path.
    [protein search](../../auto_evo.md#protein-mutations) tests individual editor levels and
    traces ATP supply through intermediates such as glucose when repairing a deficit.
 4. Evaluate [ecological niches](#ecological-niches) for residents and potential founders within each
-   habitat. Rank by local fitness times the largest local vacancy score. Allow one founder per patch
+   habitat. Rank by local selection rate times the largest local vacancy score. Allow one founder per patch
    per turn, with a 5% chance to consider already filled niches.
    The parent donates up to one cell/µL or a quarter of its
    opening density. Existing lineages can exceed the target.
@@ -53,7 +54,7 @@ The remaining sections describe the earlier experiments and comparison path.
    Sum independent contributions, then cap the total once by the clade's own ammonia and phosphate
    shares. Existing finite stocks, DOM, POM and prey retain their uptake and handling limits.
    Prey exposure is bounded by the opening cohort and its support before hunting. Charge only the
-   realised fraction of each award. No new scavenger or weathering feedback is included.
+   realised fraction of each award. A lethal strike can leave [unclaimed debris](#contractile-injector).
 6. [Combine](../../../src/auto-evo/simulation/CladeCensus.cs) the densities after catches by
    area before player difficulty and migration. Recheck the selected founder against its original
    habitat and role. Repeat allocation if a rejected founder returns its opening cells to the parent.
@@ -283,19 +284,146 @@ path and later stages retain their miche logic.
   has multiple supported species. Resolve replacement designs for predators and prey, then
   freeze exposure after other food awards so catches cannot fund further catches.
 - [Pili](cellular_biology.md#inherited-bacterial-pili) never contribute an attack.
-  [Encrustation](#pilus-use) reduces the damaging toxin component of an encounter.
-  Predation needs a way to engulf and digest the prey or damage it with toxins.
+  [Encrustation](#pilus-use) protects against damaging toxins and injector strikes.
+  A hunter can engulf and digest prey, use toxins or strike with an injector.
   A [peptidoglycan wall](cellular_biology.md#peptidoglycan-wall) rules out whole prey and
   whole chunks at any thickness. Toxin attacks and uptake of leaked compounds still work.
   In a mixed body plan only unwalled cells contribute to engulfment.
 - Preserve source numbering for lab comparisons. Tree-free runs report a null `HoldsNiche`
   and an empty patch `Niches` array. Use `CladeFlux.Niches` for ecological roles.
 
+## Predation and selection
+
+**P1–P3 on codex/contractile-injector.** Clade flux freezes each target at the smaller
+of its local opening density and support from sources other than prey. Expose one quarter
+of this density. Include trial cohorts and founders, preserving the split of the parent.
+Exclude same-ID attacks. Use the frozen exposures for both handling and catches.
+Both directions of a pair can now attack. The older miche comparison keeps its
+one-way preference and its engulfment and toxin model.
+
+For exposed biomass A, sum ordinary handling demand and the biomass of expected lethal
+strikes into D. Multiply each demand by A / (A + D). Share the ordinary portion using
+the usual capped competition. A lethal strike belongs to the attacker that made it.
+Apply nutrient limits once across each diet. The ordinary catch shrinks to the
+amount used. All lethal injections count towards deaths, including unrecovered kills.
+The [lab](../../evolution_lab.md#predation-accounting) reports both quantities.
+
+For shortlisting and in-place adaptation, compare the proposed design at the parent's
+opening density against the same opponents. In a supported habitat multiply its division
+rate by the fraction of supported cells surviving predation and by
+`1 + realised prey support / max(opening, capacity)`. This bounds the food benefit
+and discounts a prey-only diet that fails to sustain the opening cohort. A trial with
+no survivors cannot replace a supported resident. Skip the extra allocation when the
+changed pairs have no attacks or hunting returns. Founders use their minority cohort.
+Discovery and migration trials return support after losses. Trial deaths and awards
+stay private. Resource shares use the pre-catch reproductive rate. The final
+division clock uses the realised diet.
+
+### Nutrients from prey
+
+Use the [same growth recipe](population_and_ecology.md#resource-flow) for both
+ordinary prey and lethal injections. Freeze all claims before applying nutrients.
+For one element let E be the density supported by all energy awards, W the
+water share in pmol/µL/day, q the daily quota per cell after fixation, I the
+collected injector yield, and O the ordinary yield at full use.
+For density C, feeding supplies `I + O × C / E`. The ordinary term shrinks along
+with actual kills. For E above zero and q above O/E the limit is
+`(W + I) / (q − O/E)`. Otherwise the element cannot limit a positive E.
+Take the minimum of E and both element limits. Cap intake at q × C and charge
+the rest to water. Phosphate refinement uses this residual demand too.
+
+For each element convert the used material back to game units per second and
+divide it across the larger of the opening and supported populations. Add this
+rate to the corresponding uptake for division. Keep the powered fraction and
+the existing prey energy multiplier. A potential hunter lacking an ambient
+route can bid at daily turnover for that missing element. It has zero water
+share there and must obtain the material in the actual allocation. The predator
+role still uses the energy threshold. The [lab](../../evolution_lab.md#matched-prey-recovery)
+measures dependence on prey nutrients separately.
+
 ## Contractile Injector
 
-Existing carriers use the [injector](cellular_biology.md#contractile-injector) in the
-live stage. Wild mutations cannot add it. Auto-Evo accounts for the installed system's
-materials and protein demand. It has no predation benefit or estimated firing rate yet.
+**P4.** Wild bacteria can acquire the [injector](cellular_biology.md#contractile-injector)
+as starting equipment through an ordinary system proposal or local transfer.
+`AutoEvoCanDevelop` enables these bacterial proposals. Unrestricted organelle placement
+stays off. A new carrier pays 30 MP and starts with one front site and zero upgrades.
+The ancestral cell still starts without an injector.
+
+The [predator strategies](../../../simulation_parameters/common/ecological_niches.json)
+include installation alone, installation with one paid increase in organic transport,
+and `AdjustInjector`. Each has weight one within the role. The two-step plan requires
+both changes to fit in the same MP budget. It can meet the ordinary split threshold
+when both capabilities are new. A carrier can tune penetration, payload or reassembly
+by one editor level, trying the opposite direction if the first fails. Tuning
+preserves the inherited arrangement. The usual shortlist, competition, niche
+and split rules still apply. There is no reserved founder or guaranteed prey award.
+Wall thickness and pilus proposals retain their existing weights. In the
+[paired wild starts](../experiments/established_findings.md#wild-injectors),
+carriers were common and sustained predator diets were rare.
+
+**P5 diagnostic.** The [frozen checkpoint replay](../../evolution_lab.md#frozen-injector-replays)
+compares a working system, a silent system and removal under identical opponents.
+It also tests whether ordinary search offers removal and whether the adaptation
+rules would accept it. The [results](../experiments/established_findings.md#injector-recovery-and-persistence)
+leave acquisition, damage, recovery and selection rules unchanged.
+
+**P6 lab controls.** [Matched removal and split trials](../../evolution_lab.md#matched-removal-and-split-trials)
+can append one pure injector removal per wild carrier and independently let
+unsuccessful niche candidates compete in place. [CladeAdaptations](../../../src/auto-evo/simulation/CladeAdaptations.cs)
+holds the opening scores until founder settlement. A retry must beat the best
+ordinary improvement and preserve every viable habitat and resource route.
+Structural divergence alone still excludes replacement. Recheck the joint
+allocation after a late change and publish once. Neither switch is on in normal play.
+See the [paired results](../experiments/established_findings.md#injector-removal-and-failed-splits).
+
+[InjectorHunt](../../../src/auto-evo/simulation/InjectorHunt.cs)
+uses the live damage, penetration and reassembly rules. The AI passes over impenetrable
+targets. The forecast has no player input and uses this same policy for the player.
+Count strikes against one member's structural HP, averaging attached and free encounters
+after rounding up the number of strikes. Count arrivals as groups and casualties as cells.
+
+The encounter coefficients are provisional. Expected groups in a water sample, movement,
+aggression, focus and site coverage determine contact frequency. Escape shortens contact.
+For mean contact duration t and firing interval d, the chance of staying for one further
+strike is `exp(−d / t)`. Sum the chances of making each required strike to estimate shots.
+Divide all rates by one plus the combined attempted shots per second times d, sharing one
+cycle across all targets and sites. Insufficient surplus lengthens reassembly. Charge
+the resulting ATP per second in maintenance, including local reserves and donor demand.
+Encounters use opening density. Only the supported portion can contribute kills.
+
+### Feeding at a corpse cloud
+
+After allocating actual kills, estimate the attacker's share of each released compound.
+Use 90% of the victim's structural ammonia and phosphate. Estimate structural glucose
+from the sum of those two recipe amounts in bag units using the live glucose multiplier
+before applying the same release fraction. Auto-Evo does not track individual stores.
+
+1. The [first jet](cellular_biology.md#contractile-injector) lasts one third of a second.
+   Limit it to the membrane's maximum intake over that interval. A hunter able to engulf
+   a victim-sized fragment has full access. Otherwise use
+   `T / (T + 5) × (0.35 + 0.65 × H / (H + 5))` for organic transport share T and
+   hydrolase share H in percentage points.
+2. Any membrane can scavenge the public remainder. Estimate the killer's share as
+   `1 / (1 + expected other groups)` using the habitat's opening densities in a disc
+   of four absorption radii, including relatives and armoured species. This is a
+   provisional competition model. Unclaimed material goes to the residual ledger.
+3. Cap the combined catch by one day (60 seconds) of membrane throughput and by free
+   space assuming initially empty stores plus use during that day. Estimate growth
+   consumption at the volume-dependent rate in recipe proportions. Estimate glucose
+   use from maintenance including firing, capped at maximum catabolism. Divide each
+   budget by the larger of one and total actual kills per opening hunter. A rare
+   kill has at most one day of collection. Frequent kills share the same day.
+4. Credit N and P independently of catabolism. Express collected glucose as ordinary
+   catch equivalents by dividing its fraction of the body by 0.70, capped at one.
+   Limit energy again by shared catabolic capacity. The [organic balance](population_and_ecology.md#resource-flow)
+   applies ingestion once and returns unused carbon to debris.
+
+[Controlled communities](../../../test/auto_evo.tests/InjectorEcologyTests.cs) test
+isolated and crowded kills. [Live scavenging](../experiments/established_findings.md#scavenging-after-an-injector-kill)
+supports high nutrient collection and low glucose collection in isolation. Time spent
+feeding, initial free space and losses to wild competitors still need measurement.
+The [paired control](../../evolution_lab.md#paired-corpse-clouds) applies the old
+interception and processing fraction to the entire kill.
 
 ## Pilus use
 
@@ -427,10 +555,57 @@ miche search remains available for comparison and later stages.
   protein sliders for untargeted expression and efficiency actions. Keep the largest net ATP
   improvement under the clade model, carry forward unspent MP and stop at a viable surplus,
   no improvement or the configured round limit. A repair has no special admission privilege.
-- Compare locally viable candidates by reproductive fitness in two groups per parent and habitat, with
+- Compare locally viable candidates by selection rate in two groups per parent and habitat, with
   and without structural change. Take the first choice in each group before second choices,
   up to 20 candidates per patch. Only structural changes can found from the player. All proposals
   still face the usual in-place improvement or split checks.
+
+**Default system removal.** From the first eligible turn, wild bacterial species
+take turns sharing up to eight existing mutation attempts worldwide. Choose an
+eligible species among those with the fewest turns so far, then one eligible patch
+in its range, then one of its standalone expression, efficiency or foraging draws.
+Break ties uniformly at each step. This prevents a large range from giving a
+species more votes. The player, nucleus and cytoplasm are excluded.
+Try an affordable, removable single-copy system from a separately shuffled list.
+Use each draw and each species/system combination at most once per turn.
+
+[RemovalAllocation](../../../src/auto-evo/simulation/RemovalAllocation.cs)
+reserves the random slider start when drawing the plan. After all patches have
+offered their draws, execute each deferred plan or its substitute exactly once.
+Restore draw order for shortlist ties. Keep acquisition, transfer, repair, tuning
+and composite draws in place. A deletion faces ordinary local competition and
+range-wide selection. A candidate reserved for a split cannot replace its
+parent if that split fails. See [injector persistence](../experiments/established_findings.md#injector-persistence-under-species-removal).
+
+**P7 lab controls.** [ExtraMutationSearch](../../../src/auto-evo/simulation/ExtraMutationSearch.cs)
+can allocate one additional clade budget across the entire world from G7.
+The [matched arms](../../evolution_lab.md#matched-system-removal-trials) use the
+same scheduling rule to continue normal menus or sample distinct legal system
+deletions. Both use the existing shortlist and settlement rules. Only ordinary
+attempts may add injectors. The controls exclude P6 split retries and guaranteed
+injector removal. Normal play keeps its existing budget.
+See the [P7 results](../experiments/established_findings.md#system-loss-and-search-budget).
+
+**P8 lab control.** [Budgeted removal](../../evolution_lab.md#system-removal-within-the-existing-budget)
+can redirect the final paid draw of a patch from G7, keeping its parent and
+habitat. This leaves all preceding random draws intact. Protect repairs,
+acquisition, transfers, sequences, pilus changes and injector tuning. Choose
+one affordable single-copy deletion on a separate random stream, with no
+repeat of a clade/system pair during the turn. If ineligible, execute the
+original plan. A failed deletion gets no second attempt. A wider range can
+provide a clade more opportunities. Both attempt and shortlist limits apply.
+See the [P8 results](../experiments/established_findings.md#system-loss-within-the-existing-budget).
+
+**Removal by patch or species (P9 lab comparison).** Both explicit controls
+delay removal until G7. The patch rule rotates across eligible patches before
+choosing a species. The species rule then uses the same allocation as normal
+play. See the [paired protocol](../../evolution_lab.md#dividing-paid-removals-among-patches-or-species)
+and [findings](../experiments/established_findings.md#removal-by-patch-or-species).
+
+**Injector persistence (P10 lab comparison).** The [matched histories](../../evolution_lab.md#tracking-injector-persistence)
+compare the former search without targeted deletions, the default and a diagnostic
+that tries the injector first on an armed species' existing removal turn. Only
+the diagnostic prioritises a particular system.
 
 ## Ecological niches
 

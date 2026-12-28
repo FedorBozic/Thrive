@@ -34,6 +34,7 @@ internal sealed class MutationPlan
         ImproveMovement,
         AdjustPili,
         AdjustWallThickness,
+        AdjustInjector,
         RemoveSystem,
         ChangeForaging,
         TuneReceptor,

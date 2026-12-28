@@ -28,7 +28,7 @@ using System.Collections.Frozen;
 /// </summary>
 public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IArchivable
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     /// <summary>
     ///   The current densities of compounds. This uses custom writing, so this is ignored.
@@ -49,6 +49,15 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
 
     // Retain dilute plume edges between simulation steps, down to 1.25e-8 bag units per grid square.
     private const float MINIMUM_DENSITY = 0.001f;
+
+    // Allow time for growth to free up storage while the cell feeds.
+    private const float CORPSE_CLOUD_LIFETIME = 90;
+
+    // Tiny residuals can still be absorbed, but shouldn't attract or shelter cells.
+    private const float MINIMUM_SPILL_DENSITY = 0.01f / Constants.ABSORPTION_RATIO;
+
+    // Only squares with a fresh spill need bookkeeping. Density remains the single edible stock.
+    private readonly Dictionary<int, CorpseSpill> corpseSpills = new();
 
     private readonly StringName brightnessParameterName = new("BrightnessMultiplier");
     private readonly StringName uvOffsetParameterName = new("UVOffset");
@@ -174,6 +183,20 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
 
         instance.Density = target;
 
+        if (version >= 3)
+        {
+            int count = reader.ReadInt32();
+            for (int i = 0; i < count; ++i)
+            {
+                int index = reader.ReadInt32();
+                instance.corpseSpills.Add(index, new CorpseSpill(reader.ReadVector3())
+                {
+                    Remaining = reader.ReadFloat(),
+                    Bound = new Vector4(reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat(), reader.ReadFloat()),
+                });
+            }
+        }
+
         instance.IsLoadedFromSave = true;
 
         return instance;
@@ -250,6 +273,16 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
 
             // Then write the entire buffer
             writer.Write(buffer);
+        }
+
+        writer.Write(corpseSpills.Count);
+        foreach (var (index, spill) in corpseSpills)
+        {
+            writer.Write(index);
+            writer.Write(spill.Centre);
+            writer.Write(spill.Remaining);
+            for (int channel = 0; channel < Constants.CLOUDS_IN_ONE; ++channel)
+                writer.Write(spill.Bound[channel]);
         }
     }
 
@@ -373,6 +406,12 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         }
 
         playersPosition = new Vector2I(newX, newY);
+
+        foreach (var (index, spill) in corpseSpills)
+        {
+            if (!ContainsPositionWithRadius(spill.Centre, 0))
+                corpseSpills.Remove(index);
+        }
 
         // This accommodates the texture of the cloud to the new position of the plane.
         SetMaterialUVForPosition();
@@ -781,10 +820,14 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
             Density[i][index] *= fraction;
             OldDensity[i][index] *= fraction;
         }
+
+        foreach (var spill in corpseSpills.Values)
+            spill.Bound[index] *= fraction;
     }
 
     public void ClearContents()
     {
+        corpseSpills.Clear();
         Array.Clear(Density, 0, Density.Length);
         Array.Clear(OldDensity, 0, OldDensity.Length);
     }
@@ -806,11 +849,86 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         Array.Clear(Density, 0, Density.Length);
     }
 
+    internal void AddCorpseCloud(Compound compound, float density, Vector3 position, int x, int y)
+    {
+        int index = x + y * PlaneSize;
+        if (!corpseSpills.TryGetValue(index, out var spill))
+        {
+            // Aim for the centre of the sampled square, even across a scrolling grid seam.
+            var centre = ((position / CloudResolution).Floor() + new Vector3(0.5f, 0, 0.5f)) * CloudResolution;
+            centre.Y = 0;
+            corpseSpills.Add(index, spill = new CorpseSpill(centre));
+        }
+
+        int channel = GetCompoundIndex(compound);
+        spill.Remaining = CORPSE_CLOUD_LIFETIME;
+        spill.Bound[channel] = Math.Min(spill.Bound[channel], Density[index][channel]) + density;
+        AddCloudInterlocked(compound, x, y, density);
+    }
+
+    internal void FindCorpseCloud(Vector3 position, CompoundBag storage, ref float bestDistanceSquared,
+        ref Vector3? target)
+    {
+        foreach (var (index, spill) in corpseSpills)
+        {
+            float distance = position.DistanceSquaredTo(spill.Centre);
+            if (distance >= bestDistanceSquared)
+                continue;
+
+            var available = Vector4.Min(spill.Bound, Density[index]);
+            for (int i = 0; i < Constants.CLOUDS_IN_ONE; ++i)
+            {
+                if (available[i] < MINIMUM_SPILL_DENSITY ||
+                    compoundDefinitions[i] is not { IsAbsorbable: true } definition || !storage.IsUseful(definition) ||
+                    storage.GetFreeSpaceForCompound(definition.ID) < 0.01f)
+                {
+                    continue;
+                }
+
+                bestDistanceSquared = distance;
+                target = spill.Centre;
+                break;
+            }
+        }
+    }
+
+    // Temporarily set aside only the remaining spill during the fluid step. Everything above
+    // this cap diffuses normally, including other sources in the same channel of the same square.
+    internal void HoldCorpseClouds(float delta)
+    {
+        foreach (var (index, spill) in corpseSpills)
+        {
+            spill.Remaining -= delta;
+            spill.Bound = Vector4.Min(spill.Bound, Density[index]);
+            if (spill.Remaining <= 0 || spill.Bound == Vector4.Zero)
+            {
+                corpseSpills.Remove(index);
+                continue;
+            }
+
+            Density[index] -= spill.Bound;
+        }
+    }
+
+    internal void RestoreCorpseClouds()
+    {
+        float scale = 255.0f / MathF.Sqrt(MathF.Sqrt(Constants.CLOUD_MAX_INTENSITY_SHOWN));
+        foreach (var (index, spill) in corpseSpills)
+        {
+            Density[index] += spill.Bound;
+
+            // PartialAdvect encoded the mobile fraction from OldDensity before moving it.
+            var pixel = EncodeCloudDensity(OldDensity[index] + spill.Bound, scale);
+            for (int channel = 0; channel < Constants.CLOUDS_IN_ONE; ++channel)
+                tempBuffer[index * Constants.CLOUDS_IN_ONE + channel] = (byte)pixel[channel];
+        }
+    }
+
     /// <summary>
     ///   Average concentration over the footprint before applying saturation. Each solute has
     ///   one transport limit per cell, independent of the number of overlapping grid squares.
     /// </summary>
-    internal void AbsorbCompounds(Vector3 position, BacterialHydrodynamics.AbsorptionFootprint footprint,
+    internal bool AbsorbCompounds(Vector3 position, BacterialHydrodynamics.AbsorptionFootprint footprint,
         CompoundBag storage, Dictionary<Compound, float>? totals, float delta, NutrientUptake uptake,
         SulfideSources water)
     {
@@ -820,19 +938,27 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         int lastX = Math.Min(PlaneSize - 1, centreX + footprint.Extent);
         int lastY = Math.Min(PlaneSize - 1, centreY + footprint.Extent);
         var amounts = Vector4.Zero;
+        bool inSpill = false;
         float weights = 0;
         for (int y = firstY; y <= lastY; ++y)
         {
             for (int x = firstX; x <= lastX; ++x)
             {
                 float weight = footprint.Weight(x - centreX, y - centreY);
-                amounts += Density[x + y * PlaneSize] * weight;
+                int index = x + y * PlaneSize;
+                var density = Density[index];
+                amounts += density * weight;
                 weights += weight;
+                if (!inSpill && corpseSpills.Count > 0 && weight > 0 && corpseSpills.TryGetValue(index, out var spill))
+                {
+                    var held = Vector4.Min(density, spill.Bound);
+                    inSpill = held.LengthSquared() >= MINIMUM_SPILL_DENSITY * MINIMUM_SPILL_DENSITY;
+                }
             }
         }
 
         if (weights <= 0)
-            return;
+            return false;
 
         double volume = weights * CloudResolution * CloudResolution * MicrobeSpawner.MicrolitresPerArea;
         for (int i = 0; i < Constants.CLOUDS_IN_ONE; ++i)
@@ -868,6 +994,8 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
             if (totals != null && taken > 0)
                 totals[compound] = totals.GetValueOrDefault(compound) + taken;
         }
+
+        return inSpill;
 
         // Split the demand across the sampled material. A competing cell can reduce the
         // available amount between passes, so retry atomic withdrawals against the current stock.
@@ -1427,5 +1555,12 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         material.SetShaderParameter(uvOffsetParameterName, new Vector2(
             playersPosition.X / (float)Constants.CLOUD_PLANE_SQUARES_PER_SIDE,
             playersPosition.Y / (float)Constants.CLOUD_PLANE_SQUARES_PER_SIDE));
+    }
+
+    private sealed class CorpseSpill(Vector3 centre)
+    {
+        public readonly Vector3 Centre = centre;
+        public Vector4 Bound;
+        public float Remaining;
     }
 }

@@ -283,20 +283,13 @@ public partial class EngulfedDigestionSystem : BaseSystem<World, float>
                     }
                 }
 
-                if (additionalCompounds?.ContainsKey(compound) == true)
-                {
-                    additionalCompounds[compound] -= taken;
+                // A compound can be present in both structure and storage. Debit each unit once.
+                float structural = MathF.Min(additionalAmount, taken);
+                if (structural > 0)
+                    additionalCompounds![compound] = additionalAmount - structural;
 
-                    if (additionalCompounds[compound] < 0)
-                        additionalCompounds[compound] = 0;
-                }
-
-                if (engulfedObject.Has<CompoundStorage>())
-                {
-                    // TODO: shouldn't this read the amount of compounds actually taken here?
-                    // This used to be like this even before the ECS conversion
-                    engulfedObject.Get<CompoundStorage>().Compounds.TakeCompound(compound, taken);
-                }
+                if (taken > structural)
+                    containedCompounds?.TakeCompound(compound, taken - structural, "FLOW_DIGESTION");
 
                 var takenAdjusted = taken * efficiency;
                 var added = compounds.AddCompound(compound, takenAdjusted, false, "FLOW_DIGESTION");
