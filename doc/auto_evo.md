@@ -31,7 +31,20 @@ several local targets while drawing a single share of each resource. Search and 
 use those local memberships. The winning founder must retain its role in that same sample.
 [Predation and selection](experimental/systems/auto_evo.md#predation-and-selection)
 include reciprocal attacks, injector operating costs, recovery of prey material and
-the survival benefit of defence. The clade census can record a kill without a food award.
+the survival benefit of defence. [Injector pursuit](experimental/systems/auto_evo.md#contractile-injector)
+includes initially visible prey and the area covered on the first pass before
+continued search. Broad, strong currents can carry a swimmer away from an
+anchor and reduce later encounters. Two free cells can drift together.
+Tidepool banks can turn prey back into reach and give swimming pairs
+more chances to meet. Crawlers can release and reattach between hits.
+A mobile hunter can intercept a wounded swimmer again when its
+propulsion falters. The previous approach and relative drift affect
+the next return. Healing between strikes depends on the prey's ATP
+budget and storage.
+The [movement budget](experimental/systems/auto_evo.md#movement-during-predation)
+limits pursuit and escape separately after stationary costs. Rebuilding the
+injector can interrupt propulsion. Division still requires an ATP surplus.
+The clade census can record a kill without a food award.
 Even hunters without organic transporters can feed at the
 [public corpse cloud](experimental/systems/auto_evo.md#feeding-at-a-corpse-cloud).
 Injector energy uses the local glucose-to-ATP yield and daily cost of supporting
@@ -136,8 +149,8 @@ contributes in proportion to its incident light.
 
 In crowded patches each parent explores up to six other prey branches per
 generation. One target is drawn uniformly. The remaining draws are without
-replacement, weighted by the square root of exposed biomass with a floor of
-one. A separate stream derived from the patch step seed and parent ID makes
+replacement, weighted by the square root of opening biomass with a floor at
+the demographic resolution. A separate stream derived from the patch step seed and parent ID makes
 the sample repeatable. This limits proposal diversity in exchange for less
 search work. Every prey remains in the tree for scoring, hunter and defence
 trials, and population accounting. Other food sources are never sampled.
@@ -381,7 +394,7 @@ scale. One step represents a long evolutionary interval.
 | Radiation | 1.00 | Renewed each interval |
 | Dissolved organics | 0.72 per unit consumed | 0.50 |
 | Particulate organics | 0.468 per unit hydrolysed | 0.40 |
-| Prey | Up to 0.24 per unit of standing biomass | At most one quarter of opening cells |
+| Prey | 0.96 per unit of biomass caught conventionally | Continuous depletion of available opening prey |
 
 For glucose-producing pathways, the gross offer above is measured before
 deducting extracellular release. See [producer exudation](#producer-exudation).
@@ -543,11 +556,13 @@ the same adjustments to osmoregulation, propulsion, resource collection and purs
 Protection reduces the damaging toxin terms in both directions. A pilus alone cannot
 attack prey or prevent an otherwise valid engulfment.
 
-The provisional exposure ceiling is one quarter of each opening density after splitting.
-An ordinary catch yields 0.96 energy units per unit of structural biomass. For
-non-bacterial targets the existing predation size factor estimates biomass.
-The gross energy estimate is therefore 0.24 per unit of standing biomass
-before handling. These are provisional game balance parameters.
+After splitting, the clade model limits each prey stock to the smaller of opening
+density and support from non-prey sources. Freeze all stocks before hunting.
+The older miche calculation uses the post-split opening density directly.
+An ordinary catch yields 0.96 energy units per unit of structural biomass.
+For non-bacterial targets the predation size factor estimates biomass.
+Mutation search and admission retain their separate gross estimate of 0.24
+per unit of standing biomass. This estimate sets no limit on deaths.
 
 The pair score includes relative size, pursuit, digestion efficiency, defensive
 tools and weapons. Both [membranes](experimental/systems/cellular_biology.md#membranes-and-engulfment)
@@ -555,6 +570,14 @@ allow engulfment when the predator cell has no peptidoglycan wall. Basal lipase 
 Engulfment tests the entire colony, while weapons
 can attack individual members. Deaths measure changes in the sampled density
 of cells across the patch. They do not count encounters or entire colonies.
+
+For [engulfment](experimental/systems/auto_evo.md#predation-and-selection),
+the hunter's travel speed determines how much ground it can search. Its speed
+in engulf mode relative to the prey's movement determines the chance of
+contact. A small size-dependent contribution allows incidental catches. Both
+engulfment and injector pursuit convert crawling to swimming score units at
+0.016910714 per world unit/s. Food collection retains its separate scale of 6.
+
 Mutation search retains the relative defence score. Starting at one, add
 three minus the attack score for each other cellular species scoring at most
 one, or the reciprocal of the attack score otherwise. For colonies multiply
@@ -578,10 +601,13 @@ to weapons. Existing shape restrictions and mutation point costs apply.
    ATP production left after stationary maintenance. Negative spare production
    gives no bonus. Independent food uptake limits fall by 65% times effort,
    even in an empty hunting ground. This leaves the endosymbiosis budget intact.
-2. Sum these biomass limits across hunters to get demand D. For each target with
-   exposed biomass A, the expected catch is its exposed count times D / (A + D).
-   This accounts for multiple hunters finding the same prey. Cap the catch by the combined handling limits
-   divided by the biomass per prey. Fractional catches contribute to both energy and mortality.
+2. Sum opening demands D for each target of biomass A. Include lethal injections
+   in biomass units. With a single ordinary prey, remaining biomass B declines
+   as `dB/dt = −C B / (312.5 + B)` over one day. Choose C so the initial loss
+   rate equals D. This reduces the encounter rate as prey disappear while
+   preserving the handling limit. The [shared calculation](experimental/systems/auto_evo.md#predation-and-selection)
+   also covers different diets and injectors. Fractional catches count towards
+   energy and mortality.
 3. Split the energy from that catch once, using the same capped competition as
    for other foods. All cohorts feed simultaneously. A predator can itself be
    eaten in this interval. No additional chemical stock is created by a death.

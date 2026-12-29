@@ -13,6 +13,12 @@ from collections import Counter, defaultdict
 from compare_evolution_lab import compare
 from evolution_calibration import MineralCost, Yields, inputs, scenarios, snapshot
 from evolution_injectors import census, generation_row, paired_runs, world_row
+from evolution_injector_currents import errors as current_errors, paired as current_pairs
+from evolution_injector_habitats import outside_before_hit, protection, pairs as habitat_pairs
+from evolution_injector_pursuit import first_window, stages
+from evolution_injector_residuals import NEARBY, continuation, follow_ups, observed_window
+from evolution_injector_search import late_pair, phases, rescore, restart, window as search_window
+from evolution_motility import factors
 from evolution_injector_replay import check_local, compare as compare_carrier
 from evolution_persistence import (ARMS as POLICIES, experiments as persistence_experiments, first_difference,
                                    lineages, outcome)
@@ -31,7 +37,7 @@ from evolution_units import cell_rows, compound_rows, molecular_terms, reaction_
 from evolution_lab import (ORGANIC_RATES, ORGANIC_TREATMENTS, RESERVOIR_RATES, access_metrics, accounting_metrics,
                            balanced_flux, column_trials, organic_withdrawals, primary_release, reservoir_metrics, reservoir_rows,
                            calibration_report, capped_shares, clade_competition_errors, competition_metrics, diagnose,
-                           habitat_selection_errors, hunt_trials,
+                           exposure_share, habitat_selection_errors, hunt_trials,
                            habitat_metrics, invasion_trials, mineral_metrics, organic_metrics, organic_trials, recovery_trials, resource_metrics,
                            modifier_report, nutrient_metrics, phototrophy_rows, specialist_trials, summarise, uptake_trials,
                            predation_metrics, prey_diets, selected_cells, withdrawal_trials)
@@ -46,6 +52,265 @@ def sample(generation, populations, glucose):
                for i, n in enumerate(glucose)]
     patches[0]["Population"] = {str(s["ID"]): s["Population"] for s in species}
     return dict(Species=species, Generation=generation, Patches=patches, Events=[], Seconds=0, HeapBytes=0)
+
+
+class InjectorPursuitTests(unittest.TestCase):
+    def test_search_in_broad_flow_only_changes_sustained_contacts_at_equal_power(self):
+        plan = dict(InjectorVersion=8, Hunter="flagellum", HunterSpeed=0.71, Prey="crawl", PreySpeed=0.04,
+                    Habitat="Coastal", CurrentSpeed=4, InverseScale=0.2, Chaoticness=6,
+                    HunterMovement=105, PreyMovement=3.2)
+        old = phases(plan | dict(InjectorVersion=7))
+        current = phases(plan)
+        for field in ("Opening", "OpeningKills", "OpeningSeconds", "Held", "ProtectedLate", "FreeLate"):
+            self.assertEqual(current[field], old[field])
+        self.assertLess(current["ReadySearch"], old["ReadySearch"])
+        self.assertLess(current["Kills"], old["Kills"])
+        self.assertAlmostEqual(restart(current, 60), current["Kills"])
+        for change in (dict(CurrentSpeed=1.5), dict(CurrentSpeed=0), dict(InverseScale=0.5)):
+            self.assertEqual(factors(plan | change), factors(plan | change | dict(InjectorVersion=7)))
+
+    def test_bank_search_retries_exclude_tidepool_crawlers_in_both_postures(self):
+        plan = dict(InjectorVersion=8, Hunter="flagellum", HunterSpeed=0.71, Prey="flagellum", PreySpeed=0.71,
+                    Habitat="Tidepool", CurrentSpeed=0.8, HunterMovement=105, PreyMovement=105)
+        for speed in (0, 0.8):
+            pool = plan | dict(CurrentSpeed=speed)
+            old = phases(pool | dict(InjectorVersion=7))
+            current = phases(pool)
+            self.assertGreater(current["ReadySearch"], old["ReadySearch"])
+            self.assertGreater(current["Kills"], old["Kills"])
+            for field in ("Opening", "OpeningKills", "OpeningSeconds", "Deaths"):
+                self.assertEqual(current[field], old[field])
+            for change in (dict(Prey="crawl", PreySpeed=0.04), dict(Prey="passive", PreySpeed=0.03),
+                           dict(Hunter="crawl", HunterSpeed=0.04), dict(PreySpeed=0)):
+                self.assertEqual(factors(pool | change), factors(pool | change | dict(InjectorVersion=7)))
+
+    def test_late_search_excludes_previous_hits_and_stops_at_the_first_strike(self):
+        model = dict(ReadySearch=0.6, Opening=0.25, Deaths={3: 0.4})
+        rows = [(dict(FirstShot=t, Seconds=60, Kill=False, Outside=0), model) for t in (0, 10, 20, 25)]
+        result = search_window(rows, 20)
+        self.assertEqual((result["AtRisk"], result["Seconds"], result["Late"]), (2, 45, 1))
+        self.assertAlmostEqual(result["Expected"], 0.45)
+        self.assertAlmostEqual(result["FirstByDeadline"], 2 * (1 - math.exp(-0.4)))
+        self.assertAlmostEqual(result["KillsByDeadline"], 0.8 * (1 - math.exp(-0.37)))
+        self.assertAlmostEqual(result["GivenTime"], 0.4)
+
+    def test_late_search_bounds_outside_overlap_and_truncates_lethal_paths(self):
+        model = dict(ReadySearch=0.6, Deaths={2.5: 0.35, 6: 0.25})
+        row = dict(FirstShot=56, Seconds=60, Kill=False, Outside=30)
+        result = late_pair(row, model, 20)
+        self.assertAlmostEqual(result["LocalLower"], 0.06)
+        self.assertAlmostEqual(result["LocalUpper"], 0.3)
+        self.assertAlmostEqual(result["GivenTime"], 0.35)
+        self.assertEqual(late_pair(dict(row, FirstShot=59), model, 20)["GivenTime"], 0)
+
+    def test_search_scaling_keeps_opening_and_shares_the_remaining_clock(self):
+        model = dict(OpeningKills=0.2, Kills=0.7, SearchLoad=0.5)
+        self.assertAlmostEqual(rescore(model, 0), 0.2)
+        self.assertAlmostEqual(rescore(model, 1), 0.7)
+        self.assertAlmostEqual(rescore(model, 2), 0.95)
+
+    def test_search_uses_its_own_posture_weights_and_whole_strike_times(self):
+        plan = dict(InjectorVersion=7, Hunter="flagellum", HunterSpeed=0.71, Prey="crawl", PreySpeed=0.04,
+                    Habitat="Coastal", CurrentSpeed=4, InverseScale=0.2, HunterMovement=105, PreyMovement=3.2)
+        model = phases(plan)
+        self.assertAlmostEqual(model["Kills"], factors(plan)["Kills"])
+        self.assertAlmostEqual(restart(model, 60), model["Kills"])
+        self.assertAlmostEqual(restart(model, model["OpeningSeconds"]), model["OpeningKills"])
+        fatal = sum(model["Deaths"].values())
+        self.assertAlmostEqual(model["Kills"], model["OpeningKills"] + model["Sustained"] * fatal)
+        self.assertNotAlmostEqual(model["OpeningKills"] / model["Opening"], fatal)
+        self.assertGreaterEqual(min(model["Deaths"]), 5)
+
+    def test_broad_current_reduces_opening_on_protected_prey_only(self):
+        plan = dict(InjectorVersion=7, Hunter="flagellum", HunterSpeed=0.71, Prey="crawl", PreySpeed=0.04,
+                    CurrentSpeed=4, HunterMovement=105, PreyMovement=3.2)
+        local = factors(plan)
+        broad = factors(plan | dict(InverseScale=0.2))
+        self.assertLess(broad["Opening"], local["Opening"])
+        self.assertEqual(broad["ReadySearch"], local["ReadySearch"])
+        self.assertEqual(factors(plan | dict(Attached=0)), factors(plan | dict(Attached=0, InverseScale=0.2)))
+        self.assertEqual(factors(plan | dict(CurrentSpeed=1)), factors(plan | dict(CurrentSpeed=1, InverseScale=0.2)))
+
+    def test_banks_change_opening_and_late_returns_without_new_ready_search(self):
+        plan = dict(InjectorVersion=7, Hunter="flagellum", HunterSpeed=0.71, Prey="flagellum", PreySpeed=0.71,
+                    CurrentSpeed=0, HunterMovement=105, PreyMovement=105)
+        open_water = factors(plan)
+        pool = factors(plan | dict(Habitat="Tidepool"))
+        self.assertGreater(pool["Opening"], open_water["Opening"])
+        self.assertLess(pool["Opening"], 1)
+        self.assertEqual(pool["ReadySearch"], open_water["ReadySearch"])
+        self.assertEqual(pool["Held"], open_water["Held"])
+        self.assertGreater(pool["Delayed"], open_water["Delayed"])
+        self.assertGreater(pool["Fatal"], open_water["Fatal"])
+
+    def test_dynamic_crawler_protection_changes_follow_ups_across_substrates(self):
+        plan = dict(InjectorVersion=7, Hunter="flagellum", HunterSpeed=0.71, Prey="crawl", PreySpeed=0.04,
+                    CurrentSpeed=1.5, HunterMovement=105, PreyMovement=3.2)
+        old = factors(plan | dict(InjectorVersion=6))
+        bed = factors(plan)
+        vents = factors(plan | dict(Habitat="Vents"))
+        self.assertLess(bed["Fatal"], old["Fatal"])
+        self.assertGreater(vents["Fatal"], bed["Fatal"])
+        self.assertEqual(vents["Opening"], bed["Opening"])
+        self.assertEqual(bed["ReadySearch"], old["ReadySearch"])
+
+    def test_whole_trial_outside_time_bounds_only_the_wait_to_first_hit(self):
+        row = dict(Seconds=60, Outside=35, FirstShot=30)
+        self.assertEqual(outside_before_hit(row), (5, 30))
+        self.assertEqual(outside_before_hit(dict(row, FirstShot=0)), (35, 35))
+        self.assertEqual(outside_before_hit(dict(row, Outside=10)), (0, 10))
+
+    def test_second_health_bounds_changes_of_protection_without_assigning_unknown_strikes(self):
+        row = dict(FirstShot=2, SecondShot=6, SecondHealth=37.5, Kill=True, Shots=3)
+        self.assertEqual(protection(row), ("protected", True))
+        self.assertEqual(protection(dict(row, Shots=4)), ("protected", False))
+        self.assertEqual(protection(dict(row, SecondHealth=25)), ("free", False))
+        self.assertEqual(protection(dict(row, SecondShot=18, Kill=False)), ("unknown", False))
+
+    def test_pair_by_offset_even_if_walls_required_moving_the_cells(self):
+        hit = dict(CentreX=0, CentreZ=1, Pursuit=2, Contacts=2, FirstShot=5, Kill=False)
+        miss = dict(hit, FirstShot=0)
+        kill = dict(hit, CentreZ=3, Kill=True)
+        result = habitat_pairs({1: hit, 2: miss, 3: kill}, {3: miss, 2: kill, 1: kill})
+        self.assertEqual((result["KillGained"], result["KillLost"], result["SameCentre"]), (2, 1, 0))
+        self.assertEqual((result["NewKillsAfterBothHit"], result["LostKillsAfterBothHit"]), (1, 0))
+
+    def test_strong_flow_changes_only_the_anchored_part_of_encounters(self):
+        plan = dict(InjectorVersion=6, Hunter="flagellum", HunterSpeed=0.71, Prey="crawl", PreySpeed=0.04,
+                    CurrentSpeed=4, HunterMovement=105, PreyMovement=3.2)
+        old = factors(plan | dict(InjectorVersion=5))
+        strong = factors(plan)
+        self.assertLess(strong["Initial"], old["Initial"])
+        self.assertLess(strong["ReadySearch"], old["ReadySearch"])
+        self.assertEqual(strong["Search"], old["Search"])
+        self.assertLess(strong["Protected"], old["Protected"])
+        self.assertEqual(factors(plan | dict(Attached=0))["ApproachExposure"], 1)
+        self.assertEqual(factors(plan | dict(CurrentSpeed=1.5))["ApproachExposure"], 1)
+
+    def test_depleted_swimmer_can_be_intercepted_again_without_healing(self):
+        plan = dict(InjectorVersion=6, Hunter="flagellum", HunterSpeed=0.71, Prey="flagellum", PreySpeed=0.71,
+                    CurrentSpeed=1.5, HunterMovement=105, PreyMovement=105, HunterAvailable=1.35, HunterPaid=80.5,
+                    PreyAvailable=1.35, PreyPaid=81, Reassembly=0.5, PreyCapacity=0.75)
+        old = factors(plan | dict(InjectorVersion=5))
+        limited = factors(plan)
+        reserve = factors(plan | dict(PreyCapacity=30))
+        self.assertEqual(limited["HealingFraction"], 0)
+        self.assertEqual(reserve["HealingFraction"], 1)
+        self.assertEqual(limited["Retention"], reserve["Retention"])
+        self.assertGreater(limited["Retention"], old["Retention"])
+        self.assertAlmostEqual(limited["Fatal"], limited["Retention"])
+        self.assertLess(reserve["Fatal"], limited["Fatal"])
+        self.assertGreater(limited["Waiting"], old["Waiting"])
+
+    def test_current_contrast_pairs_offsets_and_uses_actual_seconds_in_each_arm(self):
+        kill = dict(Kill=True, Seconds=30)
+        miss = dict(Kill=False, Seconds=60)
+        still = {1: kill, 2: miss}
+        current = {2: dict(kill, Seconds=15), 1: miss}
+        result = current_pairs(still, current)
+        self.assertEqual((result["Gained"], result["Lost"]), (1, 1))
+        self.assertAlmostEqual(result["LiveChange"], 60 / 75 - 60 / 90)
+        with self.assertRaisesRegex(ValueError, "unmatched seeds"):
+            current_pairs(still, {2: miss, 3: kill})
+
+    def test_current_scaling_gain_is_reduction_in_absolute_error_across_habitats(self):
+        self.assertEqual(current_errors([0, 1], [0.25, 1], [0.5, 0.5]), (0.125, 0.5, 0.375))
+
+    def test_vent_forecast_uses_its_own_fraction_of_protected_targets(self):
+        plan = dict(InjectorVersion=5, Hunter="flagellum", HunterSpeed=0.71, Prey="crawl", PreySpeed=0.04,
+                    CurrentSpeed=0.8, HunterMovement=105, PreyMovement=3.2)
+        default = factors(plan)
+        self.assertEqual(default, factors(plan | dict(Attached=0.9)))
+        vents = factors(plan | dict(Attached=0.6))
+        self.assertGreater(vents["Kills"], default["Kills"])
+        self.assertEqual(vents["ReadySearch"], default["ReadySearch"])
+
+    def test_sweep_is_conditional_on_starting_beyond_the_selection_disc(self):
+        plan = dict(Opening=0.5, Initial=0.8 * NEARBY, Swept=0.2 * (1 - NEARBY), ReadySearch=0)
+        row = dict(X=25, Z=0, FirstShot=12, Seconds=60)
+        self.assertAlmostEqual(observed_window([(row, plan)], 0, 20)["ExpectedHits"], 0.8)
+        self.assertAlmostEqual(observed_window([(dict(row, X=26), plan)], 0, 20)["ExpectedHits"], 0.2)
+        self.assertEqual(observed_window([(row, plan)], 20, 60)["ExpectedHits"], 0)
+
+    def test_delayed_pass_changes_the_next_return_but_does_not_discount_held_contact(self):
+        plan = dict(Retention=1, Held=0.25, Delayed=0.5, DelaySeconds=3.5, KeepAim=1, ProtectedRetry=0)
+        self.assertEqual(continuation(plan, 25, 12.5, 10, difficult=True), 0.25)
+        self.assertEqual(continuation(plan, 25, 12.5, 10, difficult=False), 1)
+
+    def test_currents_affect_the_first_pass_and_returns_while_ready_search_stays_fixed(self):
+        plan = dict(InjectorVersion=5, Hunter="flagellum", HunterSpeed=0.71, Prey="crawl", PreySpeed=0.04,
+                    HunterMovement=105, PreyMovement=3.2, HunterAvailable=1.35, HunterPaid=80.5, PreyAvailable=1.4,
+                    PreyPaid=3.2, Reassembly=0.5)
+        calm = factors(plan | dict(CurrentSpeed=0))
+        current = factors(plan | dict(CurrentSpeed=1.5))
+        self.assertGreater(calm["Swept"], current["Swept"])
+        self.assertEqual(calm["ReadySearch"], current["ReadySearch"])
+        self.assertEqual(current["FreeRetry"], 1)
+        self.assertLess(current["ProtectedRetry"], calm["ProtectedRetry"])
+        self.assertLess(current["Fatal"], calm["Fatal"])
+
+    def test_known_range_replaces_only_the_opening_probability(self):
+        plan = dict(Opening=NEARBY * 0.8, ReadySearch=0.6)
+        trials = [(dict(X=x, Z=0, FirstShot=15, Seconds=60), plan) for x in (25, 26)]
+        self.assertAlmostEqual(observed_window(trials, 0, 10)["ExpectedHits"], 1.0)
+        self.assertAlmostEqual(observed_window(trials, 10, 60)["ExpectedHits"], 0.1)
+
+    def test_resume_uses_hp_before_the_second_hit_and_time_left(self):
+        plan = dict(Retention=0.8, Delayed=0, DelaySeconds=0)
+        self.assertEqual(continuation(plan, 25, 25, 0), 1)
+        self.assertAlmostEqual(continuation(plan, 37.5, 12.5, 6), 0.8 ** 2)
+        self.assertEqual(continuation(plan, 37.6, 12.5, 6), 0)
+        self.assertAlmostEqual(continuation(plan, 37.6, 12.5, 8), 0.8 ** 3)
+
+    def test_fourth_hit_can_be_lethal_and_outside_time_is_only_a_lower_bound(self):
+        plan = dict(Retention=0.8, Delayed=0, DelaySeconds=0)
+        kill = dict(Prey="crawl", FirstShot=5, SecondShot=10, SecondHealth=37.5, Shots=4, Kill=True, Outside=0)
+        miss = dict(kill, Kill=False, Outside=9)
+        result = follow_ups([(r, plan) for r in (kill, miss, dict(miss, Shots=5, Outside=11))])
+        self.assertEqual((result["Fourth"], result["SurvivedFourth"], result["Fifth"]), (3, 2, 1))
+        self.assertEqual(result["OutsideAfterSecondAtLeast"], 1)
+
+    def test_opening_counts_once_and_search_stops_at_first_hit(self):
+        plan = dict(Opening=0.2, ReadySearch=0.6)
+        trials = [(dict(FirstShot=t, Seconds=60), plan) for t in (10, 12, 0)]
+        early = first_window(trials, 0, 10)
+        late = first_window(trials, 10, 60)
+        self.assertAlmostEqual(early["OpeningHits"], 0.6)
+        self.assertAlmostEqual(early["ExpectedHits"], 0.9)
+        self.assertEqual(late["OpeningHits"], 0)
+        self.assertAlmostEqual(late["ExpectedHits"], 0.52)
+
+    def test_delayed_follow_up_can_require_an_extra_shot(self):
+        plan = dict(InjectorVersion=4, Hunter="flagellum", HunterSpeed=0.7, Prey="rest", PreySpeed=0.04,
+                    HunterMovement=105, PreyMovement=0)
+        full = factors(plan)
+        limited = factors(plan | dict(HunterAvailable=1.35, HunterPaid=80.75, PreyAvailable=1.4, PreyPaid=0,
+                                      Reassembly=0.25))
+        self.assertAlmostEqual(full["Shots"], full["Bouts"] + full["Kills"])
+        self.assertGreater(limited["Shots"], limited["Bouts"] * (1 + limited["Retention"]))
+        self.assertGreater(limited["Waiting"], 0)
+        self.assertAlmostEqual(limited["Bouts"], limited["Opening"] + limited["Sustained"])
+
+    def test_first_contact_clock_ends_at_first_shot_and_uses_ready_rate(self):
+        plan = dict(Bouts=0.5, Available=0.5)
+        trials = [(dict(FirstShot=t, Seconds=60), plan) for t in (10, 12, 0)]
+        early = first_window(trials, 0, 10)
+        late = first_window(trials, 10, 60)
+        self.assertEqual((early["FirstHits"], late["FirstHits"]), (1, 1))
+        self.assertEqual(early["WaitingSeconds"], 30)
+        self.assertAlmostEqual(late["ConstantRateHits"], 52 / 60)
+
+    def test_return_is_not_another_first_hit_and_censored_trial_stays_in_exposure(self):
+        plan = dict(Bouts=0.5, Held=0.1, Returned=0.7, Shots=0.9, Fatal=0.8, Kills=0.4)
+        hit = dict(Seconds=30, FirstShot=10, Hold=1, Left=True, SecondShot=16, Kill=True,
+                   Pursuit=10, Contacts=3, Shots=3, Outside=0)
+        late = dict(hit, Seconds=60, FirstShot=59, SecondShot=0, Shots=1, Kill=False)
+        result = stages([(hit, plan), (late, plan)])
+        self.assertEqual(result["FirstHits"], 2)
+        self.assertEqual(result["LateReturns"], 1)
+        self.assertEqual(result["CensoredAtFive"], 1)
+        self.assertAlmostEqual(result["ModelKills"], 0.6)
+        self.assertAlmostEqual(result["KillsGivenStarts"], 1.6)
 
 
 class DensityTests(unittest.TestCase):
@@ -99,6 +364,16 @@ class DensityTests(unittest.TestCase):
         ledger["CladeFlux"][0]["PhosphorusLimit"] = 5
         self.assertGreater(clade_competition_errors(ledger), 0)
 
+    def test_movement_and_reassembly_share_stationary_surplus(self):
+        cell = dict(Patch=0, ID=1, Fitness=0, Primary=0, Food=0, NitrogenLimit=0, PhosphorusLimit=0,
+                    AvailableAfterStationary=1.35, RequestedMovementATPPerSecond=1.75,
+                    InjectorATPPerSecond=0.01, MovementATPPerSecond=1.34, MotorPower=1.34 / 1.75)
+        ledger = dict(CladeFlux=[cell], Outcomes=[dict(Patch=0, ID=1, Capacity=0)], Water=[], Budgets=[])
+        self.assertEqual(clade_competition_errors(ledger), 0)
+        for field, value in (("MovementATPPerSecond", 1.35), ("InjectorATPPerSecond", 1.5),
+                             ("MotorPower", 1), ("Fitness", 1)):
+            self.assertGreater(clade_competition_errors(dict(ledger, CladeFlux=[cell | {field: value}])), 0)
+
     def test_shapes_distinguish_plate_variants_and_controls_independently_of_volume(self):
         state = sample(0, [1] * 6, [1])
         for cell, form, flattening, angularity, volume in zip(
@@ -135,6 +410,27 @@ class DensityTests(unittest.TestCase):
         hunt["Exposed"] = 0
         self.assertGreater(predation_metrics(ledger)["predationErrors"], 0)
 
+    def test_continuous_depletion_reconstructs_the_catch_from_opening_demand(self):
+        demand = 0.96 * 312.5 * (0.5 + math.log(2)) / 2
+        hunt = dict(Prey=1, PreyFounder=False, Biomass=1, EnergyPerKill=0.96, Demand=demand,
+                    Killed=156.25, Exposed=312.5, DepletionPool=312.5)
+        source = dict(Available=300, Patch=0, IsPrey=True, Hunt=hunt,
+                      Awards=[dict(ID=2, Founder=False, Energy=150, Limit=demand)])
+        prey = dict(Patch=0, ID=1, Founder=False, Opening=312.5, Deaths=156.25, Killed=156.25)
+        hunter = dict(Patch=0, ID=2, Founder=False, Opening=100, Killed=0, Energy=150, Cost=1)
+        ledger = dict(PredationVersion=5, Outcomes=[prey, hunter], Budgets=[source])
+        self.assertEqual(predation_metrics(ledger)["predationErrors"], 0)
+        hunt["DepletionPool"] *= 2
+        self.assertGreater(predation_metrics(ledger)["predationErrors"], 0)
+
+    def test_calibration_exposure_depends_on_the_recorded_model(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            self.assertEqual(exposure_share(folder), 0.25)
+            for version, share in (("2", 0.25), ("3", 1)):
+                (folder / "density.version").write_text(version, encoding="utf-8")
+                self.assertEqual(exposure_share(folder), share)
+
     def test_unrecovered_injector_kill_releases_the_whole_victim(self):
         prey = dict(Patch=0, ID=1, Founder=False, Opening=4, Deaths=1, Killed=1,
                     InjectorKills=1, Unrecovered=1)
@@ -151,6 +447,10 @@ class DensityTests(unittest.TestCase):
                     Leakage=0.06, GrazingResidue=1, Ingested=0, Production=0.36, Dissolved=0.515, Particulate=0.845)
         self.assertTrue(balanced_flux(flux, ORGANIC_RATES, 4, 4, 1, 3, True, True, 1))
         self.assertFalse(balanced_flux(flux, ORGANIC_RATES, 4, 4, 1, 3, True, True, 0))
+        ledger["PredationVersion"] = 5
+        self.assertGreater(predation_metrics(ledger)["predationErrors"], 0)
+        prey["FeedingDensity"] = 1
+        self.assertEqual(predation_metrics(ledger)["predationErrors"], 0)
         hunt["Unrecovered"] = 0
         self.assertGreater(predation_metrics(ledger)["predationErrors"], 0)
 

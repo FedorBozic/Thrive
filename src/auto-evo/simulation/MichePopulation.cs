@@ -385,6 +385,7 @@ public static class MichePopulation
             if (supply.Prey is { } prey)
             {
                 source.PreyFounder = workMemory.Founders.Contains(prey);
+                source.DepletionPool = workMemory.Competition.DepletionPool;
                 source.Killed = workMemory.Competition.Kills.GetValueOrDefault(prey);
                 foreach (var claim in workMemory.Competition.Claims)
                     source.Demand += claim.Limit;

@@ -150,7 +150,7 @@ internal sealed class PatchResources
     // The clade model uses reproductive fitness for every claim. The old foraging scores
     // matter only as feasibility checks, except for attack strength in the handling limit.
     public bool CanConsume(CladeBudget budget, SelectionPressure food, ResourceSupply supply,
-        SimulationCache cache, out float attack)
+        SimulationCache cache, Dictionary<Species, CladeBudget> clades, out float attack)
     {
         attack = 0;
         var species = budget.Design;
@@ -166,7 +166,11 @@ internal sealed class PatchResources
             if (!budget.CanHunt.Value)
                 return false;
 
-            attack = PredationEffectivenessPressure.ScoreAgainst(species, prey, patch, cache, true);
+            if (species.ID == prey.ID)
+                return false;
+
+            attack = cache.GetPredationScore(species, prey, patch.Biome, true,
+                (budget.MotorPower, clades[prey].MotorPower));
             return Positive(attack);
         }
 

@@ -6,6 +6,33 @@ using Xunit;
 
 public class PopulationDynamicsTests
 {
+    [Theory]
+    [InlineData(0, 0.2)]
+    [InlineData(1e-10, 0.7)]
+    [InlineData(312.5, 0.5)]
+    [InlineData(25000, 0.9999)]
+    [InlineData(1e8, 0.8)]
+    public void ContinuousPredationIntegratesTheDecliningStock(double pool, double loss)
+    {
+        // Invert the integrated response independently of the game's root finder.
+        double effort = pool * loss - 312.5 * Math.Log(1 - loss);
+        double rate = effort / (pool + 312.5);
+        double actual = PopulationDynamics.PreyLossFraction(pool, rate);
+        Assert.Equal(loss, actual, 10);
+        Assert.InRange(actual, 0, Math.Min(1, rate));
+    }
+
+    [Fact]
+    public void ContinuousPredationPreservesTinyCatchesAndCannotOverspend()
+    {
+        Assert.Equal(0, PopulationDynamics.PreyLossFraction(100, 0));
+        Assert.InRange(PopulationDynamics.PreyLossFraction(100, 1e-18), 0.999999e-18, 1e-18);
+        Assert.Equal(1, PopulationDynamics.PreyLossFraction(100, 1e9));
+        double sparse = PopulationDynamics.PreyLossFraction(100, 0.5);
+        double crowded = PopulationDynamics.PreyLossFraction(100, 1);
+        Assert.True(sparse > 0.25 && sparse < crowded && crowded < 2 * sparse);
+    }
+
     [Fact]
     public void CladeFitnessIsTheReciprocalMeanWaitForAllThreeRequirements()
     {

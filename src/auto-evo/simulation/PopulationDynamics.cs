@@ -48,6 +48,42 @@ public static class PopulationDynamics
         return double.IsFinite(seconds) && seconds > 0 ? 3 / seconds : 0;
     }
 
+    /// <summary>
+    ///   Fraction of a target removed in one day at the given initial fractional loss rate.
+    ///   Integrate dB/dt = -C B / (K + B) from the opening pool, with C set by that rate.
+    ///   A zero pool gives the dilute limit (constant risk per remaining cell).
+    /// </summary>
+    public static double PreyLossFraction(double pool, double rate)
+    {
+        if (rate <= 0)
+            return 0;
+
+        // Solve for x = -log(remaining fraction). With q = K / (K + pool), the integral is
+        // q x + (1 - q) (1 - exp(-x)) = rate. Its slope is positive and decreasing, so Newton
+        // from the opening rate approaches the root from below.
+        const double half = ResourceSupply.HuntingHalfSaturation;
+        double dilute = half / (half + pool);
+
+        // Invert rate = loss + q (loss² / 2 + loss³ / 3 + ...) directly for rare encounters.
+        // Subtracting exp(-x) from one can otherwise erase a fractional catch entirely.
+        if (rate < 1e-4)
+            return rate * (1 - dilute * rate * (0.5 + rate * (1.0 / 3 - dilute / 2)));
+
+        double x = rate;
+        for (int i = 0; i < 48 && x < 38; ++i)
+        {
+            double loss = -double.ExpM1(-x);
+            double error = rate - (dilute * x + (1 - dilute) * loss);
+            if (error <= rate * 1e-13 + 1e-16)
+                return Math.Min(loss, rate);
+
+            x += error / (dilute + (1 - dilute) * (1 - loss));
+        }
+
+        // At x >= 38 the remaining fraction rounds away in double precision.
+        return Math.Min(rate, -double.ExpM1(-x));
+    }
+
     public static double Capacity(float energy, float cost)
     {
         return float.IsFinite(energy) && energy > 0 && float.IsFinite(cost) && cost > 0 ?

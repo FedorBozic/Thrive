@@ -653,7 +653,7 @@ public class RegisterNewSpeciesTests
         competition.Score(food, competition.Supplies[0], patch, cache, true);
         var claim = competition.Claims.Find(c => c.Species == rival);
         AssertThat(claim.Limit).IsEqual(100 * density);
-        AssertThat(competition.Supplies[1].Exposed).IsEqual(density / 4);
+        AssertThat(competition.Supplies[1].Exposed).IsEqual(density);
         AssertThat(patch.GetSpeciesSimulationPopulation(rival)).IsEqual(density);
     }
 

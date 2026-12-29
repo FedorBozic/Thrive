@@ -198,7 +198,7 @@ public class InjectorEcologyTests
         double power = cache.GetCatabolicCapacity(hunter, biome, out _, out double burn);
         double maintenance = cache.GetEnergyBalanceForSpecies(hunter, biome).TotalConsumptionStationary;
         var rules = CladeRules.For(world)!;
-        var hunt = InjectorHunt.Plan(hunter, site.Patch, cache, rules, site.Cells, 1,
+        var hunt = InjectorHunt.Plan(hunter, site.Patch, cache, rules, site.Cells, new(1, 0),
             site.Resources, power, burn, maintenance)!;
         AssertThat(hunt.Against(victim).Kills).IsGreater(0.0);
         var meal = hunt.Recover(prey, 1, prey.Mass * ResourceSupply.EnergyPerBiomass, site.Cells[0].Cost);
@@ -260,7 +260,7 @@ public class InjectorEcologyTests
 
         InjectorHunt Plan(double burn)
         {
-            return InjectorHunt.Plan(hunter, site.Patch, cache, rules, site.Cells, 1, site.Resources, 1,
+            return InjectorHunt.Plan(hunter, site.Patch, cache, rules, site.Cells, new(1, 0), site.Resources, 1,
                 burn, 0.2)!;
         }
 
@@ -314,6 +314,285 @@ public class InjectorEcologyTests
     }
 
     [TestCase]
+    public void InitialTargetSelectionSaturatesAndCrossingsRequireAlignment()
+    {
+        AssertThat(InjectorHunt.OpeningChance(0, 100)).IsEqual(0.0);
+        AssertThat(InjectorHunt.OpeningChance(1, 0)).IsEqual(0.0);
+        double single = InjectorHunt.OpeningChance(0.25, 1);
+        AssertThat(single).IsEqualApprox(1 - Math.Exp(-Math.PI * 625 / (95 * 95)), 1e-10);
+        AssertThat(InjectorHunt.OpeningChance(0.25, 2)).IsGreater(single).IsLess(2 * single);
+        AssertThat(InjectorHunt.OpeningChance(1, 1e6)).IsEqual(1.0);
+        AssertThat(InjectorHunt.Interception(0.3, 0, 0)).IsEqual(1.0);
+        double crossing = InjectorHunt.Interception(0.3, 0.3, 0);
+        AssertThat(crossing).IsGreater(0.0).IsLess(1.0);
+        AssertThat(InjectorHunt.Interception(0.3, 0.5, 0)).IsLess(crossing);
+        AssertThat(InjectorHunt.Interception(0.3, 0.3, 2)).IsGreater(crossing).IsLess(1.0);
+    }
+
+    [TestCase]
+    public void InitialPassCoversNewWaterOnceAndDoesNotDuplicateSearch()
+    {
+        double disc = InjectorHunt.OpeningChance(0.25, 1);
+        double advance = InjectorHunt.InitialAdvance(0.2, 0.25, 20, 0);
+        AssertThat(advance).IsGreater(InjectorHunt.InitialAdvance(0.2, 0.25, 20, 1));
+        AssertThat(InjectorHunt.InitialAdvance(0, 1, 20, 0)).IsEqual(0.0);
+        AssertThat(InjectorHunt.InitialAdvance(0.25, 1, 60, 0)).IsEqual((double)SulfideSources.Pitch);
+        AssertThat(InjectorHunt.OpeningChance(0, 1, advance)).IsEqual(0.0);
+        AssertThat(InjectorHunt.OpeningChance(0.25, 1, advance)).IsGreater(disc).IsLess(1.0);
+        AssertThat(InjectorHunt.OpeningChance(0.25, 1, advance, 1)).IsEqual(disc);
+        AssertThat(InjectorHunt.OpeningChance(0.25, 1e6, advance)).IsEqual(1.0);
+        AssertThat(InjectorHunt.SweepRetention(0.25, 0, 20)).IsEqual(1.0);
+        AssertThat(InjectorHunt.SweepRetention(0.25, 1, 20)).IsGreater(0.0).IsLess(1.0);
+    }
+
+    [TestCase]
+    public void StrongCurrentsDisruptClosingOnAnAnchorBeyondTheSeafloorReference()
+    {
+        AssertThat(InjectorHunt.AnchoredApproach(0.3, 0.25, 0)).IsEqual(1.0);
+        AssertThat(InjectorHunt.AnchoredApproach(0.3, 0.25, 1)).IsEqual(1.0);
+        double strong = InjectorHunt.AnchoredApproach(0.3, 0.25, 2);
+        AssertThat(strong).IsGreater(0.0).IsLess(1.0);
+        AssertThat(InjectorHunt.AnchoredApproach(0.3, 0.25, 3)).IsLess(strong);
+        AssertThat(InjectorHunt.AnchoredApproach(0.6, 0.25, 2)).IsGreater(strong).IsLess(1.0);
+        AssertThat(InjectorHunt.AnchoredApproach(0, 0, 2)).IsEqual(0.25);
+    }
+
+    [TestCase]
+    public void PersistentDriftOnlyDisruptsOpeningPursuitBeyondTheReferenceField()
+    {
+        AssertThat(InjectorHunt.PursuitRetention(0.3, 0.25, 1, 0.2)).IsEqual(1.0);
+        AssertThat(InjectorHunt.PursuitRetention(0.3, 0.25, 3, 0.5)).IsEqual(1.0);
+        double broad = InjectorHunt.PursuitRetention(0.3, 0.25, 2, 0.2);
+        AssertThat(broad).IsGreater(0.0).IsLess(1.0);
+        AssertThat(InjectorHunt.PursuitRetention(0.3, 0.25, 3, 0.2)).IsLess(broad);
+        AssertThat(InjectorHunt.PursuitRetention(0.6, 0.25, 2, 0.2)).IsGreater(broad);
+        AssertThat(InjectorHunt.PursuitRetention(0, 0, 2, 0.2)).IsEqual(0.0);
+    }
+
+    [TestCase]
+    public void SustainedSearchLosesSeparatedTargetsInBroadStrongFlow()
+    {
+        AssertThat(InjectorHunt.SearchRetention(1, 0.2, 6, 20, 0).Anchored).IsEqual(1.0);
+        AssertThat(InjectorHunt.SearchRetention(3, 0.5, 6, 20, 0).Free).IsEqual(1.0);
+        AssertThat(InjectorHunt.SearchRetention(3, 0.5, 6, 20, 0).Anchored).IsEqual(1.0);
+        var moving = InjectorHunt.SearchRetention(2, 0.2, 6, 20, 0);
+        var fixedHunter = InjectorHunt.SearchRetention(2, 0.2, 6, 20, 1);
+        var shared = InjectorHunt.SearchRetention(2, 0.2, 0, 20, 0);
+        AssertThat(moving.Anchored).IsGreater(0.0).IsLess(moving.Free);
+        AssertThat(moving.Free).IsLess(1.0);
+        AssertThat(fixedHunter.Anchored).IsEqual(1.0);
+        AssertThat(fixedHunter.Free).IsEqualApprox(moving.Anchored, 1e-10);
+        AssertThat(shared.Free).IsEqual(1.0);
+        AssertThat(shared.Anchored).IsEqual(moving.Anchored);
+        AssertThat(InjectorHunt.SearchRetention(3, 0.2, 6, 20, 0).Anchored).IsLess(moving.Anchored);
+        AssertThat(InjectorHunt.SearchRetention(2, 0.2, 6, 10, 0).Free).IsGreater(moving.Free);
+    }
+
+    [TestCase]
+    public void ConfinedSearchRequiresTwoSwimmersAndOnlyRecoversMisses()
+    {
+        AssertThat(SurfaceActivity.HasSwimmingPropulsion(PredationMotilityTests.Design("crawl", false))).IsFalse();
+        AssertThat(SurfaceActivity.HasSwimmingPropulsion(PredationMotilityTests.Design("passive", false))).IsFalse();
+        AssertThat(SurfaceActivity.HasSwimmingPropulsion(PredationMotilityTests.Design("flagellum", false))).IsTrue();
+        double banks = InjectorHunt.Confinement(0.3, 0.25, 20);
+        AssertThat(InjectorHunt.ConfinedSearch(0.1, banks, 0)).IsEqual(1.0);
+        AssertThat(InjectorHunt.ConfinedSearch(0.1, 0, banks)).IsEqual(1.0);
+        AssertThat(InjectorHunt.ConfinedSearch(1, banks, banks)).IsEqual(1.0);
+        double retries = InjectorHunt.ConfinedSearch(0.1, banks, banks);
+        AssertThat(retries).IsGreater(1.0).IsLess(1 / 0.1);
+        AssertThat(InjectorHunt.ConfinedSearch(0.1, banks, 0.2)).IsLess(retries);
+        AssertThat(InjectorHunt.ConfinedSearch(0.8, banks, banks)).IsLess(retries).IsLess(1 / 0.8);
+    }
+
+    [TestCase]
+    public void BanksRecoverMissedOpeningsAndDelayedReturns()
+    {
+        double banks = InjectorHunt.Confinement(0.3, 0.25, 20);
+        AssertThat(banks).IsGreater(0.0).IsLess(1.0);
+        AssertThat(InjectorHunt.Confinement(0, 0.25, 20)).IsEqual(0.0);
+        AssertThat(InjectorHunt.Confinement(0.01, 0.25, 20)).IsLess(banks);
+        AssertThat(InjectorHunt.ConfinedOpening(0, banks)).IsEqual(0.0);
+        AssertThat(InjectorHunt.ConfinedOpening(1, banks)).IsEqual(1.0);
+        AssertThat(InjectorHunt.ConfinedOpening(0.2, banks)).IsGreater(0.2).IsLess(1.0);
+        var open = InjectorEncounter.Estimate(2.5, 2, 0.3, 0.3, 0.25, 0.75, 0.12, 0, 0);
+        var pool = InjectorEncounter.Estimate(2.5, 2, 0.3, 0.3, 0.25, 0.75, 0.12, 0, 0, bankInterception: banks);
+        AssertThat(pool.Held).IsEqual(open.Held);
+        AssertThat(pool.PromptReturn).IsEqual(open.PromptReturn);
+        AssertThat(pool.LateReturn).IsGreater(open.LateReturn).IsLess(1 - open.Held - open.PromptReturn);
+        AssertThat(pool.KeepAim * pool.LateReturn).IsEqualApprox(open.KeepAim * open.LateReturn, 1e-10);
+    }
+
+    [TestCase]
+    public void CrawlersCanLoseAndRegainProtectionBetweenWholeHits()
+    {
+        var held = new InjectorEncounter(1, 0, 0, 0);
+        var smooth = new InjectorEncounter.Protection(held, 12.5, 1);
+        var broken = smooth with { Duty = 0.6 };
+        AssertThat(smooth.Transition(1).Attach).IsEqual(0.0);
+        AssertThat(smooth.Transition(2.5).Attach).IsEqual(1.0);
+        AssertThat(broken.Transition(6).Attach).IsGreater(broken.Transition(2.5).Attach);
+        AssertThat(broken.Transition(6).Keep).IsLess(broken.Transition(2.5).Keep);
+
+        // Free then protected needs three hits. A protected start needs four
+        // unless the crawler releases. A five second window excludes strike three.
+        AssertThat(held.Resolve(50, 25, 2.5, 60, 0, smooth).Shots).IsEqual(3.0);
+        AssertThat(held.Resolve(50, 25, 2.5, 60, 0, smooth, true).Shots).IsEqual(4.0);
+        AssertThat(held.Resolve(50, 25, 2.5, 5, 0, smooth).Kills).IsEqual(0.0);
+        AssertThat(held.Resolve(50, 25, 2.5, 5, 0, broken).Kills).IsEqualApprox(
+            1 - broken.Transition(2.5).Attach, 1e-10);
+        var mixed = held.Resolve(50, 25, 2.5, 60, 0, broken, true);
+        AssertThat(mixed.Kills).IsEqualApprox(1.0, 1e-10);
+        AssertThat(mixed.Shots).IsGreater(3.0).IsLess(4.0);
+
+        // Reattachment also changes the chance of another pass.
+        var lost = smooth with { Anchored = default };
+        AssertThat(held.Resolve(50, 25, 2.5, 60, 0, lost).Shots).IsEqual(2.0);
+    }
+
+    [TestCase]
+    public void CrawlerHistoriesShareTimeAndDoNotCreateShotsAfterTheDayEnds()
+    {
+        var sequence = new InjectorEncounter(0.25, 0.25, 0.5, 1);
+        var breaks = new InjectorEncounter.Protection(sequence, 0.5, 0.6);
+        var fixedPosture = sequence.Resolve(100, 1, 2, 60);
+        var changing = sequence.Resolve(100, 1, 2, 60, 1, breaks, true);
+        AssertThat(changing.Kills).IsEqual(0.0);
+        AssertThat(changing.Shots).IsEqualApprox(fixedPosture.Shots, 1e-10);
+        AssertThat(changing.Waiting).IsEqualApprox(fixedPosture.Waiting, 1e-10);
+        AssertThat(changing.Shots).IsLess(30.0);
+    }
+
+    [TestCase]
+    public void OpeningContactPrecedesSustainedSearchAndSharesItsClock()
+    {
+        // A ready port can take the initial opportunity without waiting for an earlier cycle.
+        AssertThat(InjectorHunt.EncounterRates(0, 0.25, 4).SearchRate).IsEqual(0.125);
+        var partial = InjectorHunt.EncounterRates(0.4, 0.25, 4);
+        AssertThat(partial.OpeningScale).IsEqual(1.0);
+        AssertThat(partial.SearchRate).IsEqualApprox(0.6 * 0.125, 1e-10);
+        var full = InjectorHunt.EncounterRates(1.2, 100, 4);
+        AssertThat(full.OpeningScale).IsEqualApprox(1 / 1.2, 1e-10);
+        AssertThat(full.SearchRate).IsEqual(0.0);
+    }
+
+    [TestCase]
+    public void ReturnsDependOnClosingSpeedAndCrossingOpportunities()
+    {
+        const double interval = InjectorCombat.Cycle.BaseDuration;
+        const double duration = 2;
+        double held = Math.Exp(-interval / duration);
+        AssertThat(FollowUp(0.5)).IsEqual(held);
+        AssertThat(FollowUp(0.3)).IsEqual(held);
+        AssertThat(FollowUp(0.3, 0.1)).IsGreater(held);
+        double slow = FollowUp(0.28);
+        double fast = FollowUp(0.1);
+        AssertThat(slow).IsGreater(held).IsLess(fast);
+        AssertThat(fast).IsLess(1.0);
+
+        static double FollowUp(double prey, double crossing = 0)
+        {
+            var encounter = InjectorEncounter.Estimate(interval, duration, 0.3, prey, 1, 1, crossing, 1, 0);
+            return encounter.Held + encounter.PromptReturn + encounter.LateReturn;
+        }
+    }
+
+    [TestCase]
+    public void RepeatedCrossingsRequireTimeToTurnAndAddOnlyDelayedReturns()
+    {
+        var free = InjectorEncounter.Estimate(2.5, 2, 0.3, 0.3, 0.25, 0.75, 0.12, 0, 0);
+        var fixedPort = InjectorEncounter.Estimate(2.5, 2, 0.3, 0.3, 0.25, 0.75, 0.12, 0, 1);
+        var fixedTarget = InjectorEncounter.Estimate(2.5, 2, 0.3, 0.3, 0.25, 0.75, 0.12, 0, 0, true);
+        var slow = InjectorEncounter.Estimate(2.5, 2, 0.02, 0.02, 0.25, 0.75, 0.12, 0, 0);
+        AssertThat(free.Held).IsEqual(fixedPort.Held);
+        AssertThat(free.PromptReturn).IsEqual(fixedPort.PromptReturn);
+        AssertThat(fixedTarget == fixedPort).IsTrue();
+        AssertThat(free.KeepAim * free.LateReturn).IsEqualApprox(fixedPort.KeepAim * fixedPort.LateReturn, 1e-10);
+        AssertThat(free.LateReturn).IsGreater(fixedPort.LateReturn).IsLess(1 - free.Held - free.PromptReturn);
+        AssertThat(slow.PromptReturn + slow.LateReturn).IsEqualApprox((1 - slow.Held) * 0.12, 1e-10);
+        AssertThat(free.Resolve(50, 25, 2.5, 60, 0).Waiting).IsGreater(fixedPort.Resolve(50, 25, 2.5, 60, 0).Waiting);
+    }
+
+    [TestCase]
+    public void RegenerationRequiresATPAfterTheCooldownAndPreservesWholeStrikes()
+    {
+        var limited = new PredationMovement(1.35, 1.75f);
+        AssertThat(InjectorEncounter.HealingFraction(limited, 0.75, 60)).IsEqual(0.0);
+        AssertThat(InjectorEncounter.HealingFraction(new(1.75, 1.75f), 0.75, 60)).IsEqual(1.0);
+        AssertThat(InjectorEncounter.HealingFraction(new(0.99, 1), 0.75, 60)).IsEqualApprox(2.5 / 55, 1e-6);
+        AssertThat(InjectorEncounter.HealingFraction(limited, 13.9, 60)).IsEqualApprox(0.5, 1e-6);
+
+        // The first return at six seconds can kill an ATP-depleted target. A healed
+        // target needs a third shot which cannot fit in ten seconds.
+        var delayed = new InjectorEncounter(0, 0, 1, 3.5);
+        AssertThat(delayed.Resolve(50, 25, 2.5, 10, 0).Kills).IsEqual(1.0);
+        AssertThat(delayed.Resolve(50, 25, 2.5, 10, 0.5).Kills).IsEqual(0.5);
+        AssertThat(delayed.Resolve(50, 25, 2.5, 10, 1).Kills).IsEqual(0.0);
+        AssertThat(delayed.Resolve(50, 25, 2.5, 60, 0.5).Shots).IsEqual(2.5);
+        AssertThat(delayed.Resolve(50, 25, 2.5, 60, 0.5).Waiting).IsEqual(5.25);
+    }
+
+    [TestCase]
+    public void DifferentialDriftActsOnReturnsAfterADelayedPass()
+    {
+        var calm = Estimate(0, 1);
+        var shared = Estimate(1, 0);
+        var anchored = Estimate(1, 1);
+        AssertThat(calm == Estimate(0, 0)).IsTrue();
+        AssertThat(shared.ReturnAfterDelay).IsEqual(1.0);
+        AssertThat(anchored.ReturnAfterDelay).IsGreater(0.0).IsLess(1.0);
+        AssertThat(anchored.Held).IsEqual(shared.Held);
+        AssertThat(anchored.LateReturn).IsGreater(shared.LateReturn);
+        AssertThat(anchored.PromptReturn + anchored.LateReturn).IsEqualApprox(
+            shared.PromptReturn + shared.LateReturn, 1e-10);
+        AssertThat(anchored.Resolve(50, 12.5, 2.5, 60).Kills).IsLess(shared.Resolve(50, 12.5, 2.5, 60).Kills);
+        AssertThat(shared.Resolve(50, 12.5, 2.5, 60).Kills).IsLess(calm.Resolve(50, 12.5, 2.5, 60).Kills);
+
+        static InjectorEncounter Estimate(double flow, double oneAnchored) =>
+            InjectorEncounter.Estimate(2.5, 2, 0.3, 0.02, 0.25, 0.75, 0, flow, oneAnchored);
+    }
+
+    [TestCase]
+    public void DifficultReturnAffectsOnlyTheNextReacquisition()
+    {
+        // The second hit is delayed half the time. Those paths need a third hit, which
+        // can still land through continuous contact even when a new return is impossible.
+        var held = new InjectorEncounter(0.5, 0, 0.5, 3.5, 0);
+        var separated = new InjectorEncounter(0, 0.5, 0.5, 3.5, 0);
+        AssertThat(held.Resolve(50, 25, 2.5, 60).Kills).IsEqual(0.75);
+        AssertThat(separated.Resolve(50, 25, 2.5, 60).Kills).IsEqual(0.5);
+        AssertThat(held.Resolve(50, 25, 2.5, 60).Shots).IsEqual(2.25);
+        AssertThat(separated.Resolve(50, 25, 2.5, 60).Shots).IsEqual(2.0);
+
+        // A prompt second hit lets the hunter repeat the approach. On a delayed
+        // second hit it must still start over, with the same recovery and cost.
+        var aligned = new InjectorEncounter(0, 0.5, 0.5, 3.5, 0, 1);
+        AssertThat(aligned.Resolve(50, 12.5, 2.5, 60).Kills).IsEqual(0.5);
+        AssertThat(separated.Resolve(50, 12.5, 2.5, 60).Kills).IsEqual(0.125);
+    }
+
+    [TestCase]
+    public void WoundedPreyCanRecoverPartiallyBetweenStrikes()
+    {
+        const double cycle = InjectorCombat.Cycle.BaseDuration;
+        var quick = new InjectorEncounter(0, 1, 0, 0);
+        var delayed = new InjectorEncounter(0, 0, 1, 3.5);
+        var mixed = new InjectorEncounter(0, 0.5, 0.5, 3.5);
+        AssertThat(quick.Resolve(50, 25, cycle, 60).Shots).IsEqual(2.0);
+        var result = delayed.Resolve(50, 25, cycle, 60);
+        AssertThat(result.Kills).IsEqual(1.0);
+        AssertThat(result.Shots).IsEqual(3.0);
+        AssertThat(result.Waiting).IsEqual(7.0);
+        AssertThat(mixed.Resolve(50, 25, cycle, 60).Shots).IsEqual(2.5);
+        AssertThat(delayed.Resolve(50, 25, cycle, 10).Kills).IsEqual(0.0);
+        AssertThat(delayed.Resolve(50, 50, cycle, 60).Shots).IsEqual(1.0);
+
+        // Slow reassembly alone can allow complete healing, even without a break in contact.
+        var held = new InjectorEncounter(1, 0, 0, 0);
+        AssertThat(held.Resolve(50, 25, 25, 60).Shots).IsEqual(1.0);
+        AssertThat(held.Resolve(50, 25, 25, 60).Kills).IsEqual(0.0);
+    }
+
+    [TestCase]
     public void AllSitesAndAllTargetsShareOneCycle()
     {
         var world = World();
@@ -341,7 +620,10 @@ public class InjectorEcologyTests
         var rival = Carrier(world);
         var site = Allocate(world, (hunter, 100), (rival, 100), (prey, 50));
         var victim = site.Cells[2];
-        AssertThat(victim.Killed).IsGreater(0.0).IsLessEqual(Math.Min(victim.Capacity, victim.Opening) / 4);
+        AssertThat(victim.Killed).IsGreater(0.0).IsLessEqual(victim.ExposedPopulation);
+        double attempts = site.Cells.Take(2).Sum(c => c.Opening * c.Injector!.Against(prey).Kills);
+        double expected = victim.ExposedPopulation * (1 - Math.Exp(-attempts / victim.Opening));
+        AssertThat(victim.InjectorKills).IsEqualApprox(expected, 1e-9);
         AssertThat(victim.Unrecovered).IsGreater(0.0).IsLess(victim.Killed);
         AssertThat(site.Cells[0].PreySupport).IsGreater(0.0);
         AssertThat(site.Cells[1].PreySupport).IsGreater(0.0);
@@ -429,7 +711,7 @@ public class InjectorEcologyTests
             var prey = site.Cells[1];
             var award = site.Awards.Single(a => a.Injected > 0);
             AssertThat(prey.Killed).IsEqual(award.Injected);
-            AssertThat(prey.Killed).IsLessEqual(prey.ExposedPopulation / 4);
+            AssertThat(prey.Killed).IsLessEqual(prey.ExposedPopulation);
             AssertThat(cell.UsedFraction).IsLess(1.0);
             double n = (mode & Recovery.Nitrogen) != 0 ? award.Nitrogen * prey.BodyNitrogen : 0;
             double p = (mode & Recovery.Phosphorus) != 0 ? award.Phosphorus * prey.BodyPhosphorus : 0;
@@ -930,13 +1212,17 @@ public class InjectorEcologyTests
         AssertThat(site.TrialReplacement(cell, hunter, true).Survivors).IsGreaterEqual(cell.Survivors);
     }
 
-    [TestCase]
-    public void SurvivalCanOutweighSlowerDivisionOnlyUnderAttack()
+    [TestCase(false)]
+    [TestCase(true)]
+    public void SurvivalCanOutweighSlowerDivisionUnderSufficientAttack(bool swimming)
     {
         var world = World();
         var prey = Strain(world);
         var resistant = Wall(prey, 5);
         var hunter = Carrier(world);
+        if (swimming)
+            SimulationCacheTestFixtures.ConfigureSwimmingGrazer(hunter);
+
         var safe = Allocate(world, (prey, 100));
         var threatened = Allocate(world, (prey, 100), (hunter, 500));
         var candidate = threatened.Evaluate(prey, resistant);
@@ -945,7 +1231,21 @@ public class InjectorEcologyTests
         AssertThat(candidate.Fitness).IsLess(resident.Fitness);
         AssertThat(safe.ReplacementRate(safe.Cells[0], safe.Evaluate(prey, resistant)))
             .IsLess(safe.Cells[0].SelectionRate);
-        AssertThat(threatened.ReplacementRate(resident, candidate)).IsGreater(resident.SelectionRate);
+
+        // The flagellated specialist spends less on routine movement and pursues actively.
+        // Its attacks make the five-point wall worth its growth penalty at this density.
+        AssertThat(threatened.Cells[1].NetATP).IsGreater(0.0);
+        AssertThat(before).IsGreater(0.0);
+        double rate = threatened.ReplacementRate(resident, candidate);
+        if (swimming)
+        {
+            AssertThat(rate).IsGreater(resident.SelectionRate);
+        }
+        else
+        {
+            AssertThat(rate).IsLess(resident.SelectionRate);
+        }
+
         AssertThat(candidate.Killed).IsEqual(0.0);
         AssertThat(resident.Killed).IsEqual(before);
         AssertThat(threatened.Cells[1].Injector!.ShotsPerSecond).IsGreater(0.0);
@@ -963,8 +1263,9 @@ public class InjectorEcologyTests
         AssertThat(site.Cells[1].Killed).IsGreater(0.0);
         var cache = new SimulationCache(world.WorldSettings);
         var rules = CladeRules.For(world)!;
-        var limited = InjectorHunt.Plan(hunter, site.Patch, cache, rules, site.Cells, 0.001, site.Resources, 1)!;
-        var stalled = InjectorHunt.Plan(hunter, site.Patch, cache, rules, site.Cells, 0, site.Resources, 1)!;
+        var limited = InjectorHunt.Plan(hunter, site.Patch, cache, rules, site.Cells, new(0.001, 0),
+            site.Resources, 1)!;
+        var stalled = InjectorHunt.Plan(hunter, site.Patch, cache, rules, site.Cells, new(0, 1), site.Resources, 1)!;
         AssertThat(limited.ATPPerSecond).IsGreater(0.0f).IsLessEqual(0.001f);
         AssertThat(limited.Against(prey).Kills).IsLess(site.Cells[0].Injector!.Against(prey).Kills);
         AssertThat(stalled.ShotsPerSecond).IsEqual(0.0);

@@ -332,6 +332,7 @@ public class SimulationCachePredationScoreTests
             AssertThat(rawScores.MacrolideScore).IsEqual(0.0f);
 
             // Reapply the public energy inputs to each cold cache and Clear; hits preserve them.
+            FundMovement(cache, predator, conditions);
             var preyEnergyBalance = cache.GetEnergyBalanceForSpecies(prey, conditions);
             preyEnergyBalance.TotalProduction = totalProduction;
             preyEnergyBalance.Osmoregulation = osmoregulation;

@@ -2,6 +2,87 @@
 
 Use these as experiment designs. None of the interventions here is authorised by opening a new thread.
 
+## Engulfment and local exposure
+
+The [current comparison](established_findings.md#currents-and-engulfment)
+preserved motor rankings in isolated encounters. The
+[depletion comparison](established_findings.md#prey-depletion) found
+large differences in the fraction of original prey lost even without
+replacement. Does a small arena repeatedly expose the same slow prey?
+With [continuous depletion](established_findings.md#continuous-prey-depletion)
+the forecast still underestimates losses to swimmers. In the densest
+arenas pre-hunt support limits the possible catch. How much of the
+remaining gap comes from arena size or the energy supplied to live prey?
+Hold density fixed and enlarge the area and both populations together.
+Mark the original prey in an interior sample and follow them for a day,
+including departures and returns. Count distinct hunters encountered,
+time within detection range, time in engulf mode and captures. Compare
+still water with currents and varying habitat cover before estimating
+the effect of a local refuge. Keep a separate test of approach and contact after
+focus, crossing ATP refills on each side independently.
+
+## Injector pursuit and escape
+
+The [current-dependent schedule](established_findings.md#first-pass-and-current-dependent-pursuit)
+models the first pass and uses the preceding return to estimate the next one.
+The [six-biome comparison](established_findings.md#injector-current-strength-across-biomes)
+found fewer first hits on crawlers in strong currents than forecast.
+The [revised approach and recovery model](established_findings.md#anchored-targets-and-atp-limited-recovery)
+narrows this gap but still predicts too many early hits.
+The [habitat diagnostic](established_findings.md#crawler-pursuit-in-strong-currents-and-tidepools)
+locates most of the strong-current excess before the first hit.
+The [habitat replay](established_findings.md#injector-pursuit-with-banks-and-changing-protection)
+reduces this excess but still predicts too many late first hits. It
+also misses first hits on tidepool swimmers and underestimates the
+fatality of strikes against tidepool crawlers in moving water.
+The [sustained search diagnostic](established_findings.md#sustained-injector-search)
+finds a late first-hit shortage for isolated crawlers in strong
+currents and an excess for swimming prey in tidepools. Estimates
+from those pairs transfer poorly. Allowing one opening per trial
+halves the tidepool crawler gap in moving water but overshoots in
+still water. The [revised search replay](established_findings.md#injector-search-after-separation-and-bank-turns)
+improves average accuracy on this map. It still predicts kills on
+the coast and misses early hits on estuary swimmers. Does the shear
+estimate predict how often free cells separate in other current fields?
+Do hunters that lose a target find another as often as the population
+forecast assumes? Can time near banks explain repeated tidepool
+encounters, and when do crawling prey lose protection between hits?
+Separate bank geometry from the current pattern and initial placement.
+Swimming targets sometimes
+remain at half HP long after the healing cooldown. The revised forecast
+matches most second hits across the six biomes but overshoots on the
+coast and at the vents. Does a full initial ATP bag and steady shortfall
+predict when healing actually resumes during intermittent escape?
+How often does the hunter change targets when other prey are nearby?
+Compare at a fixed prey density with replacement, tracking
+identity and remaining HP across attacks. Compare with a diagnostic that
+replaces a wounded target with a healthy one at the same pose after separation.
+Vary ATP supply for one side at a time. Check multiple substrates and port
+arrangements before generalising the encounter results. The [ATP replay](established_findings.md#atp-limited-pursuit-and-escape)
+now funds swimming and shots together on glucose. The [swimmer diagnostic](established_findings.md#swimming-injector-encounters-after-atp-calibration)
+locates most of the kill discrepancy before the first hit. How much of
+the initial concentration of attacks persists with a continuing supply
+of opponents? Separate starting distance and decisions to engage from
+closing speed. The powered control still predicts sustained search hits
+after the live opponents have separated. How much of this comes from the
+finite arena? How often does low ATP delay healing? The forecast still
+overestimates late first hits in currents and underestimates kills
+against swimming prey in still water. The [matched offsets](established_findings.md#swimming-hunters-in-still-water-and-against-crawlers)
+locate the still-water first-hit deficit mostly in the first 20 seconds
+against prey initially outside selection range. Does that early approach
+advantage persist beyond an isolated pair? When a crawler has healed
+before hit two, does the hunter lose contact more often on subsequent
+passes, or does the target keep healing between strikes?
+With continuous ATP refills the forecast underestimates hunters without motors.
+
+The [predation update](established_findings.md#predation-after-motility-calibration)
+reversed injector rankings across both substrates while keeping food collection
+unchanged. Does the result persist over repeated selection with competing prey,
+depleted nutrients and weaker attack scores? Hold the swimming estimator fixed
+when testing the crawl conversion. Separately test directional drag, pilus mass
+on articulated bodies and ATP shortfalls within a tick. Compare sustained speed
+with progress during the first seconds of pursuit before combining changes.
+
 ## Wild contractile injectors
 
 In [estuary invasions](established_findings.md#estuary-invasions) an equipped

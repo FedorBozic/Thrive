@@ -294,19 +294,82 @@ path and later stages retain their miche logic.
 
 ## Predation and selection
 
-**P1–P3 on codex/contractile-injector.** Clade flux freezes each target at the smaller
-of its local opening density and support from sources other than prey. Expose one quarter
-of this density. Include trial cohorts and founders, preserving the split of the parent.
-Exclude same-ID attacks. Use the frozen exposures for both handling and catches.
-Both directions of a pair can now attack. The older miche comparison keeps its
-one-way preference and its engulfment and toxin model.
+Clade flux freezes each target at the smaller of its local opening density and
+support from sources other than prey. Include trial cohorts and founders, preserving
+the split of the parent. Use this entire stock for both handling and depletion.
+Exclude same-ID attacks. Both directions of a pair can attack. The older miche
+comparison uses post-split opening density and keeps its one-way preference.
 
-For exposed biomass A, sum ordinary handling demand and the biomass of expected lethal
-strikes into D. Multiply each demand by A / (A + D). Share the ordinary portion using
-the usual capped competition. A lethal strike belongs to the attacker that made it.
+For each target of biomass A, sum ordinary opening handling demand and the
+biomass of expected lethal strikes into D. The initial fractional loss rate
+is `r = D / A`. With a single ordinary target, integrate the handling response
+over a day as biomass declines. The removed fraction f satisfies
+`P f − 312.5 ln(1 − f) = (P + 312.5) r`, where P is the opening accessible
+biomass. For one target P equals A. Zero demand gives zero catch.
+
+For mixed diets, keep the opening allocation of effort between targets.
+Approximate P by the mean accessible biomass of the hunters, weighted
+by their opening demands on this target. Each lethal injection contributes
+its demand with a pool of zero because shots already share a firing cycle.
+For injectors alone this gives `f = 1 − exp(−r)`. This approximation avoids
+reassigning time according to which prey happens to be visited first.
+See the [forecast replay](../experiments/established_findings.md#continuous-prey-depletion).
+
+Scale every demand by `f / r`. Share the ordinary portion using the usual
+capped competition. A lethal strike belongs to the attacker that made it.
 Apply nutrient limits once across each diet. The ordinary catch shrinks to the
 amount used. All lethal injections count towards deaths, including unrecovered kills.
 The [lab](../../evolution_lab.md#predation-accounting) reports both quantities.
+
+For ordinary attacks the handling limit contains `attack / (attack + 0.5)`
+before the shared exposure calculation. In the [original comparison](../experiments/established_findings.md#engulfment-encounters-and-handling)
+even incidental catches retained 98.15% of maximum handling. The
+[revised score](../experiments/established_findings.md#predation-after-motility-calibration)
+changes the engulfment contribution before combining it with damaging toxins.
+Selection and resource allocation use the same formula with the
+[movement budget](#movement-during-predation) available in each sample.
+
+1. Estimate swimming speed on each side using the existing thrust and mass.
+   Allow a sprint fraction of `surplus / (surplus + strain)` for positive ATP
+   surplus, zero otherwise. Blend this with [crawl speed](#pilus-use).
+   Let S be the hunter's search speed. For the final approach H multiply
+   swimming thrust by the live engulf-mode factor 0.588 before blending.
+   Pilus movement receives neither a sprint bonus nor this penalty. Scale
+   search, approach and escape by each participant's funded share of thrust.
+2. For prey movement P multiply the blended speed by `a + (1 − a) f`.
+   Here a is the square root of relative activity and f is relative fear
+   times one minus relative aggression. A wandering cell can leave the
+   path even before it decides to flee.
+3. Directed pursuit uses `S⁴ / (S⁴ + 0.25⁴)` for search and
+   `(H / (H + P))⁴` for contact. Zero approach gives zero directed contact.
+   Average contact with and without slowing by the fraction of affected prey.
+   Keep the turning, cilia, activity, focus and prey behaviour modifiers.
+4. Add incidental contact at 0.00002 times hunter size and the existing
+   cilia, turning and behaviour factors. Scale the sum by 8 and apply
+   digestion and prey defences. These coefficients and powers are provisional
+   choices to reproduce the steep contrast in the seafloor observations.
+   The subsequent depletion change retains this score and the handling capacity.
+
+With [replenished prey](../experiments/established_findings.md#replenished-prey)
+the same locomotion differences persisted over repeated meals. Storage
+blocked the smaller swimming hunters at lower prey densities than the
+larger ones. The live arena replaced prey at ingestion. The historical
+Auto-Evo comparison shared a quarter of supported prey among all hunters.
+Its deaths per hunter fell faster with hunter density.
+
+In [one-day depletion trials](../experiments/established_findings.md#prey-depletion)
+sharing a finite prey population strengthened the live effect of hunter
+density. Without replacement, large single-flagellum hunters still took
+more than a quarter of the original passive prey at every tested density
+combination. Other motor pairs could fall well below the forecast. These
+are controlled arena measurements. Applying a single multiplier to all
+hunters would miss the dependence on pursuit and escape.
+
+Water currents affect [colony foraging costs](../../../src/auto-evo/selection_pressure/GeneralAvoidPredationSelectionPressure.cs)
+through shear. For solitary hunters the accidental engulfment term and
+the injector's baseline encounter rate allow incidental contact. Neither
+reads local flow. The [current comparison](../experiments/established_findings.md#currents-and-engulfment)
+distinguishes path length from progress toward a target.
 
 For shortlisting and in-place adaptation, compare the proposed design at the parent's
 opening density against the same opponents. In a supported habitat multiply its division
@@ -340,6 +403,41 @@ route can bid at daily turnover for that missing element. It has zero water
 share there and must obtain the material in the actual allocation. The predator
 role still uses the energy threshold. The [lab](../../evolution_lab.md#matched-prey-recovery)
 measures dependence on prey nutrients separately.
+
+### Movement during predation
+
+The [movement budget](../../../src/auto-evo/simulation/PredationMovement.cs)
+uses ATP per cell per second. Subtract stationary costs from local production
+first. The desired movement bill is the surface-adjusted propulsion cost
+times the [foraging duty](#bacterial-foraging), which already includes
+hunting effort. Pair scores outside a community use relative activity
+when there is no local nutrient sample.
+
+After paying for expected injector reassembly, spend up to the requested
+movement bill from what remains. Multiply the existing pursuit and escape
+speeds independently by paid divided by requested movement, following
+the proportional thrust in `MovementComponent.PowerMotors`. Zero movement
+cost needs no extra multiplier. Keep the existing activity, attachment,
+engulf-mode and sprint terms. The movement limit applies to crawling as
+well as swimming. The food search score and nutrient collection policy
+stay unchanged.
+
+The [injector schedule](#contractile-injector) first estimates contacts
+using all ATP left after stationary costs. If shots displace movement,
+recalculate at the lower motor power until the two costs fit together.
+When each side has an injector, use the target's opening movement budget
+before its own shots so the census order cannot decide the outcome.
+The forecast averages over a day and does not repeatedly spend the
+starting ATP store. See the [paired replay](../experiments/established_findings.md#atp-limited-pursuit-and-escape).
+
+An opening carrier that can pay for strikes from local production can
+remove supported prey even if throttling leaves no ATP for growth. In
+that case count the deaths as unrecovered. The carrier gets no share
+of food, nutrients or reproductive support. A potential meal alone cannot
+fund such a strike. Keep the deficit at *requested* duty in `NetATP` so
+ATP repair mutations can still distinguish two unaffordable designs.
+All cells with a positive surplus pay their full movement and reassembly
+costs in support, reserves and donor demand.
 
 ## Contractile Injector
 
@@ -379,17 +477,162 @@ See the [paired results](../experiments/established_findings.md#injector-removal
 [InjectorHunt](../../../src/auto-evo/simulation/InjectorHunt.cs)
 uses the live damage, penetration and reassembly rules. The AI passes over impenetrable
 targets. The forecast has no player input and uses this same policy for the player.
-Count strikes against one member's structural HP, averaging attached and free encounters
-after rounding up the number of strikes. Count arrivals as groups and casualties as cells.
+Count whole strikes against one member's structural HP before averaging attached and
+free encounters. Count arrivals as groups and casualties as cells.
 
-The encounter coefficients are provisional. Expected groups in a water sample, movement,
-aggression, focus and site coverage determine contact frequency. Escape shortens contact.
-For mean contact duration t and firing interval d, the chance of staying for one further
-strike is `exp(−d / t)`. Sum the chances of making each required strike to estimate shots.
-Divide all rates by one plus the combined attempted shots per second times d, sharing one
-cycle across all targets and sites. Insufficient surplus lengthens reassembly. Charge
-the resulting ATP per second in maintenance, including local reserves and donor demand.
-Encounters use opening density. Only the supported portion can contribute kills.
+The [search replay](../experiments/established_findings.md#injector-search-after-separation-and-bank-turns)
+uses the following provisional model. Multiply [predation speeds](#pilus-use)
+by the square root of relative activity and the [funded fraction](#movement-during-predation)
+of propulsion. Behaviour values below are fractions of their maxima.
+Use the same `WaterCurrents.Speed` as the [live current system](../../../src/microbe_stage/systems/FluidCurrentsSystem.cs).
+Divide by the seafloor reference of 1.5 for flow F. Auto-Evo has no local
+current vectors. The [six-biome comparison](../experiments/established_findings.md#injector-current-strength-across-biomes)
+found that scaling helps with crawlers but the previous forecast
+overestimated first hits in strong currents and missed many returns
+to wounded swimmers.
+
+1. For hunter speed H, pursuit is `aggression × H² / (H² + 0.25²)`.
+   Front alignment is `0.2 + 0.5 × pursuit + 0.2 × focus`. Reduce this
+   by 75% while attached because the anchor fixes the direction of the port.
+   Then include the coverage of additional sites. Use drift D of six
+   world units/s in swimming score units. Escape E is prey speed times
+   `0.75 + fear`.
+2. Allow one opening opportunity per day, shared in proportion to eligible
+   group abundance. Start with the AI's search radius R of
+   `sqrt(2500 × aggression)` and a 95 × 95 sample. The chance of at least
+   one eligible group is `1 − exp(−λ)` for the expected number λ inside
+   the disc, assuming random positions. Multiply by approach probability
+   B of `H² / (H² + D²)` with the same attachment penalty as alignment.
+   Include new water covered during the first 20 seconds or the day length
+   if shorter. Advance at H times the square root of focus for this time,
+   converting to world units. Limit distance to 95, multiply by
+   `min(1, 0.25 / H)²` for time to detect and turn, then divide by
+   `1 + 0.2 × F` for reduced closing progress. No movement gives zero advance.
+3. For sustained search, use `(0.15 + 1.5 × pursuit) × coverage / 10`
+   per group per second. Above the reference speed of 0.25 shorten time in
+   range by multiplying by `0.25 / H`, retaining the incidental floor of
+   `0.15 × coverage / 10`. To avoid double counting, subtract this rate
+   times the opening seconds divided by B from the newly swept fraction
+   `2 × R × advance / 95²`. Only positive excess adds to λ, scaled by the
+   expected number of groups in the sample. If just one cell is anchored,
+   multiply the extra opening probability by `R / (R + drift distance)`
+   using six world units/s times F over those seconds.
+   For both phases, multiply by the chance to close `c = (H + D) / (H + D + E)`
+   and then to intercept `a = A / (A + E²)`. Here
+   `A = (H² + D²) × (1 + extra)`, using the same additional site weight
+   as for port coverage. A second port can help aim at crossing prey.
+   When a free hunter approaches an anchored target above the seafloor
+   reference (F > 1), multiply both initial and ongoing contacts by
+   `(H² × focus + D²) / (H² × focus + D² × F²)`. This estimates the
+   chance to close after detection under extra drift. Apply it to the
+   attached fraction before averaging kills, shots and time. Search
+   effort itself stays the same.
+
+   On the opening approach of a free hunter to an anchor, a broad
+   current can keep pushing in the same direction. Estimate persistent
+   drift as `V = D × max(0, F − 1) × clamp(1 − InverseScale / 0.5, 0, 1)`.
+   For positive V retain fraction `u / (u + V)`, where `u = H × sqrt(focus)`.
+   The [seafloor amplitude series](../experiments/established_findings.md#crawler-pursuit-in-strong-currents-and-tidepools)
+   supplies the reference spatial scale of 0.5. This is a proxy for
+   persistence. The forecast has no positions or local flow history.
+
+   When [tidepool banks](environmental_graphics.md#tide-pool-maze) are
+   active, use a typical channel width of 32 world units. Estimate
+   confinement as `b = (1 − 32 / 95) × min(1, distance / 32)`, using
+   the opening travel distance at u in world units. A missed approach
+   can lead to another opportunity with probability b. For each prey
+   posture, replace opening probability p by `p / (1 − b × (1 − p))`
+   before weighting by group and posture share. This bounds the total
+   at one selection. A replacement background removes the banks.
+
+   [Late first hits](../experiments/established_findings.md#sustained-injector-search)
+   suggest two corrections to ordinary encounters. Apply them after the
+   opening calculation, preserving its overlap deduction. Weight kills,
+   shots and occupied seconds together on the shared clock.
+
+   - Outside tidepools, convert V to world units/s and multiply by the
+     opening window to estimate relative displacement x. If exactly one
+     cell is anchored, retain `47.5 / (47.5 + x)` of ordinary encounters,
+     using the distance from sample centre to edge. Two anchors retain
+     all encounters. For two free cells multiply x by `s / (1 + s)`
+     first. Use the [colony shear estimate](../../../src/auto-evo/selection_pressure/GeneralAvoidPredationSelectionPressure.cs)
+     `s = clamp(Speed × InverseScale × sqrt(Chaoticness), 0, 3)`.
+     Average over hunter attachment separately for each prey posture.
+   - In a tidepool with banks, two free swimmers can meet again after a
+     missed pass. Require swimming motors or a propulsive body stroke
+     on each side. Use the smaller of the two confinement estimates,
+     taking the prey's funded travel distance before the fear adjustment.
+     For this shared confinement b and single-pass success probability
+     `p = coverage × c × a`, multiply ordinary encounters by
+     `1 / (1 − b × (1 − p))`. This bounds successful encounters by the
+     number of opportunities before alignment and pursuit. A crawler
+     gets no extra passes even during a temporary release.
+4. Fast approaches shorten uninterrupted contact. Use mean duration
+   `t = (2 + 6 × focus + 4 × pursuit) × c / (1 + H / 0.25)` seconds.
+   For firing interval d and funded fraction P, assume the chance to hold
+   is `exp(−d / (t × P²))`. Following and turning both require power.
+   After separation use the distance L gained at positive speed advantage
+   times the square root of focus in one standard 2.5 s cycle. For a
+   [typical gap](../experiments/established_findings.md#following-a-wounded-target)
+   of 2.6 world units, use `L / (L + U)` for the chance to return.
+   The model splits uncertainty equally between steering and flow,
+   giving `U = 2.6 × (1 + F) / 2`. Allow
+   another chance on the remaining fraction if the prey slows during a
+   crossing, weighted by its unfunded fraction, interception a and
+   `min(1, E / max(H, D))`. Call this crossing probability q.
+   Returning requires movement and focus.
+5. [InjectorEncounter](../../../src/auto-evo/simulation/InjectorEncounter.cs)
+   divides returns into prompt and delayed. For time T to cover the gap
+   at H times the square root of focus, the prompt fraction is
+   `P² × min(1, d / T) / (1 + X × (1 − P))`. Here X is F times
+   the probability of just one cell being anchored, evaluated separately
+   for free and attached prey. A delayed return adds `T + 2.5 / P` seconds.
+   After a prompt follow-up, including a held contact, move fraction P
+   of the next delayed returns to prompt returns. After a delayed hit,
+   discount only the next reacquisition by `(L + 2.6) / (L + 2.6 + drift)`,
+   where drift is six world units/s times X times the extra delay.
+   Continuous contact needs no reacquisition. Keep separate probabilities
+   for these two histories even if their remaining wounds are identical.
+   If both are free and prey propulsion is underfunded, allow more chances
+   to intercept on paths that missed the first return. Estimate the number
+   of additional round trips across the gap as `n = max(0, 2.5 / (2T) − 1)`.
+   The chance of a return on those passes is `1 − (1 − q)ⁿ`. Count these
+   as delayed even when the hunter kept its aim. In a confined pool
+   allow a delayed return on fraction `b × a × min(1, 2.5 / (2T))`
+   of the remaining losses. Turning back still requires interception.
+
+   Start with the ordinary [attachment fraction](#pilus-use). For
+   active crawlers on continuous ground allow setup to finish after
+   two seconds, then retain protection. At vents or active tidepool
+   banks use the interrupted vent duty f (0.60 at locomotion two).
+   A blocked crawler swims clear for three seconds before two seconds
+   of setup. With this mean downtime, two constant transition rates
+   imply a protected chance of `f + (previous − f) × exp(−gap / (5f))`
+   after a gap in seconds. Here previous is one for protected and zero
+   for free. Disallow gaining protection in less than setup time.
+   Track whole protected and free strikes and the resulting wounds.
+   Each posture determines damage at impact and drift for the next
+   return. Sessile cells keep their opening posture.
+6. [Live regeneration](../../../src/microbe_stage/systems/OsmoregulationAndHealingSystem.cs)
+   restores 1.5 HP/s after five seconds without damage if ATP is at least
+   0.9 units or 90% of capacity. Use the prey's pre-shot ATP budget. If
+   supply covers stationary costs and requested movement, assume recovery.
+   Otherwise estimate when a full bag falls below both thresholds by
+   dividing the reserve above the lower threshold by the deficit per
+   second. For wound times uniformly distributed over the day up to
+   five seconds before its end, take the fraction whose cooldown ends
+   before this reserve runs out. Resolve attacks with and without healing
+   separately and average by that fraction. This approximation adds no
+   spending or motor power. Carry the wound to the next hit. End at death,
+   complete recovery, loss of the target or the day limit. No HP state
+   persists between population steps.
+7. The weapon starts ready. Subtract time occupied by opening attacks,
+   then fit sustained search and attacks into the remaining time. Count
+   one shared cycle per strike plus any delayed return time. Only shots
+   incur reassembly ATP. Lengthen reassembly only if stationary needs
+   leave too little ATP even with the motors off. Charge the resulting
+   ATP per second in maintenance, including local reserves and donor demand.
+   Only supported prey can contribute kills.
 
 ### Feeding at a corpse cloud
 
@@ -472,8 +715,12 @@ use the same adjusted energy balance and encounter calculations for microbe spec
   crawlers more often run into obstructions and release.
 - Replace the corresponding share of propulsion costs with crawling cost. Blend
   swimming and crawling speeds for resource collection, minimum speed and pursuit.
-  Only swimming gets a sprint bonus. Six speed-score units per world unit per second
-  approximate the [live comparison](cellular_biology.md#pilus-encrustation).
+  Injector movement and engulfment use 0.016910714 swimming score units per
+  world unit/s on both sides. This matches the round reference cells and
+  the median in the [speed panel](../experiments/established_findings.md#speed-conversion-and-ecological-effects).
+  The estimate varies with body shape and motor direction. Collection pressures,
+  relocation and the optional niche speed gate retain their original scale of 6.
+  Only the lab can override the scales together in a dedicated simulation cache.
 - The universal `AdjustPili` operation proposes one affordable slider step. Open water
   allows reductions only. A grounded lineage lacking pili can buy a system with
   its first adhesive level in one proposal. These changes compete for the normal

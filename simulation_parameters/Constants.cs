@@ -466,6 +466,11 @@ public static class Constants
     public const float MICROBE_AI_THINK_INTERVAL = 0.3f;
 
     /// <summary>
+    ///   Squared range for selecting new prey at maximum aggression.
+    /// </summary>
+    public const float MICROBE_AI_PREY_RANGE_SQUARED = 2500.0f;
+
+    /// <summary>
     ///   This is how often entities emitted signals from other entities are updated.
     ///   This is set relatively high to reduce the performance impact.
     ///   This is used, for example, for AI microbes to detect signalling agents.
@@ -1454,19 +1459,22 @@ public static class Constants
     public const float AUTO_EVO_MINIMUM_MOVE_POPULATION_FRACTION = 0.1f;
     public const float AUTO_EVO_MAXIMUM_MOVE_POPULATION_FRACTION = 0.4f;
 
-    public const float AUTO_EVO_ENGULF_PREDATION_SCORE = 150;
+    // Fitted to the separation between slow and flagellated hunters in the seafloor encounters.
+    // Search speed is in raw swimming score units. Handling reaches half capacity at attack 0.5.
+    public const float AUTO_EVO_ENGULF_SEARCH_SPEED = 0.25f;
+    public const float AUTO_EVO_ENGULF_PREDATION_SCORE = 8;
+    public const float AUTO_EVO_ENGULF_LUCKY_CATCH_PROBABILITY = 0.00002f;
     public const float AUTO_EVO_TOXIN_PREDATION_SCORE = 90000;
     public const float AUTO_EVO_TOXIN_ENGULFMENT_DEFENSE_MODIFIER = 0.007f;
     public const float AUTO_EVO_TOXIN_AFFECTED_PROPORTION_SCALING = 0.00008f;
     public const float AUTO_EVO_SIZE_AFFECTED_PROJECTILE_MISS_FACTOR = 0.5f;
     public const float AUTO_EVO_TOXICITY_HIT_MODIFIER = 4.0f;
     public const float AUTO_EVO_PULL_CILIA_MODIFIER = 0.8f;
-    public const float AUTO_EVO_ENGULF_LUCKY_CATCH_PROBABILITY = 0.1f;
     public const float AUTO_EVO_CHUNK_LEAK_MULTIPLIER = 0.2f;
-    public const int AUTO_EVO_PREY_EXPOSURE_DIVISOR = 4;
     public const double AUTO_EVO_ENERGY_PER_PREY_BIOMASS = 0.96;
-    public const float AUTO_EVO_PREDATION_ENERGY_MULTIPLIER =
-        (float)(AUTO_EVO_ENERGY_PER_PREY_BIOMASS / AUTO_EVO_PREY_EXPOSURE_DIVISOR);
+
+    // Gross estimate for mutation search and admission. Actual income depends on depletion and competing hunters.
+    public const float AUTO_EVO_PREDATION_ENERGY_MULTIPLIER = 0.24f;
     public const float AUTO_EVO_COMPOUND_ENERGY_AMOUNT = 2400;
     public const float AUTO_EVO_CHUNK_ENERGY_AMOUNT = 90000000;
     public const float AUTO_EVO_CHUNK_AMOUNT_NERF = 0.01f;

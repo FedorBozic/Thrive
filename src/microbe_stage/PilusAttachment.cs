@@ -11,6 +11,8 @@ using Systems;
 /// </summary>
 internal sealed class PilusAttachment
 {
+    internal const float SwimClearSeconds = 3;
+
     private readonly PhysicsRayWithUserData[] hits = new PhysicsRayWithUserData[32];
     private readonly EncrustationDisplay display = new();
     private readonly PilusTraction traction = new();
@@ -289,7 +291,7 @@ internal sealed class PilusAttachment
             {
                 // Swim clear of an impassable edge before trying another landing.
                 ref var ai = ref owner.Get<MicrobeAI>();
-                ai.SwimTime = 3;
+                ai.SwimTime = SwimClearSeconds;
                 ai.WantsAttachment = false;
                 Clear();
                 return;

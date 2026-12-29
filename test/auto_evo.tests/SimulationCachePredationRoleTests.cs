@@ -160,7 +160,7 @@ public class SimulationCachePredationRoleTests
         AssertThat(fleeingSpeed * slowFactor).IsGreater(0.0f).IsLess(fleeingSpeed);
 
         // A strictly faster predator keeps both catch paths positive; the partial slowing is not saturated.
-        // Fix sprint funding on every cold cache and Clear, while leaving a cache hit's inputs unchanged.
+        // Fund ordinary movement on every cold cache and Clear, leaving a cache hit's inputs unchanged.
         var baseline = AssertPredationLifecycle(control, controlPrey, biome,
             (current, conditions) => DisableSprint(current, control, controlPrey, conditions));
         var slowedScore = AssertPredationLifecycle(slowed, slowedPrey, biome,
@@ -379,8 +379,8 @@ public class SimulationCachePredationRoleTests
 
     private static void DisableSprint(SimulationCache cache, Species predator, Species prey, BiomeConditions biome)
     {
-        cache.GetEnergyBalanceForSpecies(predator, biome).FinalBalance = 0;
-        cache.GetEnergyBalanceForSpecies(prey, biome).FinalBalance = 0;
+        FundMovement(cache, predator, biome);
+        FundMovement(cache, prey, biome);
         AssertThat(cache.GetEnergyBalanceForSpecies(predator, biome).FinalBalance).IsEqual(0.0f);
         AssertThat(cache.GetEnergyBalanceForSpecies(prey, biome).FinalBalance).IsEqual(0.0f);
     }

@@ -9,6 +9,8 @@ using System.Linq;
 /// </summary>
 internal sealed class PopulationAccounting
 {
+    public const int PredationVersion = 5;
+
     private readonly Dictionary<Species, Species> successors = new(ReferenceEqualityComparer.Instance);
 
     public List<ColonySearch> ColonyTrials { get; } = new();
@@ -43,6 +45,10 @@ internal sealed class PopulationAccounting
         row.Budget.Unrecovered,
         ShotsPerSecond = row.Budget.Injector?.ShotsPerSecond ?? 0,
         InjectorATPPerSecond = row.Budget.Injector?.ATPPerSecond ?? 0,
+        AvailableAfterStationary = row.Budget.Movement.Available,
+        RequestedMovementATPPerSecond = row.Budget.Movement.Requested,
+        MovementATPPerSecond = row.Budget.Movement.Paid(row.Budget.Injector?.ATPPerSecond ?? 0),
+        row.Budget.MotorPower,
         row.Budget.SelectionRate,
         row.Budget.Cost,
         FeedingDensity = row.Budget.ExposedPopulation,
@@ -145,6 +151,7 @@ internal sealed class PopulationAccounting
             s.Supply.Exposed,
             Biomass = s.Supply.PreyBiomass,
             s.Supply.EnergyPerKill,
+            s.DepletionPool,
             s.Demand,
             s.Killed,
             s.InjectorKills,
@@ -382,6 +389,7 @@ internal sealed class PopulationAccounting
         public List<(Species Hunter, bool Founder, double Kills, float Energy, double Capture, double Nitrogen,
             double Phosphorus, double Carbon, double Potential)>? Injectors { get; set; }
         public double Demand { get; set; }
+        public double? DepletionPool { get; set; }
         public int Patch => patch;
         public int Leaf => leaf;
         public string Pressure => pressure;

@@ -1108,8 +1108,7 @@ public class ModifyExistingSpecies : IRunStep
             if (volume == 0 || parent.Morphology.MutationCostTo(candidate) > mp)
                 continue;
 
-            var supply = ResourceSupply.FromPrey(prey, population);
-            double food = supply.Available / candidate.RelativeVolume;
+            double food = PredationEffectivenessPressure.PreyEnergy(prey, population) / candidate.RelativeVolume;
             if (food <= bestFood)
                 continue;
 

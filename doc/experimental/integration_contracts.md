@@ -43,8 +43,35 @@ Use the enlarged limit in live cells, the editor and Auto-Evo. Seed only the
 basal pool. Only the machinery adds structural biomass. Empty storage adds no
 glucose, dissolved concentration, uptake rate or second death inventory.
 
+**Prey depletion.** In each habitat freeze `ExposedPopulation` at the smaller
+of opening density and pre-hunt support in cells/µL. The ledger reports this
+as `FeedingDensity`. Ordinary attacks and lethal injections share the
+[declining stock](systems/auto_evo.md#predation-and-selection) for one day.
+Feeding cannot expose additional victims in the same day.
+
 **Contact predation P1–P3.** Estimate shots per cell per gameplay second and charge
 reassembly ATP in the [local budget](systems/auto_evo.md#contractile-injector).
+The initial sight disc and first pass share one opening opportunity across
+all eligible prey. Opening attacks and continued search share one clock.
+Use the biome's water current speed relative to the seafloor reference
+for pursuit. The configured speed is a multiplier on current impulses.
+Use `InverseScale` for persistence of excess drift during the opening
+approach to an anchor and subsequent search. Use `Chaoticness` to
+estimate how much drift two free cells share. Count confinement only
+with active tidepool banks. Extra passes during ordinary search require
+two swimmers. Apply search weights to kills, shots and occupied time
+together, after computing the opening.
+Resolve crawler protection per hit within the attack. Keep the ordinary
+substrate estimates for propulsion, upkeep and the starting posture.
+Delayed returns occupy time. Only actual strikes incur reassembly costs.
+Carry lost HP within a sequence, clearing it between population steps.
+Estimate regeneration from the prey's opening ATP budget, requested
+movement and ATP capacity. Apply the live recovery thresholds without
+adding an ATP charge or spending the estimated reserve on propulsion.
+Pay stationary costs first. Share the remainder between reassembly and
+[propulsion](systems/auto_evo.md#movement-during-predation). A carrier
+limited to maintenance can cause unrecovered deaths from its own production
+but receives no food award or reproductive support.
 Use the clade day for lethal contacts. In each habitat, `Killed`, `InjectorKills` and
 `Unrecovered` are densities in cells/µL, with the last two nested inside the first.
 In the metabolic forecast `InjectorKills − Unrecovered` is used carbon in
@@ -192,7 +219,8 @@ Rates are per representative day.
   stored substrates and amol for dissolved environmental reactants. Split intracellular
   stores equally and retain the sample. Use the light cycle for production and the
   clade day for inflows.
-  Use the same movement estimate for ATP surplus, maintenance and daily donor demand.
+  Use the same paid movement for maintenance and daily donor demand.
+  Report any deficit at requested duty in `NetATP` for repair searches.
   No extra withdrawal occurs.
 - Local recharge uses the clade day length. Only diffuse inputs and imports renew sampled
   background. Focused input feeds the grid. The lab models patch means and shared daily budgets.

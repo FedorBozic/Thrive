@@ -87,7 +87,7 @@ internal static class EvolutionTelemetry
                 HabitatSelectionVersion = results.ResourceUse.CladeFlux ? 2 : 0,
                 DemographyVersion = 2,
                 CompetitionVersion = 2,
-                PredationVersion = results.ResourceUse.CladeFlux ? 4 : 3,
+                PopulationAccounting.PredationVersion,
                 PreyRecovery = results.ResourceUse.CladeFlux ? results.Accounting.PreyRecovery.ToString() : null,
                 CorpseClouds = results.ResourceUse.CladeFlux && !results.Accounting.LegacyInjectorRecovery,
                 MetabolicInjector = results.ResourceUse.CladeFlux && results.Accounting.MetabolicInjector,

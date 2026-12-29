@@ -22,6 +22,8 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
     public const double MineralWithdrawal = 0.12;
     public const double LightEnergyPerIron = 1000;
 
+    public const double HuntingHalfSaturation = 312.5;
+
     public bool FixesCarbon => Compound is Compound.Hydrogensulfide or Compound.Sunlight or Compound.Temperature
         or Compound.Hydrogen;
     public double Retained => FixesCarbon ? 1 - ExudationFraction : 1;
@@ -34,9 +36,9 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
 
     public static ResourceSupply FromPrey(Species prey, double opening, double yieldPerBiomass = EnergyPerBiomass)
     {
-        // At most a quarter of the local census is exposed in one step. Exposure and handling
-        // are physical limits, independent of the usable energy obtained per unit of biomass.
-        double exposed = Math.Max(0, opening) / Constants.AUTO_EVO_PREY_EXPOSURE_DIVISOR;
+        // Clade competition has already restricted this opening to cells supported before hunting.
+        // The full stock can be depleted. Energy yield only prices the actual catch.
+        double exposed = Math.Max(0, opening);
 
         // Registration can mutate the parent in place before the lab writes its observations.
         float biomass = PredationEffectivenessPressure.Biomass(prey);
@@ -158,6 +160,9 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
 
     public float AccessibleEnergy(Species species, Patch patch, SimulationCache cache)
     {
+        if (Prey != null)
+            return PredationEffectivenessPressure.PreyEnergy(Prey, Exposed);
+
         if (Compound == Compound.Sunlight)
         {
             cache.GetCompoundGeneratedFrom(SimulationParameters.GetCompound(Compound.Sunlight),
@@ -173,14 +178,14 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
     }
 
     /// <summary>
-    ///   Biomass handled by one hunter. Share effort across edible prey before converting any
+    ///   Opening rate of biomass handled by one hunter. Share effort across edible prey before converting any
     ///   catch to energy. The linear curve is the previous calibration, in biomass units.
     /// </summary>
     public double HuntingLimit(double size, double pool, float attack, bool linear)
     {
         size = Math.Max(0.1, size);
         double handling = linear ? size / 0.32 : 4.5 * Math.Pow(size, 2.0 / 3);
-        return handling * (attack / (attack + 0.5)) * ExposedBiomass / (pool + 312.5);
+        return handling * (attack / (attack + 0.5)) * ExposedBiomass / (pool + HuntingHalfSaturation);
     }
 
     /// <summary>

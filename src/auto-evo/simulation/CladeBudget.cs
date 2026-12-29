@@ -49,7 +49,10 @@ internal sealed class CladeBudget
             new NutrientUptake(1, null);
         var foraging = ForagingEstimate.For(design, rules.Foraging, resources, transport,
             Math.Max(0, nitrogen - Fixation * rules.SecondsPerDay), phosphorus);
-        var maintenance = balance.TotalConsumptionStationary + balance.TotalMovement * foraging.Movement;
+        float stationary = balance.TotalConsumptionStationary;
+        float requested = balance.TotalMovement * foraging.Movement;
+        var maintenance = stationary + requested;
+        Movement = new PredationMovement(balance.TotalProduction - stationary, requested);
         Cost = PopulationDynamics.CalculateIndividualCost(design, maintenance);
         Mass = design is MicrobeSpecies cell ? cell.BiomassPerCell : design.GetPredationTargetSizeFactor();
         double tolerance = design is MicrobeSpecies microbe ?
@@ -83,7 +86,8 @@ internal sealed class CladeBudget
 
         // A silent weapon still has its full construction and protein costs in a lab replay.
         Injector = disableInjector ? null : InjectorHunt.Plan(design, patch, cache, rules, opponents,
-            Math.Max(production, fed) - maintenance, resources, catabolism, burned, maintenance);
+            new PredationMovement(Math.Max(production, fed) - stationary, requested), resources, catabolism,
+            burned, stationary);
         if (Injector != null)
         {
             if (Injector.CanFeed)
@@ -95,15 +99,31 @@ internal sealed class CladeBudget
             {
                 // A defensive kill supplies no substrate. Price its reassembly against
                 // the available production alone, even when glycolytic capacity is high.
-                Injector = InjectorHunt.Plan(design, patch, cache, rules, opponents, production - maintenance,
-                    resources, catabolism, burned, maintenance)!;
+                Injector = InjectorHunt.Plan(design, patch, cache, rules, opponents,
+                    new PredationMovement(production - stationary, requested), resources, catabolism, burned,
+                    stationary)!;
             }
 
             maintenance += Injector.ATPPerSecond;
-            Cost = PopulationDynamics.CalculateIndividualCost(design, maintenance);
         }
 
+        Movement = new PredationMovement(production - stationary, requested);
+
+        // Preserve the unmet demand for ATP repair mutations. Reducing motor power to
+        // break even cannot create a surplus for division, even through float rounding.
         NetATP = production - maintenance;
+        float reassembly = Injector?.ATPPerSecond ?? 0;
+        if (Movement.Available <= requested + (double)reassembly)
+        {
+            NetATP = Math.Min(NetATP, 0);
+            maintenance = stationary + (float)Movement.Paid(reassembly) + reassembly;
+
+            // An opening cell can fire without dividing. Never finance these shots from
+            // the prospective catch or from the catabolic capacity of an unfed cell.
+            CanFireAtMaintenance = reassembly > 0 && production <= balance.TotalProduction;
+        }
+
+        Cost = PopulationDynamics.CalculateIndividualCost(design, maintenance);
 
         // The shared daily flux still caps support separately, including the cost after fixation.
         ammonia = foraging.Ammonia + Fixation;
@@ -211,6 +231,9 @@ internal sealed class CladeBudget
     public float Cost { get; }
     public double Fitness { get; }
     public double NetATP { get; }
+    public PredationMovement Movement { get; }
+    public float MotorPower => Movement.Power(Injector?.ATPPerSecond ?? 0);
+    public bool CanFireAtMaintenance { get; }
     public LocalMetabolism.Result? Exposure { get; }
     public double Fixation { get; }
     public double BodyNitrogen { get; }

@@ -21,7 +21,7 @@ internal static class EvolutionCalibration
 
     public static void Write(string directory, long seed, int rounds)
     {
-        File.WriteAllText(Path.Combine(directory, "density.version"), "2");
+        File.WriteAllText(Path.Combine(directory, "density.version"), "3");
         var rows = Run(seed, rounds);
         var hunts = Path.Combine(directory, "hunts.json");
         File.WriteAllText(hunts + ".tmp", JsonSerializer.Serialize(RunHunts(seed)));
@@ -129,7 +129,7 @@ internal static class EvolutionCalibration
         }
     }
 
-    internal static List<Trial> Run(long seed, int rounds)
+    internal static List<Trial> Run(long seed, int rounds, Action<MicrobeSpecies>? configureGrazer = null)
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = seed }).GameWorld;
         var patch = world.Map.CurrentPatch!;
@@ -217,6 +217,9 @@ internal static class EvolutionCalibration
             }
 
             var predator = grazer > 0 ? CreateCell(3, new Design(Volume: grazer * 100)) : null;
+            if (predator != null)
+                configureGrazer?.Invoke(predator);
+
             patch.SpeciesInPatch.Clear();
 
             // Equal starting group counts also equalise the total volume across the two strains.
@@ -357,7 +360,7 @@ internal static class EvolutionCalibration
     ///   One interval on a prey-only diet. Every combination starts from the same census so
     ///   recruitment cannot change the encounter rate between handling and yield treatments.
     /// </summary>
-    internal static List<Hunt> RunHunts(long seed)
+    internal static List<Hunt> RunHunts(long seed, Action<MicrobeSpecies>? configureGrazer = null)
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = seed }).GameWorld;
         var patch = world.Map.CurrentPatch!;
@@ -369,6 +372,7 @@ internal static class EvolutionCalibration
         foreach (int volume in new[] { 2, 5, 8 })
         {
             var hunter = CreateCell(2, new Design(Volume: volume * 100));
+            configureGrazer?.Invoke(hunter);
             foreach (int count in new[] { 100, 1000, 10000, 30000 })
             {
                 foreach (int population in new[] { 10, 100, 1000 })

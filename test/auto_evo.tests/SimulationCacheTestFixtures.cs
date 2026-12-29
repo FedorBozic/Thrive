@@ -13,9 +13,32 @@ internal static class SimulationCacheTestFixtures
         return new SimulationCache(new WorldGenerationSettings { Seed = 1 });
     }
 
+    // A focused swimming specialist spends its effort on prey but limits routine
+    // movement costs. The default motorless cells get only incidental catches.
+    internal static void ConfigureSwimmingGrazer(MicrobeSpecies cell)
+    {
+        var motor = CreateOrganelle("flagellum", default);
+        AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, motor)).IsTrue();
+        cell.Organelles.Add(motor);
+        cell.ModifiableBehaviour.Aggression = Constants.MAX_SPECIES_AGGRESSION;
+        cell.ModifiableBehaviour.Focus = Constants.MAX_SPECIES_FOCUS;
+        cell.ModifiableBehaviour.Activity = Constants.DEFAULT_BEHAVIOUR_VALUE / 2;
+        cell.OnEdited();
+    }
+
     internal static BiomeConditions CreateBiome()
     {
         return (BiomeConditions)SimulationParameters.Instance.GetBiome("aavolcanic_vent").Conditions.Clone();
+    }
+
+    // In toxin comparisons even the unaided control must be able to pursue and flee.
+    // Supply full movement without adding any sprint surplus in the glucose-free biome.
+    internal static void FundMovement(SimulationCache cache, Species cell, BiomeConditions biome)
+    {
+        var balance = cache.GetEnergyBalanceForSpecies(cell, biome);
+        balance.TotalProduction = balance.TotalConsumption;
+        balance.FinalBalanceStationary = balance.TotalMovement;
+        balance.FinalBalance = 0;
     }
 
     internal static OrganelleTemplate CreateOrganelle(string name, Hex position, string? upgrade = null)

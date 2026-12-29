@@ -224,7 +224,7 @@ Its equilibrium can differ from the game where neighbouring sites supply hydroge
 .\Simulate.ps1 -Scenario Calibration -Worlds 4 -Workers 4 -Seed 101 -Generations 6 -Output reports/lab/calibration
 ```
 
-Each worker builds a normal seeded vent world, then runs 1,752 independent
+Each worker builds a normal seeded vent world, then runs 1,728 independent
 competitions in the starting patch. Except for Matched, pairs start at 100 or 1,000 cells/µL
 per strain. The number of selection rounds defaults to six. The lab reuses
 the game's full scoring paths for the selected food sources, competition,
@@ -253,7 +253,11 @@ grazer or a grazer of 2, 5 or 8 times ancestral volume. The grazer hunts
 both strains without competing for glucose. Its density stays fixed at 5%
 or 200% of one strain's starting density. The 200% treatment matches the
 grazer density in the earlier avoidance-only experiment. `Refuge` means
-adhesion closes the engulfment window for this unarmed grazer.
+adhesion closes the engulfment window for this unarmed grazer. The standard
+grazer and prey-only cohorts have no motor. After the predation calibration,
+they rely on incidental catches and weak propulsion. The regression tests
+also test hunting specialists with one flagellum, maximum aggression
+and focus, and half the default activity to reduce routine swimming costs.
 
 `TestKilled` and `ControlKilled` measure first-round predation losses.
 `TestLoss` and `ControlLoss` accumulate losses over all rounds, so either
@@ -784,6 +788,13 @@ and ID in earlier runs. `Fitness` is in inverse seconds,
 A null `NitrogenLimit` means fixation covers replacement. `Primary` and `Food` are potential
 cells/µL before nutrient limitation. The latter includes finite food and catches. For each clade
 take the least of their sum and the two nutrient limits, then subtract kills.
+
+In movement-aware histories `AvailableAfterStationary` is ATP production
+less stationary demands, in game units/s. Subtract `InjectorATPPerSecond`
+and cap `MovementATPPerSecond` at `RequestedMovementATPPerSecond`, with a
+floor of zero. The ratio gives `MotorPower` or one with no movement cost.
+`NetATP` retains any deficit at requested duty for ATP repair selection.
+Only a positive surplus supports division.
 
 In histories with [ecological niches](experimental/systems/auto_evo.md#ecological-niches),
 `Accounting.CladeFlux[].Niches` lists the sorted registry IDs earned by that clade in that sample.
@@ -1656,6 +1667,16 @@ every field of the organic ledger. See [the transport model](auto_evo.md#persist
 
 ### Predation accounting
 
+Continuous depletion uses `PredationVersion` 5. Compare `Hunt.Exposed` with
+the area-weighted minimum of opening density and pre-hunt `FeedingDensity`.
+The latter is local in `CladeFlux`. Older miche allocation has no separate
+pre-hunt support calculation. For this path `Hunt.DepletionPool` gives the
+demand-weighted accessible biomass used to reconstruct the catch. The
+report solves the [integrated equation](experimental/systems/auto_evo.md#predation-and-selection)
+by bisection independently of the game. For clade flux, check the realised
+diet, deaths and residue after nutrient limits. Calibration matrices marked
+`density.version` 3 also use the full available opening stock.
+
 Clade histories from injector P1–P3 use `PredationVersion` 4. Each `Hunt` includes
 the area-weighted `InjectorKills` and `Unrecovered` in victim equivalents per µL.
 Multiply `Killed − Unrecovered` by `EnergyPerKill` to reconcile the awards. A kill
@@ -1673,6 +1694,1001 @@ means no lethal injections in this catch. Histories before P4 lack this field.
 `MutationProfiles` counts generated gains over the parent and their shortlisted
 subset in `InjectorProposals`, `InjectorShortlisted`, `ArmorProposals` and
 `ArmorShortlisted`. A proposal may fail later selection.
+
+#### Injector motility calibration
+
+Run the two live panels from the repository root with the Godot test prerequisites.
+The ordinary test suite uses a five-second smoke trial per pairing. To collect full
+logs on the integration checkout in PowerShell, run
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$out = 'reports/lab/predation-motility'
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+try {
+    foreach ($panel in 'glucose', 'powered') {
+        $env:THRIVE_MOTILITY_TRIALS = $panel
+        dotnet run --project Scripts -- test --godot true --filter "FullyQualifiedName~PredationMotilityTests" |
+            Out-File -Encoding utf8 -FilePath "$out/$panel.log"
+        if ($LASTEXITCODE -ne 0) { throw "Failed $panel panel" }
+    }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+}
+python -B tools/evolution_motility.py "$out/glucose.log" "$out/powered.log" --output "$out/results"
+```
+
+Each panel crosses four hunter designs with the same four prey designs. Only the
+hunter has a default front injector and peptidoglycan to prevent engulfment.
+Both cells start at 50 HP with full ATP. Use one cytoplasm, a single membrane,
+default behaviour and neutral tolerances. `rest` sets activity to zero. `passive`
+keeps the default 100/400 without a motor. `flagellum` adds one flagellum to
+that design and `crawl` adds pili with adhesion 1 and locomotion 2 instead.
+Zero activity still allows the live AI to hunt.
+
+Use seafloor world seed 101 with currents, ground and no obstacles. After five
+settling ticks, start both bodies at rest with seeded headings. Give both cells
+glucose every 50 ms, withholding nitrogen and phosphorus to prevent division.
+The powered control also refills both ATP stores each tick. Stop at the first
+death or 60 seconds. Match AI seeds and starting geometry across treatments.
+
+* Seeds 101–112 place the prey six units away at twelve bearings. Use these to
+  study pursuit and repeat strikes separately from the search for prey.
+* Seeds 113–148 sample one jittered point per square of a 6 × 6 grid across a
+  95 × 95 water sample centred on the hunter, excluding separations below three.
+  Set the opening density to one opponent per sample (504.28 cells/µL). Neither
+  cell wraps or respawns. `OutsideFraction` measures time more than half a sample
+  apart along either axis. `KillsPerDayInside` excludes that time as a sensitivity
+  check. Neither denominator represents a continuously replenished population.
+
+Compare the wider starts with `InjectorHunt.Plan` before competition, prey
+exposure limits and feeding. The glucose forecast uses glycolytic production
+less neutral stationary demand and the Auto-Evo movement budget. The powered
+forecast supplies 1 ATP/s of surplus, enough for normal reassembly. The script
+checks its contact and retention calculations against the actual shot, kill and
+reassembly rates for this weapon, morphology and behaviour. From `InjectorVersion`
+2 onward, `PlanRetention` includes both uninterrupted contact and a return to
+the same injured prey. The measured hold and return columns remain separate.
+
+`trials.csv` records each encounter. Pursuit means an armed injector. Reach uses
+the sum of radii plus the stroke, including every actual strike. A bout is an
+uninterrupted period in reach containing a strike. Cooldown resets count shots.
+All targets are penetrable. A lethal wound credited to the hunter counts as a
+kill. Measure the first hold from the first shot to exit or observation end.
+Score retention at 2.5 seconds only when observable. Reacquisition means leaving
+reach before a second hit. Travel includes drift. Low ATP means below 10% of
+capacity. ATP spending comes from movement and injector flow accounts. The
+last shot can end the trial before its reassembly is paid.
+
+`summary.csv` separates pairs, start sets and energy treatments. `hunters.csv`
+pools the four prey per hunter, weighting forecasts by observed time at risk.
+Daily rates divide counts by elapsed hunter-days, including unsuccessful searches.
+Survival uses whole trials. `pairs.csv` gives powered minus glucose differences
+per matched start. `versus_passive.csv` counts wins and losses in kills when
+changing one participant from passive. See the
+[live comparison](experimental/experiments/established_findings.md#injector-motility-calibration).
+
+#### Movement and target returns
+
+Use the same PowerShell block with `$out = 'reports/lab/predation-motility/pursuit'`
+and `foreach ($panel in 'glucose', 'still')`. Replace the Python command with
+
+```powershell
+python -B tools/evolution_motility.py "$out/glucose.log" "$out/still.log" --still --output "$out/results"
+```
+
+Both panels use glucose. In `still` set `CurrentAffected.EffectStrength` to −1
+on both cells after body creation, then verify that the setting lasted. Match
+starting positions, headings, world and AI seeds. All other movement, collision
+and attachment behaviour remains live. Keep close and wider starts separate.
+
+* `lanes.csv` records six seconds of straight travel from rest for the three
+  active hunter designs. Use player input without AI, sprint or current impulses.
+  Start the crawler attached after setup. Refill ATP every tick. Compare the
+  first second and the average of seconds five and six with the swimming score
+  and the terrain-adjusted Auto-Evo score. Read the lane records from the still log.
+* `scores.csv` shows how the fully funded schedule combines movement, alignment,
+  closing, weapon availability and retention. Check all original forecasts against
+  the game before evaluating alternatives. Change only the hunter's crawl conversion
+  offline. `crawl_unscaled` uses one score unit per world unit/s. `crawl_passive`
+  and `crawl_flagellum` use each swimmer's score divided by its measured late speed.
+* `traces.csv` adds the path, projection toward the prey's starting position on
+  each tick, and actual drop in separation. Accumulate these only while armed
+  outside reach before the first hit. Divide each total by pooled time in that
+  state. A negative closing speed means separation increased.
+* Before the first hit, test the fitted port's stroke against the target body
+  at the pre-update poses. Repeat the ray query with only the hunter's orientation
+  turned to aim at the prey. Ignore pilus sub-shapes. `FacingMisses` counts
+  trials with no actual hit but at least one intersection after rotating the
+  armed weapon. This diagnostic ignores turning time. A pilus pull can also
+  move a body between sampling and combat.
+* `pursuits.csv` pools the traces by pair and hunter. Between the first and
+  second hits, record the longest uninterrupted separation, the maximum distance
+  beyond reach, any sampled loss of focus or disarming while apart, and prey HP
+  entering the second hit. `SingleFinalHit` counts kills with just one strike in
+  the last bout. Even an unprotected target needs two hits from full health.
+  `currents.csv` counts paired gains and losses in reaching, hitting and killing
+  when removing current impulses. See the
+  [movement results](experimental/experiments/established_findings.md#movement-and-target-returns).
+
+#### Speed conversion across body shapes
+
+From the repository root, with the Godot test prerequisites, run
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$out = 'reports/lab/predation-motility/conversion'
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+try {
+    $env:THRIVE_MOTILITY_TRIALS = 'conversion'
+    $filter = 'FullyQualifiedName~MotilityConversionTests|FullyQualifiedName~MotilityEcologyTests'
+    dotnet run --project Scripts -- test --godot true --filter $filter |
+        Out-File -Encoding utf8 -FilePath "$out/comparison.log"
+    if ($LASTEXITCODE -ne 0) { throw 'Failed speed comparison' }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+}
+python -B tools/evolution_speed.py "$out/comparison.log" --output "$out/results"
+```
+
+The [live panel](../test/microbe_stage.tests/MotilityConversionTests.cs) uses the
+straight runs above. Start with a cytoplasm, a wall and a front injector. Test
+all bacterial forms at their presets, half and quadruple volume spheres, ±60
+elongation and a filament without undulation. Cross these with no added motor,
+all seven flagellar arrangements, a tilted tuft, a dense array, a single
+flagellum with locomotive pili and attached crawling at levels 1, 2 and 5.
+These synthetic combinations probe the response of the game physics. No
+mutation, construction or long-term viability filter was applied.
+
+* In `travel.csv`, `Forward` in the log measures signed distance along the
+  commanded local axis with the body facing forward. `Late` is the mean of
+  seconds five and six. Run the best thrust direction at ordinary capacity
+  and with 100 extra ATP capacity on the live entity. Refill both each tick.
+  `Unpaid` measures ATP demand left unsatisfied by movement, excluding unused
+  input. Repeat non-forward drives with forward input at ordinary capacity.
+* Divide three estimates by `Late` on the primary swimming axis. `RawScale`
+  uses the Auto-Evo estimate. `ShapeScale` uses the species' `BaseSpeed`.
+  `ProjectedScale` uses full design thrust times the directional response
+  along the input divided by the mass of the live collision shape. Keep the
+  attached lanes separate. The trial blends the swimming estimate with crawl
+  speed using the original propulsion shares. Exclude zero-share crawlers
+  when comparing the order of the two locomotion modes.
+
+The [ecology panel](../test/auto_evo.tests/MotilityEcologyTests.cs) builds
+two-species communities in seed 101 seafloor, vent and epipelagic patches.
+Set glucose amount and density to 1, oxygen to 0.2, daily habitat supplies
+to 1 each and initial densities to 100 cells/µL each. Match tolerances to
+the patch. Run a fresh cache per treatment. Keep the historical conversion of
+6 in `Control`. Substitute 0.016910714 in `Trial` and 0.013 and 0.034 in
+`Lower` and `Upper`. The last two bracket the raw swimming results with
+ample ATP. They test sensitivity to the choice of conversion. All other
+speed constants, ATP costs, behaviour and handling parameters stay fixed.
+
+* `forage.csv` pairs each motor with a single-flagellum competitor of the
+  same diet at four times reference volume. Use generalist glycolysis alone,
+  with rusticyanin or with chemosynthesising proteins, plus a depletion
+  strategy with glycolysis alone. Compare pressures, movement, uptake, food
+  support after nutrient limits, carrying capacity and selection rate.
+* `hunt.csv` crosses six hunter and prey motors. Both sides have rusticyanin
+  to cover maintenance. Use reference volume prey and injectors, four times
+  reference volume for other hunters. Walls prevent swallowing by injector
+  and toxin-only hunters. Compare engulfment alone, with cytotoxin or with
+  macrolide, and repeat engulfment against prey at fear 50 with and without
+  cytotoxin. `Attack` is the ordinary pair score. Injector kills follow a
+  separate schedule. `Killed` is the victim density removed in one allocation.
+* `changes.csv` gives relative changes for grounded comparisons involving
+  at least one active crawler and a positive baseline for that metric.
+  Report open water and non-crawling pairs separately as controls. See
+  [results and limitations](experimental/experiments/established_findings.md#speed-conversion-and-ecological-effects).
+
+#### Engulfment encounters and handling
+
+Run the [engulfment fixture](../test/microbe_stage.tests/EngulfmentMotilityTests.cs)
+from the repository root with the same Godot prerequisites. A regular test
+run exercises one five-second start per pair. For the full comparison use
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$out = 'reports/lab/predation-motility/engulfment'
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+$replay = $env:THRIVE_ENGULF_REPLAY
+try {
+    $env:THRIVE_ENGULF_REPLAY = $null
+    foreach ($panel in 'engulf', 'engulf-powered') {
+        $env:THRIVE_MOTILITY_TRIALS = $panel
+        dotnet run --project Scripts -- test --godot true --filter 'FullyQualifiedName~EngulfmentMotilityTests' |
+            Out-File -Encoding utf8 -FilePath "$out/$panel.log"
+        if ($LASTEXITCODE -ne 0) { throw "Failed $panel panel" }
+    }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+    $env:THRIVE_ENGULF_REPLAY = $replay
+}
+python -B tools/evolution_engulfment.py "$out/engulf.log" "$out/engulf-powered.log" --output "$out/results"
+```
+
+Use the seed 101 seafloor and the previous ecology panel's engulfment
+designs. Both have cytoplasm, rusticyanin, a single membrane and default
+behaviour. The hunter has four times reference volume, the target one.
+Both lack a wall, toxins and injectors. Cross passive motion, level-two
+crawling with level-one adhesion, one flagellum and a tuft on each side.
+Both participants start unattached with full ATP. Refill glucose at each
+step, plus ATP to ordinary capacity in the powered treatment. Stop
+refilling the target at capture. Leave currents, AI, sprint, strain,
+attachment, contact and digestion active. No terrain obstacles are spawned.
+
+Match positions, headings and AI seeds across pairs and treatments.
+Observe first capture for 60 seconds in steps of 0.05 s.
+
+| Start | Seeds | Design |
+| --- | --- | --- |
+| Near | 101–112 | Twelve bearings at distance 4, inside the AI's engulf-mode threshold |
+| Chase | 113–124 | Twelve bearings at distance 10, requiring approach |
+| Grid | 125–160 | One jittered start per square of a 6 × 6 grid spanning 95 × 95, minimum separation 4 |
+
+`trials.csv` records first focus, first engulf mode, first body collision
+excluding pilus contacts on either cell, and the prey's phagocytosis phases.
+Zero denotes an unobserved event. A capture starts with ingestion by this
+hunter. Follow the prey until complete digestion, ejection or 120 seconds
+after capture. `Partial` is the first observation of the partial digestion
+threshold. Keep completion by day end separate from eventual completion.
+The original glucose log stopped at day end. To extend such a log, set
+`THRIVE_ENGULF_REPLAY` to the comma-separated captured keys in the form
+`Monotrichous/passive/101` and run that panel again to a separate log.
+Supply it to the script with `--follow`. It verifies the original observations
+before replacing those rows. Full runs above already include follow-up.
+
+`encounters.csv` separates start sets. Speeds are pooled path lengths per
+second before capture, including drift, stops and escape. Low ATP is sampled
+after the refill and before motion. `OutsideFraction` measures time more than
+half the grid width apart along either axis. No prey wraps or respawns.
+`paired.csv` counts starts that gained or lost a capture when ATP was refilled.
+`motors.csv` changes one participant's motor at fixed opponent and seed.
+A gain means an extra capture even when the prey changed.
+
+`forecasts.csv` uses one cell of each species per sample, or 504.28 cells/µL
+each, and the same provisioned patch budget as the speed panel. The script
+checks each pair's handling limit, exposed prey and allocated deaths against
+the one-target equations. Report losses per opening prey and per supported
+prey separately. `Control` uses the old crawl scale of 6. `Conversion` uses
+the gameplay predation scale on both sides. Both use the capture model of
+the current checkout. Compare ordering and sensitivity across designs. A one-target encounter
+has no population exposure ceiling or competing claimants. See the
+[results](experimental/experiments/established_findings.md#engulfment-encounters-and-handling).
+
+#### Currents and engulfment
+
+Reuse the glucose log from [paired engulfment](#engulfment-encounters-and-handling).
+For the still-water control repeat those starts with the same setup, AI and
+glucose supply. Suppress current impulses on both bodies after physics
+initialisation, when the fixture also resets their positions and velocities.
+Check that the suppression holds through pursuit. The cells can leave the
+initial area. There is no boundary teleport or replacement.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$out = 'reports/lab/predation-motility/currents'
+$original = 'reports/lab/predation-motility/engulfment/engulf.log'
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+$replay = $env:THRIVE_ENGULF_REPLAY
+try {
+    $env:THRIVE_ENGULF_REPLAY = $null
+    $env:THRIVE_MOTILITY_TRIALS = 'engulf-still'
+    dotnet run --project Scripts -- test --godot true --filter 'FullyQualifiedName~EngulfmentMotilityTests' |
+        Out-File -Encoding utf8 -FilePath "$out/engulf-still.log"
+    if ($LASTEXITCODE -ne 0) { throw 'Failed still-water comparison' }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+    $env:THRIVE_ENGULF_REPLAY = $replay
+}
+python -B tools/evolution_engulfment.py $original "$out/engulf-still.log" --currents --output "$out/results"
+```
+
+Compare the first day only. Omit partial digestion timing because the
+original day-only log did not record it. In `currents.csv` and `paired.csv`,
+a gain means enabling currents added a capture at the same seed and
+motor pair. A loss means it prevented one. The prey rows count captures
+of that prey. Path speed includes drift, stops and turns until capture
+or timeout. See the [results](experimental/experiments/established_findings.md#currents-and-engulfment).
+
+#### Replenished prey
+
+Run the [sustained engulfment fixture](../test/microbe_stage.tests/ReplenishedPreyTests.cs)
+with the same prerequisites. Without the environment setting it runs only
+three seconds with two hunters and the first seed per case.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$out = 'reports/lab/predation-motility/replenished'
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+try {
+    $env:THRIVE_MOTILITY_TRIALS = 'replenish'
+    dotnet run --project Scripts -- test --godot true --filter 'FullyQualifiedName~ReplenishedPreyTests' |
+        Out-File -Encoding utf8 -FilePath "$out/replenish.log"
+    if ($LASTEXITCODE -ne 0) { throw 'Failed sustained engulfment panel' }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+}
+python -B tools/evolution_replenished.py "$out/replenish.log" --output "$out/results"
+```
+
+Hold area at four seafloor samples, 190 × 190 world units. Cross 1, 2 and
+4 hunters with 1, 4 and 12 free prey. Each cell represents 126.07 cells/µL.
+Reuse the seed 101 patch and glucose-fed designs above. Take the single
+flagellum hunting passive prey at 4× prey volume as the reference. Change
+one motor at a time to test a passive or crawling hunter and a crawling or
+single-flagellum prey. Also test the reference at 1.6× prey volume. Start
+each combination with seeds 201–204 for AI, position and heading. The
+initial prey and replacement streams use offsets of 10,000 and 20,000.
+
+After five setup steps, run both sides' AI at 0.05 seconds per step.
+Start with full ATP, refill glucose and suppress cell division. Free
+cells cross to the opposite edge, releasing any planted pilus. Local
+sensing and collisions do not span the seam. Disable currents because
+opposing flows at the two edges can keep a drifting cell crossing back
+and forth. At the start of ingestion, replace the prey at a random point
+at least six units from other free cells and hunters. Leave the original
+meal in its hunter. Check the free census and reconcile meals each day.
+
+`days.csv` includes the 60-second warm-up. Use days 1–3 together per seed
+in `arenas.csv`. The hunter keeps its meals, position, energy and AI state
+across days. `Live` counts new captures per hunter-day and `Digested` counts
+completions in that window, including meals from warm-up. `Recent` flags
+captures within one second of either cell wrapping or a prey respawning.
+`StartingFraction` measures free prey time waiting for an active physics
+body. Classify hunter time first by insufficient space for one more prey
+(`Blocked`), then by a current AI focus on a free prey (`Focus`). The rest
+(`Search`) includes other activities. `Concurrent` counts time holding at
+least two meals. `Low` counts time below 10% ATP.
+
+`comparison.csv` pools the four seeds and gives their range. `contrasts.csv`
+subtracts the lower density rate from the higher one at each seed. Compare
+one hunter with two or four and adjacent prey counts at fixed hunter count.
+For each combination run one standard clade allocation with each habitat supply
+set to one. Divide prey deaths by opening hunter density (`AutoEvo`).
+The [analysis](../tools/evolution_replenished.py) checks the one-prey
+equations against this allocation and the handling limit at opening
+density. `FullSupport` substitutes all opening prey for the supported
+population, retaining the depletion rule of the recorded version. The
+original comparison exposed one quarter of supported prey.
+`HandlingOnly` divides the opening handling limit by biomass per prey,
+before competition. Neither diagnostic simulates live replacement.
+See the [results](experimental/experiments/established_findings.md#replenished-prey).
+
+#### Prey depletion
+
+Use the [replenished prey](#replenished-prey) fixture and prerequisites.
+Keep the six pairs, predator and prey counts, area, glucose refills,
+still water and boundary rules. Start each trial with empty guts and
+all original prey present. Run one 60-second day without a warm-up day.
+Each of seeds 201–208 starts three fresh simulations.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$out = 'reports/lab/predation-motility/depletion'
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+try {
+    $env:THRIVE_MOTILITY_TRIALS = 'depletion'
+    dotnet run --project Scripts -- test --godot true --filter 'FullyQualifiedName~ReplenishedPreyTests' |
+        Out-File -Encoding utf8 -FilePath "$out/depletion.log"
+    if ($LASTEXITCODE -ne 0) { throw 'Failed prey depletion panel' }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+}
+python -B tools/evolution_depletion.py "$out/depletion.log" --output "$out/results"
+```
+
+Remove prey from the free census when ingestion starts. Keep each meal
+in the hunter until digestion completes or observation ends. Apply the
+same replacement rule to every capture, including a captured replacement.
+
+* **Immediate** adds another free prey at the end of that step.
+* **Delayed** adds it after 300 further updates (15 seconds, one quarter
+  of a day). Each capture has its own timer. Ignore returns after day end.
+* **NoReplacement** lets the population run down. Continue measuring
+  when the last free prey disappears.
+
+The [analysis](../tools/evolution_depletion.py) checks matched starting
+poses and first captures. The delayed and unreplaced histories must
+agree through the step of the first return. Reconstruct the free census
+from event times and check it against the observed time at each density.
+
+* `comparison.csv` reports captures per opening hunter for the three
+  schedules and allocated deaths per opening hunter for the same initial
+  Auto-Evo community. Keep this forecast fixed across schedules. The
+  `OriginalLoss` columns count only original victims divided by starting
+  prey. `AutoEvoLoss` divides deaths by opening prey density. Compare
+  directly with the unreplaced population. Paired gains subtract the
+  no-replacement rate within each seed. `Higher` and `Lower` count seeds.
+* `schedules.csv` pools eight runs per schedule. `EmptyFraction` measures
+  time without free prey. `PerRoomDay` divides captures by hunter-days
+  with room for another meal and at least one free prey in the arena.
+  This conditions on opportunity, which depends on earlier captures.
+* `arenas.csv` gives each seed separately. `FocusInMode` and `FocusInContact`
+  count hunter-seconds in engulf mode and in body contact with the target,
+  respectively, while focused on a free prey with room to eat. Sample
+  before each update and exclude pilus touches. These durations can overlap.
+* `availability.csv` groups arena-seconds, hunter-seconds with room and
+  captures by the number free before the step. `events.csv` lists capture
+  ticks (20 per second) and zero-based hunter and original prey indices.
+  A prey index of −1 identifies a replacement. `Recent` uses the same
+  one-second boundary and spawn check as the sustained experiment.
+
+See the [findings](experimental/experiments/established_findings.md#prey-depletion).
+
+#### Rescoring predation
+
+Use the saved logs from before the [capture change](experimental/experiments/established_findings.md#predation-after-motility-calibration).
+Keep the original log directories intact. The comparison reads
+`engulfment/engulf.log`, `currents/engulf-still.log`, `replenished/replenish.log`
+and `depletion/depletion.log` under the baseline. For the
+[depletion change](experimental/experiments/established_findings.md#continuous-prey-depletion),
+pass the first motility update in `--previous`. Omit this argument to compare
+with the original movement and capture scores in `conversion/comparison.log`.
+The forecast panel runs the same Auto-Evo communities without repeating
+the live encounters. It uses the gameplay defaults in `Trial` for the
+ecology grid and `Conversion` for the pair grid.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$base = 'reports/lab/predation-motility'
+$out = "$base/continuous-depletion"
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+try {
+    $env:THRIVE_MOTILITY_TRIALS = 'predation-update'
+    $filter = 'FullyQualifiedName~MotilityEcologyTests|FullyQualifiedName~EngulfmentMotilityTests|' +
+        'FullyQualifiedName~ReplenishedPreyTests'
+    dotnet run --project Scripts -- test --godot true --filter $filter *> "$out/update.log"
+    if ($LASTEXITCODE -ne 0) { throw "Predation forecasts failed" }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+}
+python -B tools/evolution_predation_update.py $base "$out/update.log" `
+    --previous "$base/predation-update/update.log" --output "$out/results"
+```
+
+* `attacks.csv` compares gameplay scores and deaths. With `--previous`,
+  both movement scores, attacks, net ATP and baseline fitness must match.
+  The later injector update permits net ATP and fitness to change for
+  injector carriers as the number of shots changes. Every food output
+  must match its control.
+* `encounters.csv` compares live captures by start and current treatment
+  with old and new handling fractions and losses per opening prey.
+* `densities.csv` retains the old `AutoEvo` and replacement schedule columns.
+  `Updated` gives revised deaths per hunter at the same supported prey density.
+  `UpdatedFullSupport` removes the support restriction for comparison only.
+  Compare with `NoReplacement` for first-day mortality. `Sustained` gives the
+  earlier per-hunter daily mean after warm-up with immediate replenishment.
+
+#### Rescoring injector encounters
+
+This section describes the archived version 2 injector run. For the current
+schedule use the [current-dependent replay](#replaying-the-first-pass-and-current-dependent-pursuit)
+below. Keep the earlier forecast logs for comparisons.
+
+Use the [movement and return logs](#movement-and-target-returns) in
+`pursuit/glucose.log` and `pursuit/still.log`, plus `powered.log` from the
+[injector calibration](#injector-motility-calibration). The archived
+`continuous-depletion/update.log` used here includes both `PredationMotilityTests`
+and `MotilityEcologyTests` with the calibrated movement scores, before changing
+the injector schedule. Keep that log as the baseline.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$base = 'reports/lab/predation-motility'
+$out = "$base/injector-update"
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+try {
+    $env:THRIVE_MOTILITY_TRIALS = 'injector-update'
+    $filter = 'FullyQualifiedName~PredationMotilityTests|FullyQualifiedName~MotilityEcologyTests'
+    dotnet run --project Scripts -- test --godot true --filter $filter *> "$out/update.log"
+    if ($LASTEXITCODE -ne 0) { throw "Injector forecasts failed" }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+}
+python -B tools/evolution_predation_update.py $base "$out/update.log" --injectors `
+    --previous "$base/continuous-depletion/update.log" --output "$out/results"
+```
+
+`injectors.csv` pairs each opening schedule with the same 36 wider starts
+per design. Divide observed deaths by elapsed hunter-days. Compare each
+of the 16 pairs at equal weight within an energy and current treatment.
+`Held` and `Returned` give the two mutually exclusive contributions to
+`FollowUp` after a strike. A stalled schedule has no first hit.
+The analysis reconstructs both schedules and checks the reassembly bill,
+movement costs and surplus. The still-water treatment uses the same glucose
+forecast because the schedule has no local current input.
+
+`attacks.csv` compares actual deaths in two-species communities after
+pre-hunt support and depletion. The analysis checks all ordinary attack
+and foraging outputs against the earlier run. See the
+[replay results](experimental/experiments/established_findings.md#injector-pursuit-and-reacquisition).
+
+#### Replaying movement budgets
+
+This is the historical version 3 procedure. Retain its saved forecast log
+as the control for the [version 4 replay](#replaying-opening-encounters-and-wounds).
+The current build emits version 5 for every injector panel.
+
+Use the same three live logs as the [injector replay](#rescoring-injector-encounters).
+Compare version 3 with the archived `injector-update/update.log` and use
+`continuous-depletion/update.log` for the funded engulfment controls.
+The following command rescores the encounters without rerunning the live arenas.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$base = 'reports/lab/predation-motility'
+$out = "$base/atp-update"
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+try {
+    $env:THRIVE_MOTILITY_TRIALS = 'atp-update'
+    $filter = 'FullyQualifiedName~PredationMotilityTests|FullyQualifiedName~MotilityEcologyTests|' +
+        'FullyQualifiedName~EngulfmentMotilityTests|FullyQualifiedName~ReplenishedPreyTests'
+    dotnet run --project Scripts -- test --godot true --filter $filter *> "$out/update.log"
+    if ($LASTEXITCODE -ne 0) { throw "Movement forecasts failed" }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+}
+python -B tools/evolution_predation_update.py $base "$out/update.log" --movement `
+    --previous "$base/injector-update/update.log" --output "$out/results"
+```
+
+`injectors.csv` reports live, requested and paid movement for each side
+in ATP per 60 seconds. Reconstruct the firing interval from ATP after
+stationary costs and the motor fraction from the bill after paying for
+shots. Verify both against the C# schedule. The single-flagellum summary
+weights each forecast by the observed duration of its trials. The error
+summary gives all 16 motor pairings equal weight. Check all food results,
+funded attacks and engulfment plans against their archived values.
+See [ATP-limited pursuit and escape](experimental/experiments/established_findings.md#atp-limited-pursuit-and-escape).
+
+#### Diagnosing swimming injector encounters
+
+Use the saved `atp-update/update.log`, `pursuit/glucose.log`,
+`pursuit/still.log` and `powered.log` from the preceding comparisons.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$base = 'reports/lab/predation-motility'
+python -B tools/evolution_injector_pursuit.py $base --output "$base/atp-update/pursuit"
+```
+
+The [analysis](../tools/evolution_injector_pursuit.py) selects the wider
+single-flagellum hunter trials and checks seed and position matches.
+Each treatment reuses 36 offsets across four prey designs.
+
+- `stages.csv` compares successful starts, follow-ups, shots and kills.
+  `InitialRange` splits the wider grid at the AI's initial 25-unit
+  selection radius. `Outside` measures the fraction of time beyond the
+  separate 95 × 95 sample. `KillsGivenStarts` sums the model's fatality
+  for each live trial with a first hit. For crawlers use the mixture
+  of two- and four-hit sequences. `ShotsGivenStarts` uses shots per
+  sequence in the same way. Neither calculation changes the simulation.
+- `timing.csv` stops each clock at the first shot or the end of observation.
+  Divide the forecast starts per day by the fraction of time the weapon
+  is available to recover the rate for an initially ready weapon. Multiply
+  by observed waiting days in each interval to calculate `ConstantRateHits`.
+  This tests the timing implied by a constant rate. Auto-Evo has no
+  initial positions or individual event times.
+- `changed_kills.csv` lists outcomes that changed when removing currents.
+  `FirstMissed` is the first field absent in the unsuccessful trial.
+  `Pursuit` means the injector was ever armed. `Contacts` includes any
+  approach into reach. `Shots`, `SecondShot` and `Kill` follow in order.
+
+Read the [findings and limitations](experimental/experiments/established_findings.md#swimming-injector-encounters-after-atp-calibration)
+before interpreting the rates as changes to hunting success.
+
+#### Replaying opening encounters and wounds
+
+This is the archived version 4 procedure. Preserve its saved forecast as
+the control for the [version 5 replay](#replaying-the-first-pass-and-current-dependent-pursuit).
+
+Run the forecast panels against the same three live logs as the
+[pursuit analysis](#diagnosing-swimming-injector-encounters) and the
+saved version 3 forecast. Keep the previous logs in place.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$base = 'reports/lab/predation-motility'
+$out = "$base/wound-update"
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+try {
+    $env:THRIVE_MOTILITY_TRIALS = 'wound-update'
+    $filter = 'FullyQualifiedName~PredationMotilityTests|FullyQualifiedName~MotilityEcologyTests|' +
+        'FullyQualifiedName~EngulfmentMotilityTests|FullyQualifiedName~ReplenishedPreyTests'
+    dotnet run --project Scripts -- test --godot true --filter $filter *> "$out/update.log"
+    if ($LASTEXITCODE -ne 0) { throw "Encounter forecasts failed" }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+}
+python -B tools/evolution_predation_update.py $base "$out/update.log" --wounds `
+    --previous "$base/atp-update/update.log" --output "$out/results"
+python -B tools/evolution_injector_pursuit.py $base --wounds --output "$out/pursuit"
+```
+
+The [replay](../tools/evolution_predation_update.py) independently follows
+remaining HP through each possible strike in the single-site trial. Check
+kills, shots, reassembly and movement against the game. In `injectors.csv`,
+`Opening` plus `Sustained` gives attack starts per day. `Interception` is
+the chance to align after closing, `Delayed` the chance of a late return
+after a nonlethal strike, and `Waiting` the extra seconds spent per day
+on those returns. Compare all food, ordinary attacks and engulfment controls
+with version 3. Injector deaths in `attacks.csv` include support and depletion.
+
+In `timing.csv` count `OpeningHits` once per trial in the first window,
+then add `ConstantRateHits` from search during observed first-hit waiting
+time to give `ExpectedHits`. The game has no starting positions, so an
+individual offset receives the same average opening chance as any other
+against that prey. In `stages.csv`, `ModelStarts` and `ModelKills` weight
+daily output by observed hunter time as in version 3. `ModelLateGivenStarts`
+counts delayed second hits given live first hits. See the
+[replay results](experimental/experiments/established_findings.md#opening-encounters-and-persistent-wounds).
+
+#### Diagnosing first hits and unfinished attacks
+
+Use the saved version 4 [wound replay](#replaying-opening-encounters-and-wounds)
+and the two glucose pursuit logs. No Godot run is needed.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$base = 'reports/lab/predation-motility'
+python -B tools/evolution_injector_residuals.py $base --output "$base/wound-update/residuals"
+```
+
+The [diagnostic](../tools/evolution_injector_residuals.py) checks the
+single-flagellum hunter forecasts and matches starting offsets across
+treatments. Use wider starts for all tables except `close.csv`, which
+reports the separate six-unit starts.
+
+- In `stages.csv`, weight daily starts and kills by observed hunter-days.
+  For the three first-hit windows (0–10, 10–20 and 20–60 seconds), use
+  the actual starting position. Divide the opening term by its probability
+  of an initial neighbour inside the AI selection radius and set it to
+  zero outside. Apply ready search only until the first hit or trial end.
+- For `GivenFirst`, sum the forecast kill probability over live first hits.
+  For `GivenSecond`, sum that probability divided by the forecast probability
+  of reaching hit two over live second hits. No first strike kills in these
+  designs. For `GivenHealth`, start a sequence at the recorded HP immediately
+  before strike two. `GivenHealthAndTime` also limits further strikes to
+  the time remaining from that strike to 60 seconds. Keep the original
+  return, delay and healing rules. Assume continued protection on crawlers
+  from strike two, checking the observed 2.05 seconds of setup.
+- `follow_ups.csv` splits second hits by pre-strike HP relative to 37.5
+  for crawlers and 25 for other prey. Count later shots from the final
+  totals. A survivor with more seconds outside the sample than elapsed
+  by hit two must have been outside at some point afterwards.
+- `paired.csv` compares the same seeds and prey with and without currents.
+  `sensitivity.csv` resamples 36 offsets with replacement 10,000 times
+  (seed 113), retaining all included prey at each sampled offset. Report
+  the 2.5th and 97.5th percentiles of the time-weighted difference in
+  kills per day. The design fixes one jittered start in each grid square.
+  The range describes sensitivity to reweighting those starts.
+
+See [swimming hunters in still water and against crawlers](experimental/experiments/established_findings.md#swimming-hunters-in-still-water-and-against-crawlers).
+
+#### Replaying the first pass and current-dependent pursuit
+
+These commands describe version 5. Keep its archived output for the
+[version 6 replay](#replaying-anchored-targets-and-atp-limited-recovery).
+Use the archived `wound-update/update.log`, `pursuit/glucose.log`,
+`pursuit/still.log` and `powered.log`. The following runs forecasts only.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$base = 'reports/lab/predation-motility'
+$out = "$base/current-update"
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+try {
+    $env:THRIVE_MOTILITY_TRIALS = 'current-update'
+    $filter = 'FullyQualifiedName~PredationMotilityTests|FullyQualifiedName~MotilityEcologyTests|' +
+        'FullyQualifiedName~EngulfmentMotilityTests|FullyQualifiedName~ReplenishedPreyTests'
+    dotnet run --project Scripts -- test --godot true --filter $filter *> "$out/update.log"
+    if ($LASTEXITCODE -ne 0) { throw "Current-dependent forecasts failed" }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+}
+python -B tools/evolution_predation_update.py $base "$out/update.log" --currents `
+    --previous "$base/wound-update/update.log" --output "$out/results"
+python -B tools/evolution_injector_residuals.py $base --currents --output "$out/residuals"
+```
+
+Version 5 logs the habitat's `CurrentSpeed` and a separate `StillWater`
+forecast inside each `MotilityFuel` record. The latter passes zero to
+the scheduler with the same glucose budget. Keep the biome template intact.
+The [replay](../tools/evolution_predation_update.py) checks the standard
+weapon and movement budgets and reconstructs both schedules. `Initial`
+and `Swept` split the opening term. `ReadySearch` is the uninterrupted
+daily search rate. Check this against the preceding search formula at
+the same funded speed. The actual time available for searching can change.
+
+Use the same [matched-offset diagnostic](#diagnosing-first-hits-and-unfinished-attacks)
+with one window for the first 20 seconds. For prey initially inside
+the selection radius use the initial disc term divided by the chance
+of a neighbour. For outside starts use the new sweep term divided by the
+chance of no initial neighbour. Compare both with the remaining 40 seconds
+using the same first-hit waiting clocks. When resuming an attack from the
+second hit classify gaps longer than five seconds as delayed. This matches
+the forecast timing categories for the single-flagellum design.
+See the [results](experimental/experiments/established_findings.md#first-pass-and-current-dependent-pursuit).
+
+#### Injector current strength across biomes
+
+Keep the original version 5 `biome-currents/run.log` for paired replays.
+Choose a fresh output directory for new live recordings.
+
+Use [MeasureBiomeCurrents](../test/microbe_stage.tests/PredationMotilityTests.cs)
+for a single-flagellum hunter with a front injector against a swimmer or a
+level-two crawler. Compare all six biomes with ground. Use the first patch
+of each type in world 101 and seeds 213–248, one jittered offset per square
+of a 6 × 6 grid. These starts are separate from the version 5 calibration.
+Translate both cells together if either would start in a wall. Keep the
+same poses and AI seed within each comparison. Keep terrain walls, disable
+random clutter and supply glucose as in the original pursuit trials.
+Stop at the first death or 60 seconds.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$out = 'reports/lab/predation-motility/biome-currents-v8'
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+try {
+    $env:THRIVE_MOTILITY_TRIALS = 'biome-currents'
+    dotnet run --project Scripts -- test --godot true --filter "FullyQualifiedName~MeasureBiomeCurrents" *> "$out/run.log"
+    if ($LASTEXITCODE -ne 0) { throw "Biome current trials failed" }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+}
+python -B tools/evolution_injector_currents.py "$out/run.log" --output "$out/results"
+```
+
+Pair native currents with suppressed current impulses on both cells after
+body creation. The seafloor also covers every other native strength by
+scaling the two bodies' impulse multipliers together. This holds the
+current pattern and terrain fixed. The water field itself stays active
+even in the paired controls. `biome-smoke` runs just the first offset.
+
+The [analysis](../tools/evolution_injector_currents.py) checks all 32
+glucose-fed forecasts against the strike schedule using each biome's
+estimated attachment fraction. Use `native.csv` for actual biomes,
+`ladder.csv` for the seafloor comparison and `all_cases.csv` for paired
+controls. Rates use observed hunter-seconds. `FirstExpected` uses starting
+range and time up to the first strike. `GivenFirst` applies the model's
+average fatality per attack to observed first strikes. `Attached` measures
+the fraction of time with damage protection. The two RMS columns sample
+the scaled current field at the hunter and its vector difference from the
+prey's field, counting an anchored prey's contribution as zero. Neither
+measures actual body velocity.
+
+In `comparison.csv` compare the native forecast with using strength 1.5
+in every patch, keeping other model inputs fixed. Average absolute errors
+equally over the five non-reference biomes. For both the gain in accuracy
+and the change from still water, use the middle 95% of 5,000 resamples of
+the 36 offsets, keeping matches together. These describe sensitivity to
+starting conditions in this world. See the
+[results](experimental/experiments/established_findings.md#injector-current-strength-across-biomes).
+
+#### Replaying anchored targets and ATP-limited recovery
+
+Use the archived version 6 build for the following comparison. Its
+`current-update` panel also emits 32 `CurrentPlan` forecasts
+without starting new biome encounters. Keep the version 5 logs from
+`current-update/update.log` and `biome-currents/run.log`, together with the
+older `pursuit/glucose.log`, `pursuit/still.log` and `powered.log`.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$base = 'reports/lab/predation-motility'
+$out = "$base/recovery-update"
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+try {
+    $env:THRIVE_MOTILITY_TRIALS = 'current-update'
+    $filter = 'FullyQualifiedName~PredationMotilityTests|FullyQualifiedName~MotilityEcologyTests|' +
+        'FullyQualifiedName~EngulfmentMotilityTests|FullyQualifiedName~ReplenishedPreyTests'
+    dotnet run --project Scripts -- test --godot true --filter $filter *> "$out/update.log"
+    if ($LASTEXITCODE -ne 0) { throw "Injector forecasts failed" }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+}
+python -B tools/evolution_predation_update.py $base "$out/update.log" --recovery `
+    --previous "$base/current-update/update.log" --output "$out/results"
+```
+
+Use `injectors.csv` for the 16 motor pairs per treatment and `attacks.csv`
+for the community allocations. Both still-water schedules use zero
+current speed. In `biomes.csv`, compare old and new forecasts on the
+same observed times and starting positions. `Exposure` is the fraction
+of approaches retained after allowing for extra drift past an anchor.
+`HealingFraction` estimates the share of attacks with enough prey ATP
+to regenerate. `PreviousGivenFirst`, `GivenFirstWithHealing` and
+`GivenFirst` use the actual first hits. The middle estimate holds
+the new movement and return schedule fixed and lets every prey heal
+after the cooldown. `native_errors.csv` weights all six biomes equally
+and resamples the same offsets together to compare versions.
+See the [results](experimental/experiments/established_findings.md#anchored-targets-and-atp-limited-recovery).
+
+#### Diagnosing injector pursuit by habitat
+
+Reuse `biome-currents/run.log` (the original version 5 plans and live
+trials) and `recovery-update/update.log` (the version 6 forecasts).
+The [diagnostic](../tools/evolution_injector_habitats.py) checks the
+paired inputs and reconstructs both schedules before reading the traces.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$base = 'reports/lab/predation-motility'
+python -B tools/evolution_injector_habitats.py $base --output "$base/recovery-update/habitats"
+```
+
+- `stages.csv` counts trials reaching each stage at least once.
+  `Armed` records any armed tick and `Reached` includes geometric
+  opportunities with the port facing away. Closing and travel use only
+  armed ticks outside striking reach before the first shot. `ranges.csv`
+  splits the same stages by starting distance at the 25-unit AI radius.
+- For the first-hit diagnostic, integrate ready search until the first
+  strike or end of observation and add the opening probability conditional
+  on starting range. If W seconds elapsed before that endpoint, O seconds
+  were spent outside the moving 95 × 95 square and T seconds were observed,
+  outside time before the endpoint lies between `max(0, O − (T − W))`
+  and `min(O, W)`. The `LocalFirst` columns remove that time from ready
+  search, keeping the opening term fixed. This measures sensitivity to
+  separation of the one pair in the trial.
+- `crawlers.csv` substitutes the observed protected fraction of total
+  time at fixed movement and separately resumes the forecast at the
+  observed second shot, with the recorded HP and time left. Compare
+  continuous protection from that shot onwards with no further protection.
+  A first hit was protected if the recorded HP exceeds what a full
+  25 damage hit could leave after maximal healing, allowing one extra
+  50 ms tick. HP below 37.5 indicates an unprotected hit. For a kill,
+  if HP before hit two exceeds 12.5 times the number of remaining shots
+  including that hit, at least one later hit needed full damage. Both
+  inferences assume no other damage. The crawler traces show no low ATP.
+- `paired.csv` compares matching seeds with impulses disabled in the same
+  habitat or the same strength on the seafloor. Gains and losses refer
+  to the named habitat relative to the control. Report the middle 95%
+  of 5,000 resampled sets of offsets for count differences. Check
+  `SameCentre` before interpreting differences between habitats.
+
+See the [findings](experimental/experiments/established_findings.md#crawler-pursuit-in-strong-currents-and-tidepools).
+
+#### Replaying injector pursuit by habitat
+
+Use the archived version 7 build with the original live logs above and the archived
+`recovery-update/update.log` from version 6. Run just the forecasts.
+Choose a fresh directory when repeating this comparison.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$base = 'reports/lab/predation-motility'
+$out = "$base/habitat-update/replay"
+New-Item -ItemType Directory -Path $out | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+try {
+    $env:THRIVE_MOTILITY_TRIALS = 'current-update'
+    $filter = 'FullyQualifiedName~PredationMotilityTests|FullyQualifiedName~MotilityEcologyTests|' +
+        'FullyQualifiedName~EngulfmentMotilityTests|FullyQualifiedName~ReplenishedPreyTests'
+    dotnet run --project Scripts -- test --godot true --filter $filter *> "$out/update.log"
+    if ($LASTEXITCODE -ne 0) { throw "Injector forecasts failed" }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+}
+python -B tools/evolution_predation_update.py $base "$out/update.log" --habitat `
+    --previous "$base/recovery-update/update.log" --output "$out/results"
+```
+
+The [replay](../tools/evolution_predation_update.py) checks versions 5,
+6 and 7 against the same 32 biome conditions and reconstructs every
+branch of the single-site wound sequence. In `biomes.csv`, compare
+`PreviousFirst` and `FirstExpected` with observed first hits. Count
+extra openings from banks with the first pass outside the initial disc.
+`PreviousReady` and `Ready` are search encounters per day with an idle
+weapon at each schedule's funded speed. The replay also checks the
+search terms at identical motor power. See the
+[results](experimental/experiments/established_findings.md#injector-pursuit-with-banks-and-changing-protection).
+
+#### Diagnosing sustained injector search
+
+Reuse the final version 7 forecast from the [habitat replay](#replaying-injector-pursuit-by-habitat)
+and its original inputs. The [diagnostic](../tools/evolution_injector_search.py)
+runs offline. Point `$out` at the directory containing that forecast.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$base = 'reports/lab/predation-motility'
+$out = "$base/habitat-update/final"
+python -B tools/evolution_injector_search.py $base "$out/update.log" --output "$out/search"
+```
+
+- In `cases.csv` count first hits through 20 seconds as early. The
+  [opening estimate](#diagnosing-injector-pursuit-by-habitat) uses actual
+  starting range. Integrate ordinary search from time zero to the first
+  shot or timeout. After 20 seconds it is the only source of new hits
+  in this comparison. `Late` counts previously unstruck targets hit
+  after that point. `Expected` sums the ready rate times each remaining
+  wait. `LateKills` counts deaths of those targets even if they took
+  several strikes. Exclude returns to prey already hit at the cutoff.
+- `windows.csv` repeats this comparison after 25, 30 and 40 seconds.
+  If W seconds of waiting remain, T seconds were observed and O were
+  outside the moving sample, time inside during this wait is between
+  `max(0, W − O)` and `min(W, T − O)`. Multiplying those bounds by the
+  ready rate gives `LocalLower` and `LocalUpper`.
+- For a separate check on each pair still at risk, assume a constant
+  first-hit rate r per second and L seconds until timeout. The chance
+  of a first hit is `1 − exp(−r × L)` in `FirstByDeadline`. To estimate
+  `KillsByDeadline`, weight `1 − exp(−r × max(0, L − d))` by the
+  probability of each lethal sequence with duration d. Use ordinary
+  search's mix of starting postures. `GivenTime` substitutes actual
+  first hits, retaining only lethal paths that fit by 60 seconds.
+- `Ratio` divides late first hits by their expected count. For a
+  sensitivity calculation only, apply this multiplier m to the
+  search contribution before 20 seconds (`ScaledEarly`) and across
+  the full day (`ScaledForecast`). Keep the opening, its overlap
+  deduction, funded speeds and return paths fixed. If C is the ready
+  rate times mean seconds occupied per search encounter, the sustained
+  kill contribution scales by `m × (1 + C) / (1 + m × C)` on the shared
+  clock. Multiply daily rates by observed hunter-days. `transfer.csv`
+  applies the same estimate to other conditions.
+- `RestartForecast` makes a separate timing comparison at the original
+  search rate. Give each recorded trial one full opening opportunity
+  regardless of duration. Subtract the expected seconds it occupies,
+  then apply the sustained kill rate to the remaining trial time,
+  including time spent on each encounter. This equals the normal
+  forecast for a full day. Early deaths affect the trial durations,
+  so this is a sensitivity check on the comparison itself.
+- `contrasts.csv` gives observed minus expected late first hits and
+  differences from the seafloor at equal current strength. Resample
+  seeds 213–248 together across conditions 5,000 times. The middle
+  95% describes sensitivity to offsets on this map.
+
+See the [findings](experimental/experiments/established_findings.md#sustained-injector-search).
+
+#### Replaying sustained injector search
+
+Use the version 8 forecast panel and retain the original encounters,
+version 6 recovery forecast and final version 7 habitat forecast.
+Choose a fresh output directory when repeating the comparison.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$base = 'reports/lab/predation-motility'
+$out = "$base/search-update"
+$before = "$base/habitat-update/final/update.log"
+New-Item -ItemType Directory -Path $out | Out-Null
+$previous = $env:THRIVE_MOTILITY_TRIALS
+try {
+    $env:THRIVE_MOTILITY_TRIALS = 'current-update'
+    $filter = 'FullyQualifiedName~PredationMotilityTests|FullyQualifiedName~MotilityEcologyTests|' +
+        'FullyQualifiedName~EngulfmentMotilityTests|FullyQualifiedName~ReplenishedPreyTests'
+    dotnet run --project Scripts -- test --godot true --filter $filter *> "$out/update.log"
+    if ($LASTEXITCODE -ne 0) { throw "Injector forecasts failed" }
+} finally {
+    $env:THRIVE_MOTILITY_TRIALS = $previous
+}
+python -B tools/evolution_predation_update.py $base "$out/update.log" --search `
+    --previous $before --output "$out/results"
+python -B tools/evolution_injector_search.py $base "$out/update.log" `
+    --previous $before --output "$out/search"
+```
+
+In `results/biomes.csv`, compare `Late` with `PreviousLate` and
+`LateExpected` after 20 seconds. `PreviousATP` and `ATP` measure
+reassembly spending per hunter-day. The replay checks individual
+postures at the same funded speed and separately reconstructs the
+scheduled shots and kills at each version's actual speed. Use
+`search/cases.csv` to repeat the [timing diagnostic](#diagnosing-sustained-injector-search)
+with version 8, including the pooled estuary and coastal results.
+See the [findings](experimental/experiments/established_findings.md#injector-search-after-separation-and-bank-turns).
 
 #### Paired carbohydrate reserves
 
@@ -2310,7 +3326,7 @@ unclaimed, both in the same density units.
 These are flows per generation, distinct from the surviving population.
 A zero `predationSteps` count indicates that mortality observations are unavailable.
 
-Versions 3 and 4 retain fractional exposure and catch. Versions 2–4 use a yield
+Versions 3–5 retain fractional exposure and catch. Versions 2–5 use a yield
 of 0.96 per unit of recovered biomass for conventional catches. With
 `MetabolicInjector`, each strike records the hunter-specific `Potential`,
 realised `Energy` and used `Carbon` in whole-victim equivalents.

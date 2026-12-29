@@ -112,7 +112,7 @@ public class EvolutionLabTests
         foreach (var row in rows)
         {
             AssertThat(row.Opening).IsEqual(row.Round == 1 ? row.Initial : previous);
-            AssertThat(row.Killed).IsBetween(0L, row.Opening / 4);
+            AssertThat(row.Killed).IsBetween(0.0, row.Opening);
             if (row.Grazers == 0 || row.Size == 3)
                 AssertThat(row.Killed).IsEqual(0L);
 
@@ -123,17 +123,19 @@ public class EvolutionLabTests
         }
     }
 
-    [TestCase]
-    public void ControlledCompetitionsConserveSupplyAndReproduceFeedingWindows()
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ControlledCompetitionsConserveSupplyAndReproduceFeedingWindows(bool swimmingGrazers)
     {
-        var trials = EvolutionCalibration.Run(101, 2);
+        var trials = EvolutionCalibration.Run(101, 2,
+            swimmingGrazers ? SimulationCacheTestFixtures.ConfigureSwimmingGrazer : null);
         foreach (var trial in trials)
         {
             AssertThat(trial.Test.Energy + trial.Control.Energy).IsLessEqual(trial.Available + 0.01f);
             AssertThat((double)trial.Test.Energy).IsLessEqual(trial.Test.Limit + 0.01);
             AssertThat((double)trial.Control.Energy).IsLessEqual(trial.Control.Limit + 0.01);
-            AssertThat(trial.Test.Killed).IsBetween(0L, (long)trial.TestOpening / 4);
-            AssertThat(trial.Control.Killed).IsBetween(0L, (long)trial.Opening / 4);
+            AssertThat(trial.Test.Killed).IsBetween(0.0, trial.TestOpening);
+            AssertThat(trial.Control.Killed).IsBetween(0.0, trial.Opening);
             if (trial.Grazer == 0 || trial.Test.Refuge)
                 AssertThat(trial.TestLoss).IsEqual(0L);
 
@@ -157,7 +159,16 @@ public class EvolutionLabTests
             t.Density == 5 && t.Opening == 1000 && t.Glucose == 6);
         AssertThat(sparse.Control.Killed).IsGreater(0L).IsLess(protectedChain.Control.Killed);
         AssertThat(crowded.Single(t => t.Variant == "3").Test.Killed).IsGreater(0L);
-        AssertThat(protectedChain.Final).IsGreater(protectedChain.ControlFinal);
+
+        // Only sustained pursuit makes protection worth the physical costs of the chain.
+        if (swimmingGrazers)
+        {
+            AssertThat(protectedChain.Final).IsGreater(protectedChain.ControlFinal);
+        }
+        else
+        {
+            AssertThat(protectedChain.Final).IsLess(protectedChain.ControlFinal);
+        }
 
         var matched = trials.Single(t => t.Axis == "Matched" && t.Variant == "4" &&
             t.Grazer == 0 && t.Opening == 100 && t.Glucose == 6);
@@ -166,23 +177,25 @@ public class EvolutionLabTests
         AssertThat(ore.Test.Energy + ore.Control.Energy).IsGreater(0.0f).IsLessEqual(600.01f);
     }
 
-    [TestCase]
-    public void HunterYieldCannotAlterPhysicalCatchesOrSupportUnlimitedGrowth()
+    [TestCase(false)]
+    [TestCase(true)]
+    public void HunterYieldCannotAlterPhysicalCatchesOrSupportUnlimitedGrowth(bool swimmingGrazers)
     {
-        var trials = EvolutionCalibration.RunHunts(101);
+        var trials = EvolutionCalibration.RunHunts(101,
+            swimmingGrazers ? SimulationCacheTestFixtures.ConfigureSwimmingGrazer : null);
         AssertThat(trials.Count).IsEqual(144);
         foreach (var group in trials.GroupBy(t => (t.Volume, t.Prey, t.Hunters, t.Linear)))
         {
             var low = group.Single(t => t.Yield == 0.32);
             var high = group.Single(t => t.Yield == ResourceSupply.EnergyPerBiomass);
             AssertThat(high.Killed).IsEqual(low.Killed);
-            AssertThat(high.Killed).IsBetween(0L, (long)high.Prey / 4);
+            AssertThat(high.Killed).IsBetween(0.0, high.Prey);
             AssertThat(high.Energy).IsLessEqual(high.Limit + 0.001);
             AssertThat(System.Math.Abs(high.Killed * high.Yield - high.Energy)).IsLess(0.001);
         }
 
         var current = trials.Where(t => !t.Linear && t.Yield == ResourceSupply.EnergyPerBiomass);
-        AssertThat(current.Any(t => t.Prey == 10000 && t.Selected > t.Hunters)).IsTrue();
+        AssertThat(current.Any(t => t.Prey == 10000 && t.Selected > t.Hunters)).IsEqual(swimmingGrazers);
         AssertThat(current.All(t => t.Prey != 100 || t.Selected < t.Hunters)).IsTrue();
     }
 
@@ -191,7 +204,7 @@ public class EvolutionLabTests
     {
         var rows = EvolutionCalibration.RunSpecialists(101);
         AssertThat(rows.Count).IsEqual(144);
-        AssertThat(rows.All(t => t.Killed <= t.Prey / 4)).IsTrue();
+        AssertThat(rows.All(t => t.Killed <= t.Prey)).IsTrue();
         AssertThat(rows.Where(t => t.Volume == 2 && t.Form == "Chain")
             .All(t => t.Killed == 0 && t.Food == 0)).IsTrue();
         AssertThat(rows.Any(t => t.Form == "Chain" && t.Volume == 5 && t.Killed > 0)).IsTrue();
@@ -523,7 +536,7 @@ public class EvolutionLabTests
             var accounting = root.GetProperty("Accounting");
             bool clades = dynamics == "clade";
             AssertThat(accounting.GetProperty("CladeFluxVersion").GetInt32()).IsEqual(clades ? 1 : 0);
-            AssertThat(accounting.GetProperty("PredationVersion").GetInt32()).IsEqual(clades ? 4 : 3);
+            AssertThat(accounting.GetProperty("PredationVersion").GetInt32()).IsEqual(5);
             AssertThat(accounting.GetProperty("CompetitionVersion").GetInt32()).IsEqual(2);
             AssertThat(accounting.GetProperty("ResourceChanges").EnumerateArray()
                 .Any(c => c.GetProperty("Consumed").GetDouble() > 0)).IsTrue();

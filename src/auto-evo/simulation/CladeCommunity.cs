@@ -580,7 +580,9 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
             for (int i = firstCatch; i < awards.Count; ++i)
             {
                 var award = awards[i];
-                if (award.Injected <= 0)
+
+                // A non-dividing attacker can remove prey but cannot claim dietary support.
+                if (award.Injected <= 0 || award.Cell.Fitness <= 0)
                     continue;
 
                 var hunter = award.Cell;

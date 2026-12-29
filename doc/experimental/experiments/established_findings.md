@@ -5,6 +5,1611 @@ and 239 additional headless Godot runs. The new runs covered 500 Myr without Hea
 migration and settling, 1× hydrogen. The comparison included seeds 101–112 and 2401–2412 with
 51001–51024 added for open water. There were 2,629 new snapshots and 76,453 checked energy sources.
 
+## Injector search after separation and bank turns
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[version 8 replay](../../evolution_lab.md#replaying-sustained-injector-search)
+compared the [updated search model](../systems/auto_evo.md#contractile-injector)
+with version 7 on 1,152 recorded biome encounters (36 paired offsets,
+seeds 213–248) and 1,728 wider seafloor encounters (113–148).
+The [timing diagnostic](#sustained-injector-search) on these encounters
+informed both changes. Each row below uses 36 trials of a swimming
+hunter against one prey. Late first hits are counted after 20 seconds.
+Kills use the actual hunter-seconds through death or timeout.
+
+| Habitat | Prey | Late hits live / v7 / v8 | Live kills | v7 kills | v8 kills |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Estuary 3 | Crawler | 1 / 6.06 / 2.92 | 3 | 4.38 | 2.75 |
+| Coastal 4 | Crawler | 3 / 4.94 / 1.52 | 0 | 2.94 | 1.34 |
+| Estuary 3 | Swimmer | 3 / 3.41 / 2.89 | 5 | 3.58 | 3.19 |
+| Coastal 4 | Swimmer | 1 / 3.83 / 1.43 | 0 | 3.69 | 1.98 |
+| Tidepool 0.8 | Swimmer | 8 / 2.31 / 5.74 | 14 | 7.23 | 11.92 |
+| Tidepool 0 | Swimmer | 5 / 2.38 / 5.92 | 12 | 8.18 | 13.27 |
+| Tidepool 0.8 | Crawler | 5 / 4.74 / 4.74 | 24 | 16.00 | 16.00 |
+| Tidepool 0 | Crawler | 5 / 5.39 / 5.39 | 22 | 21.60 | 21.60 |
+
+**Strong currents.** Across the estuary and coast the crawler forecast
+fell from 10.99 to 4.43 late first hits against four observed, and
+from 7.33 to 4.09 kills against three. Swimming prey gave 4.32 late
+first hits against four and 5.17 kills against five. Pooling masks
+errors in opposite directions. The estuary swimmer kill estimate
+worsened. There were eight early first hits there against 5.09
+forecast. Neither type of prey died on the coast.
+
+**Banks.** With moving water, the estimate for late kills of swimmers
+after allowing time for follow-up strikes rose from 1.46 to 3.36
+against four. In still water the daily forecast now overshoots by
+1.27 kills. Both tidepool crawler controls matched version 7 exactly.
+
+**Controls and uncertainty.** Only six of the 32 conditions changed.
+The fixed seafloor matched through strength four. Mean absolute error
+in kills per hunter-day across the six equally weighted native biomes
+fell from 0.095 to 0.082 for crawlers and 0.085 to 0.052 for swimmers.
+The middle 95% of improvements on 5,000 paired offset resamples was
+−0.001 to 0.015 for crawlers and −0.014 to 0.036 for swimmers.
+Both ranges include zero. Each pair had one available target on a
+single map. The effect of replacement prey remains uncertain.
+
+All 48 wider seafloor forecasts, 72 foraging cases, 756 community
+attacks and 70 engulfment controls matched. The single-site replay
+reconstructed the C# schedules with 25 damage before protection,
+12.5 when protected and 0.25 ATP per ordinary strike. More frequent
+attacks on tidepool swimmers raised reassembly spending from 0.161
+to 0.265 ATP per hunter-day at strength 0.8. The hunter's remaining
+ATP still limits propulsion.
+
+## Sustained injector search
+
+**Offline diagnostic on codex/predation-motility after bc78bb314.** The
+[search analysis](../../evolution_lab.md#diagnosing-sustained-injector-search)
+reuses the unchanged [version 7 forecasts](#injector-pursuit-with-banks-and-changing-protection),
+1,152 biome encounters (seeds 213–248) and 216 wider seafloor controls
+(113–148, glucose, still and ATP refill). One swimming injector hunter
+faced one crawler or swimmer. Each pair started with a ready weapon
+and ended at death or 60 seconds. There was no prey replacement.
+
+The first 20 seconds include both the opening and ordinary search.
+After that, count only first strikes on previously unhit prey. For each
+window, compare live first hits with the forecast on the actual time
+spent waiting. The last two columns compare live kills with the daily
+forecast over observed hunter-seconds. The final column scales only
+the search contribution throughout the day using the late hit ratio
+from that row. This is a sensitivity calculation on the same data.
+
+| Habitat and strength | Prey | Early live / forecast | Late live / forecast | Kills live / forecast | Scaled kills |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Estuary 3 and coast 4 | Crawler | 8 / 12.38 | 4 / 10.99 | 3 / 7.33 | 3.65 |
+| Seafloor 3 and 4 | Crawler | 15 / 14.31 | 1 / 10.05 | 7 / 7.46 | 2.40 |
+| Estuary 3 and coast 4 | Swimmer | 13 / 10.72 | 4 / 7.23 | 5 / 7.27 | 4.89 |
+| Seafloor 3 and 4 | Swimmer | 13 / 10.67 | 7 / 6.98 | 9 / 6.91 | 6.93 |
+| Tidepool 0.8 | Swimmer | 13 / 9.80 | 8 / 2.31 | 14 / 7.23 | 14.90 |
+| Tidepool 0 | Swimmer | 15 / 10.28 | 5 / 2.38 | 12 / 8.18 | 11.99 |
+| Tidepool 0.8 | Crawler | 20 / 21.83 | 5 / 4.74 | 24 / 16.00 | 16.41 |
+| Tidepool 0 | Crawler | 18 / 25.61 | 5 / 5.39 | 22 / 21.60 | 20.95 |
+
+**Strong currents.** Of 64 crawlers still unhit at 20 seconds across
+the estuary and coast, only four took a later hit. All four survived.
+The late shortfall of seven first hits accounts for 61.5% of the total
+first-hit excess. The middle 95% of paired offset resamples gave
+2.3–11.0 fewer late hits than expected. Starting the comparison at
+30 seconds still gives three hits against 8.2. Among the 60 misses,
+median time outside the moving sample was 55.2 seconds. Restricting
+search to time inside would give at most 1.83 late hits. Three of
+the four late hits demonstrably followed time outside the sample.
+Applying the observed 0.36× search ratio to the matched seafloor
+would reduce 7.46 forecast kills to 3.92 against seven live. On the
+older seafloor ATP-refill control, crawlers took no late first hits
+against 8.25 expected, yet the daily forecast gave 13.30 kills against
+13 live. These single pairs cannot measure arrivals of other prey.
+
+**Tidepool swimmers.** Eight of the 23 swimmers unhit at 20 seconds
+took a later hit. Four died. The 5.69 excess late hits explain 64% of
+the total first-hit deficit. The paired difference in late residuals
+from the seafloor at 0.8 was 7.08 hits (middle 95% 1.07–13.45).
+After 30 seconds there were still five hits against 1.62. Giving
+each of the 23 pairs the ready search rate and allowing time to
+finish the attack predicts 1.46 late kills. Substituting actual
+first-hit times gives 4.33. The observed 3.47× ratio would give
+16.51 kills against 12 in still water and 31.27 against 24 for
+crawlers in moving water. It does not transfer across the pool.
+
+**Tidepool crawlers.** Three of five late hits landed by 21 seconds.
+After 25 seconds there were two against 4.09 expected. Every late
+first hit led to death against 3.72 predicted given the times. Across
+all 25 first hits, the average forecast fatality gives 19.58 kills
+against 24. There is little support here for faster sustained crawler
+search.
+
+**Trial restarts.** The 36 moving tidepool trials against crawlers
+lasted 22.5 hunter-days. The daily schedule fits 20.42 attack starts
+over that time. Allowing a fresh opening in every trial, charging its
+time and leaving search unchanged raises predicted kills from 16.00
+to 20.02. In still tidepools it overshoots, raising 21.60 to 27.80
+against 22. For swimming prey in moving tidepools the change is smaller
+(7.23 to 8.09), as it is for crawlers in strong currents (7.33 to 7.38).
+The choice of clock matters when successful encounters end quickly.
+These are separate sensitivities and their effects cannot be added.
+
+## Injector pursuit with banks and changing protection
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[version 7 replay](../../evolution_lab.md#replaying-injector-pursuit-by-habitat)
+compares the [updated schedule](../systems/auto_evo.md#contractile-injector)
+with version 6 on the same 1,152 biome encounters and 1,728 wider
+seafloor starts. Each row uses 36 paired offsets with a single swimming
+hunter. Predictions are expected kills over the actual hunter-seconds.
+These encounters informed the model, including the choice to require
+alignment for returns at a bank. They measure calibration on one map.
+
+| Habitat | Current | Prey | Live kills | Version 6 | Version 7 |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Estuary | 3 | Crawler | 3 | 5.42 | 4.38 |
+| Coastal | 4 | Crawler | 0 | 4.00 | 2.94 |
+| Seafloor | 3 | Crawler | 5 | 5.20 | 4.42 |
+| Seafloor | 4 | Crawler | 2 | 3.91 | 3.05 |
+| Vents | 0.8 | Crawler | 15 | 13.97 | 14.46 |
+| Tidepool | 0.8 | Crawler | 24 | 9.63 | 16.00 |
+| Tidepool | 0 | Crawler | 22 | 14.46 | 21.60 |
+| Tidepool | 0.8 | Swimmer | 14 | 3.27 | 7.23 |
+| Tidepool | 0 | Swimmer | 12 | 3.65 | 8.18 |
+
+**Strong currents.** In the estuary and on the coast, expected first
+hits on crawlers in the first 20 seconds fell from 14.74 to 12.38,
+against eight observed. Including later search gives 23.37 first hits
+against 12. Applying the revised fatality to those 12 gives 4.01 kills
+against three. On the fixed seafloor at the same strengths the early
+forecast remains 14.31 against 15. Crawler reattachment still changes
+follow-ups there and worsens the kill estimate at strength three.
+
+**Banks.** At native tidepool strength the first-hit estimate rose
+from 19.6 to 26.6 against 25 for crawlers. Given the actual first
+hits the revised forecast gives 19.6 kills against 24. In still water
+the close kill estimate masks 31 forecast first hits against 23.
+For swimmers at native strength it predicts 12.1 first hits against
+21, but 13.0 second hits given those 21 against 14 live. The traces
+cannot isolate bank geometry from placement and water motion.
+
+**Controls.** Averaging the six native biomes equally, mean absolute
+error in kills per hunter-day fell from 0.161 to 0.095 for crawlers
+and 0.107 to 0.085 for swimmers. Only tidepools changed for swimming
+prey. Across 16 wider seafloor pairs, errors went from 0.0564 to
+0.0547 on glucose, 0.1125 to 0.1123 with extra ATP and 0.0547 to
+0.0546 in still water. Ready search matched at equal motor power.
+Reassembly remained 0.25 ATP per ordinary shot. Only the 36 ground
+injector allocations against crawlers changed among 756 community
+cases. The swimming hunter still beat all crawler hunters in 36 of
+36 comparisons. All 72 foraging and 70 engulfment controls matched.
+
+## Crawler pursuit in strong currents and tidepools
+
+**Diagnostic on codex/predation-motility after bc78bb314.** The
+[habitat analysis](../../evolution_lab.md#diagnosing-injector-pursuit-by-habitat)
+uses all 1,152 [recorded encounters](#injector-current-strength-across-biomes)
+and the unchanged [version 6 forecasts](#anchored-targets-and-atp-limited-recovery).
+All 32 conditions were complete. Each row below uses the same 36 offsets
+and AI seeds 213–248, one swimming injector hunter and one crawler.
+Predictions are daily kills multiplied by actual observed hunter-days.
+The last column instead applies forecast fatality to the observed first hits.
+
+| Habitat | Strength | Armed | Reached | First hit | Second hit | Kills | Forecast | Given first hits |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Estuary | 3 | 19 | 7 | 7 | 7 | 3 | 5.4 | 2.9 |
+| Coastal | 4 | 18 | 5 | 5 | 4 | 0 | 4.0 | 2.0 |
+| Seafloor | 3 | 21 | 15 | 8 | 6 | 5 | 5.2 | 3.3 |
+| Seafloor | 4 | 21 | 12 | 8 | 5 | 2 | 3.9 | 3.1 |
+| Tidepool | 0.8 | 25 | 25 | 25 | 25 | 24 | 9.6 | 15.1 |
+| Seafloor | 0.8 | 19 | 18 | 18 | 18 | 14 | 11.8 | 10.9 |
+| Vents | 0.8 | 20 | 19 | 19 | 18 | 15 | 14.0 | 13.4 |
+
+**Closing in strong currents.** With current impulses disabled in the
+estuary and on the coast, hunters armed in 40 of 72 trials and struck
+in all 40. With native currents they armed in 37, but 25 never reached
+the target. Even among the 22 starts inside the selection radius, all
+22 armed and only seven hit. During armed pursuit before the first shot,
+path speed changed from 8.50 to 7.81 world units/s while net closing
+speed fell from 7.12 to 3.59. The 25 failed approaches had a median
+1.3 seconds of armed pursuit and 52.9 seconds outside the 95 × 95 sample.
+Every target that came within reach took a hit. The fixed seafloor at
+the same strengths had 11 trials reaching the target without firing.
+The different current patterns matter when interpreting a speed multiplier.
+
+**Remaining exposure.** Integrating ready search until the first strike
+or timeout gives 14.7 expected first hits in the first 20 seconds
+and 11.0 later against eight and four observed in the two strong biomes.
+The target spent 87–89% of the wait outside the moving sample. Keeping
+the opening term and counting search only inside gives 10.7–11.1 total
+against 12 observed. That shortcut misses the split by starting distance.
+It predicts only 1.5–1.8 hits among initially distant targets against
+five live. It also underestimates the fixed seafloor at these strengths
+(11.2–11.6 against 16). A local pair can separate for the rest of the
+trial. The population forecast can meet other prey. These counts do
+not establish a patch-wide penalty on search.
+
+**Tidepool approaches.** Compared with the seafloor at 0.8, ten offsets
+gained a kill and none lost one. In eight of these the seafloor hunter
+never hit. In two it hit but failed to finish. The middle 95% of paired
+offset resamples gave five to 16 additional kills. Among the 25 starts
+outside selection range the tidepool had 14 first hits against eight
+on the seafloor. Before first hits or timeout, crawlers spent 55–58%
+of the wait outside the sample versus 77–79% on the seafloor. Closing
+speeds were similar (6.83 and 6.87). Swimming prey also suffered more
+kills in the tidepool (14 versus four). With impulses disabled, kills
+were 22 versus 18 for crawlers and 12 versus five for swimmers.
+These differences are consistent with confinement by the
+[banks](../systems/environmental_graphics.md#tide-pool-maze). Placement
+moved 32 tidepool pairs together to avoid walls. Only four shared the
+same absolute centre with the seafloor. Terrain, placement and the
+current pattern cannot be isolated from these recordings.
+
+**Protection during pursuit.** Version 6 chooses one posture for the
+entire attack. Substituting the measured 61% protected time for the
+assumed 90% raises the tidepool forecast from 9.6 to 11.6 kills.
+HP before hit two indicates 20 protected first hits out of 25.
+In six of those 20, kills would have been impossible at 12.5 damage
+for every remaining strike, even without further healing. This implies
+loss of protection assuming injector damage alone. No such transitions
+were required on the seafloor at 0.8. Starting from the actual second
+hit time and HP, the scheduler gives 16.9 tidepool kills if protected
+from then on and 23.1 if free, against 24 live. The same protected
+calculation gives 4.2 in the estuary and on the coast against three live.
+These are conditional diagnostics. The traces omit later strike times,
+posture at impact and wall collisions.
+
+## Anchored targets and ATP-limited recovery
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[version 6 replay](../../evolution_lab.md#replaying-anchored-targets-and-atp-limited-recovery)
+compares [both schedules](../systems/auto_evo.md#contractile-injector)
+on the same 1,152 [biome trials](#injector-current-strength-across-biomes)
+and 1,728 wider seafloor encounters. These observations informed the
+changes. No live encounters were rerun. The replay completed all cases.
+
+Use the single-flagellum hunter on glucose. Each row gives kills per
+60 observed hunter-seconds at native current strength, before population
+allocation. Seeds 213–248 give 36 trials per biome and prey design.
+
+| Biome | Swimmer live | Previous | Revised | Crawler live | Previous | Revised |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cave | 0.185 | 0.027 | 0.112 | 0.421 | 0.479 | 0.479 |
+| Vents | 0.057 | 0.027 | 0.111 | 0.557 | 0.519 | 0.519 |
+| Tidepool | 0.476 | 0.027 | 0.111 | 1.065 | 0.427 | 0.427 |
+| Seafloor | 0.118 | 0.027 | 0.109 | 0.299 | 0.347 | 0.347 |
+| Estuary | 0.146 | 0.026 | 0.105 | 0.088 | 0.252 | 0.159 |
+| Coastal | 0 | 0.025 | 0.102 | 0 | 0.213 | 0.111 |
+
+Across the six equally weighted biomes, mean absolute error fell from
+0.145 to 0.107 for swimmers and from 0.193 to 0.161 for crawlers. Median
+absolute errors fell from 0.106 to 0.063 and from 0.111 to 0.065.
+The middle 95% of paired offset resamples gave improvements of −0.014
+to 0.056 for swimmers and 0.012 to 0.032 for crawlers. The swimming
+result is sensitive to starting positions. Errors grew against swimmers
+on the coast and at the vents. Both prey remain underestimated in the tidepool.
+
+**Strong currents.** In the estuary and coastal trials against crawlers
+the forecast for first hits in the opening 20 seconds fell from 31.8 to
+14.7 against eight live. Over the observed trial time, predicted kills
+fell from 16.2 to 9.4 against three live. On the fixed seafloor at
+strengths three and four, predicted rates also fell to 0.159 and 0.111
+against 0.153 and 0.057 live. At or below 1.5 all crawler forecasts matched
+the previous version. The extra loss during approach explains part of
+the discrepancy. The model still overestimates contact in strong currents.
+
+**Returning to swimmers.** The six native forecasts rose from 5.3 to
+21.8 kills over the observed time against 31 live. Given the 69 observed
+first hits, predicted second hits rose from 9.8 to 28.4 against 31 live.
+The previous schedule expected 6.9 kills given those starts. Holding the
+revised movement and return estimates fixed but assuming enough ATP for
+every prey to heal gives 15.4 kills. Applying the ATP threshold gives
+28.4. The test swimmer's 0.75 ATP capacity leaves 0.075 above the lower
+threshold, exhausted in about 0.19 seconds at the requested shortfall
+of 0.4 ATP/s. This estimates eligibility for recovery. The live recordings
+do not measure ATP at each healing decision.
+
+**Earlier seafloor trials.** For seeds 113–148, mean absolute error over
+the 16 pairs fell from 0.0601 to 0.0547 in still water but rose from
+0.0551 to 0.0564 in currents. The earlier swimmer pair had two kills
+in currents, or 0.057 per day, below the revised forecast of 0.109.
+Pooling both sets of offsets by elapsed time gives 0.087 live in currents
+and 0.153 live in still water against 0.109 and 0.114 forecast.
+
+**Controls.** All 16 ATP-refill forecasts, 72 food cases, 648 ordinary
+attack cases, 108 fully funded injector allocations, 16 engulfment pairs
+and 54 density forecasts matched the previous version. The replay checked
+25 damage before protection, 12.5 when protected, a 2.5 second cycle and
+0.25 ATP per shot. Shot frequency can change total spending.
+
+## Injector current strength across biomes
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[biome comparison](../../evolution_lab.md#injector-current-strength-across-biomes)
+tested the unchanged [version 5 forecast](#first-pass-and-current-dependent-pursuit).
+One swimming hunter with a front injector faced one swimmer or one crawler,
+on glucose. All 1,152 encounters completed. There were no hunter deaths or
+other causes of prey death. Each condition used the same 36 fresh offsets,
+seeds 213–248. Both cells started outside striking range. Each encounter
+ended at death or 60 seconds without replacement.
+
+The table gives live kills per 60 observed hunter-seconds with current
+impulses off and at native strength. The forecast uses native strength
+before prey allocation. A rate can exceed one when successful trials end
+early. Parentheses give actual native kills out of 36.
+
+| Biome | Strength | Swimmer off | Swimmer live | Forecast | Crawler off | Crawler live | Forecast |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cave | 0.5 | 0.151 | 0.185 (6) | 0.027 | 0.709 | 0.421 (12) | 0.479 |
+| Vents | 0.8 | 0.119 | 0.057 (2) | 0.027 | 0.734 | 0.557 (15) | 0.519 |
+| Tidepool | 0.8 | 0.375 | 0.476 (14) | 0.027 | 0.974 | 1.065 (24) | 0.427 |
+| Seafloor | 1.5 | 0.151 | 0.118 (4) | 0.027 | 0.709 | 0.299 (9) | 0.347 |
+| Estuary | 3 | 0.151 | 0.146 (5) | 0.026 | 0.709 | 0.088 (3) | 0.252 |
+| Coastal | 4 | 0.151 | 0 (0) | 0.025 | 0.709 | 0 (0) | 0.213 |
+
+Across the six biomes the median change from suppressed to native currents
+was −0.349 kills/day against crawlers (forecast −0.253) and −0.019 against
+swimmers (forecast −0.001).
+
+**Does scaling help?** Give each of the five biomes outside the seafloor
+equal weight. Compared with setting strength to 1.5 in each forecast,
+using native strength reduced mean absolute error for crawlers from
+0.300 to 0.222 kills/day. The reduction was 0.023–0.102 in the middle
+95% of paired offset resamples. For swimmers the gain was only 0.0005
+at an error of 0.156. These ranges describe starting positions within
+one world. They do not measure uncertainty across worlds or habitats.
+
+**Fixed seafloor.** Keep the same terrain and current pattern and vary
+only the impulse multiplier on both bodies. The forecast follows the
+direction of the crawler response. It misses much of the loss at high
+strength. Swimmer kills changed little over this range.
+
+| Strength | Swimmer live | Forecast | Crawler live | Forecast | Crawler first hits | Crawler kills |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 0.151 | 0.028 | 0.709 | 0.640 | 20 | 18 |
+| 0.5 | 0.152 | 0.027 | 0.515 | 0.479 | 20 | 14 |
+| 0.8 | 0.120 | 0.027 | 0.507 | 0.427 | 18 | 14 |
+| 1.5 | 0.118 | 0.027 | 0.299 | 0.347 | 18 | 9 |
+| 3 | 0.120 | 0.026 | 0.153 | 0.252 | 8 | 5 |
+| 4 | 0.150 | 0.025 | 0.057 | 0.213 | 8 | 2 |
+
+**Crawlers in strong currents.** On the seafloor, 17 offsets lost a kill
+and one gained a kill between zero and four. The change was −0.652
+kills/day (paired range −1.038 to −0.355) against −0.427 forecast.
+In the native estuary and coastal encounters the hunter landed just 12
+first hits in 72 starts, eight in the first 20 seconds. The range and
+waiting-time diagnostic expected 31.8 early first hits. The prey spent
+82% and 87% of observed time outside the hunter's 95 × 95 sample.
+Over the observed hunter time Auto-Evo predicted 16.2 kills against
+three live. Applying its fatality per attack to the 12 actual first
+hits gives 4.1. Most of the excess precedes the first strike.
+
+**Swimming prey.** Across native strengths there were 69 first hits
+and 31 kills against 5.3 forecast. All 31 second hits followed a loss
+of contact and killed the target. Even given the observed first hits,
+the schedule expects just 9.8 second hits and 6.9 kills. In 26 returns
+the gap exceeded five seconds, yet all 26 swimmers still had 25 HP
+before hit two. [Live regeneration](../../../src/microbe_stage/systems/OsmoregulationAndHealingSystem.cs)
+requires ATP after the cooldown. The forecast assumes recovery after
+the cooldown. Swimmers spent about 57% of trial time below 10% ATP.
+The traces do not record ATP at each healing decision.
+
+**Habitat matters.** At equal strength 0.8, the tidepool already had
+more kills than the vents with impulses disabled. In native currents,
+the RMS difference in the field sampled by two swimmers was 0.131 in
+the tidepool and 0.262 at the vents. Tidepool crawlers had damage
+protection for 61% of observed time against 90% assumed. The two
+habitats also differ in walls and usable ground. No single habitat
+effect is isolated by this comparison. The apparent increase in
+tidepool crawler kills with currents varied from −0.336 to +0.521
+kills/day across paired resamples.
+
+## First pass and current-dependent pursuit
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[version 5 replay](../../evolution_lab.md#replaying-the-first-pass-and-current-dependent-pursuit)
+compares the [previous forecast](#opening-encounters-and-persistent-wounds)
+and the [revised model](../systems/auto_evo.md#contractile-injector) against
+the same 36 wider starts per motor pair, seeds 113–148. These encounters
+informed the changes. The ordinary forecast uses the biome current setting,
+1.5 on the seafloor. The matched still-water forecast uses zero. No live
+encounters were rerun.
+
+Weight kills per 60 seconds for the single-flagellum hunter by actual
+observation time against each prey. The error columns give mean absolute
+error in daily kills across all 16 pairs, weighted equally.
+
+| Treatment | Live | Previous | Revised | Previous error | Revised error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Glucose, still | 0.666 | 0.390 | 0.508 | 0.0934 | 0.0601 |
+| Glucose, currents | 0.449 | 0.382 | 0.383 | 0.0698 | 0.0551 |
+| ATP refills, currents | 0.380 | 0.411 | 0.415 | 0.1115 | 0.1125 |
+
+**First pass.** For the 116 glucose trials per panel starting outside
+the AI's selection radius, integrate ready search until the first hit
+or the end of each window. Add the conditional chance of finding prey
+on the initial pass once in the first window.
+
+| Treatment | Window | Live first hits | Previous | Revised |
+| --- | --- | ---: | ---: | ---: |
+| Still | 0–20 s | 35 | 16.1 | 31.2 |
+| Still | 20–60 s | 22 | 20.8 | 20.8 |
+| Currents | 0–20 s | 32 | 16.4 | 24.2 |
+| Currents | 20–60 s | 15 | 23.5 | 23.5 |
+
+The initial approach accounts for much of the previous timing error.
+The unchanged sustained search still overpredicts late first hits in
+currents. Daily forecasts count one opening per full day. Live trials
+start with the weapon ready and can end early. Over the observed time
+in still water the daily model predicts 67.1 attack starts versus 82
+first hits. Giving the model the observed first hits raises predicted
+kills from 52.6 to 62.6. Giving it the second hits as well yields
+68.6 against 69 live.
+
+**Crawlers.** On glucose with currents, the swimming hunter's forecast
+against crawlers fell from 0.443 to 0.347 kills/day against 0.255 live.
+In still water it rose from 0.443 to 0.640 against 0.785 live. Resume
+the forecast at the recorded second hit with the actual HP and time
+left. Classify a gap over five seconds as a delayed return.
+
+| Currents, crawler HP before hit two | Trials | Live kills | Previous | Revised |
+| --- | ---: | ---: | ---: | ---: |
+| 37.5 | 8 | 6 | 5.9 | 5.6 |
+| Above 37.5 | 9 | 2 | 5.8 | 2.5 |
+
+The residual error in currents largely precedes those observed second
+hits. Over observed time, Auto-Evo gives 22.0 starts and 10.9 kills
+against 18 and eight live. Given the recorded second hits, HP and time,
+the revised forecast gives 8.1 kills. The late-return group is small.
+Relative drift and the ability to repeat a successful approach are
+provisional explanations. The traces do not contain every subsequent
+strike time. In still water the model still misses swimming prey,
+giving 0.028 kills/day against 0.155 live. The powered control became
+slightly less accurate.
+
+**Controls.** Reconstructing the schedules checked the standard 0.25 ATP
+per shot, existing weapon cycle, hit damage, protection and healing.
+At equal funded speed the ready search rate is unchanged. Different shot
+counts can change total ATP spending, speed and time available to search.
+Mean deaths in 108 funded injector communities rose from 3.07 to 3.12
+cells/µL. These use fully supplied motors. All 72 food cases, 648 other
+attack cases, 16 engulfment pairs and 54 density forecasts matched version
+4. The swimmer beat crawling carriers in all 36 matched substrate cases.
+
+## Swimming hunters in still water and against crawlers
+
+**Offline diagnostic on codex/predation-motility after bc78bb314.** The
+[analysis](../../evolution_lab.md#diagnosing-first-hits-and-unfinished-attacks)
+uses the [version 4 forecasts](#opening-encounters-and-persistent-wounds)
+and the existing glucose encounters with a single-flagellum hunter. Both
+participants experience currents or neither does. Each treatment has 36
+wider offsets per prey design, seeds 113–148. No new live runs or balance
+changes. Auto-Evo uses the same schedule for both treatments. Observed
+time against each prey changes the weights in the daily comparison.
+
+### Which part of the attack accounts for the error?
+
+These are expected kills over the observed hunter time, then successive
+diagnostics using more of the live attack history. Given first hits, keep
+the model's chance to kill each prey. Given second hits, condition that
+chance on reaching strike two. Finally resume the forecast from actual
+HP just before strike two and the remaining trial time.
+
+| Treatment | Forecast | Given first hits | Given second hits | Given HP and time | Live |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Still, all prey | 40.4 | 56.0 | 64.8 | 63.2 | 69 |
+| Currents, all prey | 42.5 | 49.3 | 53.6 | 52.9 | 50 |
+| Still, crawlers only | 11.3 | 16.0 | 18.0 | 17.2 | 20 |
+| Currents, crawlers only | 13.9 | 12.0 | 12.7 | 11.7 | 8 |
+
+In still water the forecast gives 57.6 starts versus 82 first hits.
+Substituting the observed first hits accounts for 55% of the missing
+kills. Substituting the 74 observed second hits as well accounts for
+85% in total. Each substitution changes which trials contribute. These
+are accounting comparisons on one calibration sample.
+
+### Where the extra first hits occur
+
+Removing currents gained 28 kills and lost nine at matched offsets.
+Of the net 19, **18 came from beyond the initial 25-unit AI selection
+radius**. Among those 116 trials, the number ever armed rose from 60
+to 66, reaching prey from 54 to 59 and hitting from 47 to 57. During
+armed pursuit outside reach, path speed was 9.17 with currents and
+9.19 without. Closing speed rose from 6.13 to 7.40 world units/s.
+The recordings cannot separate a first sighting from a decision to arm.
+
+For these outside starts, omit the opening opportunity and apply the
+ready search rate only while waiting for the first hit. Each entry is
+live first hits compared with the expected count.
+
+| Treatment | 0–10 s | 10–20 s | 20–60 s |
+| --- | ---: | ---: | ---: |
+| Still | 19 vs 9.1 | 16 vs 7.0 | 22 vs 20.8 |
+| Currents | 16 vs 9.0 | 16 vs 7.3 | 15 vs 23.5 |
+
+The model misses first hits during the initial approach from outside
+selection range in both treatments. Continued search after 20 seconds
+is close in still water and already high in currents. Each trial has
+one opponent and no replenishment. A general increase in sustained
+search is poorly supported.
+
+### Which crawler attacks fail?
+
+All 12 net additional crawler deaths in still water came from outside
+initial range, with 15 kills versus three. Inside range both treatments
+gave five. At the 13 matched offsets where crawlers took a second strike
+in both treatments, seven died in currents and 11 in still water.
+
+In currents 18 crawlers were hit, 17 took a second strike, 14 a third
+and 11 a fourth. Six survived the fourth strike and three received a
+fifth. In still water the counts were 24, 24, 23 and 22. Seven of nine
+that survived strike four received a fifth. The forecast reuses a roughly
+89% follow-up chance after each nonlethal strike.
+
+The first strike in all 17 two-hit or longer crawler trials in currents
+landed after attachment setup. Protection reduces damage from 25 to 12.5
+against 50 HP. **Any healing before hit two raises the minimum from four
+to five hits while protected.**
+
+| HP before hit two in currents | Trials | Expected kills given HP and time | Live kills |
+| --- | ---: | ---: | ---: |
+| 37.5 | 8 | 5.9 | 6 |
+| Above 37.5 | 9 | 5.8 | 2 |
+
+The pre-hit HP and remaining clock explain only part of the error.
+Eight of the nine survivors after strike two had at least 20 seconds
+left. Five spent some time outside the moving 95 × 95 sample after
+that strike, even assigning as much outside time as possible to the
+earlier period. The [anchor](../../../src/microbe_stage/PilusAttachment.cs)
+cancels drift on the crawler while the swimming hunter receives current
+impulses. This can separate them. HP and timing after hit two were not
+recorded individually, so later separation, healing and disengagement
+cannot be apportioned. A delayed second strike can also mark an already
+difficult pursuit.
+
+**Limits.** Resampling the 36 offsets together across prey gave a central
+95% range for live minus forecast kills/day of +0.09 to +0.50 in still
+water overall and −0.35 to +0.02 against crawlers in currents. This
+describes sensitivity to the grid. The crawler discrepancy is less
+certain. In the separate six-unit starts (seeds 101–112), removing
+currents raised crawler kills from one to seven of 12 but reduced kills
+across all prey from 21 to 16 of 48. Neither a universal still-water
+advantage nor a general increase in protection follows from these data.
+
+## Opening encounters and persistent wounds
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[version 4 replay](../../evolution_lab.md#replaying-opening-encounters-and-wounds)
+compares the [ATP-limited schedule](#atp-limited-pursuit-and-escape)
+with the [revised schedule](../systems/auto_evo.md#contractile-injector).
+It reuses the same 36 wider starts per motor pair, seeds 113–148.
+The observations informed the model, so this measures calibration on the
+original sample. No live trials were added.
+
+For the single-flagellum hunter, weight kills per 60 seconds by the
+observed time against each prey. The last two columns give mean absolute
+error in that rate across all 16 pairings, weighted equally.
+
+| Treatment | Live | Previous | Revised | Previous error | Revised error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Glucose, currents | 0.449 | 0.342 | 0.382 | 0.0735 | 0.0698 |
+| Glucose, still | 0.666 | 0.349 | 0.390 | 0.1018 | 0.0934 |
+| ATP refills, currents | 0.380 | 0.413 | 0.411 | 0.1143 | 0.1115 |
+
+**Initial range and continued search.** Over the 144 glucose trials
+with currents, 38 first hits came in the first ten seconds. A constant
+rate predicted 10.3. Allowing one initially visible opponent gives 19.8
+opening hits plus 10.4 from search. Over the remaining first-hit waiting
+time the forecast moves from 31.4 to 31.9 against 33 live. This diagnostic
+counts the opening once per trial. The daily forecast above counts it
+once per full hunter-day. The two clocks differ when a kill ends a trial.
+
+Adding opening opportunities without limiting time in range on fast
+passes initially raised the powered forecast to 0.524 kills/day. The
+revised forecast uses the existing search speed as the reference for
+shortening passes. All 43 powered first hits occurred in the first ten
+seconds. The forecast still expects 29.0 there and 35.2 afterwards.
+Prey spent 92% of observed time outside the moving sample in that control.
+The near match in daily kills conceals this timing error.
+
+**Swimming prey.** In the glucose panel with currents, 11 of 21 trials
+that reached a swimming target resulted in a hit. The estimated chance
+to line up a single port after closing is 0.531. Against these swimmers,
+predicted starts over observed time rose from 4.6 to 8.4 and kills from
+0.48 to 0.84 against two live. Against crawlers the same hunter now
+overpredicts kills by more, 13.9 versus 12.9 previously and eight live.
+
+**Wounds.** Given the 71 observed first hits on glucose with currents,
+the model assigns 6.4 second hits to holding contact and 48.7 to returning,
+including 20.1 delayed returns. Live counts were four, 56 and 24.
+The revised model predicts 170.8 shots given those starts, up from
+152.5 against 174 live. Using the model's own starts gives 157.0 shots
+and 42.5 kills versus 112.7 and 38.1 previously, against 174 and 50 live.
+The standard shot still costs 0.25 ATP. Forecast reassembly rises from
+0.253 to 0.353 ATP/day, leaving 80.65 for movement. The live encounter
+can end before the final reassembly is paid.
+
+The still-water forecast uses the same parameters and different exposure
+weights. With the observed starts it predicts 23.1 delayed returns against
+38 and 201.8 shots against 237. The forecast assumes sufficient ATP for
+healing and tracks one target within an attack. Neither local current
+conditions nor switching between wounded prey are resolved.
+
+**Ecological controls.** Across 108 funded injector communities, mean
+deaths rose from 2.85 to 3.07 cells/µL. On the seafloor at 100 cells/µL
+per species the single-flagellum hunter went from 12.09 to 12.50 against
+passive prey and 0.22 to 0.34 against a swimmer. It beat crawling hunters
+in all 36 matched comparisons on substrates. All 72 food cases, 648 other
+attack cases, 16 engulfment pairs and 54 density forecasts were unchanged.
+
+## Swimming injector encounters after ATP calibration
+
+**Offline diagnostic on codex/predation-motility after bc78bb314.** The
+[pursuit analysis](../../evolution_lab.md#diagnosing-swimming-injector-encounters)
+compares the [ATP-aware schedule](#atp-limited-pursuit-and-escape) with
+the same 36 wider starts per prey design, seeds 113–148. Each panel
+has 144 single-flagellum hunter trials. The four prey designs share the
+same starting offsets. No new live trials or balance changes.
+
+### Most of the shortfall precedes the first strike
+
+Count at most one first hit on the single live target. For the forecast,
+multiply each prey's scheduled starts and kills per day by the actual
+hunter-days observed against it. In the last column give the model one
+attack sequence per live first hit and keep its probability of killing
+that prey unchanged. These are counts over observed time, not probabilities
+of winning a trial.
+
+| Treatment | Model starts | Live first hits | Model kills | Live kills | Model kills given live starts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Glucose, currents | 48.4 | 71 | 38.1 | 50 | 53.4 |
+| Glucose, still | 45.5 | 82 | 36.2 | 69 | 60.9 |
+| ATP refills, currents | 54.7 | 43 | 44.5 | 41 | 36.7 |
+
+Substituting first hits more than closes the glucose gap with currents
+and accounts for 75% of it in still water. The effect reverses with ATP
+refills. The isolated arena stops on a kill, and the same wounded prey
+can be struck again after a long break. This substitution locates a
+discrepancy without identifying a unique rate for new prey arriving.
+
+### Starting distance and pursuit
+
+The [AI](../../../src/microbe_stage/systems/MicrobeAISystem.cs) can select
+a new target within 25 units at aggression 100/400. Seven of the 36
+offsets started inside this radius despite being outside striking reach.
+On glucose with currents, those 28 starts gave 20 kills versus 3.2
+forecast. The other 116 gave 30 versus 34.9. In still water the two
+groups gave 21 versus 3.4 and 48 versus 32.8. The forecast sees the same
+density at every offset. The counts use the observed time in each group,
+so an early kill also shortens the exposure used for the comparison.
+
+While waiting for the first hit, the injector has no preceding reassembly.
+Apply the model's ready firing rate to that waiting time in each interval.
+On glucose with currents, the first ten seconds gave 38 hits versus 10.3
+at a constant rate. The remaining time gave 33 versus 31.4. In still
+water the corresponding counts were 44 versus 10.2 and 38 versus 27.9.
+With refills all 43 hits began in the first ten seconds and the prey spent
+92% of total observed time outside the moving sample. A single search
+multiplier would obscure the initial clustering and subsequent separation.
+
+On glucose with currents, 88 trials saw an armed hunter, 81 reached
+striking distance and 71 hit. In still water the counts were 94, 86 and
+82. Against the three slower prey designs, 60 of 63 armed trials reached
+and all 60 hit with currents. Against swimming prey, 21 of 25 reached
+but only 11 hit. These are trials reaching each milestone. The traces
+do not count every detection or failed chase. As in the [approach measurements](#closing-the-gap-and-aiming),
+path speed changed little when removing currents, while closing speed
+rose from 5.88 to 7.05 units/s.
+
+Removing currents gained 28 kills and lost nine at matched offsets and
+prey designs. Classifying each changed pair by the first milestone the
+unsuccessful trial missed gives a net 11 where the hunter never armed,
+two more before the first strike, two before the second and four after
+the second. The records cannot separate a failure to encounter a target
+from a decision to leave the weapon disarmed.
+
+### Late returns and additional shots
+
+With currents, 60 second hits followed 71 first hits. Four kept contact
+and 56 followed a break. Given those same starts, the model assigns
+16.9 second hits to holding contact and 39.0 to returning. The total
+hides the difference in how the hunters got those hits. In still water
+the live split was two held and 72 returns versus 19.4 and 44.9.
+One first hit in each glucose panel had less than five seconds left
+without an observed second hit.
+
+The model allows travel for a return only until healing can start.
+[Live healing](../../../src/microbe_stage/systems/OsmoregulationAndHealingSystem.cs)
+requires ATP and restores HP gradually. Of 24 second hits more than five
+seconds after the first with currents, 23 struck a still-injured target
+and 16 trials ended in a kill. In still water all 38 late returns struck
+wounded prey and 34 trials ended in a kill. Against passive and activity-zero
+prey, 13 kills with currents and 29 in still water required a third strike
+after a late second hit. The forecast prices at most two shots in one
+sequence against those prey. Even substituting live starts leaves shots
+short at 152.5 versus 174 with currents and 180.4 versus 237 in still water.
+
+Attached prey show why raising all return probabilities would be misleading.
+Against crawlers with currents, 17 of 18 first hits led to a second, yet
+only eight trials ended in a kill versus 13.8 expected given those starts.
+In still water all 24 had a second hit and 20 ended in a kill versus 18.4.
+Later strike times and HP were not recorded individually. The difference
+after hit two remains unresolved.
+
+## ATP-limited pursuit and escape
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[movement replay](../../evolution_lab.md#replaying-movement-budgets)
+reuses the 36 wider starts per pairing in each of the three injector
+panels. The previous [return model](#injector-pursuit-and-reacquisition)
+subtracted the whole desired movement bill before checking whether the
+injector could rearm. In the glucose-fed single-flagellum design, 2.40 ATP/s
+production minus 1.05 stationary and 1.75 requested movement left −0.40.
+The [new budget](../systems/auto_evo.md#movement-during-predation) shares
+1.35 ATP/s between the motors and reassembly on each side independently.
+
+For the single-flagellum hunter, weight each of its four forecasts by
+the time spent observing that pair. Rates are kills per 60 seconds.
+The last two columns are mean absolute errors across *all 16 pairs*,
+giving each pair equal weight.
+
+| Treatment | Live | Previous | Revised | Previous error | Revised error |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Glucose, currents | 0.449 | 0 | 0.342 | 0.149 | 0.074 |
+| Glucose, still | 0.666 | 0 | 0.349 | 0.197 | 0.102 |
+| ATP refills, currents | 0.380 | 0.413 | 0.413 | 0.114 | 0.114 |
+
+On glucose with currents, live hunters spent 81.43 ATP/day moving and
+0.28 rebuilding. Auto-Evo now spends 80.75 and 0.25 respectively. The
+flagellated prey spent 81.56 moving across its four opponents, compared
+with 81.00 forecast. Each previously requested 105. Live starts include
+a full 0.75 ATP store and can end on the killing shot before the last
+reassembly is paid. Auto-Evo charges every cycle and uses steady production.
+
+The forecast still misses some shots (1.01/day against 1.56 live).
+Against passive prey the swimmer takes 0.512/day versus 0.888 live.
+Against crawlers it takes 0.411 versus 0.255. The model has no current
+input. The difference between the two glucose forecasts in the table
+comes entirely from the observed time weights. These are calibration
+encounters from the same seafloor arena, with both sides on the same
+energy treatment.
+
+All 72 food cases, 756 funded attack cases, 16 engulfment pairs and
+54 density forecasts matched the previous values exactly. A separate
+[community test](../../../test/auto_evo.tests/MotilityEcologyTests.cs)
+confirms that the glucose-fed carrier can kill supported prey with no
+division surplus. The deaths are unrecovered. Removing glucose eliminates
+those kills. Neither treatment grants the carrier any new growth subsidy.
+
+## Injector pursuit and reacquisition
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[injector replay](../../evolution_lab.md#rescoring-injector-encounters) compares
+the schedule immediately after [continuous depletion](#continuous-prey-depletion)
+with the [revised schedule](../systems/auto_evo.md#contractile-injector).
+Both use the same movement conversion and energy budgets. These are the
+[existing encounters](#injector-motility-calibration) used to choose the
+coefficients. Each row below uses the 36 wider starts against a single
+flagellated hunter with ATP refilled on both sides. Rates are kills per
+60 seconds of observed hunter time. Each forecast uses one prey per water
+sample before population allocation.
+
+| Prey | Live | Previous | Revised |
+| --- | ---: | ---: | ---: |
+| Activity zero | 0.600 | 0.097 | 0.704 |
+| Passive | 0.599 | 0.099 | 0.627 |
+| Crawl 2 | 0.517 | 0.032 | 0.518 |
+| Single flagellum | 0.000 | 0.135 | 0.011 |
+
+Against passive prey the revised forecast gives 0.677 first strikes per
+hunter-day. After the first hit it assigns 22.0% to holding contact and
+70.6% to returning after separation. Against equally fast prey, first
+strikes fall to 0.142 and there is no speed advantage for returning.
+The live [target returns](#following-a-wounded-target) involved a single
+opponent. Switching between wounded targets in a crowd remains unmeasured.
+
+Across all 16 motor pairs, giving each pair equal weight, mean absolute
+error in daily kills fell from 0.236 to 0.114 with ATP refills, 0.178 to
+0.149 on glucose and 0.225 to 0.197 on glucose in still water. The
+powered forecast still underestimates hunters without motors. On glucose
+the flagellated hunter's unchanged movement budget leaves −0.40 ATP/s.
+It cannot fire in the forecast. Live flagellated hunters averaged 0.449
+kills/day with currents and 0.666 in still water over the four prey designs.
+
+In the [ecology panel](#speed-conversion-and-ecological-effects) at 100
+cells/µL per species, mean deaths across the 108 injector communities rose
+from 1.58 to 2.85 cells/µL. On the seafloor the single-flagellum carrier
+went from 1.95 to 12.09 against passive prey and from 2.66 to 0.22 against
+single-flagellum prey. All 72 food controls and 648 other attack cases
+matched field for field. The number of shots changes total ATP spent.
+The standard weapon still costs 0.25 ATP per reassembly.
+
+In the [controlled defence test](../../../test/auto_evo.tests/InjectorEcologyTests.cs),
+100 prey per µL faced 500 carriers per µL. The five-point wall now loses
+against the crawling carrier. It still wins against the lab's swimming
+specialist, which also has higher aggression and focus and lower routine
+activity. This comparison checks selection under weak and strong attack.
+The motor-only comparison is the ecology panel above.
+
+## Continuous prey depletion
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[forecast replay](../../evolution_lab.md#rescoring-predation) compares
+the [motility update](#predation-after-motility-calibration) with
+[continuous depletion](../systems/auto_evo.md#predation-and-selection).
+Both use the same pre-hunt support, movement, attack scores and food yields.
+The observed deaths come from the original [one-day trials](#prey-depletion)
+without replacement. Each row starts with 408 prey across nine density
+combinations and eight seeds. Supported prey are the sum of the opening
+stocks after limiting each arena by its pre-hunt capacity.
+
+| Hunter | Prey | Volume ratio | Live deaths | Supported prey | Quarter model deaths | Continuous deaths |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Passive | Passive | 4 | 0 | 332.32 | 0.19 | 0.37 |
+| Crawl 2 | Passive | 4 | 1 | 334.27 | 0.46 | 0.90 |
+| Single flagellum | Passive | 4 | 338 | 304.55 | 54.70 | 247.05 |
+| Single flagellum | Crawl 2 | 4 | 329 | 328.39 | 57.78 | 256.43 |
+| Single flagellum | Single flagellum | 4 | 59 | 230.18 | 10.73 | 29.03 |
+| Single flagellum | Passive | 1.6 | 239 | 280.50 | 42.90 | 183.26 |
+
+Average the eight live death counts for each arena configuration. Across
+the 54 configurations, mean absolute error fell from 1.853 to 0.615 deaths
+per arena. Error fell in 34 of the 36 swimmer configurations. The model
+still underestimates catches by swimmers and slightly increases incidental
+losses to passive hunters. With 12 prey, the support restriction binds in
+all 18 configurations. Live prey received glucose in a confined arena.
+These results measure agreement with the calibration data under those
+conditions. The replenished trials count additional meals beyond the original stock.
+
+All 72 food controls matched field for field. The 756 attack comparisons
+retained movement scores, attack scores, net ATP and baseline fitness.
+Every case predicted more deaths. At 100 cells/µL on each side, mean
+predicted deaths in the 108 cytotoxin-only cases rose from 16.58 to
+84.16 cells/µL. The 108 injector cases rose from 1.49 to 1.58.
+Single-flagellum injectors still beat crawlers in all 36 grounded comparisons.
+The live depletion trials cover engulfment alone. The change in toxin
+mortality is a consequence of sharing the new stock across attacks and
+has no direct live calibration here.
+
+The six-round [controlled competitions](../../evolution_lab.md#controlled-competitions)
+for seed 101 completed 1,728 pairs. The 144 prey-only trials preserved
+identical catches at yields of 0.32 and 0.96 for each matched handling curve,
+size and density combination.
+
+## Predation after motility calibration
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[forecast replay](../../evolution_lab.md#rescoring-predation) used the original
+live observations below. The earlier Auto-Evo columns in those experiments
+describe the build before this change. We chose the [capture curve](../systems/auto_evo.md#predation-and-selection)
+using these experiments, so this measures agreement with the calibration data.
+
+The [depletion experiment](#prey-depletion) started with 408 prey per design
+across nine density combinations and eight seeds. The table sums deaths over
+one day without replacement. Fractional predictions come from the actual
+allocation, weighted by the opening number of hunters in each arena.
+
+| Hunter | Prey | Volume ratio | Live | Previous | Revised |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Passive | Passive | 4 | 0 | 62.47 | 0.19 |
+| Crawl 2 | Passive | 4 | 1 | 62.80 | 0.46 |
+| Single flagellum | Passive | 4 | 338 | 57.96 | 54.70 |
+| Single flagellum | Crawl 2 | 4 | 329 | 61.04 | 57.78 |
+| Single flagellum | Single flagellum | 4 | 59 | 45.02 | 10.73 |
+| Single flagellum | Passive | 1.6 | 239 | 45.20 | 42.90 |
+
+Against the larger swimmer, giving the prey a flagellum reduced live losses
+by 83%. The predicted reduction went from 22% to 80%. The forecast still
+reverses the small difference between passive and crawling prey. With
+unchanged support and one-quarter exposure, even full support allows at
+most 102 deaths per design. The revised model underestimates absolute
+losses to swimmers, including a larger error for flagellated prey.
+
+In the [isolated encounters](#engulfment-encounters-and-handling) the old
+handling multiplier was at least 98.15% for all 16 pairs. It now stays below
+0.15% for passive and level-two crawling hunters. A single flagellum hunting
+passive, crawling, single-flagellum and tufted prey retains 78.8%, 79.2%,
+5.2% and 2.6% respectively. These are fractions of handling capacity.
+The corresponding live grid counts with currents were 15, 13, 0 and 0 out
+of 36. The same forecast applies in still water.
+
+At 12 prey in the [replenished arenas](#replenished-prey), passive and
+crawling hunters took no passive prey. Their forecasts fell from 0.690 and
+0.696 to 0.002 and 0.005 deaths per hunter-day. The larger swimmer's forecast
+fell from 0.609 to 0.572, compared with 6.52 live captures with replacement.
+The model still shares one finite stock between hunters.
+
+The [ecology panel](#speed-conversion-and-ecological-effects) matched every
+recorded field in all 72 previous food controls, including collection pressures
+and allocations. All 108 toxin-only and 108 injector results matched the
+earlier conversion trial. Single-flagellum injectors beat crawling hunters in
+all 36 matched comparisons on grounded habitats. This earlier schedule
+omitted reacquisition, firing direction and local currents.
+
+The targeted run passed 476 Godot tests and 28 code-only tests. Three
+earlier growth and protection assertions depended on profitable motorless
+hunting. The [lab regressions](../../../test/auto_evo.tests/EvolutionLabTests.cs)
+retain the passive cohorts and also check a single-flagellum specialist
+with maximum focus and aggression and activity 50. In the prey-only panel
+the specialist could grow at 10,000 prey/µL and declined at 100. In the
+[founder test](../../../test/auto_evo.tests/MichePopulationTests.cs)
+it could pay its costs at 30,000 prey/µL until a dense rival was added.
+These controls differ in behaviour as well as motility.
+
+## Currents and engulfment
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[current control](../../evolution_lab.md#currents-and-engulfment) replayed
+all 960 glucose-fed [paired encounters](#engulfment-encounters-and-handling)
+with current impulses disabled on both cells. The original run used
+the seed 101 seafloor with speed 1.5, chaoticness 0.75 and inverse scale
+0.5. These are single 60-second encounters without wrapping or replacement.
+All starts matched by design and seed. The 16 Auto-Evo forecasts agreed
+between logs. No balance changed.
+
+Enabling currents added 13 captures and prevented seven. Total captures
+rose from 180 to 186. At distance 4 the count rose from 66 to 68 of 192.
+At distance 10 exactly the same 48 of 192 ended in capture. Across 576
+grid starts there were 11 gains and seven losses. Each row below covers
+144 grid starts per condition, pooled over the four prey designs.
+Path speeds in world units/s include drift and stops before capture.
+
+| Hunter | Still speed | With currents | Still captures | With currents | Gained | Lost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Passive | 0.82 | 2.20 | 0 | 0 | 0 | 0 |
+| Crawl 2 | 2.27 | 2.26 | 0 | 0 | 0 | 0 |
+| Single flagellum | 13.93 | 14.01 | 29 | 28 | 3 | 4 |
+| Tuft | 13.47 | 13.28 | 37 | 42 | 8 | 3 |
+
+Drift more than doubled passive hunters' travel without producing a grid
+capture. Crawling hunters spent over 96% of grid time attached in both
+conditions. Their only two captures per condition came at distance 4.
+For prey, currents raised passive grid speed from 2.01 to 3.93 and
+captures of passive prey from 31 to 33. Crawling prey went from 30 to
+31 captures, single-flagellum prey stayed at three and tufted prey went
+from two to three. The motor ranking survived the change in flow.
+
+The [injector comparison](#closing-the-gap-and-aiming) showed a different
+effect. In 144 wider starts a single-flagellum hunter closed at 7.05
+units/s in still water and 5.88 with currents. Kills fell from 69 to 50.
+Crawlers fell from five kills to one. Both comparisons change currents
+on both sides together, so neither isolates the response of one cell.
+Neither supports crediting drift as directed pursuit.
+
+## Prey depletion
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[one-day experiment](../../evolution_lab.md#prey-depletion) repeated the
+six designs and nine density combinations from the sustained hunts.
+Each count represents 126.07 cells/µL. Each seed (201–208) started three
+arenas with the same positions, headings and empty guts. On capture we
+added a new prey immediately, after 15 seconds or never. The day lasted
+60 seconds. Auto-Evo allocated once at opening densities, unchanged by
+the live schedule. No balance changed.
+
+### Density and replacement
+
+Mean captures per hunter for a single flagellum hunting passive prey at
+4× prey volume. The right column gives Auto-Evo deaths per opening hunter.
+Use the **no replacement** column for losses from a finite population.
+
+| Prey | Hunters | Immediate | 15 s delay | No replacement | Auto-Evo |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | 1.00 | 1.13 | 1.00 | 0.181 |
+| 1 | 2 | 1.00 | 0.69 | 0.38 | 0.105 |
+| 1 | 4 | 0.78 | 0.63 | 0.25 | 0.057 |
+| 4 | 1 | 3.88 | 4.00 | 2.75 | 0.669 |
+| 4 | 2 | 4.56 | 2.94 | 1.81 | 0.401 |
+| 4 | 4 | 4.38 | 2.41 | 1.00 | 0.222 |
+| 12 | 1 | 7.38 | 7.38 | 6.50 | 1.279 |
+| 12 | 2 | 7.38 | 7.38 | 5.38 | 0.644 |
+| 12 | 4 | 7.16 | 5.97 | 2.97 | 0.425 |
+
+With 12 prey, increasing hunters from one to four cut per-hunter catches
+by 3% with immediate replacement, 19% with a delay and 54% with no
+replacement. Auto-Evo predicted a 67% drop. Without replacement the
+hunters together took 52, 86 and 95 of 96 originals at the three hunter
+counts. Four hunters had no prey left for 23% of the day on average.
+All eight seeds gained captures with immediate replacement at four
+hunters and 12 prey. The median gain was 4.5 per hunter. At one hunter
+and one prey the delayed treatment's edge came from a single extra
+capture in one seed.
+
+Across the nine densities each schedule started with 408 prey and covered
+168 hunter-days. Immediate replacement gave **699 captures**, including
+306 original prey and 393 replacements. The delay gave **564** (321 and
+243). Without replacement the hunters took **338 originals** (82.8%).
+More total captures can coincide with fewer original victims when
+replacements also occupy pursuit time and storage.
+
+### How much can exposure explain?
+
+Auto-Evo predicted **58.0 deaths** (14.2%) across the same starts. The
+pre-hunt resource allocation supported 304.6 of the 408 prey. Supplying
+all 408 in the hunting calculation raised the forecast to **74.5**
+(18.2%). Exposing one quarter limits even perfect capture to **102**.
+Live losses without replacement exceeded a quarter of opening prey at
+all nine density combinations. Excluding the 18 captures within a second
+of a boundary crossing still leaves 320. The absolute gap persists even
+when the live hunters have no second supply of prey.
+
+Storage also affects the response to replacement. At 12 prey, pooling
+the three hunter counts, 4× hunters lacked room for another prey 43.5%,
+29.5% and 10.8% of the time with immediate, delayed and absent replacement.
+They caught 406, 368 and 233 prey. At 1.6× volume the corresponding
+times were 84%, 84% and 82%, with 144, 140 and 139 captures. These are
+first-day rates. Compare the [sustained experiment](#replenished-prey)
+for hunters that carry meals over from the previous day.
+
+### Motility under depletion
+
+Each row pools the same nine initial densities and eight seeds per
+schedule. Immediate and delayed counts include replacement prey.
+The no-replacement count includes only original victims. Scale Auto-Evo deaths
+by arena volume and sum over the same 72 openings. The last column
+applies the [full support diagnostic](../../evolution_lab.md#replenished-prey).
+
+| Hunter | Prey | Immediate | 15 s delay | No replacement | Auto-Evo | Full support |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 4× single flagellum | Passive | 699 | 564 | 338 | 58.0 | 74.5 |
+| 4× single flagellum | Crawl 2 | 643 | 513 | 329 | 61.0 | 73.3 |
+| 4× single flagellum | Single flagellum | 66 | 59 | 59 | 45.0 | 73.9 |
+| 4× crawl 2 | Passive | 1 | 1 | 1 | 62.8 | 74.5 |
+| 4× passive | Passive | 0 | 0 | 0 | 62.5 | 74.4 |
+| 1.6× single flagellum | Passive | 323 | 295 | 239 | 45.2 | 61.8 |
+
+Giving passive prey a flagellum reduced live losses without replacement
+from 338 to 59. Pooling the nine density combinations separately for
+each seed, the large swimming hunter caught 40–44 passive prey or
+3–13 flagellated prey out of 51. At full support Auto-Evo predicted
+nearly identical losses for these two prey designs. The gap of 13 deaths
+in the ordinary forecast depends largely on differences in how many prey
+are supported before hunting.
+
+With 12 passive prey and no replacement, crawlers spent 2,065.5
+hunter-seconds focused on a free prey with space to eat. Just 2.7 seconds
+of that time were in engulf mode. We observed no body contact with the
+focused prey and no captures. Large single-flagellum hunters spent 545.8
+seconds focused with room, 162.3 of them in engulf mode, and took 233
+prey. Conditioning on hunter time with both room and prey present gave
+0 and 5.49 captures per such hunter-day respectively. These durations
+describe time spent in each state. They do not count distinct pursuit
+attempts or measure the probability of success per contact.
+
+### Checks and limitations
+
+All 432 triplets matched on starting poses and first captures, including
+when none occurred. Delayed and unreplaced capture histories agreed through
+the first scheduled return or day end. All 216 immediate runs at seeds
+201–204 reproduced the previous experiment's warm-up day. The
+[analysis](../../../tools/evolution_depletion.py) checked all 54 forecasts,
+reconstructed the time at each free prey count and reconciled 4,130 captures
+across 3,024 hunter-days. Only 251 meals finished digestion by day end.
+Captures count removal at ingestion. Meals still in progress at day end
+were not followed to completion.
+
+The only crawler catch came within a second of a boundary crossing at
+seed 203 with two hunters and four prey. All three schedules include this
+same first event. The arena wraps free cells, disables currents, refills
+glucose and prevents division. The eight seeds sample one seafloor setup.
+The observed loss fractions cannot establish a patch-wide exposure rate.
+
+## Replenished prey
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[protocol](../../evolution_lab.md#replenished-prey) crossed three hunter
+counts with three free prey counts at constant area, for six pairs of
+designs. Each cell represented 126.07 cells/µL. Four seeds per combination
+gave 216 live arenas. After one warm-up day we observed three consecutive
+60-second days per arena, totalling 1,512 hunter-days. Each capture added
+a fresh prey while the original stayed in the gut. No balance changed.
+
+### Which density matters?
+
+One flagellum hunting passive prey, at four times prey volume. Each
+entry gives **live captures / Auto-Evo deaths per opening hunter-day**.
+Each column represents 12, 24 or 48 hunter-days per row respectively.
+
+| Free prey | 1 hunter | 2 hunters | 4 hunters |
+| ---: | ---: | ---: | ---: |
+| 1 | 1.25 / 0.181 | 1.00 / 0.105 | 1.15 / 0.057 |
+| 4 | 4.25 / 0.669 | 3.96 / 0.401 | 3.81 / 0.222 |
+| 12 | 6.75 / 1.279 | 6.75 / 0.644 | 6.35 / 0.425 |
+
+The response to prey density persisted at all hunter counts. Quadrupling
+hunters reduced the live mean per hunter by 6–10% and the allocated rate
+by 67–68%. The live effect varied across seeds. At 12 prey the change
+ranged from −0.75 to +0.17 captures per hunter-day. Continuous replacement
+allows each hunter to keep finding prey. Auto-Evo shares one frozen pool,
+so adding hunters quickly reduces each hunter's share.
+
+At one and four prey the full opening prey population was supported before
+hunting. At 12 prey the supported fraction was 71%, 56% and 66% for one,
+two and four hunters. Substituting full support in the same equations
+raised the forecast to 1.67, 1.07 and 0.63. Even this calculation exposes
+only three prey to all the hunters together. The earlier handling step
+alone, before sharing this stock, allowed 0.65, 2.02 and 3.79 prey per
+hunter at 1, 4 and 12 prey. It also fell below all nine live means.
+
+### When storage limits captures
+
+The same motor pair with two hunter sizes. Pooling the three hunter counts
+gives 84 hunter-days per row. A blocked hunter lacks room for one more
+whole prey. Concurrent meals include partially digested prey.
+
+| Volume ratio | Prey | Captured/day | Digested/day | Blocked time | Time with ≥2 meals |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 4 | 1 | 1.12 | 0.98 | 0.1% | 23.6% |
+| 4 | 4 | 3.92 | 4.04 | 11.6% | 95.4% |
+| 4 | 12 | 6.52 | 6.61 | 62.0% | 99.7% |
+| 1.6 | 1 | 0.93 | 0.95 | 36.6% | 21.3% |
+| 1.6 | 4 | 1.85 | 1.90 | 78.3% | 75.9% |
+| 1.6 | 12 | 2.06 | 2.11 | 87.8% | 90.5% |
+
+At one prey the larger hunter spent 95.2% of its time with room and no
+free prey in focus. At 12 prey it held 6.16 meals on average. Digestion
+took about 57 seconds per meal at both sizes, with partially digested
+meals freeing space before completion. In the three measured days the
+larger hunters at 12 prey captured 178, 188 and 182 prey. They completed
+555 meals including some from warm-up. The high throughput persisted
+after filling their initial storage.
+
+At 1.6× volume the hunter just clears the 1.5× size threshold. Changing
+size also changes movement costs and whether healthy prey recognise a
+threat. The [AI](../../../src/microbe_stage/systems/MicrobeAISystem.cs)
+uses a 2.5× threshold for fleeing at full health and default fear. The
+smaller hunters spent over 99% of measured time below 10% ATP even with
+glucose refills. The size comparison cannot isolate storage alone.
+
+### Does motility still matter?
+
+At 12 free prey, pooling 84 hunter-days per pair. Weight the Auto-Evo
+means by the same number of opening hunters. Full support retains the
+quarter exposure and sharing rules. All hunters have 4× prey volume.
+
+| Hunter | Prey | Live/day | Auto-Evo/day | Full support/day | Time focused with room |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Single flagellum | Passive | 6.52 | 0.609 | 0.904 | 17.5% |
+| Single flagellum | Crawl 2 | 5.83 | 0.668 | 0.887 | 24.2% |
+| Single flagellum | Single flagellum | 0.61 | 0.380 | 0.896 | 59.2% |
+| Crawl 2 | Passive | 0 | 0.696 | 0.904 | 57.2% |
+| Passive | Passive | 0 | 0.690 | 0.904 | 63.4% |
+
+With all three prey densities combined, the swimming hunter caught 971
+passive prey in 252 hunter-days. The passive and crawling hunters caught
+one each. Both rare events followed a boundary crossing or replacement
+within one second. The crawler had the highest attack score (476,992),
+but even the lowest score in the panel (26.53) received 98.15% of the
+handling multiplier. At 12 prey the crawler's advantage in allocated
+deaths over the swimmer came almost entirely from more passive prey
+surviving the initial competition for resources. The live contrast
+persisted despite ample time with a target in focus and room to eat.
+The counts do not distinguish a missed approach from a failed contact.
+
+### Limits of the comparison
+
+The [analysis](../../../tools/evolution_replenished.py) reproduced all
+54 allocations and reconciled 2,355 post-warm-up captures with 2,388
+digestions and the opening and closing meals. Free prey spent 0.11% of
+their time awaiting physics bodies. Of the captures, 122 followed an
+edge crossing by either cell or prey replacement within one second,
+including 18 of the 84 captures of flagellated prey. This flags possible
+boundary effects without identifying their cause. The arena used still
+water because a pilot with currents produced repeated edge crossings.
+Unlike the [single encounters](#engulfment-encounters-and-handling),
+this setup keeps both populations nearby. The four seeds measure
+variation within this setup. Immediate replacement, independent glucose
+refills and fixed hunter counts prevent interpreting the rates as
+natural mortality or sustainable population growth.
+
+## Engulfment encounters and handling
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[protocol](../../evolution_lab.md#engulfment-encounters-and-handling) crosses
+four motor designs on each side, with a wall-free hunter four times the
+volume of its prey. Each pair had 12 starts at distance 4, 12 at distance
+10 and 36 spread over one seafloor sample. Both cells used the live AI.
+Two energy treatments gave 1,920 live encounters. The original model and a
+separate cache with the measured crawl conversion used the same designs.
+No balance changed.
+
+### Getting within reach
+
+Glucose-fed captures out of **36 grid starts** per pair, within 60 seconds.
+The tuft is lophotrichous and the single flagellum is monotrichous.
+
+| Hunter ↓ / prey → | Passive | Crawl 2 | Single flagellum | Tuft |
+| --- | ---: | ---: | ---: | ---: |
+| Passive | 0 | 0 | 0 | 0 |
+| Crawl 2 | 0 | 0 | 0 | 0 |
+| Single flagellum | 15 | 13 | 0 | 0 |
+| Tuft | 18 | 18 | 3 | 3 |
+
+Across the 576 grid starts, 250 hunters focused on the target, 90 entered
+engulf mode, 73 made body contact and 70 captured it. Pilus touches alone
+cannot start ingestion. The three unsuccessful contacts came before engulf
+mode. At the same seed and opponent across **all** start sets, replacing a
+passive hunter with a single flagellum gained 76 captures and lost none.
+Giving that flagellum to passive prey prevented 73 captures and added three.
+
+The [AI](../../../src/microbe_stage/systems/MicrobeAISystem.cs) can focus on
+prey at 25 units with this aggression, while the smaller cell can start
+fleeing at about 19.4. The hunter enters engulf mode within about 6.3 units
+and then moves at 58.8% of ordinary thrust. At distance 10 all 192 hunters
+focused. Flagellated hunters captured passive or crawling prey in 48/48
+cases and flagellated prey in 0/48. The other hunters caught nothing in
+96 starts. At distance 4 all 192 entered engulf mode but only 68 captured.
+Even slower hunters sometimes caught flagellated prey from this close.
+
+### Energy and realised movement
+
+The second panel refilled both ATP stores to ordinary capacity each tick.
+The speeds below are pooled path length per second before capture or timeout
+across all starts and opponents. They include drift, pauses and changes of
+direction. The hunter is the larger cell. Each capture column covers 240
+starts per hunter.
+
+| Motor | Hunter speed, glucose | Hunter speed, ATP | Prey speed, glucose | Prey speed, ATP | Captures, glucose | Captures, ATP |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Passive | 2.37 | 2.37 | 4.07 | 4.08 | 6 | 5 |
+| Crawl 2 | 2.26 | 2.26 | 2.30 | 2.31 | 2 | 2 |
+| Single flagellum | 14.16 | 16.17 | 21.34 | 40.63 | 82 | 84 |
+| Tuft | 13.32 | 20.80 | 21.35 | 51.97 | 96 | 82 |
+
+Glucose-fed flagellated prey spent over 99% of their sampled time below
+10% ATP. Refilling both sides gained four captures and lost 17 across
+matched starts. All distance-10 outcomes stayed the same. On the grid,
+flagellated hunters caught passive or crawling prey 55/144 times with
+ATP and 64/144 with glucose. They caught flagellated prey 3/144 and
+6/144 respectively. Neither slower hunter made a grid capture in either
+treatment. Simultaneous refills cannot isolate either side's ATP effect.
+
+### Following the meal
+
+Of 189 glucose-fed body contacts, 186 became captures. Only 82 finished
+digestion within the day. Replaying all 186 captures reproduced the original
+observations and all eventually completed digestion without ejection.
+Internalisation took 2.10 seconds. From the start of ingestion to complete
+digestion took 56.65 seconds for passive prey, 59.70 for either flagellar
+design and 61.65 for crawling prey. Counting only completed meals on day
+one would have missed every captured crawler. The ATP control completed
+83 of 173 meals by day end and all 173 on follow-up. The fixtures vary in body
+composition as well as movement. A digestion duration does not by itself
+give the interval between captures when a hunter can store several meals.
+
+### Where the speed effect goes
+
+1. [Pair scoring](../../../src/auto-evo/simulation/SimulationCache.cs)
+   compares pursuit and escape, including sprint. A zero pursuit advantage
+   still leaves an accidental catch contribution scaled by predator size,
+   digestion and behaviour. In this panel attack ranged from 26.53 to
+   476,992. The largest score belonged to the level-two crawler hunting
+   passive prey, which made no live capture in 60 glucose-fed starts.
+2. [Handling](../../../src/auto-evo/simulation/ResourceSupply.cs) multiplies
+   the biomass limit by `attack / (attack + 0.5)`. The minimum score already
+   earns 98.15% of that limit. With fixed biomass and density, even the full
+   range of attack scores can therefore change handling by less than two
+   percentage points.
+3. [Allocation](../../../src/auto-evo/simulation/ResourceCompetition.cs)
+   exposes a quarter of supported prey. Demand D receives the fraction
+   `D / (A + D)` of exposed biomass A. At 504.28 cells/µL per participant
+   this removed **88.53–89.18% of exposed prey**, or **22.13–22.30% of
+   supported prey**. Support before hunting fell below the opening count
+   for tufted prey. Relative to the full opening cohort the range widened
+   to 19.58–22.25%. The script reconstructed all 32 allocations including
+   the crawl conversion control.
+
+With a single flagellum hunting a crawler, the conversion control raised
+attack from 26.53 to 7,003 and deaths from 111.61 to 111.84 cells/µL.
+Reversing the motors lowered attack from 24,501 to 26.53 and deaths from
+111.98 to 111.74. The largest relative change in deaths was 0.212%.
+The same saturation affects pairs without pili.
+
+Use these comparisons for ordering and sensitivity. The live pair has
+one possible catch and no replacement. The cells spent 83.5% of the grid
+time before capture or timeout more than half a sample apart on at least
+one axis. Population losses are fractions of a supported cohort. Directly
+fitting the handling constant to the percentage of successful starts would
+mix up encounters, escape, exposure and meal processing.
+
+## Speed conversion and ecological effects
+
+**Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The
+[protocol](../../evolution_lab.md#speed-conversion-across-body-shapes)
+tests the earlier round-cell estimate of **0.016910714 score per world unit/s**
+against 666 live runs and replays 828 local Auto-Evo comparisons. At the
+time, normal runs used six for both food search and pursuit. This experiment changes only the crawl conversion in
+isolated caches. It leaves swimming, steering, surface use and all the
+other constants in the injector schedule alone.
+
+### What the conversion predicts
+
+Across 25 shapes and 11 swimming configurations, compare predicted score
+divided by the mean speed in seconds five and six with the reference.
+These 275 runs had enough ATP for every tick and used the motor's strongest
+thrust direction. They include the two original reference designs.
+
+| Swimming estimate | Within 0.1% | Within 10% | Range of score per world unit/s |
+| --- | ---: | ---: | ---: |
+| Auto-Evo thrust / estimated mass | 90 | 155 | 0.01335–0.03349 |
+| Species BaseSpeed with shape response | 250 | 252 | 0.01691–0.02373 |
+| Projected thrust / live shape mass | 271 | 273 | 0.01440–0.01691 |
+
+The raw median was 0.01691. The [fast estimate](../../../src/microbe_stage/MicrobeInternalCalculations.cs)
+skips directional drag. The shape calculation matched all 250 runs without
+pili. Adding locomotive pili to one flagellum increased live collision mass
+by about 708 without changing the estimated mass. On a sphere this reduced
+travel from 42.21 to 33.66 units/s at the same score of 0.714. Using live
+mass and projected thrust resolved 21 of 25 mixed cases. The four exceptions
+were exactly the seven- and thirteen-link bodies. A single mass predicted
+5.6–14.9% less travel than observed. The [controller](../../../src/engine/physics/PhysicalWorld.cs)
+splits impulses equally between links, while [pili](../../../src/microbe_stage/FilamentPhysics.cs)
+add mass locally. The contribution of joint corrections remains unmeasured.
+
+Two other factors matter when converting scores to actual travel.
+
+* Refilling to normal capacity each tick left unpaid motor demand in 62
+  of 275 runs. Extra reserve increased speed only in these cases. On the
+  sphere the dense array rose from 47.69 to 75.42 units/s. A full store can
+  hold less ATP than a single tick requires.
+* Of 41 alternative forward inputs, six beat the strongest thrust axis.
+  A lateral drive on an undulating filament reached 55.23 units/s forward
+  versus 23.78 sideways. The same drive on a sphere reached 35.42 forward
+  versus 47.09 sideways. Body response and stroke direction affect which
+  input gives the fastest travel.
+
+All 75 attached runs reproduced 1.2, 2.4 or 6.0 units/s at strengths 1, 2
+or 5. Exclude the three powered filament lanes from ranking because Auto-Evo
+assigns them zero crawl share. **The original conversion ranked the crawler
+above a single flagellum in all 72 remaining comparisons. Live travel and
+the trial ranked it below in all 72.** Against passive motion the correct
+order rose from 45 to 67 of 72. The round level-two seafloor hunter's
+blended score went from 14.1127 to 0.04050. The factor of 355 applies to
+the crawl component. The swimming contribution depends on the habitat.
+
+### One allocation with both participants rescaled
+
+All designs in the final panel had positive support. The 48 foraging and
+378 hunting controls without an active crawler on a substrate matched on
+every recorded field, including all open-water pairs. The other 24 foraging
+comparisons lost 49–74% of glucose pressure, 67–85% of ammonia pressure
+and 49–71% of phosphate pressure. The 12 positive chunk scores fell 53–69%.
+**No nutrient uptake, relocation, realised glucose or chunk support, capacity
+or selection rate changed in any of the 72 food competitions.**
+
+[Clade allocation](../../../src/auto-evo/simulation/PatchResources.cs) checks
+positive pressure for eligibility and weights claims by reproductive fitness.
+All affected pressure scores stayed positive. Nutrient search uses activity
+and strategy. [Metabolic sampling](../../../src/auto-evo/simulation/CladeBudget.cs)
+credits crossings to swimmers, which have zero crawl share. No configured
+niche specified a minimum speed. Legacy weighted competition and hypothetical
+speed gates could respond differently.
+
+Each attack treatment had 54 grounded pairs with a crawler on at least one
+side. Changes below are percentages of realised prey deaths in those pairs.
+
+| Hunter and target | Minimum | Maximum |
+| --- | ---: | ---: |
+| Engulfment | −0.607% | +0.608% |
+| Cytotoxin alone behind a wall | 0 | 0 |
+| Engulfment with cytotoxin | −0.447% | +0.507% |
+| Engulfment with macrolide | −0.607% | +0.609% |
+| Engulfment against less fearful prey | −0.607% | +0.609% |
+| Same prey with cytotoxin defence | −1.296% | +1.308% |
+| Contractile injector | −91.1% | −31.3% |
+
+On the seafloor a level-two crawler pursuing a single-flagellum prey went
+from an engulfment score of 24,501 to 26.53. The [handling formula](../../../src/auto-evo/simulation/ResourceSupply.cs)
+uses attack / (attack + 0.5), so even the accidental catch score retained
+98.15% of maximum handling. Kills fell from 16.93 to 16.83 cells/µL.
+Reversing the motors raised kills from 16.81 to 16.92. Retaliation lowered
+the score floor to 12.38. Toxin damage alone has no pursuit multiplier.
+
+Injector kills fell in all 54 affected pairs, by a median of 68.4%. For
+the 18 pairs in each category the median falls were 67.7% with just a
+crawling hunter, 61.0% with just crawling prey and 84.7% with both. Slower
+prey reduced the movement contribution to encounters more than easier
+closing helped in these fixtures. Against passive seafloor prey the level-two
+crawler went from 5.78 to 1.43 kills/µL, while the single flagellum stayed
+at 1.82. **All 36 matched hunter rankings reversed** across both substrates,
+three crawl strengths and six prey designs. Both sensitivity settings
+reproduced those reversals and the unchanged foraging allocations.
+
+These are single allocations in provisioned two-species communities. They
+do not establish long-run selection, catch rates in live multi-target play
+or a universal conversion for short pursuits. The [earlier encounters](#movement-and-target-returns)
+also identified port alignment, current impulses and returns to wounded prey.
+
+## Movement and target returns
+
+**Diagnostic on codex/predation-motility after bc78bb314.** The
+[follow-up protocol](../../evolution_lab.md#movement-and-target-returns) reuses
+the [injector panel](#injector-motility-calibration). Adding movement, ray
+and target observations reproduced all original fields in the 768 glucose
+trials. These are repeat observations of the same encounters. A further 768
+matched starts removed the current impulses on both bodies. No balance changed.
+
+### Comparing movement units
+
+One straight run per design used the same hunter equipment with full ATP,
+fixed forward input and no sprint or currents. The crawler finished attachment
+before moving. Its individual seconds oscillate with the pull cycle, so use
+the mean of seconds five and six for all three designs.
+
+| Hunter | First second, units | Late speed, units/s | Swimming score | Seafloor score |
+| --- | ---: | ---: | ---: | ---: |
+| Passive | 0.81 | 2.15 | 0.0364 | 0.0364 |
+| Flagellum | 15.85 | 42.21 | 0.7138 | 0.7138 |
+| Crawl | 2.70 | 2.40 | 0.0364 | 14.1127 |
+
+[Swimming](../../../src/microbe_stage/MicrobeInternalCalculations.cs) divides
+thrust by estimated mass. The flagellated design gets (990 + 1,000) / 2,788.
+For both swimming designs the estimated mass is within 0.001% of the live
+shape mass. The [physics step](../../../src/native/physics/PhysicalWorld.cpp)
+applies an impulse scaled by the step length divided by 1/60 s. Repeated
+impulses, inertia and damping determine live speed. Both swimmers covered
+59.13 units/s per raw score unit late in the run. The injector uses the raw
+score, without the editor's display multiplier.
+
+[SurfaceActivity](../../../src/auto-evo/simulation/SurfaceActivity.cs) originally mixed
+2% of the swim score with 98% of the locomotive speed multiplied by six.
+For this crawler that gives 0.02 × 0.0364 + 0.98 × 2.4 × 6 = 14.113.
+The conversion of six is about 355 times the measured 0.01691 score units
+per world unit/s for these swimmers. This factor applies to the crawling
+term alone. The [earlier study](pilus_activity.md) measured the share of
+propulsion from crawling and left the speed conversion untested. The pilus
+body's actual shape mass also exceeded its estimate by 26%, but mass only
+affects the 2% swimming contribution here.
+
+### How speed changes the forecast
+
+Hold passive prey, one expected opponent, behaviour, weapon and ample ATP fixed.
+The [injector schedule](../../../src/auto-evo/simulation/InjectorHunt.cs) halves
+each speed for activity 100/400. Pursuit equals 0.25 × speed / (speed + 6).
+It increases the rate of meeting prey, the chance of lining up the port and
+the time spent in contact. The last two rows are offline calculations changing
+only the multiplier on the hunter's crawl speed.
+
+| Hunter | Pursuit | Alignment | Contacts with a strike/day | Chance of another strike | Kills/day |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Flagellum | 0.0140 | 25.7% | 0.200 | 49.5% | 0.099 |
+| Crawl, original ×6 | 0.1351 | 31.8% | 0.680 | 53.9% | 0.366 |
+| Crawl, ×1 | 0.0410 | 27.0% | 0.294 | 50.5% | 0.149 |
+| Crawl, either swimmer's measured conversion | 0.00084 | 25.0% | 0.156 | 49.0% | 0.076 |
+
+The 3.71-fold advantage comes mostly from **starting successful contacts**.
+The search term contributes a factor of 2.85 and alignment another 1.24.
+Closing barely changes and weapon availability reduces the advantage slightly.
+Together they give 3.41 times as many starts. Retention supplies the remaining
+factor of 1.09. Removing only the six still favours crawling. Using consistent
+units reverses the ranking in this calculation. The separate glucose budget
+can suppress swimming attacks altogether.
+
+### Closing the gap and aiming
+
+Each row covers 144 wider starts, with both participants making ATP from
+glucose. During armed pursuit before the first hit, outside striking range,
+measure travel along the path, its projection toward the prey and the actual
+drop in distance to that moving prey, in world units/s.
+
+| Hunter | Currents | Path | Toward prey | Closing | Reached | Hit | Kills |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Flagellum | On | 8.85 | 6.66 | 5.88 | 81 | 71 | 50 |
+| Crawl | On | 2.01 | 1.98 | 1.00 | 17 | 4 | 1 |
+| Flagellum | Off | 8.90 | 7.72 | 7.05 | 86 | 82 | 69 |
+| Crawl | Off | 2.12 | 2.10 | 1.49 | 42 | 14 | 5 |
+
+Removing current impulses on both sides gained crawlers 34 approaches into
+reach and lost nine. They gained four kills and lost none. Swimmers gained
+28 kills and lost nine. The ranking survived removal of drift.
+
+An [anchor](../../../src/microbe_stage/PilusAttachment.cs) fixes the body
+orientation on the bed. The cell can crawl toward a target while its
+[front port](../../../src/microbe_stage/InjectorCombat.cs) points away.
+With currents, all 13 crawler trials that reached but never hit had at least
+one armed pose where directing the port toward the prey intersected its
+body. The sampled original orientation intersected in only one of those
+trials, even counting disarmed poses. Without currents the corresponding
+counts were 28 of 28 and two of 28. At six units in still water against
+activity-zero prey, all 12 crawlers reached the target and only three hit.
+These ray queries identify opportunities. They do not simulate the time
+or cost of turning or predict the extra kills a change would deliver.
+
+### Following a wounded target
+
+With currents, 56 of 60 second hits by flagellated hunters in wider starts
+followed a break in reach. Every break included at least half a second
+outside reach. The median longest break was 1.75 s and the median peak
+distance beyond reach was 2.58 units. In 47 cases prey went at least one
+unit beyond reach. This rules out a single tick at the range boundary as
+the usual explanation.
+
+In all 56 the injector was briefly disarmed while apart. In 55 the AI still
+had the prey selected at every sampled tick outside reach. The
+[AI](../../../src/microbe_stage/systems/MicrobeAISystem.cs) can retain a
+focused target even while declining to attack it. In 55 returns the prey
+was still injured immediately before the second hit. Of 50 total kills,
+46 followed such a return between the first two hits and **42 needed just
+one strike in the final bout**. A fresh target takes at least two. The
+forecast requires the whole sequence within a single contact and carries
+no damage to a later encounter. Without currents, 72 of 74 second hits
+followed separation and 66 of 69 kills had one strike in the final bout.
+These returns persist in still water. The isolated pair cannot tell us how
+often a hunter would switch to a different prey in a crowd.
+
+## Injector motility calibration
+
+**Live Godot 4.8 .NET and Auto-Evo on codex/predation-motility after bc78bb314.**
+The [protocol](../../evolution_lab.md#injector-motility-calibration) tested 16 hunter
+and prey combinations across 36 wider and 12 close starts on an unobstructed
+seafloor. We ran each start twice, giving 1,536 distinct trials. Both cells
+received glucose throughout. In the glucose arm they had to produce their own
+ATP. The powered arm also refilled both ATP stores each tick.
+No hunter died and all prey deaths were credited to the injector.
+
+Each row below covers 144 wider starts and counts trials reaching each stage at
+least once. A hit requires the front port to line up with the prey. The last
+columns compare kills per 60 seconds of elapsed hunter time with the opening
+`InjectorHunt.Plan` rate weighted by that same exposure. Auto-Evo receives one
+prey per water sample and the corresponding energy budget.
+
+| Supply | Hunter | Armed | In reach | Hit | Second hit | Kills | Live/day | Plan/day |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Glucose | Activity 0 | 77 | 31 | 24 | 13 | 3 | 0.021 | 0.082 |
+| Glucose | Passive | 70 | 31 | 24 | 15 | 6 | 0.042 | 0.082 |
+| Glucose | Flagellum | 88 | 81 | 71 | 60 | 50 | 0.449 | 0 |
+| Glucose | Crawl | 66 | 17 | 4 | 1 | 1 | 0.007 | 0.340 |
+| Powered | Activity 0 | 72 | 38 | 37 | 33 | 30 | 0.235 | 0.082 |
+| Powered | Passive | 66 | 33 | 32 | 25 | 24 | 0.187 | 0.083 |
+| Powered | Flagellum | 56 | 45 | 43 | 41 | 41 | 0.380 | 0.105 |
+| Powered | Crawl | 62 | 12 | 3 | 1 | 1 | 0.007 | 0.340 |
+
+**Changing only the hunter.** Against passive prey on glucose, adding a flagellum
+gained 20 kills and lost none across 36 matched starts. The powered forecast
+favoured crawling over flagella by 0.366 to 0.099 kills/day against passive
+prey. Live powered crawlers landed no hits on those prey. Flagellated hunters
+killed 14 (0.599/day). The ordering also held at six units. Over the 48 close
+starts against all prey, flagellated hunters killed 21 on glucose and 36 when
+powered, compared with two and one for crawlers.
+
+**Changing only the prey.** Glucose-fed flagellated hunters came within reach
+in 21 of 36 starts against passive prey and 21 against flagellated prey.
+Hits fell from 21 to 11 and kills from 20 to two. The flagellum saved the
+prey in 18 matched starts and cost it none. With ATP refilled, kills fell
+from 14 to zero. The powered forecast went the other way, from 0.099 to
+0.135 kills/day. Extra encounters outweighed its escape penalty. This panel
+measures the consequences of movement, including drift out of range. It
+cannot distinguish deliberate evasion from ordinary swimming.
+
+**Losing and recovering contact.** Flagellated hunters hit prey in 71 wider
+glucose trials. In only ten did the prey stay within reach for the next 2.5
+seconds. Yet 60 had another strike, 56 after leaving reach. In the powered arm,
+ten of 43 held and 41 struck again. Treating every separation as the end of a hunt
+misses returns to a wounded target. Holding alone also proved insufficient.
+In all twelve close activity-zero pairs the glucose hunter hit and stayed in
+reach through one nominal cycle. Ten struck again after a median 7.275 seconds
+and none killed. All ten gaps exceeded the five-second healing cooldown. All
+twelve powered pairs ended in kills with a median 2.55 seconds between strikes.
+
+**Energy and movement.** The glucose forecast gives the flagellated hunter
+2.4 ATP/s production, 1.05 stationary demand and 1.75 for movement. The
+resulting −0.40 ATP/s stops the schedule before any shots. Live glucose
+hunters with a flagellum spent 81.4 ATP/day moving, versus 105 budgeted,
+and spent 60% of their time below 10% ATP. Powered movement cost 426.2
+ATP/day. Even at activity zero, live glucose hunters spent 12.0 ATP/day
+moving against a zero movement budget. Hunting can take priority over resting.
+
+The seafloor speed inputs before weighting by activity were 14.11 for
+crawling and 0.714 for a flagellum. Live glucose hunters travelled 2.27
+and 7.93 units/s respectively, including currents. Crawlers spent 96.6% of
+their time attached. These speed inputs and observed paths have different
+units and reversed rankings. Calibration needs a common movement measure.
+
+**Limits.** A single target can leave the sample. Across the four hunter designs
+on glucose, prey spent 58–69% of observed time outside the 95 × 95 square
+centred on the hunter. Counting only time inside still gives 1.17 kills/day for
+flagella and 0.023 for crawling. With powered flagellated hunters, prey spent 92% outside,
+so the powered comparison is particularly sensitive to replenishment. Use
+the rankings and matched outcomes to diagnose the model. These trials do
+not estimate population-level mortality or a replacement encounter coefficient.
+No balance parameters changed.
+
 ## Estuary invasions
 
 **Headless experiment on codex/contractile-injector after 8bc5fed4e.** Use the

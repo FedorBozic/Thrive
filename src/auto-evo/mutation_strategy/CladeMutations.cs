@@ -484,7 +484,7 @@ internal sealed class CladeMutations
                 continue;
 
             var candidate = cell.Morphology with { VolumeChange = volume - 100 };
-            double value = ResourceSupply.FromPrey(prey, density).Available / candidate.RelativeVolume;
+            double value = PredationEffectivenessPressure.PreyEnergy(prey, density) / candidate.RelativeVolume;
             if (value > best && cell.Morphology.MutationCostTo(candidate) <= mp)
             {
                 best = value;

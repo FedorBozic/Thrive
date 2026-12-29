@@ -6,9 +6,11 @@
 /// </summary>
 internal readonly record struct SurfaceActivity(PilusStrength Pili, float Attached, float Crawling)
 {
-    // Auto-Evo speed is thrust divided by mass. The reference cell's passive swimming
-    // estimate is about six times its distance per second in the live stage.
-    private const float SpeedScale = 6;
+    // Collection pressures and the optional niche threshold use the original food search score.
+    public const float ForagingSpeedScale = 6;
+
+    // Raw swimming score per world unit/s in the sustained travel panel in doc/evolution_lab.md.
+    public const float PredationSpeedScale = 0.016910714f;
 
     public float DamageFactor => 1 - Attached * PilusStrength.DamageReduction(Pili.Adhesion);
 
@@ -30,26 +32,43 @@ internal readonly record struct SurfaceActivity(PilusStrength Pili, float Attach
 
         // Active cells with adhesion alone kept moving. Flagellated and undulating cells
         // recovered ATP and left during setup. None of those stops earned protection.
-        if (strength.Locomotion == 0 || cell.Morphology.StrokeStrength > 0)
+        if (strength.Locomotion == 0 || HasSwimmingPropulsion(cell))
             return default;
+
+        // Attachment is a fraction of living time. Crawling is a share of propulsion, so
+        // excludes setup and stops. Faster crawlers reach obstacles and release more often.
+        if (vents)
+            return InterruptedCrawl(strength);
+
+        float adjustment = (strength.Locomotion - 2) * 0.01f;
+        return new SurfaceActivity(strength, 0.90f - adjustment, 0.98f - adjustment);
+    }
+
+    public static bool HasSwimmingPropulsion(MicrobeSpecies cell)
+    {
+        if (cell.Morphology.StrokeStrength > 0)
+            return true;
 
         for (int i = 0; i < cell.Organelles.Count; ++i)
         {
             if (cell.Organelles[i].Definition.HasMovementComponent)
-                return default;
+                return true;
         }
 
-        // Attachment is a fraction of living time. Crawling is a share of propulsion, so
-        // excludes setup and stops. Faster crawlers reach obstacles and release more often.
-        float adjustment = (strength.Locomotion - 2) * (vents ? 0.03f : 0.01f);
-        return vents ?
-            new SurfaceActivity(strength, 0.60f - adjustment, 0.65f - adjustment) :
-            new SurfaceActivity(strength, 0.90f - adjustment, 0.98f - adjustment);
+        return false;
     }
 
-    public float Speed(float swimming)
+    // The vent estimate also approximates attachment during a chase between tidepool
+    // banks (61% protected time for the level-two crawler in the paired trials).
+    public static SurfaceActivity InterruptedCrawl(PilusStrength strength)
     {
-        return swimming + Crawling * (PilusStrength.CrawlSpeed(Pili.Locomotion) * SpeedScale - swimming);
+        float adjustment = (strength.Locomotion - 2) * 0.03f;
+        return new SurfaceActivity(strength, 0.60f - adjustment, 0.65f - adjustment);
+    }
+
+    public float Speed(float swimming, float speedScale = ForagingSpeedScale)
+    {
+        return swimming + Crawling * (PilusStrength.CrawlSpeed(Pili.Locomotion) * speedScale - swimming);
     }
 
     public void Apply(EnergyBalanceInfoSimple balance, MicrobeSpecies cell)

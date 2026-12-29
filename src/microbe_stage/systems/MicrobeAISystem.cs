@@ -1290,7 +1290,8 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
 
                 // Early skip farther away entities than already found, or too far away entities to consider eating
                 if (distance > minDistance ||
-                    distance > 2500.0f * speciesAggression / Constants.MAX_SPECIES_AGGRESSION)
+                    distance > Constants.MICROBE_AI_PREY_RANGE_SQUARED * speciesAggression /
+                    Constants.MAX_SPECIES_AGGRESSION)
                 {
                     continue;
                 }

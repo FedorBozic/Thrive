@@ -586,18 +586,33 @@ def habitat_areas(ledger):
             for h in habitats}
 
 
+def depleted_fraction(pool, rate):
+    """Invert the integrated biomass equation by bisection, independently of the game's Newton solver."""
+    low, high = 0.0, min(1.0, rate)
+    effort = rate * (pool + 312.5)
+    for _ in range(56):
+        loss = (low + high) / 2
+        if loss == 1 or pool * loss - 312.5 * math.log1p(-loss) > effort:
+            high = loss
+        else:
+            low = loss
+    return (low + high) / 2
+
+
 def predation_metrics(ledger):
     """Reconcile the pooled catch against each opening cohort, its deaths and its predators' awards."""
     counts = dict(predationSteps=0, predationErrors=0, preyKilled=0, injectorKills=0, unrecoveredPrey=0,
                   biomassEaten=0, preyEnergy=0, injectorEnergy=0,
                   huntedCohorts=0, sharedCatches=0, exposedPrey=0, founderKills=0,
                   hunters=0, majorityHunters=0, supportedHunters=0, viableHunters=0)
-    if not ledger or ledger.get("PredationVersion") not in (1, 2, 3, 4):
+    if not ledger or ledger.get("PredationVersion") not in (1, 2, 3, 4, 5):
         return counts
 
     consumers = {}
     counts["predationSteps"] = 1
     continuous = ledger["PredationVersion"] >= 3
+    depleting = ledger["PredationVersion"] >= 5
+    flux = ledger.get("CladeFluxVersion") == 1
     yield_per_mass = 0.96 if ledger["PredationVersion"] >= 2 else 0.32
     outcomes = {(r["Patch"], r["ID"], r["Founder"]): r for r in ledger["Outcomes"]}
     areas = habitat_areas(ledger)
@@ -622,7 +637,9 @@ def predation_metrics(ledger):
         unit, demand = hunt["EnergyPerKill"], hunt["Demand"]
         awards = source["Awards"]
         expected = 0
-        if source["Available"] > 0 and unit > 0 and demand > 0:
+        if depleting and not flux and exposed > 0 and unit > 0 and demand > 0:
+            expected = exposed * depleted_fraction(hunt["DepletionPool"], demand / (exposed * unit))
+        elif not depleting and source["Available"] > 0 and unit > 0 and demand > 0:
             available = source["Available"] if ledger["PredationVersion"] == 1 else exposed * unit
             encounters = exposed * (demand / (available + demand))
             expected = encounters if continuous else min(math.floor(encounters + 0.5), math.floor(demand / unit))
@@ -654,13 +671,13 @@ def predation_metrics(ledger):
         density = victim.get("FeedingDensity", victim.get("FoundingDensity"))
         if density is not None:
             prey = min(prey, density)
-        flux = ledger.get("CladeFluxVersion") == 1
+        exposure = prey if depleting else (prey / 4 if continuous else int(prey) // 4)
         # Injector fatalities can leave some or all of the biomass unclaimed.
         encounter_error = (earned > demand * 1.000001 + 1e-12 if flux else
                            not math.isclose(killed, expected, rel_tol=1e-6))
         counts["predationErrors"] += (
             not source["IsPrey"] or (site, key) in seen or not victim or
-            not math.isclose(exposed, area * (prey / 4 if continuous else int(prey) // 4)) or
+            not math.isclose(exposed, area * exposure) or
             not 0 <= killed <= exposed or encounter_error or
             not 0 <= lost <= injected <= killed or
             not math.isclose(injected, area * victim.get("InjectorKills", 0)) or
@@ -920,6 +937,16 @@ def clade_competition_errors(ledger, area=1):
                              for r in residents)
         errors += not math.isclose(pool["Used"], consumed, abs_tol=1e-12)
     for key, cell in cells.items():
+        if "AvailableAfterStationary" in cell:
+            available = max(0, cell["AvailableAfterStationary"])
+            requested = cell["RequestedMovementATPPerSecond"]
+            shots = cell["InjectorATPPerSecond"]
+            movement = min(requested, max(0, available - shots))
+            power = movement / requested if requested else 1
+            errors += not 0 <= shots <= available * (1 + 1e-6)
+            errors += not math.isclose(cell["MovementATPPerSecond"], movement, rel_tol=1e-6, abs_tol=1e-7)
+            errors += not math.isclose(cell["MotorPower"], power, rel_tol=1e-6, abs_tol=1e-7)
+            errors += cell["Fitness"] > 0 and movement < requested - 1e-6
         support = cell["Primary"] + cell["Food"]
         nitrogen = cell["NitrogenLimit"]
         phosphorus = cell["PhosphorusLimit"]
@@ -2220,10 +2247,17 @@ def diagnose(rows):
                 runSeconds=sum(r["seconds"] for r in rows), peakMiB=max(r["heapMiB"] for r in rows))
 
 
+def exposure_share(folder):
+    """Calibration matrices before density version 3 exposed one quarter of the census."""
+    marker = folder / "density.version"
+    return 1 if marker.is_file() and marker.read_text(encoding="utf-8").strip() == "3" else 0.25
+
+
 def hunt_trials(folder, seed):
     """Audit the two handling curves and two energy yields at each frozen starting census."""
     continuous = (folder / "density.version").is_file()
     rows = json.loads((folder / "hunts.json").read_text(encoding="utf-8"))
+    share = exposure_share(folder)
     seen = set()
     catches = {}
     for row in rows:
@@ -2233,7 +2267,7 @@ def hunt_trials(folder, seed):
                 row["Volume"] not in (2, 5, 8) or row["Prey"] not in (100, 1000, 10000, 30000) or
                 row["Hunters"] not in (10, 100, 1000) or not isinstance(row["Linear"], bool) or
                 row["Killed"] != catches.setdefault(key, row["Killed"]) or
-                not 0 <= row["Killed"] <= row["Prey"] / 4 or not 0 <= row["Energy"] <= row["Limit"] * 1.00001 or
+                not 0 <= row["Killed"] <= row["Prey"] * share or not 0 <= row["Energy"] <= row["Limit"] * 1.00001 or
                 not math.isclose(row["Energy"], row["Killed"] * row["Yield"], rel_tol=1e-5) or
                 row["Cost"] <= 0 or not valid_capacity(row["Capacity"], row["Energy"] / row["Cost"], continuous)):
             raise ValueError(f"Invalid hunter trial in {folder}")
@@ -2247,6 +2281,7 @@ def specialist_trials(folder, seed):
     """Check each diet at fixed hunter density and matched pursuit levels."""
     continuous = (folder / "density.version").is_file()
     rows = json.loads((folder / "specialists.json").read_text(encoding="utf-8"))
+    share = exposure_share(folder)
     seen = set()
     for row in rows:
         key = tuple(row[k] for k in ("Form", "Volume", "Prey", "Stock", "Aggression"))
@@ -2255,7 +2290,7 @@ def specialist_trials(folder, seed):
         if (key in seen or row["Seed"] != seed or row["Hunters"] != 100 or volume not in (2, 5, 8) or
                 stock not in (0.01, 6) or population not in (100, 1000, 10000, 30000) or
                 aggression not in (100, 250, 400) or form not in ("Single", "Chain") or
-                not 0 <= row["Killed"] <= (0 if blocked else population / 4) or row["Glucose"] < 0 or
+                not 0 <= row["Killed"] <= (0 if blocked else population * share) or row["Glucose"] < 0 or
                 not math.isclose(row["Food"], row["Biomass"] * 0.96 * row["Killed"], rel_tol=1e-5) or
                 row["Cost"] <= 0 or
                 not valid_capacity(row["Capacity"], (row["Glucose"] + row["Food"]) / row["Cost"], continuous)):
@@ -2270,6 +2305,7 @@ def withdrawal_trials(folder, seed, specialists):
     """Both arms must start from the same fed cohort. The prey supply is replenished."""
     continuous = (folder / "density.version").is_file()
     rows = json.loads((folder / "withdrawal.json").read_text(encoding="utf-8"))
+    share = exposure_share(folder)
     keys = ("Volume", "Form", "Prey", "Aggression")
     fed = {tuple(t[k] for k in keys): t for t in specialists if t["Stock"] == 6}
     traces = {}
@@ -2283,7 +2319,7 @@ def withdrawal_trials(folder, seed, specialists):
         killed, food, glucose, cost, capacity = (row[k] for k in ("Killed", "Food", "Glucose", "Cost", "Capacity"))
         blocked = row["Form"] == "Chain" and row["Volume"] == 2
         if (row["Seed"] != seed or row["Round"] != len(history) + 1 or row["Opening"] != opening or
-                not 0 <= killed <= (0 if blocked or not opening else row["Prey"] / 4) or
+                not 0 <= killed <= (0 if blocked or not opening else row["Prey"] * share) or
                 not math.isclose(food, trial["Biomass"] * 0.96 * killed, rel_tol=1e-5) or
                 glucose < 0 or (glucose and (row["Withdraw"] or not opening)) or cost <= 0 or capacity < 0 or
                 not valid_capacity(capacity, (food + glucose) / cost, continuous) or
@@ -2299,6 +2335,7 @@ def recovery_trials(folder, seed):
     """Validate the complete shortage matrix and the continuity of every local census."""
     continuous = (folder / "density.version").is_file()
     rows = json.loads((folder / "recovery.json").read_text(encoding="utf-8"))
+    share = exposure_share(folder)
     traces = {}
     for row in rows:
         key = tuple(row[k] for k in ("Initial", "Size", "Competitors", "Grazers", "Shortage"))
@@ -2310,7 +2347,8 @@ def recovery_trials(folder, seed):
         if (row["Seed"] != seed or initial not in (100, 1000) or size not in (1, 3) or
                 competitors not in (0, 1000) or grazers not in (0, 1000) or shortage not in (0, 2, 4, 6) or
                 step != len(history) + 1 or row["Stock"] != (0.01 if step <= shortage else 1) or
-                row["Opening"] != opening or not 0 <= killed <= ((opening / 4 if continuous else opening // 4) if grazers and size == 1 else 0) or
+                row["Opening"] != opening or
+                not 0 <= killed <= ((opening * share if continuous else opening // 4) if grazers and size == 1 else 0) or
                 cost <= 0 or energy < 0 or (not opening and energy) or capacity < 0 or
                 not valid_capacity(capacity, energy / cost, continuous) or
                 not math.isclose(row["Selected"], selected_cells(opening, capacity, killed, continuous))):
@@ -2454,6 +2492,7 @@ def calibration_report(output, config):
         if progress(folder) != config["generations"]:
             continue
         rows = json.loads((folder / "trials.json").read_text(encoding="utf-8"))
+        share = exposure_share(folder)
         seen = set()
         for row in rows:
             key = tuple(row[k] for k in ("Axis", "Variant", "Glucose", "Iron", "Opening", "Grazer"))
@@ -2471,7 +2510,7 @@ def calibration_report(output, config):
                 for side in ("Test", "Control"):
                     lost = row[side + "Loss"]
                     opening = row.get(side + "Opening", row["Opening"])
-                    if not 0 <= row[side]["Killed"] <= min(lost, opening / 4):
+                    if not 0 <= row[side]["Killed"] <= min(lost, opening * share):
                         raise ValueError(f"Invalid prey loss in {folder}")
                     if lost and (not row["Grazer"] or row[side]["Refuge"]):
                         raise ValueError(f"Inaccessible prey consumed in {folder}")

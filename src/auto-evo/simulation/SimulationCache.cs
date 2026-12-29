@@ -63,7 +63,8 @@ public class SimulationCache
     private readonly Dictionary<int, (float Nominal, float Factor, float Glycogen)> cachedStorage = new();
     private readonly Dictionary<int, float> cachedRotationSpeeds = new();
 
-    private readonly Dictionary<(int, int, IBiomeConditions), float> predationScores = new();
+    // The same pair can have different movement budgets in different local samples.
+    private readonly Dictionary<(int, int, IBiomeConditions, (float, float)?), float> predationScores = new();
 
     private readonly Dictionary<ulong, ProcessSpeedInformation> cachedProcessSpeeds = new();
 
@@ -105,6 +106,11 @@ public class SimulationCache
     }
 
     internal WorldGenerationSettings WorldSettings => worldSettings;
+
+    // The lab can replay a common conversion across collection and hunting for a whole cache lifetime.
+    internal float? CrawlSpeedScaleOverride { get; init; }
+
+    internal float PredationCrawlSpeedScale => CrawlSpeedScaleOverride ?? SurfaceActivity.PredationSpeedScale;
 
     /// <summary>
     ///   Applies simulation replacements to indirect species reads as well as the species being scored.
@@ -373,7 +379,8 @@ public class SimulationCache
 
     public float GetSpeedForSpecies(Species species, BiomeConditions biome)
     {
-        return SurfaceActivity.Estimate(species, biome).Speed(GetSpeedForSpecies(species));
+        return SurfaceActivity.Estimate(species, biome).Speed(GetSpeedForSpecies(species),
+            CrawlSpeedScaleOverride ?? SurfaceActivity.ForagingSpeedScale);
     }
 
     public float GetBaseHexSizeForSpecies(Species species)
@@ -793,60 +800,7 @@ public class SimulationCache
     public float GetPredationScore(Species predatorSpecies, Species preySpecies, BiomeConditions biomeConditions,
         bool cachePair = true)
     {
-        predatorSpecies = ResolveSpecies(predatorSpecies);
-        preySpecies = ResolveSpecies(preySpecies);
-
-        if (predatorSpecies is not MicrobeSpecies and not MulticellularSpecies ||
-            preySpecies is not MicrobeSpecies and not MulticellularSpecies)
-        {
-            throw new ArgumentException("Wrong type of Species passed to Microbe/Multicellular Species miche tree");
-        }
-
-        // No cannibalism
-        if (predatorSpecies == preySpecies)
-            return 0.0f;
-
-#if CHECK_HASH_CODE_REUSED_INSTANCES
-        CheckSpecies(predatorSpecies);
-        CheckSpecies(preySpecies);
-#endif
-
-        if (!cachePair)
-        {
-            // Pruning tests thousands of variants against the same residents. Reject impossible
-            // engulfment before collecting attack and defence data. Armed hunters still need
-            // the full score even when the prey is too large to swallow.
-            if (predatorSpecies is MicrobeSpecies hunter && preySpecies is MicrobeSpecies target)
-            {
-                int hunterKey = GetSpeciesCacheKey(hunter);
-                if (!engulfOnlyLimits.TryGetValue(hunterKey, out var limit))
-                {
-                    limit = float.PositiveInfinity;
-                    if (GetPredationToolsRawScores(hunter).EngulfOnly)
-                        limit = GetEngulfingCellSize(hunter);
-
-                    engulfOnlyLimits.Add(hunterKey, limit);
-                }
-
-                if (float.IsFinite(limit) &&
-                    limit < GetBaseHexSizeForSpecies(target) * target.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ)
-                {
-                    return 0;
-                }
-            }
-
-            return CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions);
-        }
-
-        var key = (GetSpeciesCacheKey(predatorSpecies), GetSpeciesCacheKey(preySpecies), biomeConditions);
-
-        ref var score = ref CollectionsMarshal.GetValueRefOrNullRef(predationScores, key);
-        if (!Unsafe.IsNullRef(ref score))
-            return score;
-
-        var calculatedScore = CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions);
-        predationScores.Add(key, calculatedScore);
-        return calculatedScore;
+        return GetPredationScore(predatorSpecies, preySpecies, biomeConditions, cachePair, null);
     }
 
     public bool GetUsesVaryingCompoundsForSpecies(Species species, BiomeConditions biomeConditions)
@@ -1086,6 +1040,70 @@ public class SimulationCache
         return predationToolsRawScores;
     }
 
+    internal float GetPredationScore(Species predatorSpecies, Species preySpecies, BiomeConditions biomeConditions,
+        bool cachePair, (float Hunter, float Prey)? power)
+    {
+        predatorSpecies = ResolveSpecies(predatorSpecies);
+        preySpecies = ResolveSpecies(preySpecies);
+
+        if (predatorSpecies is not MicrobeSpecies and not MulticellularSpecies ||
+            preySpecies is not MicrobeSpecies and not MulticellularSpecies)
+        {
+            throw new ArgumentException("Wrong type of Species passed to Microbe/Multicellular Species miche tree");
+        }
+
+        // No cannibalism
+        if (predatorSpecies == preySpecies)
+            return 0.0f;
+
+#if CHECK_HASH_CODE_REUSED_INSTANCES
+        CheckSpecies(predatorSpecies);
+        CheckSpecies(preySpecies);
+#endif
+
+        if (!cachePair)
+        {
+            // Pruning tests thousands of variants against the same residents. Reject impossible
+            // engulfment before collecting attack and defence data. Armed hunters still need
+            // the full score even when the prey is too large to swallow.
+            if (predatorSpecies is MicrobeSpecies hunter && preySpecies is MicrobeSpecies target)
+            {
+                int hunterKey = GetSpeciesCacheKey(hunter);
+                if (!engulfOnlyLimits.TryGetValue(hunterKey, out var limit))
+                {
+                    limit = float.PositiveInfinity;
+                    if (GetPredationToolsRawScores(hunter).EngulfOnly)
+                        limit = GetEngulfingCellSize(hunter);
+
+                    engulfOnlyLimits.Add(hunterKey, limit);
+                }
+
+                if (float.IsFinite(limit) &&
+                    limit < GetBaseHexSizeForSpecies(target) * target.ColonySize * Constants.ENGULF_SIZE_RATIO_REQ)
+                {
+                    return 0;
+                }
+            }
+
+            return CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions, power);
+        }
+
+        var key = (GetSpeciesCacheKey(predatorSpecies), GetSpeciesCacheKey(preySpecies), biomeConditions, power);
+
+        ref var score = ref CollectionsMarshal.GetValueRefOrNullRef(predationScores, key);
+        if (!Unsafe.IsNullRef(ref score))
+            return score;
+
+        var calculatedScore = CalculatePredationScore(predatorSpecies, preySpecies, biomeConditions, power);
+        predationScores.Add(key, calculatedScore);
+        return calculatedScore;
+    }
+
+    internal float GetPredationSpeed(Species species, BiomeConditions biome)
+    {
+        return SurfaceActivity.Estimate(species, biome).Speed(GetSpeedForSpecies(species), PredationCrawlSpeedScale);
+    }
+
     internal BacterialPhysiology GetPhysiology(MicrobeSpecies cell)
     {
         var key = GetSpeciesCacheKey(cell);
@@ -1183,6 +1201,49 @@ public class SimulationCache
             pullingCiliaModifier);
     }
 
+    private static float CalculateCatchScores(in PredationToolsRawScores predatorToolScores,
+        float searchSpeed, float approachSpeed, float preySpeed, float slowedProportion, float slowedPreySpeed,
+        float predatorRotationModifier, float activityScore, float focusScore, float preyRotationModifier,
+        float preyOpportunismScore, float preyFocusScore, out float accidentalCatchScore)
+    {
+        // A slow hunter covers little ground even against stationary prey. The seafloor trials
+        // show a steep transition between crawling and swimming, then diminishing returns.
+        float search = FourthPower(searchSpeed);
+        search /= search + FourthPower(Constants.AUTO_EVO_ENGULF_SEARCH_SPEED);
+
+        // Once in range the hunter still has to make body contact in engulf mode. Average
+        // the two chances of contact, since a slowing toxin only affects some encounters.
+        float contact = Contact(approachSpeed, preySpeed);
+        if (slowedProportion > 0)
+            contact += (Contact(approachSpeed, slowedPreySpeed) - contact) * slowedProportion;
+
+        // Turning, pulling cilia and hunting behaviour affect directed pursuit.
+        float pull = predatorToolScores.PullingCiliaModifier;
+        float catchScore = search * contact * predatorRotationModifier * pull * activityScore * (1 + focusScore);
+
+        // Prey can still run into the hunter. Keep this small on the scale of the handling
+        // curve, even when a large body or pulling cilia extend the predator's reach.
+        accidentalCatchScore = Constants.AUTO_EVO_ENGULF_LUCKY_CATCH_PROBABILITY * pull * pull * preyRotationModifier;
+
+        // Less cautious and more focused prey are slightly more likely to get into a dangerous situation.
+        float opportunismPenalty = MathF.Pow(preyOpportunismScore, 1.5f) * Constants.AUTO_EVO_MAX_OPPORTUNISM_PENALTY;
+        float focusPenalty = MathF.Pow(preyFocusScore, 1.5f) * Constants.AUTO_EVO_MAX_FOCUS_PENALTY;
+        float risk = 1 + opportunismPenalty * (1 + focusPenalty);
+        accidentalCatchScore *= risk;
+        return catchScore * risk;
+
+        static float Contact(float hunter, float prey)
+        {
+            return hunter > 0 ? FourthPower(hunter / (hunter + prey)) : 0;
+        }
+
+        static float FourthPower(float value)
+        {
+            float square = value * value;
+            return square * square;
+        }
+    }
+
     private static float CalculateEngulfmentScore(in PredatorPredationData predatorData,
         in PreyPredationData preyData, in ToxinToolScores preyToxins, float preyFearScore, float preyAggressionScore,
         float preyOpportunismScore, float catchScore, float accidentalCatchScore)
@@ -1268,15 +1329,17 @@ public class SimulationCache
         return Math.Clamp((inhibitedEnergyProduction - stationaryEnergyCost) / movementEnergyCost, 0, 1);
     }
 
-    private static float CalculateSpeedAdvantage(float fasterSpeed, float slowerSpeed)
+    private static float PursuitSwimmingSpeed(float swimming, float size, float surplus)
     {
-        if (fasterSpeed > slowerSpeed)
-        {
-            // Sigmoidal calculation to avoid divisions by zero
-            return (fasterSpeed + 0.001f) / (slowerSpeed + 0.0001f);
-        }
+        if (surplus <= 0)
+            return swimming;
 
-        return 0.0f;
+        // Use the strain estimate as a half-saturation point. Even a large surplus can only
+        // sustain the live sprint speed. Apply this before mixing in unsprintable crawl time.
+        float strain = (Constants.SPRINTING_STRAIN_INCREASE_PER_SECOND +
+            size * Constants.SPRINTING_STRAIN_INCREASE_PER_HEX) / 5;
+        float sprint = surplus / (surplus + strain);
+        return swimming * (1 + sprint * (Constants.SPRINTING_FORCE_MULTIPLIER - 1));
     }
 
     private static float CombinePredationScores(float aggressionScore, float opportunismScore,
@@ -1462,7 +1525,7 @@ public class SimulationCache
     }
 
     private float CalculatePredationScore(Species predatorSpecies, Species preySpecies,
-        BiomeConditions biomeConditions)
+        BiomeConditions biomeConditions, (float Hunter, float Prey)? power)
     {
         PredationToolsRawScores predatorToolScores;
         if (predatorSpecies is MicrobeSpecies microbe)
@@ -1489,11 +1552,6 @@ public class SimulationCache
 
         var predatorToxins = ToxinToolScores.FromRaw(in predatorToolScores);
 
-        // Constants
-        const float sprintMultiplier = Constants.SPRINTING_FORCE_MULTIPLIER;
-        const float sprintingStrain = Constants.SPRINTING_STRAIN_INCREASE_PER_SECOND / 5;
-        const float strainPerHex = Constants.SPRINTING_STRAIN_INCREASE_PER_HEX / 5;
-
         // full calculation of values for PredationScore follows
         if (!TryCollectPreyPredationData(preySpecies, out var preyData))
             return 0;
@@ -1512,14 +1570,10 @@ public class SimulationCache
 
         var predatorActivity = SurfaceActivity.Estimate(predatorSpecies, biomeConditions);
         var preyActivity = SurfaceActivity.Estimate(preySpecies, biomeConditions);
-        var predatorSwimming = GetSpeedForSpecies(predatorSpecies);
-        var predatorSpeed = predatorActivity.Speed(predatorSwimming);
         var predatorRotationSpeed = GetRotationSpeedForSpecies(predatorSpecies);
         var predatorEnergyBalance = GetEnergyBalanceForSpecies(predatorSpecies, biomeConditions);
         var predatorOsmoregulationCost = predatorEnergyBalance.Osmoregulation;
 
-        var preySwimming = GetSpeedForSpecies(preySpecies);
-        var preySpeed = preyActivity.Speed(preySwimming);
         var preyRotationSpeed = GetRotationSpeedForSpecies(preySpecies);
         var preyEnergyBalance = GetEnergyBalanceForSpecies(preySpecies, biomeConditions);
         var preyOsmoregulationCost = preyEnergyBalance.Osmoregulation;
@@ -1547,21 +1601,6 @@ public class SimulationCache
         var preyOpportunismScore = preySpecies.Behaviour.Opportunism / Constants.MAX_SPECIES_OPPORTUNISM;
         var preyFocusScore = preySpecies.Behaviour.Focus / Constants.MAX_SPECIES_FOCUS;
 
-        // prey's effectiveness at running away depends on how quickly they choose to run away
-        float escape = preyFearScore * (1 - preyAggressionScore);
-        preySpeed *= escape;
-        var slowedPreySpeed = preySpeed;
-
-        // Only the swimming portion of a pursuit supports sprinting.
-        var predatorSprintSpeed = predatorActivity.Speed(predatorSwimming * sprintMultiplier);
-        var predatorSprintConsumption = sprintingStrain + predatorHexSize * strainPerHex;
-        var predatorSprintTime = MathF.Max(predatorEnergyBalance.FinalBalance / predatorSprintConsumption, 0.0f);
-
-        var preySprintSpeed = preyActivity.Speed(preySwimming * sprintMultiplier) * escape;
-        var slowedPreySprintSpeed = preySprintSpeed;
-        var preySprintConsumption = sprintingStrain + preyHexSize * strainPerHex;
-        var preySprintTime = MathF.Max(preyEnergyBalance.FinalBalance / preySprintConsumption, 0.0f);
-
         // This makes rotation "speed" not matter until the editor shows ~300,
         // which is where it also becomes noticeable in-game.
         // The mechanical microbe rotation speed value is reverse to intuitive: higher value means slower turning.
@@ -1575,36 +1614,58 @@ public class SimulationCache
         var inhibitedPredatorProduction = CalculateInhibitedEnergyProduction(predatorEnergyBalance.TotalProduction,
             preyToxins.ChannelInhibitor, preyToxicity);
 
-        // If inhibited energy production affects movement, add part of the inhibitor score to macrolide.
-        var macrolideScore = predatorToxins.Macrolide;
-        if (predatorToxins.ChannelInhibitor > 0 && inhibitedPreyProduction < preyEnergyBalance.TotalConsumption)
+        float engulfmentScore = 0;
+        if (canDigestPrey)
         {
-            var movementFactor = CalculateChannelInhibitorMovementFactor(inhibitedPreyProduction,
-                preyEnergyBalance.TotalConsumptionStationary, preyEnergyBalance.TotalMovement);
-            macrolideScore += predatorToxins.ChannelInhibitor * (1 - movementFactor);
-            slowedPreySpeed *= movementFactor;
-            slowedPreySprintSpeed *= movementFactor;
+            float hunterPower = power?.Hunter ?? PredationMovement.For(predatorSpecies, predatorEnergyBalance).Power();
+            float preyPower = power?.Prey ?? PredationMovement.For(preySpecies, preyEnergyBalance).Power();
+
+            // Wandering prey can leave the hunter's path even before they choose to flee.
+            // Fear increases the share of time moving up to full escape effort.
+            float escape = preyFearScore * (1 - preyAggressionScore);
+            float movement = MathF.Sqrt(preySpecies.Behaviour.Activity / Constants.MAX_SPECIES_ACTIVITY);
+            float preySwimming = PursuitSwimmingSpeed(GetSpeedForSpecies(preySpecies), preyHexSize,
+                preyEnergyBalance.FinalBalance);
+            float desiredEscape = preyActivity.Speed(preySwimming, PredationCrawlSpeedScale) *
+                (movement + (1 - movement) * escape);
+            float preySpeed = desiredEscape * preyPower;
+            var slowedPreySpeed = preySpeed;
+
+            // If inhibited energy production affects movement, add part of the inhibitor score to macrolide.
+            var macrolideScore = predatorToxins.Macrolide;
+            if (predatorToxins.ChannelInhibitor > 0 && inhibitedPreyProduction < preyEnergyBalance.TotalConsumption)
+            {
+                var movementFactor = CalculateChannelInhibitorMovementFactor(inhibitedPreyProduction,
+                    preyEnergyBalance.TotalConsumptionStationary, preyEnergyBalance.TotalMovement);
+                macrolideScore += predatorToxins.ChannelInhibitor * (1 - movementFactor);
+
+                // Both limits refer to unthrottled thrust. Do not debit the shortage twice.
+                slowedPreySpeed = desiredEscape * Math.Min(preyPower, movementFactor);
+            }
+
+            // Estimate how often macrolide slows the prey and by how much.
+            var slowedProportion = 0.0f;
+            if (macrolideScore > 0)
+            {
+                slowedPreySpeed *= 1 - Constants.MACROLIDE_BASE_MOVEMENT_DEBUFF *
+                    MicrobeEmissionSystem.ToxinAmountMultiplierFromToxicity(toxicity, ToxinType.Macrolide);
+                slowedProportion = 1.0f - MathF.Exp(-Constants.AUTO_EVO_TOXIN_AFFECTED_PROPORTION_SCALING *
+                    macrolideScore * hitProportion);
+            }
+
+            float swimming = PursuitSwimmingSpeed(GetSpeedForSpecies(predatorSpecies), predatorHexSize,
+                predatorEnergyBalance.FinalBalance);
+            float search = predatorActivity.Speed(swimming, PredationCrawlSpeedScale) * hunterPower;
+
+            // Engulf mode reduces swimming thrust. Attached cells move through PilusAttachment instead.
+            float approach = predatorActivity.Speed(swimming * Constants.ENGULFING_MOVEMENT_MULTIPLIER,
+                PredationCrawlSpeedScale) * hunterPower;
+            float catchScore = CalculateCatchScores(in predatorToolScores, search, approach, preySpeed,
+                slowedProportion, slowedPreySpeed, predatorRotationModifier, activityScore, focusScore,
+                preyRotationModifier, preyOpportunismScore, preyFocusScore, out float accidentalCatchScore);
+            engulfmentScore = CalculateEngulfmentScore(in predatorData, in preyData, in preyToxins, preyFearScore,
+                preyAggressionScore, preyOpportunismScore, catchScore, accidentalCatchScore);
         }
-
-        // Calculating how much prey is slowed down by macrolide, and how frequently they are succesfully slowed down
-        var slowedProportion = 0.0f;
-        if (macrolideScore > 0)
-        {
-            slowedPreySpeed *= 1 - Constants.MACROLIDE_BASE_MOVEMENT_DEBUFF *
-                MicrobeEmissionSystem.ToxinAmountMultiplierFromToxicity(toxicity, ToxinType.Macrolide);
-            slowedProportion = 1.0f - MathF.Exp(-Constants.AUTO_EVO_TOXIN_AFFECTED_PROPORTION_SCALING *
-                macrolideScore * hitProportion);
-        }
-
-        var catchScore = CalculateCatchScores(canDigestPrey, in predatorToolScores, predatorSpeed, preySpeed,
-            slowedProportion, slowedPreySpeed, predatorSprintSpeed, predatorSprintTime, preySprintSpeed,
-            slowedPreySprintSpeed, preySprintTime, predatorRotationModifier, activityScore, focusScore,
-            preyRotationModifier, preyOpportunismScore, preyFocusScore, out var accidentalCatchScore);
-
-        var engulfmentScore = canDigestPrey ?
-            CalculateEngulfmentScore(in predatorData, in preyData, in preyToxins, preyFearScore,
-                preyAggressionScore, preyOpportunismScore, catchScore, accidentalCatchScore) :
-            0;
 
         // Damaging toxin section
 
@@ -1697,78 +1758,6 @@ public class SimulationCache
         }
 
         return (damagingToxinScore, preyDamagingToxinScore);
-    }
-
-    private float CalculateCatchScores(bool canDigestPrey, in PredationToolsRawScores predatorToolScores,
-        float predatorSpeed, float preySpeed, float slowedProportion, float slowedPreySpeed, float predatorSprintSpeed,
-        float predatorSprintTime, float preySprintSpeed, float slowedPreySprintSpeed, float preySprintTime,
-        float predatorRotationModifier, float activityScore, float focusScore, float preyRotationModifier,
-        float preyOpportunismScore, float preyFocusScore, out float accidentalCatchScore)
-    {
-        var pullingCiliaModifier = predatorToolScores.PullingCiliaModifier;
-        var strongPullingCiliaModifier = pullingCiliaModifier * pullingCiliaModifier;
-
-        // Estimate how many prey the predator can catch for engulfment.
-        var catchScore = 0.0f;
-        accidentalCatchScore = 0.0f;
-
-        if (canDigestPrey)
-        {
-            // First, you may hunt individual preys, but only if you are fast enough...
-            // You catch more preys if you are fast, and if they are slow.
-            // This incentivizes engulfment strategies in these cases.
-            var pursuit = CalculateSpeedAdvantage(predatorSpeed, preySpeed) * (1 - slowedProportion);
-
-            // If you can slow the target, some proportion of prey are easier to catch
-            var pursuitWhenSlowed = CalculateSpeedAdvantage(predatorSpeed, slowedPreySpeed) * slowedProportion;
-            catchScore = pursuit + pursuitWhenSlowed;
-
-            // Sprinting can help catch prey.
-            catchScore += CalculateSpeedAdvantage(predatorSprintSpeed, preySpeed) * (1 - slowedProportion) *
-                predatorSprintTime;
-            catchScore += CalculateSpeedAdvantage(predatorSprintSpeed, slowedPreySpeed) * slowedProportion *
-                predatorSprintTime;
-
-            // Sprinting can also help prey escape.
-            catchScore -= CalculateSpeedAdvantage(preySprintSpeed, predatorSpeed) * preySprintTime *
-                (1 - slowedProportion);
-            catchScore -= CalculateSpeedAdvantage(slowedPreySprintSpeed, predatorSpeed) * preySprintTime *
-                slowedProportion;
-
-            // Keep the original weighting for ordinary swimmers. Pursuit counts twice and escape
-            // counts once, in addition to the time each cell can sustain a sprint.
-            catchScore += pursuit;
-            catchScore += pursuitWhenSlowed;
-            catchScore -= CalculateSpeedAdvantage(preySpeed, predatorSpeed);
-
-            // prevent potential negative catchScore.
-            catchScore = MathF.Max(catchScore, 0);
-
-            // But prey may escape if they move away before you can turn to chase them
-            catchScore *= predatorRotationModifier;
-
-            // Pulling Cilia help with catching
-            catchScore *= pullingCiliaModifier;
-
-            // Active hunting is more effective for active species
-            catchScore *= activityScore;
-            catchScore *= 1 + focusScore;
-
-            // ... but you may also catch them by luck (e.g. when they run into you),
-            // Prey that can't turn away fast enough are more likely to get caught.
-            accidentalCatchScore = Constants.AUTO_EVO_ENGULF_LUCKY_CATCH_PROBABILITY *
-                strongPullingCiliaModifier * preyRotationModifier;
-
-            // Less cautious and more focused prey are slightly more likely to get into a dangerous situation
-            var opportunismPenalty = MathF.Pow(preyOpportunismScore, 1.5f)
-                * Constants.AUTO_EVO_MAX_OPPORTUNISM_PENALTY;
-            var focusPenalty = MathF.Pow(preyFocusScore, 1.5f)
-                * Constants.AUTO_EVO_MAX_FOCUS_PENALTY;
-            catchScore *= 1 + opportunismPenalty * (1 + focusPenalty);
-            accidentalCatchScore *= 1 + opportunismPenalty * (1 + focusPenalty);
-        }
-
-        return catchScore;
     }
 
     private bool TryCollectPreyPredationData(Species preySpecies, out PreyPredationData data)

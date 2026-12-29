@@ -36,6 +36,9 @@ internal sealed class ResourceCompetition
     public List<Claim> Claims { get; } = new();
     public List<(CladeBudget Hunter, double Kills, double Recovery)> Injections { get; } = new();
 
+    // Opening accessible biomass for the last target, for the miche accounting ledger.
+    public double DepletionPool { get; private set; }
+
     // During ecological relaxation only, feed back the provisional support from the previous pass.
     internal HabitatSupport? ProvisionalSupport { get; set; }
 
@@ -197,7 +200,7 @@ internal sealed class ResourceCompetition
         foreach (var (species, count) in Opening)
         {
             var consumer = clades[species];
-            if (count <= 0 || consumer.Fitness <= 0)
+            if (count <= 0 || (consumer.Fitness <= 0 && !consumer.CanFireAtMaintenance))
                 continue;
 
             // A cell can kill without being able to metabolise the victim. The opening
@@ -208,10 +211,11 @@ internal sealed class ResourceCompetition
                 var victim = clades[prey];
                 double kills = count * attack.Kills * (victim.ExposedPopulation / victim.Opening);
                 if (kills > 0)
-                    Injections.Add((consumer, kills, attack.Recovery));
+                    Injections.Add((consumer, kills, consumer.Fitness > 0 ? attack.Recovery : 0));
             }
 
-            if (!resources.CanConsume(consumer, pressure, supply, cache, out float attackScore))
+            if (consumer.Fitness <= 0 ||
+                !resources.CanConsume(consumer, pressure, supply, cache, clades, out float attackScore))
             {
                 continue;
             }
@@ -235,6 +239,7 @@ internal sealed class ResourceCompetition
         leaf.BackTraversal(path);
         scores.Clear();
         Claims.Clear();
+        DepletionPool = 0;
 
         if (supply.Available <= 0)
             return 0;
@@ -404,6 +409,7 @@ internal sealed class ResourceCompetition
     {
         double total = 0;
         double demand = 0;
+        double weightedPool = 0;
         foreach (var (species, count, score, attack) in scores)
         {
             // Strict competition magnifies biological differences without squaring the population.
@@ -412,9 +418,10 @@ internal sealed class ResourceCompetition
 
             double consumers = count;
             double ironFraction = 0;
+            double preyPool = supply.IsPrey ? AccessiblePrey(species, patch, cache, clades != null) : 0;
             double uptake = supply.IsPrey ?
-                consumers * supply.HuntingLimit(cache.GetBaseHexSizeForSpecies(species),
-                    AccessiblePrey(species, patch, cache, clades != null), attack, LinearHandling) :
+                consumers * supply.HuntingLimit(cache.GetBaseHexSizeForSpecies(species), preyPool, attack,
+                    LinearHandling) :
                 consumers * supply.Uptake(species, patch, cache, pool, out ironFraction);
 
             // Apply the last committed assessment equally in trials, migration and resident competition.
@@ -444,25 +451,32 @@ internal sealed class ResourceCompetition
                 IronFraction: ironFraction));
             total += weight;
             demand += uptake;
+            weightedPool += uptake * preyPool;
         }
 
         double available = supply.Available;
         if (supply.Prey is { } prey && available > 0)
         {
-            // Expected deaths are a density, bounded by both exposed biomass and handling capacity.
+            // Share one declining stock across all opponents. Freeze the opening division of
+            // effort between targets, so visiting one prey first cannot free time for another.
             double combined = demand;
             foreach (var injection in Injections)
                 combined += injection.Kills * supply.PreyBiomass;
 
-            double denominator = supply.ExposedBiomass + combined;
+            // Approximate different diets by the accessible pool weighted by opening demand.
+            // This is exact for a single ordinary prey and preserves equivalent cohort splits.
+            // Injectors already have a time budget, so their contribution uses the dilute limit.
+            DepletionPool = combined > 0 ? weightedPool / combined : 0;
+            double rate = combined / supply.ExposedBiomass;
+            double fraction = PopulationDynamics.PreyLossFraction(DepletionPool, rate);
+            double share = rate > 0 ? fraction / rate : 0;
             for (int i = 0; i < Injections.Count; ++i)
             {
                 var (hunter, attempts, recovery) = Injections[i];
-                Injections[i] = (hunter, attempts * (supply.ExposedBiomass / denominator), recovery);
+                Injections[i] = (hunter, attempts * share, recovery);
             }
 
-            double expected = supply.Exposed * (demand / denominator);
-            double killed = Math.Min(expected, demand / supply.PreyBiomass);
+            double killed = Math.Min(supply.Exposed, demand * share / supply.PreyBiomass);
             Kills.Add(prey, killed);
             available = killed * supply.EnergyPerKill;
         }

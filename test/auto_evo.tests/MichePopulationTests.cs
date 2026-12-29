@@ -678,6 +678,14 @@ public class MichePopulationTests
         var leaves = new List<Miche> { new(new PredationEffectivenessPressure(prey, 8)) };
         var cache = new SimulationCache(fixture.Settings);
         var competition = new ResourceCompetition();
+
+        // Size alone opens the feeding window, but incidental captures cannot pay for growth.
+        AssertThat(competition.HuntingReturn(parent, hunter, prey, patch, leaves, cache, false))
+            .IsGreater(0.0).IsLess(1.0);
+        SimulationCacheTestFixtures.ConfigureSwimmingGrazer(hunter);
+        SimulationCacheTestFixtures.ConfigureSwimmingGrazer(rival);
+        hunter.OnAttemptedInAutoEvo(true, false);
+        cache.Clear();
         AssertThat(competition.HuntingReturn(parent, hunter, prey, patch, leaves, cache, false)).IsGreater(1.0);
         AssertThat(competition.Opening[parent] + competition.Opening[hunter]).IsEqual(1000L);
         patch.SpeciesInPatch[rival] = 1000000;
@@ -711,7 +719,7 @@ public class MichePopulationTests
 
         // A quarter of the uneaten density survives starvation. Duplicate leaves cannot double the catch.
         double killed = 1000 - 4 * results.GetPopulationInPatch(prey, patch);
-        AssertThat(killed).IsGreater(0L).IsLessEqual(250L);
+        AssertThat(killed).IsGreater(0L).IsLessEqual(1000L);
         double captured = killed * ResourceSupply.EnergyPerBiomass * prey.BiomassPerCell;
         AssertThat(Math.Abs(first + second - captured)).IsLess(0.001);
         AssertThat(patch.SpeciesInPatch[prey]).IsEqual(1000L);
@@ -740,12 +748,12 @@ public class MichePopulationTests
         competition.Opening[hunter] = 100;
         competition.Prepare(leaves, fixture.Patch, cache, new Dictionary<Species, Species> { { child, parent } });
         AssertThat(competition.Supplies.Count).IsEqual(2);
-        AssertThat(competition.Supplies[0].Exposed).IsEqual(100L);
-        AssertThat(competition.Supplies[1].Exposed).IsEqual(150L);
+        AssertThat(competition.Supplies[0].Exposed).IsEqual(400.0);
+        AssertThat(competition.Supplies[1].Exposed).IsEqual(600.0);
         foreach (var supply in competition.Supplies)
             competition.Score(leaves[0], supply, fixture.Patch, cache, false);
 
-        AssertThat(competition.Kills[parent]).IsGreater(0L).IsLessEqual(100L);
+        AssertThat(competition.Kills[parent]).IsGreater(0L).IsLessEqual(400L);
         AssertThat(competition.Kills[child]).IsEqual(0L);
 
         // A retry without this prey must ignore both earlier kills and the original patch census.
@@ -763,8 +771,12 @@ public class MichePopulationTests
         prey.Morphology = new MorphologySettings(80, 0, 0, 100);
         prey.OnEdited();
         var pressure = new PredationEffectivenessPressure(prey, 1);
-        float expected = 1000 * prey.BiomassPerCell * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER;
+        float expected = 1000 * prey.BiomassPerCell * 0.24f;
         AssertFloatBits(pressure.GetEnergy(fixture.Patch), expected);
+        var cache = new SimulationCache(fixture.Settings);
+        var supply = ResourceSupply.Read(pressure, fixture.Patch, cache);
+        AssertFloatBits(supply.AccessibleEnergy(fixture.Species[0], fixture.Patch, cache), expected);
+        AssertThat(supply.Exposed).IsEqual(1000.0);
         AssertThat(prey.GetGroupEquivalents(1000)).IsEqual(1000.0);
 
         prey.ColonySize = 7;

@@ -216,7 +216,7 @@ public class PredationEffectivenessPressure : SelectionPressure
             prey.GetPredationTargetSizeFactor();
     }
 
-    private static float PreyEnergy(Species prey, double population)
+    internal static float PreyEnergy(Species prey, double population)
     {
         return (float)population * Biomass(prey) * Constants.AUTO_EVO_PREDATION_ENERGY_MULTIPLIER;
     }
