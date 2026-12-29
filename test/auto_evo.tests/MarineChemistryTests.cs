@@ -424,13 +424,17 @@ public class MarineChemistryTests
         layout.SetBacterialShape(cell.Morphology);
         layout.Add(new PlacedOrganelle(cell.Organelles[0].Definition, new Hex(0, 0), 0, null));
         layout.Add(new PlacedOrganelle(pathway, location, 0, upgrades));
-        float burden = Components.OrganelleContainerHelpers.CalculateMaintenance(layout);
-        AssertThat(burden).IsEqualApprox(1 + BacterialPhysiology.Demand(pathway, 1).Enzymes * 1.2f, 0.00001f);
+        var demand = Components.OrganelleContainerHelpers.CalculateMaintenance(layout);
+        float turnover = BacterialPhysiology.Demand(pathway, 1).Enzymes * 1.2f;
+        AssertThat(demand.ProteinTurnover).IsEqualApprox(0.10f + turnover, 0.00001f);
+        AssertThat(demand.Total).IsEqualApprox(1 + turnover, 0.00001f);
         var balance = new SimulationCache(world.WorldSettings).GetEnergyBalanceForSpecies(cell, patch.Biome);
+        AssertThat(balance.Maintenance.Base).IsEqual(demand);
         AssertThat(balance.BaseMovement).IsEqual(Constants.BASE_MOVEMENT_ATP_COST);
         var ancestor = new SimulationCache(world.WorldSettings).GetEnergyBalanceForSpecies(world.PlayerSpecies,
             patch.Biome);
-        AssertThat(balance.Osmoregulation).IsEqualApprox(ancestor.Osmoregulation * burden, 0.0001f);
+        AssertThat(demand with { ProteinTurnover = 0 }).IsEqual(ancestor.Maintenance.Base with { ProteinTurnover = 0 });
+        AssertThat(balance.Osmoregulation).IsEqualApprox(ancestor.Osmoregulation * demand.Total, 0.0001f);
         AssertThat(layout.HexCount).IsEqual(2);
     }
 

@@ -20,7 +20,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private readonly List<SystemRow> rows = new();
 
 #pragma warning disable CA2213 // Children are owned and freed by the panel.
-    private readonly ScrollContainer membraneDetails = new() { Name = "MembraneDetails" };
     private readonly ScrollContainer scroll = new() { Name = "Scroll" };
     private readonly ScrollContainer catalogue = new() { Name = "Catalogue" };
     private readonly ScrollContainer budget = new() { Name = "Budget" };
@@ -31,10 +30,9 @@ public partial class BacterialSystemsPanel : VBoxContainer
         Columns = 2,
         UseParentMaterial = true,
     };
-    private readonly Button allocation = new();
+    private readonly Button allocation = new() { Name = "ProteinAllocation" };
     private readonly Button addNew = new() { Name = "AddNew" };
     private readonly VBoxContainer gatedSystems = new();
-    private readonly Label help = new();
     private Control transport = null!;
     private Control organic = null!;
     private PanelContainer management = null!;
@@ -129,10 +127,9 @@ public partial class BacterialSystemsPanel : VBoxContainer
             grid.AddThemeConstantOverride("v_separation", 8);
         }
 
+        systemsGrid.ThriveTooltip = Localization.Translate("BACTERIAL_SYSTEMS_HELP");
         systemsGrid.AddChild(Membrane);
         list.AddChild(systemsGrid);
-        AddPage(membraneDetails).AddChild(Membrane.Details);
-        Membrane.Heading.Pressed += () => ShowPage(membraneDetails);
         var choices = AddPage(catalogue);
         catalogue.UseParentMaterial = true;
         choices.UseParentMaterial = true;
@@ -140,9 +137,12 @@ public partial class BacterialSystemsPanel : VBoxContainer
         var shares = AddPage(budget);
         transport = morphologyPanel.GetNode<Control>("TransportRow");
         organic = morphologyPanel.GetNode<Control>("OrganicRow");
-        help.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        help.AddThemeFontSizeOverride("font_size", 13);
-        shares.AddChild(help);
+        budget.FollowFocus = true;
+        shares.AddChild(new Label
+        {
+            Text = "BACTERIAL_ALLOCATION",
+            HorizontalAlignment = HorizontalAlignment.Center,
+        });
         allocation.Pressed += () => ShowPage(budget);
         addNew.Pressed += () =>
         {
@@ -164,6 +164,9 @@ public partial class BacterialSystemsPanel : VBoxContainer
         {
             morphologyPanel.GetNode<Control>(name).Reparent(shares, false);
         }
+
+        Membrane.InitializeDetails(morphologyPanel);
+        shares.AddChild(Membrane.Details);
 
         var explanation = new Label
         {
@@ -312,7 +315,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
         addNew.Text = offers > 0 ? Localization.Translate("DISCOVERY_ADD_NEW").FormatSafe(offers) :
             "+   " + Localization.Translate("STRUCTURE_ADD_NEW");
         allocation.Text = Localization.Translate("BACTERIAL_ALLOCATION");
-        help.Text = Localization.Translate("BACTERIAL_SYSTEMS_HELP");
         CurrentSystems = systems;
         shape = morphology;
         UpdateBudget();
@@ -548,7 +550,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         Capacity.AddSource("transport", Localization.Translate("BACTERIAL_UPTAKE"), TransportColour,
             transport, Vector3.Up * sites.Nutrients * morphology.RelativeVolume, allocation);
         Capacity.AddSource("organic", Localization.Translate("ORGANIC_TRANSPORTERS"), OrganicTransportColour,
-            organic, Vector3.Up * sites.Organics * morphology.RelativeVolume, Membrane);
+            organic, Vector3.Up * sites.Organics * morphology.RelativeVolume, allocation);
         if (morphology.StrokeProteins > 0)
         {
             Capacity.AddSource("undulation", Localization.Translate("MORPHOLOGY_UNDULATION"), new Color("64d8bc"),

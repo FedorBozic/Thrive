@@ -224,17 +224,6 @@ public class SimulationCache
                 maximumMovementDirection, true, species.PlayerSpecies, worldSettings,
                 CompoundAmountType.Average, GetSelfSupplyLimits(species, biomeConditions), this, cached);
 
-            if (microbeSpecies.ColonySize > 1)
-            {
-                var upkeep = cached.Osmoregulation *
-                    (BacterialMorphology.MaintenanceFactor(microbeSpecies.ColonySize) - 1);
-                cached.Osmoregulation += upkeep;
-                cached.TotalConsumption += upkeep;
-                cached.TotalConsumptionStationary += upkeep;
-                cached.FinalBalance -= upkeep;
-                cached.FinalBalanceStationary -= upkeep;
-            }
-
             SurfaceActivity.Estimate(microbeSpecies, biomeConditions).Apply(cached, microbeSpecies);
         }
         else if (species is MulticellularSpecies multicellularSpecies)

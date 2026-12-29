@@ -38,6 +38,8 @@ internal sealed class MutationPlan
         RemoveSystem,
         ChangeForaging,
         TuneReceptor,
+        AdjustPermeability,
+        AdjustPhPreference,
     }
 
     public Operation Type { get; init; }

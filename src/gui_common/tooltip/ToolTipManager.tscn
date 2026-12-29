@@ -656,6 +656,14 @@ DisplayName = "TEMPERATURE"
 Description = "TOLERANCE_FROM_ORGANELLES_TOOLTIP"
 ShownDecimals = 3
 
+[node name="ph" parent="GroupHolder/tolerances" instance=ExtResource("14_k78dl")]
+visible = false
+layout_mode = 0
+offset_top = 0.0
+offset_bottom = 283.0
+DisplayName = "MEMBRANE_PREFERRED_PH"
+Description = "MEMBRANE_PREFERRED_PH_DESCRIPTION"
+
 [node name="pressure" parent="GroupHolder/tolerances" unique_id=1831506502 instance=ExtResource("14_k78dl")]
 visible = false
 layout_mode = 0

@@ -34,11 +34,31 @@ in preparation for division adds no capacity.
 
 ## Membranes and engulfment
 
-**After `a7a32d92e6`.** The editor and Auto-Evo use the same two
+The simulation and Auto-Evo retain two
 [membranes](../../../simulation_parameters/microbe_stage/membranes.json). Normal (single)
 and double membranes retain their movement, uptake, health and toxin resistance values.
+The [microbe editor](hud_and_editor.md#system-cards) no longer offers a membrane type picker.
 Cellulose, chitin, calcium carbonate and silica are no longer membrane choices.
 The [peptidoglycan wall](#peptidoglycan-wall) is a separate system.
+
+**CM2B.2.** Bacteria inherit [ion permeability](metabolism.md#cellular-maintenance)
+independently of membrane type, fluidity, wall thickness and nutrient uptake. Standard,
+reinforced and highly reinforced compositions give 100%, 85% and 70% relative permeability.
+Each step costs 5 MP in either direction. Restoring a body plan preserves composition.
+Older saves and new founders use standard composition. The setting travels with the
+species, live cell, editor and undo history. It has no effect on mesh or collision geometry.
+
+Bacteria inherit preferred external pH through their environmental tolerances.
+The slider spans 0 to 14. Each tenth costs 1 MP.
+New founders match their starting patch. Earlier saves default to 7.5. A body plan change
+keeps the preference. Water more than one pH unit away raises the ATP cost of ion leakage.
+The preference neither changes the water nor shifts the pH used by chemical reactions.
+
+**CM2B.3.** The existing temperature preference and tolerance width also protect membrane
+integrity. Water outside the effective band increases [ion leakage](metabolism.md#cellular-maintenance).
+Reinforcement reduces the extra pumping required under both pH and thermal stress.
+See the [proposed maintenance work](metabolism.md#proposed-maintenance-work-after-cm2b3)
+for osmotic adaptation, turgor and transport.
 
 Either membrane permits engulfment in a wall-free cell. Each predator cell needs room for the target and
 at least 1.5 times its biological size. A bacterial colony must fit as a whole.
@@ -106,8 +126,9 @@ settings or the new form's baseline costs 0.2 MP. These costs are provisional.
 | Plate | Flattening 40% carries between variants. Triangle and square add angularity at 80%. |
 
 The new controls range from 20% to 100% of their shaping scale. Volume, cytoplasm, allocation
-and expression survive a form change. The membrane budget, maintenance and swimming costs
-respond to surface area and projected area through the existing physiology calculations.
+and expression survive a form change. Surface area sets the membrane budget and the
+envelope and ion shares of [maintenance](metabolism.md#cellular-maintenance). Projected
+area sets the base swimming cost.
 
 Pear and plate profiles use the measured perimeter and area of a convex polygon. Model
 horizontal sections as scaled copies of the equator, with volume equal to four thirds of
@@ -802,8 +823,9 @@ investment. Passive fibres need no extra ATP at rest.
 
 Adhesive strength 1 unlocks **R** and the pilus button. Press to stop swimming and
 attach over two simulation seconds. Press again to cancel or detach. Once attached,
-levels 1–5 reduce incoming HP damage by 50–90% and osmoregulation ATP by 10–50%,
-each increasing by ten percentage points per level. Colonies use the strongest adhesive
+levels 1–5 reduce incoming HP damage by 50–90% and [cell maintenance](metabolism.md#cellular-maintenance)
+by 10–50%, each increasing by ten percentage points per level. Organic transport still
+costs the full amount. Colonies use the strongest adhesive
 system, breaking ties by locomotion. Protection applies once per member and ends on
 release. Fibre abundance and placement do not multiply either bonus.
 

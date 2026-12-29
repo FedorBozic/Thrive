@@ -11,6 +11,7 @@ public sealed class CompoundFlowAccount
     private readonly Dictionary<Compound, float> previous = new();
     private float elapsed;
     private bool started;
+    private CellularMaintenance pendingMaintenance;
 
     public enum Limit
     {
@@ -24,6 +25,15 @@ public sealed class CompoundFlowAccount
     public Dictionary<(Compound Compound, string Source, bool Gain), Flow> Rates { get; } = new();
     public Dictionary<Compound, float> Net { get; } = new();
     public int Revision { get; private set; }
+
+    /// <summary>
+    ///   Demand over the same interval as Rates. The recorded transfer shows how much was actually paid.
+    /// </summary>
+    public CellularMaintenance Maintenance { get; private set; }
+
+    // Latest bacterial reading. The demand above can span several different waters.
+    internal (float Water, float Preferred)? LastPh { get; set; }
+    internal MembraneTemperature? LastTemperature { get; set; }
 
     // In controlled experiments keep the same account on a cell or fragment for its
     // whole observation period. These are actual bag transfers, before rate conversion.
@@ -51,6 +61,11 @@ public sealed class CompoundFlowAccount
             last.UnusedInput + unusedInput);
     }
 
+    public void RecordMaintenance(in CellularMaintenance maintenance, float delta)
+    {
+        pendingMaintenance += maintenance.Scale(delta);
+    }
+
     public void BeginTick(CompoundBag bag, float delta)
     {
         if (Cumulative)
@@ -62,6 +77,7 @@ public sealed class CompoundFlowAccount
             if (elapsed < 0.75f)
                 return;
 
+            Maintenance = pendingMaintenance.Scale(1 / elapsed);
             Rates.Clear();
             foreach (var (key, flow) in pending)
             {
@@ -90,6 +106,7 @@ public sealed class CompoundFlowAccount
             previous.Add(id, amount);
 
         pending.Clear();
+        pendingMaintenance = default;
     }
 
     public readonly record struct Flow(float Actual, float Extra, Limit Reason, Compound Limiter, float UnusedInput);

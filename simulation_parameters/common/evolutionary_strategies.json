@@ -21,6 +21,12 @@
       "Type": "ReduceActivity"
     },
     {
+      "Type": "AdjustPermeability"
+    },
+    {
+      "Type": "AdjustPhPreference"
+    },
+    {
       "Type": "RemoveSystem"
     },
     {
@@ -139,6 +145,9 @@
       "Weight": 2
     },
     {
+      "Type": "AdjustPhPreference"
+    },
+    {
       "Type": "ImproveEfficiency",
       "Weight": 2
     },
@@ -213,6 +222,9 @@
     },
     {
       "Type": "ChangeMembrane"
+    },
+    {
+      "Type": "AdjustPermeability"
     },
     {
       "Type": "AdjustWallThickness"

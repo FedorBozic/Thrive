@@ -62,6 +62,8 @@ public partial class ProcessSystem : BaseSystem<World, float>
         organics = clouds?.Organics;
     }
 
+    internal float WaterPh => biome?.Ph ?? EnvironmentalTolerances.DefaultPh;
+
     /// <summary>
     ///   Creates a process list to send to <see cref="BioProcesses"/> from a given list of existing organelles
     /// </summary>
@@ -1129,7 +1131,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
         var processATPConsumption = 0.0f;
         var movementATPConsumption = 0.0f;
 
-        float maintenance = 0;
+        var maintenance = default(MaintenanceDemand);
 
         var speedModifier = environmentTolerances.ProcessSpeedModifier * specializationFactor;
 
@@ -1145,7 +1147,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
         FinalizeSimplePartOfEnergyBalance(environmentTolerances, membrane, includeMovementCost, isPlayerSpecies,
             worldSettings, result, maintenance, movementATPConsumption, processATPProduction, processATPConsumption,
-            organelleCount > 0 ? organelles[0].BacterialGeometry : null, onlyMovementInDirection);
+            organelleCount > 0 ? organelles[0].BacterialGeometry : null, biome.Ph, onlyMovementInDirection);
     }
 
     private static void CalculateSimplePartOfEnergyBalance(IReadOnlyCollection<IReadOnlyOrganelleTemplate> organelles,
@@ -1161,7 +1163,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
         var processATPConsumption = 0.0f;
         var movementATPConsumption = 0.0f;
 
-        float maintenance = 0;
+        var maintenance = default(MaintenanceDemand);
 
         var speedModifier = environmentTolerances.ProcessSpeedModifier * specializationFactor;
 
@@ -1176,14 +1178,14 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
         FinalizeSimplePartOfEnergyBalance(environmentTolerances, membrane, includeMovementCost, isPlayerSpecies,
             worldSettings, result, maintenance, movementATPConsumption, processATPProduction, processATPConsumption,
-            geometry, onlyMovementInDirection);
+            geometry, biome.Ph, onlyMovementInDirection);
     }
 
     private static void AddOrganelleATPBalance(IBiomeConditions biome, Vector3 onlyMovementInDirection,
         bool includeMovementCost, CompoundAmountType amountType, SelfSupplyLimits? supplyLimits,
         SimulationCache? cache, EnergyBalanceInfoSimple result,
         IReadOnlyOrganelleTemplate organelle, float speedModifier, ref float processATPProduction,
-        ref float processATPConsumption, ref float movementATPConsumption, ref float maintenance)
+        ref float processATPConsumption, ref float movementATPConsumption, ref MaintenanceDemand maintenance)
     {
         var (production, consumption) = CalculateOrganelleProcessATPBalance(organelle, biome, amountType,
             speedModifier, supplyLimits, cache);
@@ -1209,18 +1211,18 @@ public partial class ProcessSystem : BaseSystem<World, float>
             result.Cilia += amount;
         }
 
-        maintenance += BacterialExpression.Maintenance(organelle);
+        maintenance += BacterialExpression.MaintenanceOf(organelle);
     }
 
     private static void FinalizeSimplePartOfEnergyBalance(ResolvedMicrobeTolerances environmentTolerances,
         MembraneType membrane, bool includeMovementCost, bool isPlayerSpecies, WorldGenerationSettings worldSettings,
-        EnergyBalanceInfoSimple result, float maintenance, float movementATPConsumption, float processATPProduction,
-        float processATPConsumption, BacterialGeometry? geometry, Vector3 onlyMovementInDirection)
+        EnergyBalanceInfoSimple result, MaintenanceDemand maintenance, float movementATPConsumption,
+        float processATPProduction, float processATPConsumption, BacterialGeometry? geometry,
+        float waterPh, Vector3 onlyMovementInDirection)
     {
-        if (geometry == null)
-            maintenance = Math.Max(1, maintenance);
+        maintenance = maintenance.ForLayout(geometry);
 
-        var baseMovement = Constants.BASE_MOVEMENT_ATP_COST * (geometry?.Swimming ?? maintenance);
+        var baseMovement = Constants.BASE_MOVEMENT_ATP_COST * (geometry?.Swimming ?? maintenance.Total);
         if (geometry is { Shape.StrokeCost: > 0 })
         {
             // The unrestricted estimate includes full strokes. Strafing alone uses ordinary swimming.
@@ -1241,24 +1243,21 @@ public partial class ProcessSystem : BaseSystem<World, float>
             result.TotalMovement = -1;
         }
 
-        // Calculate the osmoregulation
-        var osmoregulation = Constants.ATP_COST_FOR_OSMOREGULATION * maintenance *
-            membrane.OsmoregulationFactor;
-
 #if DEBUG
         if (environmentTolerances.OsmoregulationModifier <= 0)
             throw new ArgumentException("Uninitialized environmental tolerances");
 #endif
 
-        osmoregulation *= environmentTolerances.OsmoregulationModifier +
-            environmentTolerances.SliderOsmoregulationAdditionalModifier;
+        float energyCostMultiplier = isPlayerSpecies ? worldSettings.EnergyCostMultiplier : 1;
+        var upkeep = CellularMaintenance.Calculate(maintenance, membrane, environmentTolerances.MaintenanceMultiplier,
+            energyCostMultiplier, geometry, waterPh, environmentTolerances.PreferredPh,
+            environmentTolerances.ExcessPermeability);
+        if (geometry is { Shape.OrganicShare: > 0 })
+            upkeep += CellularMaintenance.ForTransport(geometry.Shape);
 
         // Apply energy cost multiplier from difficulty setting to player species
         if (isPlayerSpecies)
         {
-            var energyCostMultiplier = worldSettings.EnergyCostMultiplier;
-
-            osmoregulation *= energyCostMultiplier;
             result.TotalMovement *= energyCostMultiplier;
             result.BaseMovement *= energyCostMultiplier;
             result.Flagella *= energyCostMultiplier;
@@ -1267,11 +1266,11 @@ public partial class ProcessSystem : BaseSystem<World, float>
             result.Axon *= energyCostMultiplier;
         }
 
-        result.Osmoregulation += osmoregulation;
+        result.Maintenance += upkeep;
 
         // Compute totals
         result.TotalProduction += processATPProduction;
-        result.TotalConsumptionStationary += processATPConsumption + osmoregulation;
+        result.TotalConsumptionStationary += processATPConsumption + upkeep.Total;
 
         if (includeMovementCost)
         {
@@ -1430,7 +1429,7 @@ public partial class ProcessSystem : BaseSystem<World, float>
         var shape = species.Morphology;
 
         // Maintaining expressed import proteins costs energy even between plumes.
-        bag.TakeCompound(Compound.ATP, 0.01f * shape.OrganicShare * shape.RelativeVolume * delta);
+        CellularMaintenance.ForTransport(shape).Pay(bag, delta);
         float free = bag.GetFreeSpaceForCompound(Compound.ATP);
         if (free <= 0 || processes.ActiveProcesses == null || processes.ATPProductionSpeedModifier < 0)
             return;

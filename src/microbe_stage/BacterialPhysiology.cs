@@ -144,6 +144,7 @@ public sealed class BacterialGeometry
         Shape = shape;
         Volume = shape.RelativeVolume;
         Area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
+        IonLeakage = 0.30 * shape.MembraneProperties.IonPermeability;
         AmmoniaTurnover = NutrientUptake.Turnover(shape.AmmoniaBias);
         PhosphateTurnover = NutrientUptake.Turnover(shape.PhosphateBias);
         OtherNutrientTurnover = NutrientUptake.Turnover(shape.OtherNutrientBias);
@@ -156,6 +157,7 @@ public sealed class BacterialGeometry
     public MorphologySettings Shape { get; }
     public float Volume { get; }
     public float Area { get; }
+    public double IonLeakage { get; }
     public float Swimming { get; }
     public double AmmoniaTurnover { get; }
     public double PhosphateTurnover { get; }

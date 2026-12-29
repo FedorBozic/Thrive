@@ -254,7 +254,12 @@ gets no nutrient supply, the forecast identifies the missing nutrient.
 **Microbiomes M3.** The [habitat partition](../integration_contracts.md#evolutionary-habitat-budgets)
 precedes the final water solve. Check every resident independently in detached local conditions
 even when it fails in the background. Apply the existing environmental tolerance threshold and
-ATP and nutrient checks. There is no heritable pH tolerance yet. A viable local user participates
+ATP and nutrient checks. Each sample's pH contributes to ion leakage through the bacterium's
+[inherited pH preference](metabolism.md#cellular-maintenance). In CM2B.3 the sample's
+temperature modifies that leak according to the effective temperature range. The same
+calculation prices both the resident and candidate, including tolerance and membrane
+mutations. Temperature retains its independent effects on process speed and health.
+A viable local user participates
 in the connected patch supply. During phosphate refinement, sum fixed local demand by area and
 weight each proportional share by area times local enrichment. Publish the final allocations in
 `ResourceUse.Habitats`.
@@ -480,6 +485,13 @@ targets. The forecast has no player input and uses this same policy for the play
 Count whole strikes against one member's structural HP before averaging attached and
 free encounters. Count arrivals as groups and casualties as cells.
 
+**CM2B.3 diagnostic.** In the seed 101 vent armour comparison, both contestants prefer
+pH 8.5 and inherit the founder's temperature range. With 500 prey and 500 armed neighbours
+spread over the patch, the thicker wall lost the replacement trial. The accepted prey
+lost about 0.3 cells/µL. The wall won when both cohorts concentrated at alkaline vents
+or the armed neighbour reached 1,000 in mixed water. These are controlled comparisons.
+The density at which protection pays across other patches and seeds remains open.
+
 The [search replay](../experiments/established_findings.md#injector-search-after-separation-and-bank-turns)
 uses the following provisional model. Multiply [predation speeds](#pilus-use)
 by the square root of relative activity and the [funded fraction](#movement-during-predation)
@@ -702,7 +714,10 @@ use the same adjusted energy balance and encounter calculations for microbe spec
 
 - The [live AI study](../experiments/pilus_activity.md) separates the fraction of
   living time attached from the share of propulsion provided by crawling.
-  Only completed attachments reduce osmoregulation and incoming toxin damage.
+  Only completed attachments reduce [cell maintenance](metabolism.md#cellular-maintenance)
+  and incoming toxin damage. Adult colony costs also apply to ATP repair candidates
+  in open water. The editor's patch forecast weights maintenance by supported cells,
+  falling back to the largest habitat when no cells are supported.
   Engulfment and toxin debuffs still work.
 - Below the sessile activity threshold, allow 92% attachment on continuous beds
   and 70% in vents, with no routine locomotion. Foraging cells with adhesive but
@@ -816,6 +831,12 @@ miche search remains available for comparison and later stages.
   charging each against the remaining MP. A failed required step discards the proposal.
   Optional steps can be skipped. System acquisition respects discovery, local gene donors,
   environmental prerequisites for independent acquisition, LAWK, layout and editor costs.
+- **CM2B.2.** `AdjustPermeability` explores one adjacent [membrane composition](metabolism.md#cellular-maintenance)
+  for 5 MP. ATP repair compares both affordable neighbours under local pH conditions.
+  `AdjustPhPreference` moves toward the nearest edge of the one-unit comfort band at 1 MP
+  per tenth, stopping at the available budget. Adapted cells skip this proposal. Both
+  traits score zero structural divergence. The lab reports composition, relative ion
+  permeability and preferred pH. Synthetic calibration cells start adapted to their test water.
 - The exploration operation `AdjustWallThickness` changes an existing wall by one
   affordable level. Acquisition and removal use the usual system operations.
   The [donor competition test](../../../test/auto_evo.tests/MarineChemistryTests.cs)

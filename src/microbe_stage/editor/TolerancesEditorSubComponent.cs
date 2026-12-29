@@ -23,6 +23,30 @@ public partial class TolerancesEditorSubComponent : EditorComponentBase<ICellEdi
 #pragma warning disable CA2213
 
     [Export]
+    private Container phSection = null!;
+
+    [Export]
+    private HBoxContainer phLabelContainer = null!;
+
+    [Export]
+    private Container phToolTipContainer = null!;
+
+    [Export]
+    private Slider phSlider = null!;
+
+    [Export]
+    private ToleranceRangeDisplay phRangeDisplay = null!;
+
+    [Export]
+    private Label phMinimum = null!;
+
+    [Export]
+    private Label phMaximum = null!;
+
+    [Export]
+    private Label phValue = null!;
+
+    [Export]
     private Container temperatureToolTipContainer = null!;
 
     [Export]
@@ -156,6 +180,7 @@ public partial class TolerancesEditorSubComponent : EditorComponentBase<ICellEdi
 
     private LabelSettings? originalModifierFont;
 
+    private EnvironmentalToleranceToolTip? phToolTip;
     private EnvironmentalToleranceToolTip? temperatureToolTip;
     private StatModifierToolTip? temperatureRangeToolTip;
     private EnvironmentalToleranceToolTip? pressureToolTip;
@@ -309,8 +334,18 @@ public partial class TolerancesEditorSubComponent : EditorComponentBase<ICellEdi
         ApplyCurrentValuesToGUI();
     }
 
+    public void ShowPhControls(bool visible)
+    {
+        phSection.Visible = visible;
+    }
+
     public void UpdateMPCostInToolTips()
     {
+        if (phToolTip != null)
+        {
+            phToolTip.MPCost = (float)(phSlider.Step * Constants.TOLERANCE_CHANGE_MP_PER_PH * MPDisplayCostMultiplier);
+        }
+
         if (temperatureToolTip != null)
         {
             // Multiply costs by minimum step size to make the costs more reasonably display
@@ -391,6 +426,13 @@ public partial class TolerancesEditorSubComponent : EditorComponentBase<ICellEdi
             CalculateStatsAndShow(tempTolerances, temperatureToolTip);
         }
 
+        if (phSection.Visible && phToolTip != null)
+        {
+            tempTolerances.CopyFrom(optimal);
+            tempTolerances.PreferredPh = CurrentTolerances.PreferredPh;
+            CalculateStatsAndShow(tempTolerances, phToolTip);
+        }
+
         if (pressureToolTip != null)
         {
             tempTolerances.CopyFrom(optimal);
@@ -439,6 +481,11 @@ public partial class TolerancesEditorSubComponent : EditorComponentBase<ICellEdi
         temperatureToleranceRangeSlider.RegisterToolTipForControl("temperature", "tolerances");
         temperatureRangeDisplay.RegisterToolTipForControl("temperature", "tolerances");
 
+        phLabelContainer.RegisterToolTipForControl("ph", "tolerances");
+        phToolTipContainer.RegisterToolTipForControl("ph", "tolerances");
+        phSlider.RegisterToolTipForControl("ph", "tolerances");
+        phRangeDisplay.RegisterToolTipForControl("ph", "tolerances");
+
         pressureLabelContainer.RegisterToolTipForControl("pressure", "tolerances");
         pressureToolTipContainer.RegisterToolTipForControl("pressure", "tolerances");
         pressureSlider.RegisterToolTipForControl("pressure", "tolerances");
@@ -461,6 +508,7 @@ public partial class TolerancesEditorSubComponent : EditorComponentBase<ICellEdi
         uvResistanceModifierLabelParent.RegisterToolTipForControl("uvResistanceModifier", "tolerances");
 
         var toolTipManager = ToolTipManager.Instance;
+        phToolTip = toolTipManager.GetToolTip<EnvironmentalToleranceToolTip>("ph", "tolerances");
         temperatureToolTip = toolTipManager.GetToolTip<EnvironmentalToleranceToolTip>("temperature", "tolerances");
         temperatureRangeToolTip =
             toolTipManager.GetToolTip<StatModifierToolTip>("temperatureRangeModifier", "tolerances");
@@ -525,7 +573,9 @@ public partial class TolerancesEditorSubComponent : EditorComponentBase<ICellEdi
             MicrobeEnvironmentalToleranceCalculations.CalculateSliderOsmoregulationModifier(oxygenResistanceSliderValue,
                 uvResistanceSliderValue);
 
-        toolTip.UpdateStats(resolvedTolerances);
+        float? phStress = toolTip == phToolTip ?
+            EnvironmentalTolerances.PhStress(Editor.CurrentPatch.Biome.Ph, calculationTolerances.PreferredPh) : null;
+        toolTip.UpdateStats(resolvedTolerances, toolTip == temperatureToolTip, phStress);
     }
 
     private void UpdateTotalValuesInToolTips()
@@ -573,6 +623,7 @@ public partial class TolerancesEditorSubComponent : EditorComponentBase<ICellEdi
     {
         automaticallyChanging = true;
 
+        phSlider.Value = CurrentTolerances.PreferredPh;
         temperatureSlider.Value = CurrentTolerances.PreferredTemperature;
         temperatureToleranceRangeSlider.Value = CurrentTolerances.TemperatureTolerance;
 
@@ -585,6 +636,30 @@ public partial class TolerancesEditorSubComponent : EditorComponentBase<ICellEdi
         automaticallyChanging = false;
 
         UpdateCurrentValueDisplays();
+    }
+
+    private void OnPhSliderChanged(float value)
+    {
+        if (automaticallyChanging)
+            return;
+
+        reusableTolerances ??= new EnvironmentalTolerances();
+        reusableTolerances.CopyFrom(CurrentTolerances);
+        reusableTolerances.PreferredPh = value;
+
+        automaticallyChanging = true;
+        if (!TriggerChangeIfPossible())
+        {
+            var extremePh = CalculateSliderExtremeValue(1.0 / Constants.TOLERANCE_CHANGE_MP_PER_PH,
+                value, CurrentTolerances.PreferredPh, phSlider.Step);
+            reusableTolerances.PreferredPh = extremePh;
+            phSlider.Value = extremePh;
+
+            if (!TriggerChangeIfPossible())
+                phSlider.Value = CurrentTolerances.PreferredPh;
+        }
+
+        automaticallyChanging = false;
     }
 
     private void OnTemperatureSliderChanged(float value)
@@ -799,6 +874,30 @@ public partial class TolerancesEditorSubComponent : EditorComponentBase<ICellEdi
         UpdateToolTipStats();
     }
 
+    private void UpdatePhDisplay(float waterPh)
+    {
+        float preferred = CurrentTolerances.PreferredPh;
+        float minimum = Math.Max(0, preferred - EnvironmentalTolerances.PhTolerance);
+        float maximum = Math.Min(14, preferred + EnvironmentalTolerances.PhTolerance);
+        phValue.Text = preferred.ToString("0.0");
+        phMinimum.Text = minimum.ToString("0.0");
+        phMaximum.Text = maximum.ToString("0.0");
+        phRangeDisplay.SetBoundPositions(preferred, maximum - preferred, preferred - minimum);
+        phRangeDisplay.UpdateMarker(waterPh);
+
+        bool outside = EnvironmentalTolerances.PhStress(waterPh, preferred) > 0;
+        phMinimum.LabelSettings = outside && waterPh < preferred ? badValueFontTiny : originalTemperatureFont;
+        phMaximum.LabelSettings = outside && waterPh > preferred ? badValueFontTiny : originalTemperatureFont;
+        if (outside)
+        {
+            phRangeDisplay.SetColorsAndRedraw(optimalDisplayBadColor);
+        }
+        else
+        {
+            phRangeDisplay.SetColorsAndRedraw();
+        }
+    }
+
     private void UpdateCurrentValueDisplays()
     {
         var patch = Editor.CurrentPatch;
@@ -811,6 +910,9 @@ public partial class TolerancesEditorSubComponent : EditorComponentBase<ICellEdi
         var unitFormatPlus = Localization.Translate("VALUE_WITH_UNIT_PLUS");
         var unitFormatPlusMinus = Localization.Translate("VALUE_WITH_UNIT_PLUS_MINUS");
         var percentageFormat = Localization.Translate("PERCENTAGE_VALUE");
+
+        if (phSection.Visible)
+            UpdatePhDisplay(patch.Biome.Ph);
 
         // Temperature
 

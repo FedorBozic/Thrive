@@ -239,7 +239,9 @@ public class MicrobeSavingTests
             AmmoniaBias = 3,
             PhosphateBias = -2,
             OtherNutrientBias = 1,
+            Composition = MembraneComposition.HighlyReinforced,
         };
+        species.ModifiableTolerances.PreferredPh = 9.5f;
         species.Foraging = ForagingStrategy.Hybrid;
 
         if (form != BacterialForm.Rod)
@@ -309,6 +311,9 @@ public class MicrobeSavingTests
         manager.OnFinishRead(reader);
 
         AssertThat(loaded!.Morphology == species.Morphology).IsTrue();
+        AssertThat(loaded.Tolerances.PreferredPh).IsEqual(9.5f);
+        AssertThat(loaded.Organelles.BacterialGeometry!.Shape.Composition == MembraneComposition.HighlyReinforced)
+            .IsTrue();
         AssertThat(loaded.Foraging == species.Foraging).IsTrue();
         AssertThat(cell.Morphology == species.Morphology).IsTrue();
         AssertThat(cell.AppearanceSample).IsEqual(properties.AppearanceSample);

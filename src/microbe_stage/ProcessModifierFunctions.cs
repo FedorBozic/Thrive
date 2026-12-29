@@ -32,6 +32,10 @@ internal static class ProcessModifierFunctions
                 break;
             }
 
+            case ProcessModifierFunction.ThermalLeakage:
+                curve = new ThermalLeakage(definition, Read("HotPerDegree"), Read("ColdPerDegree"),
+                    Read("MaximumDegrees"));
+                break;
             case ProcessModifierFunction.InverseScore:
             {
                 float maximum = Read("Maximum");
@@ -104,6 +108,19 @@ internal static class ProcessModifierFunctions
 
             effects?.Add(new ProcessModifierEffect(Definition, input, factor));
             return factor;
+        }
+    }
+
+    public readonly record struct ThermalLeakage(ProcessModifierDefinition Definition, float HotPerDegree,
+        float ColdPerDegree, float MaximumDegrees)
+    {
+        // Return the excess for the additive ATP ledger. The inspection row shows the full leak multiplier.
+        public float Excess(float degrees, List<ProcessModifierEffect>? effects)
+        {
+            float increase = Math.Min(Math.Abs(degrees), MaximumDegrees) *
+                (degrees > 0 ? HotPerDegree : ColdPerDegree);
+            effects?.Add(new ProcessModifierEffect(Definition, degrees, 1 + increase));
+            return increase;
         }
     }
 

@@ -13,6 +13,164 @@ using static GdUnit4.Assertions;
 public class EnergyBalanceTests
 {
     [TestCase]
+    public void BacterialShapeChangesOnlyEnvelopeAndIonCostsAtFixedVolume()
+    {
+        var sphere = SimulationCacheTestFixtures.CreateMicrobe(1, "sphere", "single", "cytoplasm", "acetogenesis");
+        sphere.Morphology = sphere.Morphology with { VolumeChange = 700 };
+        sphere.OnEdited();
+        var rod = sphere.Clone(true);
+        rod.Morphology = rod.Morphology.ChangeForm(BacterialForm.Rod);
+        rod.OnEdited();
+
+        var cache = SimulationCacheTestFixtures.CreateCache();
+        var biome = SimulationCacheTestFixtures.CreateBiome();
+        var round = cache.GetEnergyBalanceForSpecies(sphere, biome).Maintenance.Base;
+        var elongated = cache.GetEnergyBalanceForSpecies(rod, biome).Maintenance.Base;
+        AssertThat(round.Total).IsEqualApprox(5.25f, 0.00001f);
+        AssertThat(round.ProteinTurnover).IsEqualApprox(0.8f + 0.25f, 0.00001f);
+        AssertThat(elongated.BasalCytoplasm).IsEqual(round.BasalCytoplasm);
+        AssertThat(elongated.ProteinTurnover).IsEqual(round.ProteinTurnover);
+        float area = rod.Organelles.BacterialGeometry!.Area;
+        AssertThat(area).IsGreater(4.0f);
+        AssertThat(elongated.Envelope).IsEqualApprox(0.30f * area, 0.00001f);
+        AssertThat(elongated.IonHomeostasis).IsEqualApprox(0.45f * area, 0.00001f);
+    }
+
+    [TestCase]
+    public void PatchPhChangesOnlyThePermeableShare()
+    {
+        var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "cell", "single", "cytoplasm", "acetogenesis");
+        cell.Morphology = cell.Morphology with
+        {
+            Composition = MembraneComposition.HighlyReinforced,
+        };
+        cell.OnEdited();
+        var biome = CreateBiome(1);
+        biome.Ph = 7.5f;
+        var settings = new WorldGenerationSettings();
+        var tolerance = new ResolvedMicrobeTolerances { ProcessSpeedModifier = 1, OsmoregulationModifier = 1.2f };
+        var control = Balance(biome);
+        var acidic = (BiomeConditions)biome.Clone();
+        acidic.Ph = 5.5f;
+        var preview = Balance(acidic);
+        AssertThat(biome.Ph).IsEqual(7.5f);
+        AssertThat(control.Maintenance.PhStress).IsEqual(0.0f);
+        AssertThat(control.Maintenance.Base == preview.Maintenance.Base).IsTrue();
+        AssertThat(preview.Maintenance.PhStress).IsEqualApprox(0.105f, 0.00001f);
+        AssertThat(preview.Maintenance.Total).IsEqualApprox(1.37f * 1.2f, 0.00001f);
+        AssertThat(preview.TotalConsumptionStationary - control.TotalConsumptionStationary)
+            .IsEqualApprox(0.105f * 1.2f, 0.00001f);
+        AssertThat(preview.TotalMovement).IsEqual(control.TotalMovement);
+        var mean = (control.Maintenance + preview.Maintenance).Scale(0.5f);
+        AssertThat(mean.PhStress).IsEqualApprox(0.0525f, 0.00001f);
+
+        // At ten degrees above the range, the extra 25% applies to the pH-adjusted leak only.
+        tolerance.BacterialTemperature = new MembraneTemperature(40, 10, 30);
+        tolerance.ExcessPermeability = SimulationParameters.Instance.ProcessModifiers.Tolerances
+            .ExcessPermeability(tolerance.BacterialTemperature);
+        var hot = Balance(acidic);
+        AssertThat(hot.Maintenance.Base == preview.Maintenance.Base).IsTrue();
+        AssertThat(hot.Maintenance.PhStress).IsEqual(preview.Maintenance.PhStress);
+        AssertThat(hot.Maintenance.TemperatureStress).IsEqualApprox(0.07875f, 0.00001f);
+        AssertThat(hot.Maintenance.Total).IsEqualApprox(1.44875f * 1.2f, 0.00001f);
+        AssertThat(hot.TotalMovement).IsEqual(control.TotalMovement);
+        var mixed = (preview.Maintenance + hot.Maintenance).Scale(0.5f);
+        AssertThat(mixed.TemperatureStress).IsEqualApprox(0.039375f, 0.00001f);
+
+        EnergyBalanceInfoFull Balance(IBiomeConditions water)
+        {
+            var result = new EnergyBalanceInfoFull();
+            ProcessSystem.ComputeEnergyBalanceFull(cell.Organelles.Organelles, water, tolerance, 1, cell.MembraneType,
+                Vector3.Zero, true, false, settings, CompoundAmountType.Current, null, null, result);
+            return result;
+        }
+    }
+
+    [TestCase]
+    public void EditorMaintenanceIncludesUnscaledOrganicTransportAndSeparatesMovement()
+    {
+        var parameters = SimulationParameters.Instance;
+        var shape = default(MorphologySettings) with { VolumeChange = 700, OrganicShare = 10 };
+        var geometry = new BacterialGeometry(shape);
+        var systems = new OrganelleTemplate[]
+        {
+            new(parameters.GetOrganelleType("cytoplasm"), default, 0) { BacterialGeometry = geometry },
+            new(parameters.GetOrganelleType("glycogenGranules"), new Hex(1, 0), 0) { BacterialGeometry = geometry },
+        };
+        var membrane = new MembraneType { OsmoregulationFactor = 0.75f };
+        var settings = new WorldGenerationSettings
+        {
+            Difficulty = new CustomDifficulty { EnergyCostMultiplier = 0.8f },
+        };
+        var tolerance = new ResolvedMicrobeTolerances
+        {
+            ProcessSpeedModifier = 1,
+            OsmoregulationModifier = 1.2f,
+            SliderOsmoregulationAdditionalModifier = 0.1f,
+        };
+        var result = new EnergyBalanceInfoFull();
+        ProcessSystem.ComputeEnergyBalanceFull(systems, CreateBiome(1), tolerance, 1, membrane,
+            Vector3.Zero, true, true, settings, CompoundAmountType.Current, null, null, result);
+        var demand = result.Maintenance;
+        AssertThat(demand.Base.Envelope).IsEqualApprox(1.2f, 0.00001f);
+        AssertThat(demand.Base.IonHomeostasis).IsEqualApprox(1.8f, 0.00001f);
+        AssertThat(demand.Base.BasalCytoplasm).IsEqualApprox(1.2f, 0.00001f);
+        AssertThat(demand.Base.ProteinTurnover).IsEqualApprox(0.8f + 0.32f, 0.00001f);
+        AssertThat(demand.OrganicTransport).IsEqualApprox(0.8f, 0.00001f);
+        float modified = 5.32f * 0.75f * 1.3f * 0.8f;
+        AssertThat(result.Consumption[EnergyBalanceInfoFull.OSMOREGULATION_KEY])
+            .IsEqualApprox(modified + 0.8f, 0.00001f);
+        AssertThat(result.TotalConsumptionStationary).IsEqualApprox(modified + 0.8f, 0.00001f);
+        AssertThat(result.TotalConsumption).IsEqualApprox(modified + 0.8f + 3.2f, 0.00001f);
+        var attached = demand.WithActivity(true, 3, 5, 0.6f);
+        AssertThat(attached.Total).IsEqualApprox(modified * 1.03f * 0.7f + 0.8f, 0.00001f);
+        var aggregate = new EnergyBalanceInfoSimple();
+        aggregate.Add(result);
+        aggregate.Add(result);
+        AssertThat(aggregate.Maintenance).IsEqual(demand.Scale(2));
+        aggregate.Clear();
+        AssertThat(aggregate.Maintenance).IsEqual(default(CellularMaintenance));
+    }
+
+    [TestCase]
+    public void PhysicalOrganellesKeepTheirMinimumAndColonyDiscount()
+    {
+        var minimum = default(MaintenanceDemand).ForLayout(null);
+        AssertThat(minimum.Organelles).IsEqual(1.0f);
+        var cost = CellularMaintenance.Calculate(new MaintenanceDemand(Organelles: 6), new MembraneType(), 1, 1,
+            null, 5.5f, null, 0);
+        AssertThat(cost.WithActivity(false, 1, 0, 0).Total).IsEqual(6.0f);
+        AssertThat(cost.WithActivity(false, 4, 0, 0).Colony).IsEqualApprox(-1.0f, 0.00001f);
+        AssertThat(cost.WithActivity(false, 4, 0, 0).Total).IsEqualApprox(5.0f, 0.00001f);
+    }
+
+    [TestCase]
+    public void LiveMaintenanceKeepsRequestedRatesSeparateFromLimitedTransfers()
+    {
+        var account = new CompoundFlowAccount();
+        var bag = new CompoundBag(1) { FlowAccount = account };
+        bag.Compounds[Compound.ATP] = 0.25f;
+        var cost = new CellularMaintenance(new MaintenanceDemand(0.30f, 0.45f, 0.15f, 0.35f));
+        var transport = CellularMaintenance.ForTransport(default(MorphologySettings) with { OrganicShare = 10 });
+        account.BeginTick(bag, 0.5f);
+        transport.Pay(bag, 0.5f);
+        cost.Pay(bag, 0.5f);
+        account.BeginTick(bag, 0.5f);
+        transport.Pay(bag, 0.5f);
+        cost.WithActivity(true, 1, 4, 1).Pay(bag, 0.5f);
+        account.BeginTick(bag, 0.5f);
+        var flow = account.Rates[(Compound.ATP, CellularMaintenance.FlowSource, false)];
+        AssertThat(flow.Actual).IsEqualApprox(0.25f, 0.00001f);
+        AssertThat(account.Maintenance.Attachment).IsEqualApprox(-0.25f, 0.00001f);
+        AssertThat(account.Maintenance.Total).IsEqualApprox(1.10f, 0.00001f);
+        AssertThat(flow.Actual + flow.Extra).IsEqualApprox(account.Maintenance.Total, 0.00001f);
+        AssertThat(MaintenanceDisplay.Describe(account.Maintenance))
+            .Contains(Localization.Translate("MAINTENANCE_ATTACHMENT"));
+        account.BeginTick(bag, 1);
+        AssertThat(account.Maintenance.Total).IsEqual(0.0f);
+    }
+
+    [TestCase]
     public void DirectionalMotorBudgetMatchesTheDriveAndDoesNotChargeForIdleSteering()
     {
         var shape = default(MorphologySettings).ChangeForm(BacterialForm.Rod);

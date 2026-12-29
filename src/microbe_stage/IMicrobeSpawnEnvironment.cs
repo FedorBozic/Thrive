@@ -33,6 +33,7 @@ public class DummyMicrobeSpawnEnvironment : IMicrobeSpawnEnvironment
     {
         return new ResolvedMicrobeTolerances
         {
+            PreferredPh = microbeSpecies.Tolerances.PreferredPh,
             ProcessSpeedModifier = 1,
             OsmoregulationModifier = 1,
             HealthModifier = 1,

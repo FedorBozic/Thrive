@@ -335,7 +335,7 @@ public class SimulationCachePredationScoreTests
             FundMovement(cache, predator, conditions);
             var preyEnergyBalance = cache.GetEnergyBalanceForSpecies(prey, conditions);
             preyEnergyBalance.TotalProduction = totalProduction;
-            preyEnergyBalance.Osmoregulation = osmoregulation;
+            preyEnergyBalance.Maintenance = new CellularMaintenance(new MaintenanceDemand(Organelles: osmoregulation));
             preyEnergyBalance.TotalConsumptionStationary = stationaryConsumption;
             preyEnergyBalance.TotalMovement = movementConsumption;
             preyEnergyBalance.TotalConsumption = stationaryConsumption + movementConsumption;

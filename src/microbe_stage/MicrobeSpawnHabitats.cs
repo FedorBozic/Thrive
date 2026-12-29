@@ -19,6 +19,7 @@ internal sealed class MicrobeSpawnHabitats
 
     private readonly SulfideSources outlets;
     private readonly VentWalls walls;
+    private readonly float backgroundPh;
     private readonly KeyValuePair<string, Microbiome>[] habitats;
     private readonly Dictionary<uint, (double[] Shares, int Primary)> census = new();
 
@@ -40,6 +41,7 @@ internal sealed class MicrobeSpawnHabitats
     {
         this.outlets = outlets;
         this.walls = walls;
+        backgroundPh = patch.BackgroundPh;
         this.habitats = habitats;
         areas = new int[habitats.Length + 1];
         sector = new List<int>[areas.Length];
@@ -110,11 +112,15 @@ internal sealed class MicrobeSpawnHabitats
 
     public static MicrobeSpawnHabitats? Create(Patch patch, SulfideSources outlets, VentWalls walls)
     {
-        if (patch.CurrentSnapshot.HabitatDensities.Count == 0)
+        var habitats = MarineChemistry.Sources(patch).Habitats;
+
+        // The first generation needs water chemistry before it has a census. Spawning still depends
+        // on HasCensus, so the chemical map alone cannot concentrate any species around a source.
+        bool needsCensus = habitats.Length > 0 && patch.CurrentSnapshot.HabitatDensities.Count > 0;
+        if (!needsCensus && patch.BackgroundPh == patch.Biome.Ph && !habitats.Any(h => h.Value.Ph.HasValue))
             return null;
 
-        var habitats = MarineChemistry.Sources(patch).Habitats;
-        return habitats.Length == 0 ? null : new MicrobeSpawnHabitats(patch, outlets, walls, habitats);
+        return new MicrobeSpawnHabitats(patch, outlets, walls, habitats);
     }
 
     public bool HasCensus(uint species)
@@ -203,6 +209,12 @@ internal sealed class MicrobeSpawnHabitats
     {
         int site = SiteAt(position);
         return site < 0 ? -1 : sites[site].Habitat;
+    }
+
+    public float PhAt(Vector3 position)
+    {
+        int habitat = HabitatAt(position);
+        return habitat > 0 ? habitats[habitat - 1].Value.Ph ?? backgroundPh : backgroundPh;
     }
 
     // Only acquire a home by actually entering the primary habitat. A member of the

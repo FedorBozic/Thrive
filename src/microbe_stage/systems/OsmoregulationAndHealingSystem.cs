@@ -28,9 +28,11 @@ using Godot;
 [ReadsComponent(typeof(MicrobeEventCallbacks))]
 [RunsAfter(typeof(DamageOnTouchSystem))]
 [RunsAfter(typeof(ToxinCollisionSystem))]
+[RunsAfter(typeof(MicrobeHeatAccumulationSystem))]
 [RuntimeCost(4)]
 public partial class OsmoregulationAndHealingSystem : BaseSystem<World, float>
 {
+    private readonly ToleranceModifiers tolerances = SimulationParameters.Instance.ProcessModifiers.Tolerances;
     private GameWorld? gameWorld;
 
     private bool hydrogenSulfideDamageTrigger;
@@ -125,9 +127,6 @@ public partial class OsmoregulationAndHealingSystem : BaseSystem<World, float>
         ref OrganelleContainer organelles, ref MicrobeEnvironmentalEffects environmentalEffects, CompoundBag compounds,
         bool playerSpecies, int encrustationLevel, float delta)
     {
-        var osmoregulationCost = organelles.Maintenance * cellProperties.MembraneType.OsmoregulationFactor *
-            Constants.ATP_COST_FOR_OSMOREGULATION * delta;
-
         int colonySize = 0;
         if (entity.Has<MicrobeColony>())
         {
@@ -139,16 +138,6 @@ public partial class OsmoregulationAndHealingSystem : BaseSystem<World, float>
             {
                 colonySize = colonyEntity.Get<MicrobeColony>().ColonyMembers.Length;
             }
-        }
-
-        // Bacterial adhesion costs ATP instead of receiving the usual colony discount.
-        if (cellProperties.IsBacteria && colonySize > 1)
-        {
-            osmoregulationCost *= BacterialMorphology.MaintenanceFactor(colonySize);
-        }
-        else if (colonySize > 1)
-        {
-            osmoregulationCost *= 20.0f / (20.0f + colonySize);
         }
 
         var environmentalMultiplier = environmentalEffects.OsmoregulationMultiplier;
@@ -165,16 +154,25 @@ public partial class OsmoregulationAndHealingSystem : BaseSystem<World, float>
             environmentalMultiplier = 1.0f;
         }
 
-        osmoregulationCost *= environmentalMultiplier;
+        // Organic transport was already paid before catabolism in ProcessSystem.
+        var geometry = organelles.Organelles?.BacterialGeometry;
+        float localPh = cellProperties.WaterPh ?? EnvironmentalTolerances.DefaultPh;
+        float preferredPh = environmentalEffects.PreferredPh ?? EnvironmentalTolerances.DefaultPh;
+        var temperature = environmentalEffects.BacterialTemperature;
+        if (temperature is { } band && cellProperties.WaterTemperature is { } water)
+            temperature = band with { Water = water };
 
-        if (encrustationLevel > 0)
-            osmoregulationCost *= 1 - PilusStrength.MaintenanceReduction(encrustationLevel);
+        if (compounds.FlowAccount is { } account)
+        {
+            account.LastPh = geometry != null ? (localPh, preferredPh) : null;
+            account.LastTemperature = temperature;
+        }
 
-        // Only player species benefits from lowered osmoregulation
-        if (playerSpecies)
-            osmoregulationCost *= gameWorld!.WorldSettings.EnergyCostMultiplier;
-
-        compounds.TakeCompound(Compound.ATP, osmoregulationCost, "OSMOREGULATION", true);
+        var maintenance = CellularMaintenance.Calculate(organelles.Maintenance, cellProperties.MembraneType,
+            environmentalMultiplier, playerSpecies ? gameWorld!.WorldSettings.EnergyCostMultiplier : 1,
+            geometry, localPh, preferredPh, tolerances.ExcessPermeability(temperature));
+        maintenance.WithActivity(cellProperties.IsBacteria, colonySize, encrustationLevel,
+            encrustationLevel > 0 ? 1 : 0).Pay(compounds, delta);
     }
 
     /// <summary>

@@ -139,6 +139,70 @@ public class BacterialMorphologyTests
     }
 
     [Fact]
+    public void PhAdaptationUsesTolerancePricingAndItsOwnUndoGroup()
+    {
+        var standard = new EnvironmentalTolerances();
+        var adapted = standard.Clone();
+        adapted.PreferredPh = 8.42f;
+        Assert.Equal(7.5f, standard.PreferredPh);
+        Assert.Equal(8.4f, adapted.PreferredPh);
+        Assert.Equal(9, SpeciesComparer.CalculateToleranceCost(standard, adapted, 100));
+        Assert.Equal(9, SpeciesComparer.CalculateToleranceCost(adapted, standard, 100));
+        Assert.Equal(4.5, SpeciesComparer.CalculateToleranceCost(adapted, standard, 100, 0.5));
+        Assert.Equal(EnvironmentalTolerances.ToleranceChangedStats.Ph, adapted.GetChangedStats(standard));
+        Assert.False(standard.EqualsApprox(adapted));
+
+        var action = new ToleranceActionData(standard, adapted);
+        var next = adapted.Clone();
+        ++next.PreferredTemperature;
+        Assert.False(action.WantsToMergeWith(new ToleranceActionData(adapted, next)));
+        next.CopyFrom(adapted);
+        next.PreferredPh = 9;
+        Assert.True(action.TryMerge(new ToleranceActionData(adapted, next)));
+        Assert.Equal(7.5f, action.OldTolerances.PreferredPh);
+        Assert.Equal(9, action.NewTolerances.PreferredPh);
+
+        adapted.PreferredPh = -1;
+        Assert.Equal(0, adapted.PreferredPh);
+        adapted.PreferredPh = 15;
+        Assert.Equal(14, adapted.PreferredPh);
+        Assert.Equal(0, EnvironmentalTolerances.PhStress(8.1f, 7.1f));
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(4.5f, 1)]
+    [InlineData(5.5f, 0.5f)]
+    [InlineData(6.0f, 0.25f)]
+    [InlineData(6.5f, 0)]
+    [InlineData(7.5f, 0)]
+    [InlineData(8.5f, 0)]
+    [InlineData(9.5f, 0.5f)]
+    [InlineData(10.5f, 1)]
+    [InlineData(14, 1)]
+    public void PhStressIsSymmetricAndCapped(float waterPh, float stress)
+    {
+        Assert.Equal(stress, EnvironmentalTolerances.PhStress(waterPh, EnvironmentalTolerances.DefaultPh));
+    }
+
+    [Fact]
+    public void MembraneCompositionIsIndependentOfBodyPlanAndPaidPerStep()
+    {
+        var parent = new MorphologySettings { GrowthChange = 5, AmmoniaBias = -1 };
+        var reinforced = parent with { Composition = MembraneComposition.Reinforced };
+        var tight = parent with { Composition = MembraneComposition.HighlyReinforced };
+        Assert.Equal((1.0, 0.0), parent.MembraneProperties);
+        Assert.Equal((0.85, 0.05), reinforced.MembraneProperties);
+        Assert.Equal((0.70, 0.105), tight.MembraneProperties);
+        Assert.Equal(parent.Geometry, tight.Geometry);
+        Assert.Equal(tight, tight.ChangeForm(BacterialForm.Rod).RestoreForm(parent));
+        Assert.Equal(5, parent.MutationCostTo(reinforced));
+        Assert.Equal(5, tight.MutationCostTo(reinforced));
+        Assert.Equal(10, parent.MutationCostTo(tight));
+        Assert.Equal(0, tight.MutationCostTo(tight));
+    }
+
+    [Fact]
     public void TransportSpecialisationChangesNeitherShapeNorProteinAllocation()
     {
         var parent = new MorphologySettings(0, 0, 0, TransportChange: 5);

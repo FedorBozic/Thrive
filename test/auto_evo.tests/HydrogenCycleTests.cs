@@ -33,6 +33,17 @@ public class HydrogenCycleTests
         {
             var ancestor = (MicrobeSpecies)world.PlayerSpecies;
             AssertThat(ancestor.Organelles.Count).IsEqual(4);
+            AssertThat(ancestor.Morphology.Composition == MembraneComposition.Standard).IsTrue();
+            AssertThat(ancestor.Tolerances.PreferredPh).IsEqual(world.Map.CurrentPatch!.Biome.Ph);
+            var budget = new SimulationCache(world.WorldSettings)
+                .GetEnergyBalanceForSpecies(ancestor, world.Map.CurrentPatch!.Biome).Maintenance;
+            AssertThat(budget.Base.Envelope).IsEqualApprox(0.30f, 0.00001f);
+            AssertThat(budget.Base.IonHomeostasis).IsEqualApprox(0.45f, 0.00001f);
+            AssertThat(budget.Base.BasalCytoplasm).IsEqual(0.15f);
+            AssertThat(budget.Base.ProteinTurnover).IsEqualApprox(0.35f, 0.00001f);
+            AssertThat(budget.Base.Total).IsEqualApprox(1.25f, 0.00001f);
+            AssertThat(budget.PhStress).IsEqual(0.0f);
+            AssertThat(budget.TemperatureStress).IsEqual(0.0f);
             var wall = ancestor.Organelles.Single(o => o.Definition.InternalName == "peptidoglycan");
             AssertThat(wall.Definition.Unique).IsTrue();
             AssertThat(wall.Definition.Sliders["thickness"].Level(wall.Upgrades)).IsEqual(1);
@@ -114,6 +125,33 @@ public class HydrogenCycleTests
         HydrogenCycle.SetStock(patch, 0);
         AssertThat(repair.MutationsOf(parent, 100, true, random, patch.Biome, new SimulationCache(world.WorldSettings)))
             .IsNull();
+    }
+
+    [TestCase]
+    public void RepairIncludesAdhesionEvenWithoutAnAttachmentSite()
+    {
+        var world = CreateWorld(WorldGenerationSettings.LifeOrigin.Pond);
+        var patch = world.Map.CurrentPatch!;
+        var parent = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        parent.Organelles.Remove(parent.Organelles.Single(o => o.Definition.HasPilusComponent));
+        parent.ModifiableBehaviour.Activity = 0;
+        parent.OnEdited();
+        parent.ColonySize = 8;
+        patch.Biome.ModifyLongTermCondition(Compound.Glucose, default);
+        patch.Biome.ModifyLongTermCondition(Compound.Carbondioxide, new BiomeCompoundProperties { Ambient = 0.1f });
+        patch.Biome.ModifyLongTermCondition(Compound.Oxygen, default);
+        HydrogenCycle.SetStock(patch, 0.01833);
+
+        // One step repairs a solitary cell, but this chain needs more expression to cover its links.
+        var cache = new SimulationCache(world.WorldSettings);
+        var repair = new RepairAtpDeficit();
+        var first = repair.MutationsOf(parent, 1, true, new Random(1), patch.Biome, cache)!.Single();
+        var complete = repair.MutationsOf(parent, 10, true, new Random(1), patch.Biome, cache)!.Single();
+        var balance = cache.GetEnergyBalanceForSpecies(first.Species, patch.Biome);
+        AssertThat(balance.Maintenance.Colony).IsEqualApprox(1.275f * 0.1925f, 0.0001f);
+        AssertThat(balance.FinalBalanceStationary).IsLess(0.0f);
+        AssertThat(cache.GetEnergyBalanceForSpecies(complete.Species, patch.Biome).FinalBalanceStationary)
+            .IsGreater(0.0f);
     }
 
     [TestCase]

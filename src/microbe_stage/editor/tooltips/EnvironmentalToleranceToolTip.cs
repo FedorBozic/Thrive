@@ -104,14 +104,17 @@ public partial class EnvironmentalToleranceToolTip : Control, ICustomToolTip
         UpdateMPCost();
     }
 
-    public void UpdateStats(ResolvedMicrobeTolerances tolerances)
+    public void UpdateStats(ResolvedMicrobeTolerances tolerances, bool temperature = false, float? phStress = null)
     {
         // Convert stats to percentages and show
         var percentageFormat = Localization.Translate("PERCENTAGE_VALUE");
 
-        // Show both the debuff and slider costs in the same display to not show only partial data here
-        var totalOsmoregulationModifier = tolerances.OsmoregulationModifier +
-            tolerances.SliderOsmoregulationAdditionalModifier;
+        // Bacterial temperature and pH affect only ion leakage. Show each contribution independently.
+        bool thermal = temperature && tolerances.BacterialTemperature.HasValue;
+        osmoregulationLabel.DisplayName = phStress.HasValue ? "MAINTENANCE_PH_STRESS" :
+            thermal ? "MEMBRANE_THERMAL_LEAKAGE" : "OSMOREGULATION_COST";
+        var totalOsmoregulationModifier = phStress.HasValue ? 1 + phStress.Value :
+            thermal ? 1 + tolerances.ExcessPermeability : tolerances.MaintenanceMultiplier;
 
         osmoregulationLabel.ModifierValue =
             percentageFormat.FormatSafe(StringUtils.FormatPositiveWithLeadingPlus(MathF.Round(
@@ -126,8 +129,11 @@ public partial class EnvironmentalToleranceToolTip : Control, ICustomToolTip
         bool adapted = true;
 
         // And apply colours to good and bad stats
-        if (tolerances.OsmoregulationModifier > 1)
+        if (tolerances.OsmoregulationModifier > 1 ||
+            ((thermal || phStress.HasValue) && totalOsmoregulationModifier > 1))
+        {
             adapted = false;
+        }
 
         if (totalOsmoregulationModifier > 1)
         {

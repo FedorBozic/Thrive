@@ -8,6 +8,10 @@ public struct ToleranceResult
 
     public double TemperatureScore;
 
+    // Bacteria resolve temperature costs on the membrane, independently of the speed and health scores.
+    public float? PreferredPh;
+    public MembraneTemperature? BacterialTemperature;
+
     /// <summary>
     ///   How to adjust the preferred temperature to get to the exact value in the biome
     /// </summary>

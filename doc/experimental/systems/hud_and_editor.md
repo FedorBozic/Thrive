@@ -37,13 +37,46 @@ See [organelle acquisition](cellular_biology.md#organelle-acquisition).
 
 ## System cards
 
-**Membrane** is the first card in the two-column grid. In bacteria, the left arc sets
-cell volume relative to 100% and the right arc sets fluidity. Hover either arc to see its name.
-The heading opens the type choices, osmoregulation and health readings, organic transport and particle
-hydrolysis. Cytoplasm stays in the cell without occupying a card.
+**Membrane** is the first card in the two-column grid. The bacterial dial sets relative
+volume on the left, ion permeability at the top and fluidity on the right. The centre
+opens the form tree. The microbe editor has no membrane type picker.
+Hover an arc to see its name. Permeability steps between 100%, 85% and 70% at 5 MP per step.
+Each setting
+changes both envelope upkeep and ion homeostasis. Cytoplasm stays in the cell without
+occupying a card. Hover the ATP consumption segment for the per-cell demand.
+The clade prediction includes colony membership and estimated attachment in its patch figures.
 
-**Protein allocation** sets the share spent on nutrient transport. The
-[transport sliders](metabolism.md#nutrient-transport) below it tune ammonia and phosphate
+**Preferred pH** appears below Temperature in Tolerance. The slider changes the inherited
+preference at 1 MP per tenth. The marker shows the selected patch's pH. The band spans
+one pH unit on either side of the preference. The range highlights the exceeded limit,
+and the tooltip reports the extra ion leakage. The editor uses that patch for its ATP
+estimate. Auto-Evo uses the actual habitat mix. The live ATP tooltip pairs the latest
+local and preferred pH readings with the demand averaged over the sampling interval.
+
+In the seed 101 vent editor at 1280 × 720, the patch marker stayed at pH 5.5.
+Moving the preference to 7.5 and then 8.5 raised maintenance from 1.25 to 1.40 and
+1.55 ATP/s. One undo restored the initial pH and all 100 MP. Redo restored 8.5 and 70 MP.
+
+**CM2B.3.** The inherited temperature sliders in Tolerance control the range used for
+membrane leakage. The temperature tooltip and process inspector report the percentage
+change in leakage. The maintenance breakdown shows the resulting ATP/s as Temperature
+stress. The live ATP tooltip includes the most recent water temperature and effective
+range.
+
+**CM2B.3 check.** In the seed 101 vent editor at 1280 × 720, moving the preferred
+temperature from 98 to 78 °C left a 10 °C gap above the upper limit. The temperature
+tooltip showed 25% extra leakage. With matching pH this added 0.075 ATP/s. A pH difference of four units raised
+this to 0.15 ATP/s on top of 0.30 ATP/s from pH, for a total of 1.70. Undo and redo restored
+the respective costs and MP. The health and process speed penalties each remained 20%.
+
+**CM2B.1 check.** At 1280 × 720 in the seed 101 founder editor, selecting 85% and
+then 70% left 95 and 90 MP. Undo restored 85% and 1.255 ATP/s. Redo restored 70%
+and 1.265 ATP/s. Selecting 100% again restored 100 MP and 1.25 ATP/s.
+
+**Protein allocation** groups growth, nutrient transport, organic uptake and extracellular
+enzymes with the remaining metabolic share. The [cell maintenance](metabolism.md#cellular-maintenance)
+breakdown and health gauge follow the allocation controls. The
+[transport sliders](metabolism.md#nutrient-transport) tune ammonia and phosphate
 separately. Other covers glucose, iron and hydrogen sulfide. Each pair of readouts compares
 the rate in very dilute water and at saturation with the middle setting at the same investment.
 
@@ -291,7 +324,8 @@ controller navigation in a campaign.
   Prediction uses the edited design against the original resident's opening density.
 - [CompoundFlowView](../../../src/microbe_stage/gui/CompoundFlowView.cs) draws reserves and
   sources in bag units. Hover for calibrated amounts and net rates where available. A recent
-  average is different from the paused reaction sample. Unused production capacity is separate.
+  average is different from the paused reaction sample. Hover the ATP maintenance row to
+  compare requested costs with the amount paid. Unused production capacity is separate.
 - [ProcessFactorList](../../../src/microbe_stage/gui/ProcessFactorList.cs) uses signed molecular
   rates for calibrated recipes, including theoretical gas exchanges. Light and ambient conditions
   can limit a process without being a stored molecular reserve.

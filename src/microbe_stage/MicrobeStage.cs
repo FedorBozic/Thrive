@@ -2266,6 +2266,16 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         // in somewhere like the entity reference converter about making this possible)
         Player = WorldSimulation.FindFirstEntityWithComponent<PlayerMarker>();
 
+        // Restore the derived membrane range. Older saves also baked a whole-cell temperature penalty
+        // into the saved multiplier. Refresh both together without changing health or process speeds.
+        WorldSimulation.EntitySystem.Query(
+            new QueryDescription().WithAll<MicrobeSpeciesMember, MicrobeEnvironmentalEffects>(),
+            (ref MicrobeSpeciesMember member, ref MicrobeEnvironmentalEffects effects) =>
+            {
+                if (member.Species.IsBacteria)
+                    effects.ApplyMaintenance(GetSpeciesTolerances(member.Species));
+            });
+
         // Maybe unnecessary, but we want to make really sure that the terrain density is set correctly
         UpdateTerrainDensityModifier();
 

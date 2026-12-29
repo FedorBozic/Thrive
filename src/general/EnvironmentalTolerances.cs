@@ -6,7 +6,9 @@ using SharedBase.Archive;
 /// </summary>
 public class EnvironmentalTolerances : IArchiveUpdatable, IReadOnlyEnvironmentalTolerances
 {
-    public const ushort SERIALIZATION_VERSION = 3;
+    public const ushort SERIALIZATION_VERSION = 4;
+    public const float DefaultPh = 7.5f;
+    public const float PhTolerance = 1;
 
     [Flags]
     public enum ToleranceChangedStats
@@ -15,7 +17,17 @@ public class EnvironmentalTolerances : IArchiveUpdatable, IReadOnlyEnvironmental
         Pressure = 2,
         UVResistance = 4,
         OxygenResistance = 8,
+        Ph = 16,
     }
+
+    /// <summary>
+    ///   Preferred external pH for bacterial ion homeostasis, inherited in tenths.
+    /// </summary>
+    public float PreferredPh
+    {
+        get;
+        set => field = MathF.Round(Math.Clamp(value, 0, 14) * 10) / 10;
+    } = DefaultPh;
 
     /// <summary>
     ///   Temperature (in C) that this species likes to be in
@@ -59,8 +71,20 @@ public class EnvironmentalTolerances : IArchiveUpdatable, IReadOnlyEnvironmental
         return !Equals(left, right);
     }
 
+    // Work in tenths so decimal boundaries such as 7.1 to 8.1 stay inside the band.
+    public static float ExcessPhTenths(float waterPh, float preferredPh)
+    {
+        return Math.Max(0, Math.Abs(waterPh * 10 - preferredPh * 10) - PhTolerance * 10);
+    }
+
+    public static float PhStress(float waterPh, float preferredPh)
+    {
+        return Math.Min(1, ExcessPhTenths(waterPh, preferredPh) / 20);
+    }
+
     public void CopyFrom(IReadOnlyEnvironmentalTolerances tolerancesToCopy)
     {
+        PreferredPh = tolerancesToCopy.PreferredPh;
         PreferredTemperature = tolerancesToCopy.PreferredTemperature;
         TemperatureTolerance = tolerancesToCopy.TemperatureTolerance;
         PressureMinimum = tolerancesToCopy.PressureMinimum;
@@ -86,6 +110,9 @@ public class EnvironmentalTolerances : IArchiveUpdatable, IReadOnlyEnvironmental
     public ToleranceChangedStats GetChangedStats(EnvironmentalTolerances other)
     {
         ToleranceChangedStats changes = 0;
+
+        if (PreferredPh != other.PreferredPh)
+            changes |= ToleranceChangedStats.Ph;
 
         if (Math.Abs(PreferredTemperature - other.PreferredTemperature) > 0.001f ||
             Math.Abs(TemperatureTolerance - other.TemperatureTolerance) > 0.001f)
@@ -116,6 +143,7 @@ public class EnvironmentalTolerances : IArchiveUpdatable, IReadOnlyEnvironmental
         writer.Write(PressureTolerance);
         writer.Write(UVResistance);
         writer.Write(OxygenResistance);
+        writer.Write((byte)MathF.Round(PreferredPh * 10));
     }
 
     public void ReadPropertiesFromArchive(ISArchiveReader reader, ushort version)
@@ -138,6 +166,7 @@ public class EnvironmentalTolerances : IArchiveUpdatable, IReadOnlyEnvironmental
 
         UVResistance = reader.ReadFloat();
         OxygenResistance = reader.ReadFloat();
+        PreferredPh = version >= 4 ? reader.ReadInt8() / 10.0f : DefaultPh;
 
         if (version <= 2)
         {
@@ -159,7 +188,8 @@ public class EnvironmentalTolerances : IArchiveUpdatable, IReadOnlyEnvironmental
 
     public bool EqualsApprox(EnvironmentalTolerances other)
     {
-        return Math.Abs(PreferredTemperature - other.PreferredTemperature) < MathUtils.EPSILON &&
+        return PreferredPh == other.PreferredPh &&
+            Math.Abs(PreferredTemperature - other.PreferredTemperature) < MathUtils.EPSILON &&
             Math.Abs(TemperatureTolerance - other.TemperatureTolerance) < MathUtils.EPSILON &&
             Math.Abs(PressureMinimum - other.PressureMinimum) < MathUtils.EPSILON &&
             Math.Abs(PressureTolerance - other.PressureTolerance) < MathUtils.EPSILON &&
@@ -177,12 +207,13 @@ public class EnvironmentalTolerances : IArchiveUpdatable, IReadOnlyEnvironmental
     public override int GetHashCode()
     {
         return HashCode.Combine(PreferredTemperature, TemperatureTolerance, PressureMinimum,
-            PressureTolerance, UVResistance, OxygenResistance);
+            PressureTolerance, UVResistance, OxygenResistance, PreferredPh);
     }
 
     protected bool Equals(EnvironmentalTolerances other)
     {
-        return PreferredTemperature.Equals(other.PreferredTemperature) &&
+        return PreferredPh.Equals(other.PreferredPh) &&
+            PreferredTemperature.Equals(other.PreferredTemperature) &&
             TemperatureTolerance.Equals(other.TemperatureTolerance) &&
             PressureMinimum.Equals(other.PressureMinimum) &&
             PressureTolerance.Equals(other.PressureTolerance) && UVResistance.Equals(other.UVResistance) &&

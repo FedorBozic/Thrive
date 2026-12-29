@@ -32,6 +32,8 @@ public class BiomeResourceLimiterAdapter : IBiomeConditions
 
     [JsonIgnore]
     public float Pressure => baseConditions.Pressure;
+
+    [JsonIgnore]
     public float Ph => baseConditions.Ph;
 
     internal IBiomeConditions UnfilteredConditions => baseConditions;

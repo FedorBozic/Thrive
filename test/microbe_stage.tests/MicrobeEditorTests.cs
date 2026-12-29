@@ -64,6 +64,9 @@ public class MicrobeEditorTests
             AssertThat(body.GetVScrollBar().Visible).IsFalse();
             AssertThat(body.GetHScrollBar().Visible).IsFalse();
             AssertThat(chart.ThriveTooltip).Contains(patch.Name.ToString());
+            AssertThat(chart.ThriveTooltip).Contains(Localization.Translate("MAINTENANCE_ENVELOPE"));
+            AssertThat(chart.ThriveTooltip).Contains(Localization.Translate("MAINTENANCE_IONS"));
+            AssertThat(chart.ThriveTooltip).Contains(Localization.Translate("MAINTENANCE_CYTOPLASM"));
             var hydrogen = SimulationParameters.GetCompound(Compound.Hydrogen).Name;
             AssertThat(chart.ThriveTooltip).Contains(hydrogen);
             AssertThat(button.Disabled).IsFalse();
@@ -82,6 +85,7 @@ public class MicrobeEditorTests
             panel.DisplayRun(Predict(), player, design, null, patch);
             panel.OnTranslationsChanged();
             AssertThat(chart.ThriveTooltip).Contains(Localization.Translate("CLADE_NO_PHOSPHATE"));
+            AssertThat(chart.ThriveTooltip).Contains(Localization.Translate("MAINTENANCE_PROTEINS"));
             AssertThat(chart.ThriveTooltip.Contains(hydrogen, System.StringComparison.Ordinal)).IsFalse();
             AssertThat(chart.Visible).IsTrue();
         }
@@ -219,25 +223,71 @@ public class MicrobeEditorTests
         var rigidity = new HSlider { MinValue = -10, MaxValue = 10 };
         var card = new MembraneCard();
         var form = new BacterialFormSelector();
+        var component = GD.Load<PackedScene>("res://src/microbe_stage/editor/CellEditorComponent.tscn")
+            .Instantiate<CellEditorComponent>();
         int volumeChange = 0;
         try
         {
+            card.InitializeDetails((Control)component.FindChild("Morphology", true, false));
+            AssertThat(component.FindChild("MembraneTypes", true, false)).IsNull();
+            AssertThat(card.Details.HasNode("Morphology/OrganicRow/Organic")).IsTrue();
+            AssertThat(card.Details.HasNode("Morphology/HydrolaseRow/Hydrolase")).IsTrue();
+            AssertThat(card.Details.HasNode("MaintenanceBreakdown")).IsTrue();
+            var ph = (Slider)component.FindChild("PhSlider", true, false);
+            var tolerances = component.FindChildren("*", "Control", true, false)
+                .OfType<TolerancesEditorSubComponent>().Single();
+            AssertThat(tolerances.IsAncestorOf(ph)).IsTrue();
+            AssertThat(ph.Step).IsEqualApprox(0.1, 0.00001);
+
             card.Details.AddChild(form);
             form.Initialize(_ => { }, _ => { }, _ => (0, true));
-            card.Initialize(rigidity, form, (change, _) => volumeChange = change);
+            var requested = MembraneComposition.Standard;
+            card.Initialize(rigidity, form, (change, _) => volumeChange = change,
+                level => requested = level);
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
             var rod = default(MorphologySettings).ChangeForm(BacterialForm.Rod);
             form.Refresh(rod, rod, false);
+
+            var permeability = card.Permeability;
+            AssertThat(permeability.Value).IsEqual(100.0);
+            permeability.Value = 70;
+            AssertThat(requested == MembraneComposition.HighlyReinforced).IsTrue();
+            card.SetComposition(MembraneComposition.Reinforced);
+            AssertThat(permeability.Value).IsEqual(85.0);
+            AssertThat(requested == MembraneComposition.HighlyReinforced).IsTrue();
+            permeability.Value = 100;
+            AssertThat(requested == MembraneComposition.Standard).IsTrue();
 
             var volume = (OrganelleDial)card.FindChild("CellVolume", true, false);
             var fluidity = (OrganelleDial)card.FindChild("Fluidity", true, false);
             var visible = card.FindChildren("*", "Range", true, false).OfType<OrganelleDial>()
                 .Where(d => d.IsVisibleInTree()).ToArray();
-            AssertThat(visible).ContainsExactly(volume, fluidity);
+            AssertThat(visible).ContainsExactly(volume, fluidity, permeability);
+
+            // Test before Godot's deferred layout pass.
+            foreach (var dial in visible)
+                dial.Size = dial.CustomMinimumSize;
+
+            var top = permeability.Size / 2 + Vector2.Up * (permeability.Size.X / 2 - 10);
+            AssertThat(permeability._HasPoint(top)).IsTrue();
+            AssertThat(volume._HasPoint(top)).IsFalse();
+            AssertThat(fluidity._HasPoint(top)).IsFalse();
+            AssertThat(permeability._HasPoint(permeability.Size / 2)).IsFalse();
+            using var click = new InputEventMouseButton
+            {
+                ButtonIndex = MouseButton.Left,
+                Position = top,
+                Pressed = true,
+            };
+            permeability._GuiInput(click);
+            AssertThat(requested == MembraneComposition.Standard).IsTrue();
+            click.Pressed = false;
+            permeability._GuiInput(click);
+            AssertThat(requested == MembraneComposition.Reinforced).IsTrue();
             AssertThat(volume.ThriveTooltip).IsEqual(Localization.Translate("STRUCTURE_VOLUME"));
             AssertThat(fluidity.ThriveTooltip).IsEqual(Localization.Translate("STRUCTURE_FLUIDITY"));
-            AssertThat(card.Heading.Text).IsEqual(Localization.Translate("MEMBRANE"));
-            AssertThat(card.Heading.Icon == null).IsTrue();
+            AssertThat(permeability.ThriveTooltip).IsEqual(Localization.Translate("MEMBRANE_ION_PERMEABILITY"));
+            AssertThat(card.Heading.Text).IsEqual("MEMBRANE");
             AssertThat(volume.Value).IsEqual(100.0);
             volume.Value = 115;
             AssertThat(volumeChange).IsEqual(15);
@@ -252,13 +302,16 @@ public class MicrobeEditorTests
 
             form.Hide();
             AssertThat(volume.IsVisibleInTree()).IsFalse();
+            AssertThat(permeability.IsVisibleInTree()).IsFalse();
             AssertThat(fluidity.CustomMinimumSize.X).IsEqual(OrganelleDial.Diameter);
             form.Show();
             AssertThat(volume.IsVisibleInTree()).IsTrue();
-            AssertThat(fluidity.CustomMinimumSize.X).IsEqual(OrganelleDial.Diameter / 2);
+            AssertThat(permeability.IsVisibleInTree()).IsTrue();
+            AssertThat(fluidity.CustomMinimumSize.X).IsEqual(OrganelleDial.Diameter);
         }
         finally
         {
+            component.Free();
             card.Details.Free();
             card.Free();
             rigidity.Free();
@@ -803,6 +856,36 @@ public class MicrobeEditorTests
             other.Free();
             row.Free();
             blocked.Free();
+        }
+    }
+
+    [TestCase]
+    public void MaintenanceBarUpdatesItsBreakdownAfterRemovingTransporters()
+    {
+        var panel = GD.Load<PackedScene>("res://src/microbe_stage/OrganismStatisticsPanel.tscn")
+            .Instantiate<OrganismStatisticsPanel>();
+        try
+        {
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(panel);
+            var demand = new MaintenanceDemand(0.30f, 0.45f, 0.15f, 0.35f);
+            var cost = new CellularMaintenance(demand, OrganicTransport: 0.1f);
+            var balance = new EnergyBalanceInfoFull();
+            var tooltip = ToolTipManager.Instance.GetToolTip(EnergyBalanceInfoFull.OSMOREGULATION_KEY,
+                "processesConsumption")!;
+            foreach (var current in new[] { cost, cost with { OrganicTransport = 0 } })
+            {
+                balance.Maintenance = current;
+                balance.TotalConsumption = current.Total;
+                balance.Consumption[EnergyBalanceInfoFull.OSMOREGULATION_KEY] = current.Total;
+                panel.UpdateEnergyBalance(balance);
+                AssertThat(tooltip.Description).IsEqual(MaintenanceDisplay.Describe(current));
+                AssertThat(tooltip.Description!.Contains(Localization.Translate("ORGANIC_TRANSPORTERS"),
+                    System.StringComparison.Ordinal)).IsEqual(current.OrganicTransport > 0);
+            }
+        }
+        finally
+        {
+            panel.Free();
         }
     }
 

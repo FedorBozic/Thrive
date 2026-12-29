@@ -18,6 +18,10 @@ public struct MicrobeEnvironmentalEffects : IArchivableComponent
 
     public float OsmoregulationMultiplier;
 
+    // Derived together with the maintenance multiplier at spawn, after editing and on stage load.
+    public float? PreferredPh;
+    public MembraneTemperature? BacterialTemperature;
+
     public float HealthMultiplier;
 
     /// <summary>
@@ -39,6 +43,14 @@ public struct MicrobeEnvironmentalEffects : IArchivableComponent
 
 public static class MicrobeEnvironmentalEffectsHelpers
 {
+    public static void ApplyMaintenance(this ref MicrobeEnvironmentalEffects effects,
+        in ResolvedMicrobeTolerances tolerances)
+    {
+        effects.OsmoregulationMultiplier = tolerances.MaintenanceMultiplier;
+        effects.PreferredPh = tolerances.PreferredPh;
+        effects.BacterialTemperature = tolerances.BacterialTemperature;
+    }
+
     public static MicrobeEnvironmentalEffects ReadFromArchive(ISArchiveReader reader, ushort version)
     {
         if (version is > MicrobeEnvironmentalEffects.SERIALIZATION_VERSION or <= 0)
@@ -78,8 +90,7 @@ public static class MicrobeEnvironmentalEffectsHelpers
 #endif
         }
 
-        effects.OsmoregulationMultiplier = toleRanceData.OsmoregulationModifier +
-            toleRanceData.SliderOsmoregulationAdditionalModifier;
+        effects.ApplyMaintenance(toleRanceData);
 
         effects.HealthMultiplier = toleRanceData.HealthModifier;
 

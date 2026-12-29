@@ -179,8 +179,11 @@ public class MotilityEcologyTests
         double strikes = Opening * site.Cells[1].Injector!.Against(prey).Kills * stock / victim.Opening;
         double share = victim.InjectorKills / strikes;
         AssertThat(share).IsGreater(0.0).IsLess(1.0);
+
+        // ResourceCompetition stores the grazer's energy award as a float before applying the used fraction.
+        float awardedEnergy = (float)(ordinary * share * supply.EnergyPerKill);
         AssertThat(victim.Killed - victim.InjectorKills)
-            .IsEqualApprox(ordinary * share * site.Cells[0].UsedFraction, 1e-5);
+            .IsEqualApprox(awardedEnergy * site.Cells[0].UsedFraction / supply.EnergyPerKill, 1e-5);
     }
 
     [TestCase]

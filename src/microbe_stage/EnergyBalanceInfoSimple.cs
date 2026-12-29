@@ -43,9 +43,11 @@ public class EnergyBalanceInfoSimple
     public float TotalMovement { get; set; }
 
     /// <summary>
-    ///   The total osmoregulation cost for the microbe
+    ///   Cellular maintenance demand in ATP/s, excluding reaction inputs.
     /// </summary>
-    public float Osmoregulation { get; set; }
+    public CellularMaintenance Maintenance { get; set; }
+
+    public float Osmoregulation => Maintenance.Total;
 
     /// <summary>
     ///   Total production of energy for all the microbe's processes (assumes there's enough resources to
@@ -84,7 +86,7 @@ public class EnergyBalanceInfoSimple
         Cilia += energyBalanceInfoSimple.Cilia;
         Axon += energyBalanceInfoSimple.Axon;
         TotalMovement += energyBalanceInfoSimple.TotalMovement;
-        Osmoregulation += energyBalanceInfoSimple.Osmoregulation;
+        Maintenance += energyBalanceInfoSimple.Maintenance;
         TotalProduction += energyBalanceInfoSimple.TotalProduction;
         TotalConsumption += energyBalanceInfoSimple.TotalConsumption;
         TotalConsumptionStationary += energyBalanceInfoSimple.TotalConsumptionStationary;
@@ -100,7 +102,7 @@ public class EnergyBalanceInfoSimple
         Cilia = 0;
         Axon = 0;
         TotalMovement = 0;
-        Osmoregulation = 0;
+        Maintenance = default;
         TotalProduction = 0;
         TotalConsumption = 0;
         TotalConsumptionStationary = 0;

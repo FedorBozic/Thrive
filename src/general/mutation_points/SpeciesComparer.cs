@@ -24,6 +24,7 @@ public static class SpeciesComparer
         IReadOnlyEnvironmentalTolerances newTolerances, double maxSingleActionCost, double costMultiplier = 1)
     {
         // Calculate all changes
+        var phChange = Math.Round(Math.Abs(oldTolerances.PreferredPh - newTolerances.PreferredPh) * 10);
         var temperatureChange = Math.Abs(oldTolerances.PreferredTemperature - newTolerances.PreferredTemperature);
         var temperatureToleranceChange =
             Math.Abs(oldTolerances.TemperatureTolerance - newTolerances.TemperatureTolerance);
@@ -43,7 +44,8 @@ public static class SpeciesComparer
         // in the future.
         _ = maxSingleActionCost;
 
-        return temperatureChange * Constants.TOLERANCE_CHANGE_MP_PER_TEMPERATURE * costMultiplier +
+        return phChange * Constants.TOLERANCE_CHANGE_MP_PER_PH / 10 * costMultiplier +
+            temperatureChange * Constants.TOLERANCE_CHANGE_MP_PER_TEMPERATURE * costMultiplier +
             temperatureToleranceChange * Constants.TOLERANCE_CHANGE_MP_PER_TEMPERATURE_TOLERANCE * costMultiplier +
             minimumPressureChange * Constants.TOLERANCE_CHANGE_MP_PER_PRESSURE_MINIMUM * costMultiplier +
             pressureToleranceChange * Constants.TOLERANCE_CHANGE_MP_PER_PRESSURE_TOLERANCE * costMultiplier +

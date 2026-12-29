@@ -175,10 +175,14 @@ The numerical cancellation illustrates the coupling. It does not establish the o
    ATP per glucose stays constant. Cytoplasmic storage and construction costs scale with V.
    Division pays for daughter machinery
    without activating another copy in the mother.
-3. **Maintenance and movement.** Relative envelope area A sets UV exposure and the envelope share
-   of stationary maintenance. The existing maintenance bill uses `0.90 × A + expressed enzyme demand`
-   in ancestral units before membrane and environmental modifiers. Base swimming cost follows projected
-   area relative to the ancestor. Both area approximations and the 90/10 split are gameplay hypotheses.
+3. **Maintenance and movement.** Relative envelope area A sets UV exposure and the envelope and
+   ion shares of [maintenance](experimental/systems/metabolism.md#cellular-maintenance). CM2B.2 uses
+   `0.30 × A + 0.45 × A + 0.15 × V + expressed enzyme demand` for adapted standard cells before modifiers.
+   Reinforcement adds envelope upkeep and reduces the 0.30 × A leakage share of ion costs.
+   Water outside the inherited pH band can double the remaining leakage. CM2B.3 then
+   scales that leakage by temperature outside the inherited range. The enzyme
+   term includes cytoplasmic turnover. Base swimming cost follows projected area relative to the
+   ancestor. Both area approximations and the maintenance weights are gameplay hypotheses.
    See [physiology](../src/microbe_stage/BacterialPhysiology.cs) and [costs](../src/microbe_stage/BacterialExpression.cs).
 4. **System identity.** [Bacterial systems](../src/microbe_stage/editor/BacterialSystemLayout.cs)
    use the shared organelle records for upgrades, history, rendering and saves. Internal addresses can
@@ -291,7 +295,8 @@ in later stages. The tables below give the distinguishing comparison for each.
 
 ## Modifier overlap and reachability
 
-[The modifier registry](../simulation_parameters/microbe_stage/process_modifiers.json) contains **23** entries after the [slider experiment](experimental/systems/metabolism.md#acetogenesis-slider-experiment).
+[The modifier registry](../simulation_parameters/microbe_stage/process_modifiers.json) contains **25**
+active entries in CM2B.3. The temperature maintenance responses are mutually exclusive.
 No two have the same source, target, operation, function and parameters together. Four groups share the
 same target, operation, function and parameters while reading different inputs.
 
@@ -343,7 +348,8 @@ both levels. The search uses the configured bounds and MP prices.
 | `outputSpace` | Free storage space · `ProcessSpeed` | Open | Live | Live | Free storage limit. Compare product saturation under equal inputs with and without specialised storage. |
 | `temperatureSpeed` | Temperature tolerance · `ProcessSpeed` | Open | Open | Tolerance | Whole-cell rate. Separate optimal temperature benefits from thermal work. |
 | `temperatureHealth` | Temperature and health · `Health` | Open | Open | Tolerance | Health penalty. Establish whether the health change independently affects selection or only live survival. |
-| `temperatureOsmoregulation` | Temperature and osmoregulation · `Osmoregulation` | Open | Open | Tolerance | Maintenance cost. Measure the added burden with speed and health held fixed. |
+| `temperatureOsmoregulation` | Temperature and osmoregulation · `Osmoregulation` | Open | Open | Tolerance | CM2B.3 retains this multiplier only for non-bacterial layouts. |
+| `temperaturePermeability` | Thermal ion leakage · `IonLeakage` | Open | Open | Tolerance | In bacteria, charge leakage after pH stress, once. Compare hot and cold exposure with speed and health held fixed. |
 | `pressureSpeed` | Pressure tolerance · `ProcessSpeed` | Open | Open | Tolerance | Whole-cell rate. Test changes across depth with equivalent resources and light. |
 | `pressureHealth` | Pressure and health · `Health` | Open | Open | Tolerance | Health including the pressure bonus. Track a distinct survival effect alongside the general tolerance score. |
 | `pressureOsmoregulation` | Pressure and osmoregulation · `Osmoregulation` | Open | Open | Tolerance | Maintenance cost. Check whether vacuole pressure protection overwhelms dedicated adaptation. |

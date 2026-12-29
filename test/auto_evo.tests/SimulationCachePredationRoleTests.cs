@@ -390,7 +390,7 @@ public class SimulationCachePredationRoleTests
     {
         var energy = cache.GetEnergyBalanceForSpecies(prey, biome);
         energy.TotalProduction = production;
-        energy.Osmoregulation = 2;
+        energy.Maintenance = new CellularMaintenance(new MaintenanceDemand(Organelles: 2));
         energy.TotalConsumptionStationary = 2;
         energy.TotalMovement = 10;
         energy.TotalConsumption = 12;

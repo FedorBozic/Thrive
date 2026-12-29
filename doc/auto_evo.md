@@ -253,8 +253,18 @@ recomputing self-supply, crowding and maintenance at local conditions. Each sear
 positive balance, a non-improving step, the level limit or the MP budget. It can offer a partial
 improvement to the normal mutation search. Cells with physical organelles still try additional copies.
 
-Bacterial maintenance combines envelope area with enzyme demand. Physical organelles contribute
-their full hex count. The stage and metabolic estimates use the same rule. Following observations of
+[Cell maintenance](experimental/systems/metabolism.md#cellular-maintenance) in bacteria combines
+envelope upkeep, ion homeostasis, basal cytoplasm, protein turnover and organic transport.
+An `AdjustPermeability` proposal trades envelope upkeep against ion leakage. Charge the net
+effect in the energy budget once. Local water pH raises leakage outside the inherited
+comfort band. ATP repair can test either adjacent composition or use `AdjustPhPreference`
+to move the band toward the current habitat. There is no second pH fitness penalty.
+For bacteria, resolve temperature against each habitat's temperature and the effective
+inherited range. `temperaturePermeability` scales the pH-adjusted leakage term. The
+whole-cell temperature maintenance factor applies only to other layouts. The existing
+temperature effects on process speed, health and tolerance scores remain in force.
+Physical organelles contribute their full hex count. The stage and metabolic estimates use the same rule.
+Following observations of
 [light-assisted nutrient uptake](https://pmc.ncbi.nlm.nih.gov/articles/PMC10284914/),
 the stage and Auto-Evo multiply the effective DOM concentration in the
 uptake response by 1 + A / (A + 0.25), where A is pump activity in local
@@ -969,8 +979,9 @@ then multiply by D / (D + 120). Glucose supplies no energy to this route.
 Ordinary viability, effort, competition and population limits still apply.
 
 All lineages pay for balanced turnover and leakage at the gross yield
-per unit of biomass. Carriers additionally pay 0.01 per allocation point
-per unit of biomass. Their pre-surcharge cost has a floor of 0.96 per
+per unit of biomass. For population support, replace the cell's volume-based
+transport expense with 0.01 per allocation point per unit of biomass.
+The pre-surcharge cost of carriers has a floor of 0.96 per
 biomass unit. This limits the biomass a recycled unit can support even
 when maintenance costs are low. Unused substrate stays in the inventory
 and is subject to mineralisation and exchange as usual.

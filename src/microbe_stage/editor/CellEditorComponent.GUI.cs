@@ -116,7 +116,6 @@ public partial class CellEditorComponent
         organismStatisticsPanel.UpdateDigestionEfficiencies(CalculateDigestionEfficiencies());
         organismStatisticsPanel.UpdateTotalDigestionSpeed(CalculateTotalDigestionSpeed());
 
-        UpdateOsmoregulationTooltips();
         UpdateMPCost();
         RefreshSystems();
 
@@ -254,18 +253,14 @@ public partial class CellEditorComponent
             var tooltip = GetSelectionTooltip(membraneType.InternalName, "membraneSelection");
             tooltip?.WriteMembraneModifierList(referenceMembrane, membraneType);
         }
-
-        // Osmoregulation cost is based on the membrane, so update the osmoregulation tooltips
-        // after updating the membrane
-        UpdateOsmoregulationTooltips();
     }
 
-    private void UpdateOsmoregulationTooltips()
+    private void UpdateMaintenanceTooltips(MembraneType membrane, in ResolvedMicrobeTolerances tolerances,
+        float waterPh)
     {
         var organelles = SimulationParameters.Instance.GetAllOrganelles();
 
-        float osmoregulationCostPerHex = Membrane.OsmoregulationFactor * Constants.ATP_COST_FOR_OSMOREGULATION
-            * Editor.CurrentGame.GameWorld.WorldSettings.EnergyCostMultiplier;
+        float difficulty = Editor.CurrentGame.GameWorld.WorldSettings.EnergyCostMultiplier;
 
         foreach (var organelle in organelles)
         {
@@ -273,13 +268,16 @@ public partial class CellEditorComponent
             if (organelle.Unimplemented || organelle.EditorButtonGroup == OrganelleDefinition.OrganelleGroup.Hidden)
                 continue;
 
-            float burden = editedMicrobeOrganelles.BacterialGeometry is { } geometry && !organelle.HasNucleusFeature ?
-                BacterialExpression.BacterialMaintenance(organelle, geometry, null) : organelle.HexCount;
-            float osmoregulationCost = burden * osmoregulationCostPerHex;
+            var burden = editedMicrobeOrganelles.BacterialGeometry is { } geometry && !organelle.HasNucleusFeature ?
+                BacterialExpression.BacterialMaintenance(organelle, geometry, null) :
+                new MaintenanceDemand(Organelles: organelle.HexCount);
+            float cost = CellularMaintenance.Calculate(burden, membrane, tolerances.MaintenanceMultiplier, difficulty,
+                editedMicrobeOrganelles.BacterialGeometry, waterPh, tolerances.PreferredPh,
+                tolerances.ExcessPermeability).Total;
 
             var tooltip = GetSelectionTooltip(organelle.InternalName, "organelleSelection");
 
-            tooltip?.OsmoregulationCost = osmoregulationCost;
+            tooltip?.OsmoregulationCost = cost;
         }
     }
 
@@ -554,7 +552,7 @@ public partial class CellEditorComponent
     /// </summary>
     private void UpdateMPCost()
     {
-        if (placeablePartSelectionElements.Count < 1 || membraneSelectionElements.Count < 1)
+        if (placeablePartSelectionElements.Count < 1)
             GD.PrintErr("Cannot update MP cost tooltips as they are not initialised");
 
         // Set the cost factor for each organelle button

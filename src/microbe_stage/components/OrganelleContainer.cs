@@ -14,7 +14,7 @@ using Systems;
 /// </summary>
 public struct OrganelleContainer : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 6;
+    public const ushort SERIALIZATION_VERSION = 7;
 
     /// <summary>
     ///   Instances of all the organelles in this entity. This is saved but components are not saved. This means
@@ -99,7 +99,7 @@ public struct OrganelleContainer : IArchivableComponent
     public int HexCount;
 
     // Derived after loading and on layout changes.
-    public float Maintenance;
+    public MaintenanceDemand Maintenance;
 
     /// <summary>
     ///   Count of how many oxygen-using parts this cell has. Used, for example, to adjust different toxin damage in
@@ -239,13 +239,13 @@ public static class OrganelleContainerHelpers
     private static readonly Lazy<Enzyme> Lipase = new(() =>
         SimulationParameters.Instance.GetEnzyme(Constants.LIPASE_ENZYME));
 
-    public static float CalculateMaintenance(OrganelleLayout<PlacedOrganelle> organelles)
+    public static MaintenanceDemand CalculateMaintenance(OrganelleLayout<PlacedOrganelle> organelles)
     {
-        float maintenance = 0;
+        var maintenance = default(MaintenanceDemand);
         for (int i = 0; i < organelles.Count; ++i)
-            maintenance += BacterialExpression.Maintenance(organelles[i]);
+            maintenance += BacterialExpression.MaintenanceOf(organelles[i]);
 
-        return organelles.BacterialGeometry == null ? Math.Max(1, maintenance) : maintenance;
+        return maintenance.ForLayout(organelles.BacterialGeometry);
     }
 
     public static float BodySize(this in OrganelleContainer container)
@@ -255,7 +255,7 @@ public static class OrganelleContainerHelpers
 
     public static float SwimmingCost(this in OrganelleContainer container)
     {
-        return container.Organelles?.BacterialGeometry?.Swimming ?? container.Maintenance;
+        return container.Organelles?.BacterialGeometry?.Swimming ?? container.Maintenance.Total;
     }
 
     public static OrganelleContainer ReadFromArchive(ISArchiveReader reader, ushort version)
@@ -313,7 +313,10 @@ public static class OrganelleContainerHelpers
         }
 
         if (version >= 4 && reader.ReadBool())
-            result.Organelles!.SetBacterialShape(MorphologySettings.Read(reader, true, true, true, true, version >= 5));
+        {
+            result.Organelles!.SetBacterialShape(MorphologySettings.Read(reader, true, true, true, true,
+                version >= 5, version >= 7));
+        }
 
         if (version >= 6 && reader.ReadBool())
         {

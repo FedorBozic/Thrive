@@ -73,6 +73,7 @@ public partial class CladePredictionChart : Control
             return;
         }
 
+        text.AppendLine(MaintenanceDisplay.Describe(budget.Maintenance));
         if (budget.Failure != CladeBudget.Barrier.None)
         {
             text.AppendLine(FailureReason(budget.Failure));

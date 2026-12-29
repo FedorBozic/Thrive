@@ -55,6 +55,12 @@
   A ridge cuts off direct flow. The HUD samples water at the cell centre. Thermoplasts capture
   energy while the cell warms within its existing 20–120 °C operating range. A stationary cell
   in equilibrium gains nothing from a high reading alone.
+- **CM2B.3.** All bacteria sample pH and ambient temperature together for
+  [ion leakage](metabolism.md#cellular-maintenance), even without heat collectors.
+  Keep both readings through the physics position update. A cell crossing a vent boundary
+  uses the destination water on the next tick. Until the noise texture is ready, combine
+  local pH with patch temperature. The thermal energy store is independent. Loading a stage rebuilds
+  the bacterial tolerance range and refreshes old saves' maintenance multipliers together.
 - Reuse organic particles, graveyards, DOM and the local cloud grid. Do not give decorative surfaces
   an additional material budget without a transfer out of an existing pool.
 
@@ -110,6 +116,12 @@ area, including surrounding water, then divide by the sum for that species. Appl
 to the current gameplay abundance after converting cells to groups. A specialist with zero
 background support therefore starts only in its own habitat. New arrivals, older saves and
 species with no positive census retain uniform sampling.
+
+**CM2B.2.** Where water pH varies, build the map even before the first census. Each
+bacterium pays [ion homeostasis](metabolism.md#cellular-maintenance) at the pH under its
+centre each tick. Use the outlet's pH override where present, otherwise the surrounding
+water pH. Uniform patches use the patch value directly. Spawning still requires a census
+to concentrate a species in any habitat.
 
 Map the 7 × 7 sector window at two world units per sample before running AI and spawning.
 Refresh it when the player changes sectors, outlets drift or the thermal field changes.

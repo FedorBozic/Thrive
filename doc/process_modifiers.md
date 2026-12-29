@@ -99,6 +99,11 @@ the factor itself. The neutral values are one for multiplication and zero for ad
 
 * `result.Cell` contains the separate speed, health and osmoregulation factors.
   The oxygen and UV resistance investments add to `SliderOsmoregulationAdditionalModifier`.
+  Bacterial cells use `temperaturePermeability` in place of `temperatureOsmoregulation`.
+  Its input is signed degrees outside the effective temperature range, negative for cold
+  and positive for heat. The `IonLeakage` row shows the multiplier. The maintenance ledger
+  uses `ExcessPermeability` to charge only the increase over the pH-adjusted leak.
+  The existing whole-cell temperature multiplier remains active on physical organelle layouts.
   Compute cell totals once even if the same cell contributes several processes.
   The tolerance ranges, organelle contributions and patch conditions still determine
   the raw scores in `MicrobeEnvironmentalToleranceCalculations`.

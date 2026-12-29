@@ -31,6 +31,52 @@ public class EncrustationTests
         AssertThat(PilusAttachment.TryGetBedDepth(BiomeType.Vents, Fissure(), out _)).IsFalse();
     }
 
+    [TestCase(1, 1, MembraneComposition.Standard, 0.30f, 0.45f, 1.0f)]
+    [TestCase(8, 4, MembraneComposition.Standard, 0.30f, 0.45f, 5.0f)]
+    [TestCase(1, 1, MembraneComposition.Reinforced, 0.35f, 0.405f, 1.005f)]
+    [TestCase(8, 4, MembraneComposition.HighlyReinforced, 0.405f, 0.36f, 5.06f)]
+    public void LiveMaintenanceMatchesTheEditorAndKeepsImportersAtFullCostWhileAttached(int volume, int area,
+        MembraneComposition composition, float envelope, float ions, float bodyCost)
+    {
+        var shape = new MorphologySettings
+        {
+            OrganicShare = 10,
+            VolumeChange = (volume - 1) * 100,
+            Composition = composition,
+        };
+        using var session = new Session(shape: shape);
+        session.Step(32);
+        var player = session.Player;
+        var account = player.Get<CompoundStorage>().Compounds.FlowAccount!;
+        var species = player.Get<MicrobeSpeciesMember>().Species;
+        var environment = new DummyMicrobeSpawnEnvironment("seafloor");
+        var calculator = new CellEditorStatisticsCalculator();
+        var cell = calculator.PrepareCell(species.Organelles.Organelles, 1);
+        var tolerance = environment.GetSpeciesTolerances(species);
+        var limits = new EditorSupplyLimits();
+        MicrobeInternalCalculations.CalculateCellSupplyLimits(cell.Organelles, species.MembraneType,
+            cell.Specialization, tolerance, false, true, environment.CurrentBiome, environment.WorldSettings, limits);
+        var estimate = new EnergyBalanceInfoFull();
+        calculator.CalculateEnergyBalance(cell, species.MembraneType, environment.CurrentBiome, tolerance, false,
+            environment.WorldSettings, CompoundAmountType.Current,
+            new CellEditorStatisticsCalculator.CellSupplyLimits(limits, 0), estimate);
+        float transport = 0.10f * volume;
+        AssertThat(estimate.Maintenance.Total).IsEqualApprox(bodyCost + transport, 0.00001f);
+        AssertThat(account.Maintenance.Total).IsEqualApprox(estimate.Maintenance.Total, 0.00001f);
+        AssertThat(account.Maintenance.Base.Envelope).IsEqualApprox(envelope * area, 0.00001f);
+        AssertThat(account.Maintenance.Base.IonHomeostasis).IsEqualApprox(ions * area, 0.00001f);
+        AssertThat(account.Maintenance.Base.BasalCytoplasm).IsEqualApprox(0.15f * volume, 0.00001f);
+        AssertThat(account.Maintenance.Base.ProteinTurnover).IsEqualApprox(0.10f * volume, 0.00001f);
+        AssertThat(account.Maintenance.OrganicTransport).IsEqualApprox(transport, 0.00001f);
+
+        session.Simulation.Encrustation.Toggle(player);
+        session.Step(75);
+        AssertThat(player.Get<Health>().IsEncrusted).IsTrue();
+        AssertThat(account.Maintenance.Attachment).IsEqualApprox(-0.5f * bodyCost, 0.00001f);
+        AssertThat(account.Maintenance.OrganicTransport).IsEqualApprox(transport, 0.00001f);
+        AssertThat(account.Maintenance.Total).IsEqualApprox(0.5f * bodyCost + transport, 0.00001f);
+    }
+
     [TestCase]
     public void GroundAttachmentKeepsALiveTargetAndDiscountsDamageAndMaintenanceOnlyOnceSettled()
     {
@@ -847,7 +893,7 @@ public class EncrustationTests
         private readonly DummyMicrobeSpawnEnvironment environment = new("seafloor");
 
         public Session(bool hasPili = true, int adhesion = 5, int locomotion = 0, bool flagellum = false,
-            PilusUpgrades? layout = null, bool nucleus = false)
+            PilusUpgrades? layout = null, bool nucleus = false, MorphologySettings? shape = null)
         {
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(root);
             var clouds = new CompoundCloudSystem();
@@ -863,6 +909,12 @@ public class EncrustationTests
             var species = hasPili ?
                 SimulationCacheTestFixtures.CreateMicrobe(2, "carrier", "single", "cytoplasm", "pilus") :
                 SimulationCacheTestFixtures.CreateMicrobe(2, "bare", "single", "cytoplasm");
+            if (shape.HasValue)
+            {
+                species.Morphology = shape.Value;
+                species.OnEdited();
+            }
+
             if (flagellum)
             {
                 var motor = SimulationParameters.Instance.GetOrganelleType("flagellum");

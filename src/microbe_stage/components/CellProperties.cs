@@ -15,7 +15,7 @@ using Systems;
 /// </summary>
 public struct CellProperties : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 8;
+    public const ushort SERIALIZATION_VERSION = 9;
 
     /// <summary>
     ///   Base colour of the cell. This is used when initializing organelles as it would otherwise be difficult to
@@ -45,6 +45,10 @@ public struct CellProperties : IArchivableComponent
     ///   </para>
     /// </remarks>
     public float Temperature;
+
+    // Transient water sample at the cell centre before physics moves it, separate from stored heat.
+    public float? WaterPh;
+    public float? WaterTemperature;
 
     /// <summary>
     ///   The membrane created for this cell. This is here so that some other systems apart from the visuals system
@@ -139,7 +143,8 @@ public static class CellPropertiesHelpers
             IsBacteria = reader.ReadBool(),
             HeatInitialized = reader.ReadBool(),
             Morphology = version >= 2 ?
-                MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5, version >= 6, version >= 8) :
+                MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5, version >= 6,
+                    version >= 8, version >= 9) :
                 default,
             AppearanceSample = version >= 7 ? reader.ReadUInt32() : 0,
         };

@@ -35,6 +35,7 @@ internal sealed class CladeBudget
         Design = design;
         var biome = patch.Biome;
         var balance = cache.GetEnergyBalanceForSpecies(design, biome);
+        Maintenance = balance.Maintenance;
         var costs = cache.GetTotalReproductionCost(design);
         nitrogen = costs[Compound.Ammonia];
         phosphorus = costs[Compound.Phosphates];
@@ -53,7 +54,7 @@ internal sealed class CladeBudget
         float requested = balance.TotalMovement * foraging.Movement;
         var maintenance = stationary + requested;
         Movement = new PredationMovement(balance.TotalProduction - stationary, requested);
-        Cost = PopulationDynamics.CalculateIndividualCost(design, maintenance);
+        Cost = PopulationDynamics.CalculateIndividualCost(design, maintenance, Maintenance.OrganicTransport);
         Mass = design is MicrobeSpecies cell ? cell.BiomassPerCell : design.GetPredationTargetSizeFactor();
         double tolerance = design is MicrobeSpecies microbe ?
             MicrobeEnvironmentalToleranceCalculations.CalculateTotalToleranceScore(microbe, biome) :
@@ -123,7 +124,7 @@ internal sealed class CladeBudget
             CanFireAtMaintenance = reassembly > 0 && production <= balance.TotalProduction;
         }
 
-        Cost = PopulationDynamics.CalculateIndividualCost(design, maintenance);
+        Cost = PopulationDynamics.CalculateIndividualCost(design, maintenance, Maintenance.OrganicTransport);
 
         // The shared daily flux still caps support separately, including the cost after fixation.
         ammonia = foraging.Ammonia + Fixation;
@@ -229,6 +230,7 @@ internal sealed class CladeBudget
     public Species Design { get; }
     public double Mass { get; }
     public float Cost { get; }
+    public CellularMaintenance Maintenance { get; }
     public double Fitness { get; }
     public double NetATP { get; }
     public PredationMovement Movement { get; }
@@ -417,5 +419,6 @@ internal sealed class CladeBudget
     ///   adjustments. Funded energy alone cannot recover the energy limit when a nutrient bound first.
     /// </summary>
     internal sealed record Forecast(double Energy, double Ammonia, double Phosphate, double Capacity,
-        double Killed, double Fitness, Barrier Failure, bool EnergyLimited, bool AmmoniaLimited, bool PhosphateLimited);
+        double Killed, double Fitness, Barrier Failure, bool EnergyLimited, bool AmmoniaLimited, bool PhosphateLimited,
+        CellularMaintenance Maintenance);
 }

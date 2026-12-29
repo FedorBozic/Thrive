@@ -1208,7 +1208,7 @@ public static class Constants
     public const float PILUS_PHYSICS_SIZE = 4.6f;
 
     /// <summary>
-    ///   Osmoregulation ATP cost per second per hex
+    ///   ATP per second per unit of cellular maintenance demand (per hex for placed organelles).
     /// </summary>
     public const float ATP_COST_FOR_OSMOREGULATION = 1.0f;
 
@@ -2202,6 +2202,7 @@ public static class Constants
     public const float TOLERANCE_OXYGEN_APPLY_AFTER = 0.01f;
 
     // How much it costs to edit various tolerances in the editor
+    public const float TOLERANCE_CHANGE_MP_PER_PH = 10.0f;
     public const float TOLERANCE_CHANGE_MP_PER_TEMPERATURE = 1.0f;
     public const float TOLERANCE_CHANGE_MP_PER_TEMPERATURE_INVERTED = 1.0f / TOLERANCE_CHANGE_MP_PER_TEMPERATURE;
     public const float TOLERANCE_CHANGE_MP_PER_TEMPERATURE_TOLERANCE = 4.0f;

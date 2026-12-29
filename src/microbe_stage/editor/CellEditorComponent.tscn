@@ -509,7 +509,7 @@ _data = {
 &"ShowTopPanel": SubResource("Animation_pcyan")
 }
 
-[node name="CellEditorComponent" type="Control" unique_id=1964999532 node_paths=PackedStringArray("structureTabButton", "appearanceTabButton", "behaviourTabButton", "growthOrderTabButton", "toleranceTabButton", "structureTab", "appearanceTab", "behaviourEditor", "growthOrderTab", "growthOrderGUI", "tolerancesEditor", "toleranceTab", "toleranceWarningsPanel", "partsSelectionContainer", "membraneTypeSelection", "organelleSuggestionLoadingIndicator", "organelleSuggestionLabel", "autoEvoPredictionPanel", "rigiditySlider", "morphologyPanel", "membraneColour", "negativeAtpPopup", "pendingEndosymbiosisPopup", "organismMembraneChangePopup", "endosymbiosisButton", "endosymbiosisPopup", "organelleMenu", "organelleUpgradeGUI", "showGrowthOrderCoordinates", "organismStatisticsPanel", "rightPanel", "rightPanelScrollContainer", "bottomRightPanel", "tutorialAnimationPlayer", "floatingLabelContainer", "islandPopup", "componentBottomLeftButtons", "mutationPointsBar", "cancelButton", "finishButtonWarningBadge", "finishOrNextButton")]
+[node name="CellEditorComponent" type="Control" unique_id=1964999532 node_paths=PackedStringArray("structureTabButton", "appearanceTabButton", "behaviourTabButton", "growthOrderTabButton", "toleranceTabButton", "structureTab", "appearanceTab", "behaviourEditor", "growthOrderTab", "growthOrderGUI", "tolerancesEditor", "toleranceTab", "toleranceWarningsPanel", "partsSelectionContainer", "organelleSuggestionLoadingIndicator", "organelleSuggestionLabel", "autoEvoPredictionPanel", "rigiditySlider", "morphologyPanel", "membraneColour", "negativeAtpPopup", "pendingEndosymbiosisPopup", "organismMembraneChangePopup", "endosymbiosisButton", "endosymbiosisPopup", "organelleMenu", "organelleUpgradeGUI", "showGrowthOrderCoordinates", "organismStatisticsPanel", "rightPanel", "rightPanelScrollContainer", "bottomRightPanel", "tutorialAnimationPlayer", "floatingLabelContainer", "islandPopup", "componentBottomLeftButtons", "mutationPointsBar", "cancelButton", "finishButtonWarningBadge", "finishOrNextButton")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -532,7 +532,7 @@ tolerancesEditor = NodePath("LeftPanel/MainPanel/VBoxContainer/MarginContainer/E
 toleranceTab = NodePath("LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Tolerance")
 toleranceWarningsPanel = NodePath("MarginContainer/ToleranceWarningsPanel")
 partsSelectionContainer = NodePath("LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Structure/ScrollContainer/MarginContainer/StructureContainer/PartsSelection")
-membraneTypeSelection = NodePath("LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/MembraneTypes")
+membraneListScene = ExtResource("45")
 organelleSuggestionLoadingIndicator = NodePath("RightPanel/VBoxContainer/AutoEvoInfoPanel/VBoxContainer/Body/MarginContainer/VBoxContainer/HBoxContainer/HFlowContainer/SugestionLoading")
 organelleSuggestionLabel = NodePath("RightPanel/VBoxContainer/AutoEvoInfoPanel/VBoxContainer/Body/MarginContainer/VBoxContainer/HBoxContainer/HFlowContainer/SuggestionValue")
 autoEvoPredictionPanel = NodePath("RightPanel/VBoxContainer/AutoEvoInfoPanel")
@@ -836,11 +836,6 @@ theme_override_constants/margin_right = 10
 [node name="VBoxContainer" type="VBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer" unique_id=1348217851]
 layout_mode = 2
 theme_override_constants/separation = 15
-
-[node name="MembraneTypes" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer" unique_id=1127176863 instance=ExtResource("45")]
-layout_mode = 2
-DisplayName = "MEMBRANE_TYPES"
-Columns = 3
 
 [node name="Morphology" type="VBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer"]
 layout_mode = 2

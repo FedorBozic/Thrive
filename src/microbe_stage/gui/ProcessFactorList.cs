@@ -269,10 +269,15 @@ public partial class ProcessFactorList : VBoxContainer
         if (HasVisibleEffect(data.CellEffects, ProcessModifierTarget.Osmoregulation) ||
             HasVisibleEffect(data.CellEffects, ProcessModifierTarget.ResistanceUpkeep))
         {
-            Heading(Localization.Translate("OSMOREGULATION"),
-                Multiplier(cell.OsmoregulationModifier + cell.SliderOsmoregulationAdditionalModifier));
+            Heading(Localization.Translate("OSMOREGULATION"), Multiplier(cell.MaintenanceMultiplier));
             ShowEffects(data.CellEffects, ProcessModifierTarget.Osmoregulation);
             ShowEffects(data.CellEffects, ProcessModifierTarget.ResistanceUpkeep);
+        }
+
+        if (HasVisibleEffect(data.CellEffects, ProcessModifierTarget.IonLeakage))
+        {
+            Heading(Localization.Translate("MAINTENANCE_IONS"), string.Empty);
+            ShowEffects(data.CellEffects, ProcessModifierTarget.IonLeakage);
         }
     }
 
@@ -302,8 +307,11 @@ public partial class ProcessFactorList : VBoxContainer
             if (Compact && change == 0)
                 continue;
 
-            if (target is ProcessModifierTarget.Osmoregulation or ProcessModifierTarget.ResistanceUpkeep)
+            if (target is ProcessModifierTarget.Osmoregulation or ProcessModifierTarget.ResistanceUpkeep
+                or ProcessModifierTarget.IonLeakage)
+            {
                 change = -change;
+            }
 
             string detail = definition.Description;
             if (effect.Requirement > 0)

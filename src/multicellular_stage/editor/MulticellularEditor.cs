@@ -1088,7 +1088,8 @@ public partial class MulticellularEditor : EditorBase<EditorAction, MicrobeStage
         energyBalance.Axon = MathF.Max(energyBalance.Axon, toAdd.Axon);
         energyBalance.TotalMovement = MathF.Max(energyBalance.TotalMovement, toAdd.TotalMovement);
 
-        energyBalance.Osmoregulation = MathF.Max(energyBalance.Osmoregulation, toAdd.Osmoregulation);
+        if (toAdd.Maintenance.Total > energyBalance.Maintenance.Total)
+            energyBalance.Maintenance = toAdd.Maintenance;
 
         energyBalance.TotalProduction = MathF.Max(energyBalance.TotalProduction, toAdd.TotalProduction);
         energyBalance.TotalConsumption = MathF.Max(energyBalance.TotalConsumption, toAdd.TotalConsumption);

@@ -78,7 +78,7 @@ public class Biome : RegistryType
     public double MixingPerDay { get; set; }
 
     // Some patch temperatures describe a hot discharge for the stage and thermal energy model.
-    // The surrounding water can have separate conditions for evolution.
+    // The surrounding water can have separate conditions for evolution. Its pH also applies in the stage.
     public float? EvolutionBackgroundTemperature { get; set; }
     public float? EvolutionBackgroundPh { get; set; }
 

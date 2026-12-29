@@ -37,7 +37,7 @@ internal sealed record HabitatResources(string? Name, double Area, float Tempera
         var template = patch.BiomeTemplate;
         float temperature = template.EvolutionBackgroundTemperature ??
             patch.Biome.GetCompound(Compound.Temperature, CompoundAmountType.Biome).Ambient;
-        float ph = template.EvolutionBackgroundPh ?? patch.Biome.Ph;
+        float ph = patch.BackgroundPh;
         for (int i = 0; i < habitats.Length; ++i)
         {
             var (name, habitat) = habitats[i];

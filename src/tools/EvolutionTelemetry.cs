@@ -278,6 +278,9 @@ internal static class EvolutionTelemetry
         {
             geometry.VolumeFemtoliters,
             geometry.SurfaceAreaSquareMicrometers,
+            MembraneComposition = species.Morphology.Composition.ToString(),
+            species.Morphology.MembraneProperties.IonPermeability,
+            species.Tolerances.PreferredPh,
             geometry.WaterFemtoliters,
             StorageFactor = species.CellTypeSpecializationBonus * species.Physiology.StorageFactor,
             Capacities = specific.ToDictionary(c => SimulationParameters.GetCompound(c.Key).InternalName,

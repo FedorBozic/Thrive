@@ -413,8 +413,8 @@ public partial class OrganismStatisticsPanel : PanelContainer
             {
                 case EnergyBalanceInfoFull.OSMOREGULATION_KEY:
                 {
-                    displayName = Localization.Translate("OSMOREGULATION");
-                    break;
+                    tooltip.Description = MaintenanceDisplay.Describe(energyBalance.Maintenance);
+                    continue;
                 }
 
                 case EnergyBalanceInfoFull.BASE_MOVEMENT_KEY:
@@ -782,7 +782,16 @@ public partial class OrganismStatisticsPanel : PanelContainer
                 setting, lowerIsBetter: true);
             links.Add(card, phosphatesCostLabel, composition.GetValueOrDefault(Compound.Phosphates) * construction,
                 setting, lowerIsBetter: true);
-            AddConsumption(card, EnergyBalanceInfoFull.OSMOREGULATION_KEY, upkeep, setting);
+            if (energyBalanceInfo is { Maintenance: var maintenance } && maintenance.Base.Total > 0)
+            {
+                // Organic transport also scales with volume. Its separate charge is unmodified.
+                float transport = maintenance.OrganicTransport;
+                float adjusted = upkeep / maintenance.Base.Total * (maintenance.Total - transport);
+                if (card == membrane)
+                    adjusted += transport;
+
+                AddConsumption(card, EnergyBalanceInfoFull.OSMOREGULATION_KEY, adjusted, setting);
+            }
         }
 
         void AddProcessLinks(Control card, string key, Control? setting = null)

@@ -24,4 +24,9 @@ Keep U3 as a comparator until a deliberate biological change has its own measure
 set of unchanged histories can screen presentation changes. A real shift needs the appropriate matched
 panel and an explanation. Keep runs within 500 Myr and disable Heat unless a new task changes that scope.
 
+For [cellular maintenance after CM2B.3](systems/metabolism.md#proposed-maintenance-work-after-cm2b3),
+compare matched vent and tide pool starts before adding another environmental cost.
+The proposed CM2C–CM2F work covers osmolarity, acclimation, membrane and protein physiology,
+and ecological trade-offs.
+
 Use the [known issues](known_issues.md) for caveats and [thread prompts](thread_prompts.md) for handoffs.

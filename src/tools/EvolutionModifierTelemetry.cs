@@ -63,6 +63,7 @@ internal static class EvolutionModifierTelemetry
                     cell.Tolerances.HealthModifier,
                     cell.Tolerances.OsmoregulationModifier,
                     cell.Tolerances.SliderOsmoregulationAdditionalModifier,
+                    cell.Tolerances.BacterialTemperature,
                     CellEffects = Effects(cell.CellEffects),
                     Reactions = processes.Select(p => new
                     {

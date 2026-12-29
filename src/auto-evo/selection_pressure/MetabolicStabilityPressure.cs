@@ -1,7 +1,9 @@
 ﻿namespace AutoEvo;
 
 using System;
+using System.Collections.Generic;
 using SharedBase.Archive;
+using static CommonMutationFunctions;
 
 public class MetabolicStabilityPressure : SelectionPressure
 {
@@ -15,6 +17,8 @@ public class MetabolicStabilityPressure : SelectionPressure
 
     public MetabolicStabilityPressure(float weight) : base(weight, [
         new RepairAtpDeficit(),
+        new AdjustPermeability(),
+        new AdjustPhPreference(),
         RemoveOrganelle.ThatUseCompound(Compound.ATP),
         new UpgradeOrganelle(organelle => organelle.HasMovementComponent, new FlagellumUpgrades(-1.0f)),
         new ChangeBehaviorScore(ChangeBehaviorScore.BehaviorAttribute.Activity, -150.0f),
@@ -136,5 +140,75 @@ public class MetabolicStabilityPressure : SelectionPressure
     public override float GetEnergy(Patch patch)
     {
         return 0;
+    }
+
+    internal sealed class AdjustPhPreference : IMutationStrategy<Species>
+    {
+        public bool Repeatable => false;
+
+        public List<Mutant>? MutationsOf(Species baseSpecies, double mp, bool lawk, Random random,
+            BiomeConditions biomeToConsider, SimulationCache cache)
+        {
+            if (baseSpecies is not MicrobeSpecies { IsBacteria: true, PlayerSpecies: false } cell || mp < 1)
+                return null;
+
+            float preferredPh = cell.Tolerances.PreferredPh;
+
+            // Aim for the nearest edge of the comfort band, spending at most the available MP. A large
+            // jump can cross the flat, capped part of the response in a single proposal.
+            float required = EnvironmentalTolerances.ExcessPhTenths(biomeToConsider.Ph, preferredPh);
+            if (required <= 0)
+                return null;
+
+            var available = Math.Floor(mp * 10 / Constants.TOLERANCE_CHANGE_MP_PER_PH);
+            float step = Math.Min((float)available, MathF.Ceiling(required)) / 10;
+            var child = cell.Clone(true);
+            child.ModifiableTolerances.PreferredPh = preferredPh +
+                MathF.CopySign(step, biomeToConsider.Ph - preferredPh);
+            double cost = SpeciesComparer.CalculateToleranceCost(cell.Tolerances, child.Tolerances, mp);
+            if (cost <= 0 || cost > mp)
+                return null;
+
+            return [new Mutant(child, mp - cost)];
+        }
+    }
+
+    internal sealed class AdjustPermeability : IMutationStrategy<Species>
+    {
+        public bool Repeatable => false;
+
+        public static Mutant? Step(MicrobeSpecies cell, double mp, bool reinforce)
+        {
+            if (!cell.IsBacteria || cell.PlayerSpecies)
+                return null;
+
+            int level = (int)cell.Morphology.Composition + (reinforce ? 1 : -1);
+            if (level is < (int)MembraneComposition.Standard or > (int)MembraneComposition.HighlyReinforced)
+                return null;
+
+            var next = cell.Morphology with { Composition = (MembraneComposition)level };
+            double cost = cell.Morphology.MutationCostTo(next);
+            if (cost > mp)
+                return null;
+
+            var child = cell.Clone(true);
+            child.Morphology = next;
+            return new Mutant(child, mp - cost);
+        }
+
+        public List<Mutant>? MutationsOf(Species baseSpecies, double mp, bool lawk, Random random,
+            BiomeConditions biomeToConsider, SimulationCache cache)
+        {
+            if (baseSpecies is not MicrobeSpecies cell)
+                return null;
+
+            List<Mutant>? results = null;
+            if (Step(cell, mp, reinforce: false) is { } lower)
+                results = [lower];
+            if (Step(cell, mp, reinforce: true) is { } higher)
+                (results ??= []).Add(higher);
+
+            return results;
+        }
     }
 }

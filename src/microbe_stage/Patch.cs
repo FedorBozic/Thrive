@@ -125,6 +125,8 @@ public class Patch : IArchivable
 
     public BiomeConditions Biome => currentSnapshot.Biome;
 
+    public float BackgroundPh => BiomeTemplate.EvolutionBackgroundPh ?? Biome.Ph;
+
     public string Background => currentSnapshot.Background ?? BiomeTemplate.Background;
 
     /// <summary>
@@ -684,6 +686,7 @@ public class Patch : IArchivable
             UVResistance = 0,
             PressureMinimum = Math.Max(Biome.Pressure - Constants.TOLERANCE_INITIAL_PRESSURE_RANGE * 0.5f, 0),
             PressureTolerance = Constants.TOLERANCE_INITIAL_PRESSURE_RANGE,
+            PreferredPh = Biome.Ph,
             PreferredTemperature = GetAmbientCompound(Compound.Temperature, CompoundAmountType.Biome) -
                 externalModifiers.PreferredTemperature * 1.01f,
             TemperatureTolerance = Constants.TOLERANCE_INITIAL_TEMPERATURE_RANGE,

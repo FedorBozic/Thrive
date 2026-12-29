@@ -181,6 +181,8 @@ public class CladeFluxTests
         var edited = prediction.Results!.FoodChainResidents(patch).Single(r => r.Species == design);
         AssertThat(edited.OldPopulationInPatches[patch]).IsEqual(patch.GetSpeciesDensity(player));
         var support = edited.EnergyResults[patch].Forecast!;
+        AssertThat(support.Maintenance.Base.Total).IsEqualApprox(1.25f, 0.0001f);
+        AssertThat(support.Maintenance.Attachment).IsLess(0.0f);
         AssertThat(support.Fitness).IsGreater(0.0);
         AssertThat(support.Capacity)
             .IsBetween(0.0, Math.Min(support.Energy, Math.Min(support.Ammonia, support.Phosphate)));
@@ -219,6 +221,7 @@ public class CladeFluxTests
         AssertThat(budget.NetATP).IsGreater(0.0);
         var unfed = Forecast(pump);
         AssertThat(unfed.Forecast!.Failure == CladeBudget.Barrier.Carbon).IsTrue();
+        AssertThat(unfed.Forecast.Maintenance.Total).IsGreater(0.0f);
         AssertThat(unfed.Forecast.Capacity).IsEqual(0.0);
         AssertThat(unfed.FoodEnergy.Count).IsEqual(0);
 
@@ -787,6 +790,24 @@ public class CladeFluxTests
     }
 
     [TestCase]
+    public void PopulationSupportPricesOrganicTransportOnceByBiomass()
+    {
+        var world = Vent();
+        var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        cell.Morphology = cell.Morphology with { OrganicShare = 10, VolumeChange = 100 };
+        cell.ModifiableBehaviour.Activity = 0;
+        cell.OnEdited();
+        var cache = new SimulationCache(world.WorldSettings);
+        var biome = world.Map.CurrentPatch!.Biome;
+        var balance = cache.GetEnergyBalanceForSpecies(cell, biome);
+        AssertThat(balance.Maintenance.OrganicTransport).IsEqualApprox(0.2f, 0.00001f);
+        float mass = cell.BiomassPerCell;
+        float cellular = (balance.TotalConsumptionStationary - 0.2f) * (1 + 0.15f * (mass - 1));
+        float expected = Math.Max(cellular, 0.96f * mass) + 0.1f * mass + 0.12f * 0.96f * mass;
+        AssertThat(PopulationDynamics.CalculateIndividualCost(cell, biome, cache)).IsEqualApprox(expected, 0.00001f);
+    }
+
+    [TestCase]
     public void MinorOrganicUptakeDoesNotCreateASecondDivergencePoint()
     {
         var world = Vent();
@@ -799,6 +820,8 @@ public class CladeFluxTests
         child.OnEdited();
         var candidate = community.Evaluate(child, child);
         community.Allocate();
+        AssertThat(candidate.Maintenance.OrganicTransport).IsEqualApprox(0.05f, 0.00001f);
+        AssertThat(candidate.Maintenance.Total - donor.Maintenance.Total).IsEqualApprox(0.05f, 0.00001f);
         AssertThat(CladeRules.Divergence(parent, child)).IsEqual(1);
         AssertThat(community.TrialSplit(donor, candidate)).IsFalse();
         AssertThat(candidate.Energy[Source.DissolvedOrganics]).IsGreater(0.0);
@@ -1097,6 +1120,104 @@ public class CladeFluxTests
     }
 
     [TestCase]
+    public void PermeabilityMutationsPayForOneStepAndPreserveTheParent()
+    {
+        var world = Vent();
+        var parent = (MicrobeSpecies)world.PlayerSpecies;
+        var biome = world.Map.CurrentPatch!.Biome;
+        var cache = new SimulationCache(world.WorldSettings);
+        var actions = Actions(world);
+        var strategies = CladeRules.For(world)!.Strategies;
+        var plan = strategies.Exploration.Single(p => p.Type == Operation.AdjustPermeability);
+        AssertThat(strategies.ATPRepairs.Any(p => p.Type == plan.Type)).IsTrue();
+        AssertThat(actions.TryPlan(parent, plan, 4).HasValue).IsFalse();
+        var mutation = actions.TryPlan(parent, plan, 5)!.Value;
+        AssertThat(mutation.MP).IsEqual(0.0);
+        var child = (MicrobeSpecies)mutation.Species;
+        AssertThat(parent.Morphology.Composition == MembraneComposition.Standard).IsTrue();
+        var reinforced = parent.Morphology with { Composition = MembraneComposition.Reinforced };
+        AssertThat(child.Morphology == reinforced).IsTrue();
+        AssertThat(CladeRules.Divergence(parent, child)).IsEqual(0);
+        var options = new MetabolicStabilityPressure.AdjustPermeability()
+            .MutationsOf(child, 5, true, new Random(1), biome, cache)!;
+        AssertThat(options.Count).IsEqual(2);
+        var tight = options.Select(o => (MicrobeSpecies)o.Species)
+            .Single(c => c.Morphology.Composition == MembraneComposition.HighlyReinforced);
+        var back = (MicrobeSpecies)actions.TryPlan(tight, plan, 5)!.Value.Species;
+        AssertThat(back.Morphology == child.Morphology).IsTrue();
+        AssertThat(tight.Clone(true).Morphology == tight.Morphology).IsTrue();
+        AssertThat(tight.MembraneType == parent.MembraneType).IsTrue();
+        AssertThat(tight.MembraneRigidity).IsEqual(parent.MembraneRigidity);
+        AssertThat(cache.GetEnergyBalanceForSpecies(parent, biome).Maintenance.Base.Total)
+            .IsEqualApprox(1.25f, 0.00001f);
+        AssertThat(cache.GetEnergyBalanceForSpecies(child, biome).Maintenance.Base.Total)
+            .IsEqualApprox(1.255f, 0.00001f);
+        AssertThat(cache.GetEnergyBalanceForSpecies(tight, biome).Maintenance.Base.Total)
+            .IsEqualApprox(1.265f, 0.00001f);
+    }
+
+    [TestCase]
+    public void LocalPhSelectsAnAffordablePreferenceAndReducesOnlyLeakage()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var parent = (MicrobeSpecies)world.PlayerSpecies;
+        var site = HabitatResources.Partition(world, patch).Single(h => h.Name == "alkalineVent").CreateView(patch);
+        var cache = new SimulationCache(world.WorldSettings);
+        var actions = new CladeMutations(site, cache, world.AutoEvoGlobalCache, new Random(17), 17, true);
+        var strategies = CladeRules.For(world)!.Strategies;
+        var plan = strategies.Universal.Single(p => p.Type == Operation.AdjustPhPreference);
+        AssertThat(strategies.ATPRepairs.Any(p => p.Type == plan.Type)).IsTrue();
+        AssertThat(actions.TryPlan(parent, plan, 0).HasValue).IsFalse();
+        var partial = (MicrobeSpecies)actions.TryPlan(parent, plan, 5)!.Value.Species;
+        AssertThat(partial.Tolerances.PreferredPh).IsEqual(6.0f);
+        var mutation = actions.TryPlan(parent, plan, 30)!.Value;
+        AssertThat(mutation.MP).IsEqual(0.0);
+        var adapted = (MicrobeSpecies)mutation.Species;
+        AssertThat(parent.Tolerances.PreferredPh).IsEqual(5.5f);
+        AssertThat(adapted.Tolerances.PreferredPh).IsEqual(8.5f);
+        AssertThat(actions.TryPlan(adapted, plan, 30).HasValue).IsFalse();
+
+        var stressed = cache.GetEnergyBalanceForSpecies(parent, site.Biome).Maintenance;
+        var local = cache.GetEnergyBalanceForSpecies(adapted, site.Biome).Maintenance;
+        AssertThat(stressed.Base == local.Base).IsTrue();
+        AssertThat(local.Base.Total).IsEqualApprox(1.25f, 0.00001f);
+        AssertThat(stressed.PhStress).IsEqualApprox(0.30f, 0.00001f);
+        AssertThat(local.PhStress).IsEqual(0.0f);
+        AssertThat(cache.GetEnergyBalanceForSpecies(parent, patch.Biome).Maintenance.PhStress).IsEqual(0.0f);
+        AssertThat(cache.GetEnergyBalanceForSpecies(adapted, patch.Biome).Maintenance.PhStress)
+            .IsEqualApprox(0.30f, 0.00001f);
+    }
+
+    [TestCase]
+    public void LocalTemperatureChangesLeakageWithoutChargingTheWholeCell()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        var parent = (MicrobeSpecies)world.PlayerSpecies;
+        var alkaline = HabitatResources.Partition(world, patch).Single(h => h.Name == "alkalineVent")
+            .CreateView(patch);
+        var cache = new SimulationCache(world.WorldSettings);
+        var cold = cache.GetEnergyBalanceForSpecies(parent, alkaline.Biome).Maintenance;
+        AssertThat(cold.PhStress).IsEqualApprox(0.3f, 0.00001f);
+        AssertThat(cold.TemperatureStress).IsEqualApprox(0.15f, 0.00001f);
+        AssertThat(cold.Environment).IsEqualApprox(0, 0.00001f);
+
+        var adapted = parent.Clone(true);
+        adapted.ModifiableTolerances.PreferredTemperature = 65;
+        adapted.OnEdited();
+        var local = cache.GetEnergyBalanceForSpecies(adapted, alkaline.Biome).Maintenance;
+        AssertThat(local.Base == cold.Base).IsTrue();
+        AssertThat(local.PhStress).IsEqual(cold.PhStress);
+        AssertThat(local.TemperatureStress).IsEqual(0.0f);
+        var hot = cache.GetEnergyBalanceForSpecies(adapted, patch.Biome).Maintenance;
+        AssertThat(hot.PhStress).IsEqual(0.0f);
+        AssertThat(hot.TemperatureStress).IsEqualApprox(0.15f, 0.00001f);
+        AssertThat(hot.Environment).IsEqualApprox(0, 0.00001f);
+        AssertThat(cache.GetEnergyBalanceForSpecies(parent, patch.Biome).Maintenance.TemperatureStress).IsEqual(0.0f);
+    }
+
+    [TestCase]
     public void WallMutationsUseEditorPricesAndPreserveTheParent()
     {
         var world = Vent();
@@ -1340,6 +1461,9 @@ public class CladeFluxTests
         var patch = world.Map.CurrentPatch!;
         var parent = world.NewMicrobeSpecies("Test", "resting");
         parent.ApplyMutation(world.PlayerSpecies);
+
+        // Keep the search comparison adapted to open water and the alkaline outlet.
+        parent.ModifiableTolerances.PreferredPh = 8.5f;
         var flagellum = new OrganelleTemplate(SimulationParameters.Instance.GetOrganelleType("flagellum"), default, 0);
         AssertThat(BacterialSystemLayout.FindSpace(parent.Organelles, flagellum)).IsTrue();
         parent.Organelles.Add(flagellum);
@@ -1988,7 +2112,11 @@ public class CladeFluxTests
     {
         var world = Vent();
         var patch = world.Map.CurrentPatch!;
-        var player = world.PlayerSpecies;
+
+        // Give the two thermal samples the same pH burden.
+        var player = (MicrobeSpecies)world.PlayerSpecies;
+        player.ModifiableTolerances.PreferredPh = 7.5f;
+        player.OnEdited();
         var original = CladeRules.For(world)!;
         var rules = new CladeRules
         {

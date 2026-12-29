@@ -96,6 +96,81 @@ public class ThriveArchiveTests
         manager.OnFinishRead(reader);
     }
 
+    [Fact]
+    public void ToleranceActionPreservesPreferredPh()
+    {
+        var original = new ToleranceActionData(new EnvironmentalTolerances { PreferredPh = 5.5f },
+            new EnvironmentalTolerances { PreferredPh = 13.8f });
+        using var stream = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(stream, manager, false);
+        manager.OnStartNewWrite(writer);
+        writer.WriteObject(original);
+        manager.OnFinishWrite(writer);
+
+        stream.Position = 0;
+        using var reader = new SArchiveMemoryReader(stream, manager);
+        manager.OnStartNewRead(reader);
+        var loaded = reader.ReadObjectOrNull<ToleranceActionData>();
+        manager.OnFinishRead(reader);
+        Assert.NotNull(loaded);
+        Assert.Equal(original.OldTolerances, loaded.OldTolerances);
+        Assert.Equal(original.NewTolerances, loaded.NewTolerances);
+    }
+
+    [Fact]
+    public void MorphologyKeepsCompositionWithoutStoringTolerances()
+    {
+        using var stream = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(stream, manager, false);
+        manager.OnStartNewWrite(writer);
+        for (int i = 0; i < 11; ++i)
+            writer.Write(0);
+
+        writer.Write((byte)MembraneComposition.Reinforced);
+        writer.Write((byte)BacterialForm.Coccus);
+        writer.Write((byte)0);
+        writer.Write((byte)0);
+        writer.Write((byte)0);
+        writer.Write(731);
+        manager.OnFinishWrite(writer);
+
+        stream.Position = 0;
+        using var reader = new SArchiveMemoryReader(stream, manager);
+        manager.OnStartNewRead(reader);
+        var loaded = MorphologySettings.Read(reader, true, true, true, true, true, true);
+        Assert.Equal(MembraneComposition.Reinforced, loaded.Composition);
+        Assert.Equal(731, reader.ReadInt32());
+        manager.OnFinishRead(reader);
+    }
+
+    [Fact]
+    public void PreCompositionMorphologyDefaultsToStandardAndPreservesFormData()
+    {
+        using var stream = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(stream, manager, false);
+        manager.OnStartNewWrite(writer);
+        // Eight size and allocation fields followed by the three nutrient biases.
+        for (int i = 0; i < 11; ++i)
+            writer.Write(0);
+
+        writer.Write((byte)BacterialForm.Pear);
+        writer.Write((byte)65);
+        writer.Write((byte)0);
+        writer.Write((byte)0);
+        writer.Write(731);
+        manager.OnFinishWrite(writer);
+
+        stream.Position = 0;
+        using var reader = new SArchiveMemoryReader(stream, manager);
+        manager.OnStartNewRead(reader);
+        var loaded = MorphologySettings.Read(reader, true, true, true, true, true);
+        Assert.Equal(MembraneComposition.Standard, loaded.Composition);
+        Assert.Equal(BacterialForm.Pear, loaded.Form);
+        Assert.Equal(65, loaded.PolarAsymmetry);
+        Assert.Equal(731, reader.ReadInt32());
+        manager.OnFinishRead(reader);
+    }
+
     [Theory]
     [InlineData(BacterialForm.Rod)]
     [InlineData(BacterialForm.Pear)]
@@ -118,8 +193,12 @@ public class ThriveArchiveTests
     [InlineData(BacterialForm.Mobius)]
     public void MorphologyActionPreservesBothShapes(BacterialForm form)
     {
-        var next = new MorphologySettings(95, 0, 60, 120, -5, 15);
-        var original = new MorphologyActionData(new MorphologySettings(-15, 20, -45, -20),
+        var next = new MorphologySettings(95, 0, 60, 120, -5, 15)
+        {
+            Composition = MembraneComposition.HighlyReinforced,
+        };
+        var previous = new MorphologySettings(-15, 20, -45, -20) { Composition = MembraneComposition.Reinforced };
+        var original = new MorphologyActionData(previous,
             form == BacterialForm.Rod ? next : next.ChangeForm(form));
         using var stream = new MemoryStream();
         using var writer = new SArchiveMemoryWriter(stream, manager, false);

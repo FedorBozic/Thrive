@@ -1291,23 +1291,51 @@ public class InjectorEcologyTests
         AssertThat(target.Killed - target.Unrecovered).IsEqualApprox(award.Carbon * carrier.UsedFraction, 1e-10);
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public void SelectionRetainsArmourOnlyWithAnArmedNeighbour(bool armed)
+    [TestCase(false, false, 500, false)]
+    [TestCase(true, false, 500, false)]
+    [TestCase(false, true, 500, false)]
+    [TestCase(true, true, 500, true)]
+    [TestCase(false, false, 1000, false)]
+    [TestCase(true, false, 1000, true)]
+    public void SelectionRetainsArmourOnlyWithAnArmedNeighbour(bool armed, bool concentrated, int density,
+        bool expectedArmour)
     {
         var world = World();
         var patch = world.Map.CurrentPatch!;
+
+        // All contestants inherit the same pH preference and temperature range.
+        var ancestor = (MicrobeSpecies)world.PlayerSpecies;
+        ancestor.ModifiableTolerances.PreferredPh = 8.5f;
+        ancestor.OnEdited();
         var prey = Strain(world);
         var candidate = Wall(prey, 5);
+        var neighbour = armed ? Carrier(world) : Strain(world);
         patch.AddSpecies(prey, 500);
-        patch.AddSpecies(armed ? Carrier(world) : Strain(world), 500);
+        patch.AddSpecies(neighbour, density);
+
+        // Compare increased contact from sharing an outlet with a denser neighbour in mixed water.
+        // Keep the original 500 vs 500 mixed-water case as the low-contact control.
+        if (concentrated)
+        {
+            patch.CurrentSnapshot.HabitatDensities[(prey.ID, "alkalineVent")] = 500;
+            patch.CurrentSnapshot.HabitatDensities[(neighbour.ID, "alkalineVent")] = density;
+        }
+
         var results = new RunResults { Accounting = new PopulationAccounting() };
         results.AddPossibleMutation(candidate, new(patch, 0), RunResults.NewSpeciesType.FillNiche, prey);
         new CalculatePopulation(world.WorldSettings.AutoEvoConfiguration, world.WorldSettings, world.Map, null, true)
             { CladeWorld = world }.RunStep(results);
         var winner = results.GetSpeciesResultForInternalUse(prey).MutatedProperties;
-        AssertThat(ReferenceEquals(winner, candidate)).IsEqual(armed);
-        AssertThat(results.Accounting.Results.Single(r => r.Species == prey).Killed).IsEqual(0.0);
+        AssertThat(ReferenceEquals(winner, candidate)).IsEqual(expectedArmour);
+        var killed = results.Accounting.Results.Single(r => r.Species == prey).Killed;
+        if (armed && !expectedArmour)
+        {
+            AssertThat(killed).IsGreater(0.0);
+        }
+        else
+        {
+            AssertThat(killed).IsEqual(0.0);
+        }
     }
 
     [TestCase]

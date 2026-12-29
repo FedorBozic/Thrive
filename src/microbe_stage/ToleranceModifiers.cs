@@ -10,6 +10,7 @@ public sealed class ToleranceModifiers
     private readonly ScoreResponse temperatureSpeed;
     private readonly ScoreResponse temperatureHealth;
     private readonly InverseScore temperatureOsmoregulation;
+    private readonly ThermalLeakage temperaturePermeability;
     private readonly ScoreResponse pressureSpeed;
     private readonly ScoreResponse pressureHealth;
     private readonly InverseScore pressureOsmoregulation;
@@ -30,6 +31,8 @@ public sealed class ToleranceModifiers
             expectedFunction: ProcessModifierFunction.ScoreFloor);
         temperatureOsmoregulation = bindings.Bind<InverseScore>("temperatureOsmoregulation",
             ProcessModifierSource.TemperatureScore, ProcessModifierTarget.Osmoregulation);
+        temperaturePermeability = bindings.Bind<ThermalLeakage>("temperaturePermeability",
+            ProcessModifierSource.DegreesOutsideTolerance, ProcessModifierTarget.IonLeakage);
         pressureSpeed = bindings.Bind<ScoreResponse>("pressureSpeed",
             ProcessModifierSource.PressureScore, ProcessModifierTarget.ProcessSpeed,
             expectedFunction: ProcessModifierFunction.ScoreFloor);
@@ -72,11 +75,22 @@ public sealed class ToleranceModifiers
             HealthModifier = temperatureHealth.Evaluate(scores.TemperatureScore, effects) *
                 pressureHealth.Evaluate(scores.PressureScore, effects) *
                 oxygenHealth.Evaluate(scores.OxygenScore, effects) * uvHealth.Evaluate(scores.UVScore, effects),
-            OsmoregulationModifier = temperatureOsmoregulation.Evaluate((float)scores.TemperatureScore, effects) *
+
+            // The old whole-cell response still applies to layouts without a bacterial leakage budget.
+            PreferredPh = scores.PreferredPh,
+            BacterialTemperature = scores.BacterialTemperature,
+            ExcessPermeability = ExcessPermeability(scores.BacterialTemperature, effects),
+            OsmoregulationModifier = (scores.BacterialTemperature.HasValue ? 1 :
+                temperatureOsmoregulation.Evaluate((float)scores.TemperatureScore, effects)) *
                 pressureOsmoregulation.Evaluate((float)scores.PressureScore, effects),
             SliderOsmoregulationAdditionalModifier =
                 ResistanceCost(scores.OxygenResistance, scores.UVResistance, effects),
         };
+    }
+
+    public float ExcessPermeability(MembraneTemperature? temperature, List<ProcessModifierEffect>? effects = null)
+    {
+        return temperature is { } band ? temperaturePermeability.Excess(band.DegreesOutsideTolerance, effects) : 0;
     }
 
     public float ResistanceCost(float oxygen, float uv, List<ProcessModifierEffect>? effects = null)

@@ -36,6 +36,7 @@ and check the submodule revisions pinned by the branch.
 | Integration or a feature spanning systems | [Architecture](architecture.md) and [shared quantities](integration_contracts.md) |
 | Morphology, colonies, structure and reproduction | [Cellular biology](systems/cellular_biology.md) |
 | Reactions, proteins, storage and science review | [Metabolism](systems/metabolism.md) and [assumptions](scientific_assumptions.md) |
+| Cellular maintenance and osmoregulation | [Current costs](systems/metabolism.md#cellular-maintenance) and [proposed work after CM2B.3](systems/metabolism.md#proposed-maintenance-work-after-cm2b3) |
 | Auto-Evo, demography and nutrient budgets | [Evolution and ecology](systems/auto_evo.md) and [population](systems/population_and_ecology.md) |
 | Live spawning, uptake and currents | [Play area](systems/play_area.md) |
 | HUD and editor | [Interface](systems/hud_and_editor.md) |

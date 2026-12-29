@@ -1,5 +1,6 @@
 ﻿public interface IReadOnlyEnvironmentalTolerances
 {
+    public float PreferredPh { get; }
     public float PreferredTemperature { get; }
     public float TemperatureTolerance { get; }
     public float PressureMinimum { get; }

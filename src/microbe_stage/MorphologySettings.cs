@@ -29,6 +29,16 @@ public enum BacterialForm : byte
 }
 
 /// <summary>
+///   Inherited in order of increasing investment. Values are saved with bacterial morphology.
+/// </summary>
+public enum MembraneComposition : byte
+{
+    Standard,
+    Reinforced,
+    HighlyReinforced,
+}
+
+/// <summary>
 ///   Inherited bacterial dimensions. VolumeChange is the percentage change in volume
 ///   from the ancestral sphere. Elongation selects a longitudinal or transverse rod at fixed volume.
 ///   Rods use the equivalent straight capsule even when swept along a path. Pears and plates use horizontal sections
@@ -78,6 +88,17 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     public int PhosphateBias { get; init; }
     public int OtherNutrientBias { get; init; }
 
+    public MembraneComposition Composition { get; init; }
+
+    // Relative permeability and extra ATP/s per ancestral surface area. Independent of wall and fluidity.
+    public (double IonPermeability, double ExtraUpkeep) MembraneProperties => Composition switch
+    {
+        MembraneComposition.Standard => (1.00, 0),
+        MembraneComposition.Reinforced => (0.85, 0.050),
+        MembraneComposition.HighlyReinforced => (0.70, 0.105),
+        _ => throw new InvalidOperationException("Unknown membrane composition"),
+    };
+
     public int MetabolismShare => 100 - GrowthShare - TransportShare - OrganicShare - HydrolaseShare;
     public float GrowthFactor => MathF.Sqrt(GrowthShare / 25.0f);
     public MorphologySettings Geometry => this with
@@ -87,6 +108,7 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         AmmoniaBias = 0,
         PhosphateBias = 0,
         OtherNutrientBias = 0,
+        Composition = MembraneComposition.Standard,
         OrganicShare = 0,
         HydrolaseShare = 0,
         Flexibility = 0,
@@ -157,7 +179,8 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     private float Flatness => 1 + 0.04f * Flattening;
 
     public static MorphologySettings Read(ISArchiveReader reader, bool hasSize, bool hasAllocation = false,
-        bool hasOrganicTransport = false, bool hasHydrolases = false, bool hasForm = false)
+        bool hasOrganicTransport = false, bool hasHydrolases = false, bool hasForm = false,
+        bool hasComposition = false)
     {
         var shape = new MorphologySettings(Math.Clamp(reader.ReadInt32(), -100, 100),
             Math.Clamp(reader.ReadInt32(), 0, 100), Math.Clamp(reader.ReadInt32(), -100, 100),
@@ -181,6 +204,13 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
             PhosphateBias = ReadBias(),
             OtherNutrientBias = ReadBias(),
         };
+
+        if (hasComposition)
+        {
+            var composition = (MembraneComposition)reader.ReadInt8();
+            if (Enum.IsDefined(composition))
+                shape = shape with { Composition = composition };
+        }
 
         var form = (BacterialForm)reader.ReadInt8();
         int asymmetry = Math.Clamp((int)reader.ReadInt8(), MinimumShaping, 100);
@@ -311,6 +341,7 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
             AmmoniaBias = AmmoniaBias,
             PhosphateBias = PhosphateBias,
             OtherNutrientBias = OtherNutrientBias,
+            Composition = Composition,
             OrganicShare = OrganicShare,
             HydrolaseShare = HydrolaseShare,
         };
@@ -331,6 +362,7 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
             Math.Abs(TransportShare - target.TransportShare));
         allocationCost += 5 * (Math.Abs(AmmoniaBias - target.AmmoniaBias) +
             Math.Abs(PhosphateBias - target.PhosphateBias) + Math.Abs(OtherNutrientBias - target.OtherNutrientBias));
+        allocationCost += 5 * Math.Abs((int)Composition - (int)target.Composition);
         double organicCost = Math.Abs(OrganicShare - target.OrganicShare);
         if (OrganicShare == 0 && target.OrganicShare > 0)
             organicCost += 20;
@@ -379,6 +411,7 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         writer.Write(AmmoniaBias);
         writer.Write(PhosphateBias);
         writer.Write(OtherNutrientBias);
+        writer.Write((byte)Composition);
         writer.Write((byte)Form);
         writer.Write((byte)PolarAsymmetry);
         writer.Write((byte)Flattening);
@@ -429,7 +462,8 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
             $"amplitude {WaveAmplitude}, quarter turns {QuarterTurns}, spacing {CoilSpacing}, " +
             $"arm length {ArmLength}, width {ArmWidth}, count {ArmCount}, fork angle {ForkAngle}, " +
             $"filament length {FilamentLength}, flexibility {Flexibility}, undulation {Undulation}, " +
-            $"left-handed {LeftHanded}, ring radius {RingRadius}, band thickness {BandThickness})";
+            $"left-handed {LeftHanded}, ring radius {RingRadius}, band thickness {BandThickness}, " +
+            $"membrane composition {Composition})";
     }
 
     private static bool HasBranches(BacterialForm form)

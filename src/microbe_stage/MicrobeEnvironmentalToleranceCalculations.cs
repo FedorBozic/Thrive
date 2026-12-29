@@ -79,8 +79,9 @@ public static class MicrobeEnvironmentalToleranceCalculations
 
         ApplyResultMinimums(ref resolvedTolerances);
 
+        bool bacteria = organelles.Count > 0 && organelles[0].BacterialGeometry != null;
         return CalculateTolerancesInternal(resolvedTolerances, noExtraEffects, speciesTolerances, environment,
-            excludePositiveBuffs);
+            excludePositiveBuffs, bacteria);
     }
 
     /// <summary>
@@ -432,7 +433,7 @@ public static class MicrobeEnvironmentalToleranceCalculations
     private static ToleranceResult CalculateTolerancesInternal(in ToleranceValues speciesTolerances,
         in ToleranceValues noExtraEffects, IReadOnlyEnvironmentalTolerances customTolerances,
         IBiomeConditions environment,
-        bool excludePositiveBuffs)
+        bool excludePositiveBuffs, bool bacteria = false)
     {
         var patchTemperature = environment.GetCompound(Compound.Temperature, CompoundAmountType.Biome).Ambient;
         var patchPressure = environment.Pressure;
@@ -442,6 +443,14 @@ public static class MicrobeEnvironmentalToleranceCalculations
         bool missingSomething = false;
 
         var result = default(ToleranceResult);
+
+        if (bacteria)
+        {
+            float range = Math.Max(0, speciesTolerances.TemperatureTolerance);
+            result.PreferredPh = customTolerances.PreferredPh;
+            result.BacterialTemperature = new MembraneTemperature(patchTemperature,
+                speciesTolerances.PreferredTemperature - range, speciesTolerances.PreferredTemperature + range);
+        }
 
         // Always write the targets for becoming perfectly adapted
         result.PerfectTemperatureAdjustment = patchTemperature - speciesTolerances.PreferredTemperature;

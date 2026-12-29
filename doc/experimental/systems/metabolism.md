@@ -6,6 +6,143 @@ describe net molecular ratios and turnover where supported. [Organelles](../../.
 supply the relevant processes. Inspect [modifier definitions](../../../simulation_parameters/microbe_stage/process_modifiers.json)
 and the [modifier guide](../../process_modifiers.md) for the factors applied to a reaction.
 
+## Cellular maintenance
+
+**CM2B.3.** [CellularMaintenance](../../../src/microbe_stage/CellularMaintenance.cs) reports
+requested ATP per cell per gameplay second. [BacterialExpression](../../../src/microbe_stage/BacterialExpression.cs)
+charges the first three costs once per bacterium through its single cytoplasm. A and V
+are surface area and volume relative to the ancestral sphere. P is relative ion permeability
+and E is the extra envelope upkeep per unit area.
+
+| Base cost | Scales with | Founder ATP/s |
+| --- | --- | ---: |
+| Envelope upkeep | (0.30 + E) × A | 0.30 |
+| Ion homeostasis | (0.15 + 0.30 × P) × A | 0.45 |
+| Basal cytoplasm | 0.15 × V | 0.15 |
+| Protein turnover | Sum of enzyme demand times expression, including cytoplasmic enzymes | 0.10 + 0.25 |
+| **Total** | | **1.25** |
+
+Only the leakage share of ion homeostasis responds to composition, pH and temperature. The
+constitutive share stays at 0.15 per unit area. For the ancestral shape and enzymes,
+in adapted water, the [three choices](../../../src/microbe_stage/MorphologySettings.cs) cost
+the following amounts in ATP/s.
+
+| Composition | P | E | Envelope | Ions | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standard | 100% | 0 | 0.300 | 0.450 | 1.250 |
+| Reinforced | 85% | 0.050 | 0.350 | 0.405 | 1.255 |
+| Highly reinforced | 70% | 0.105 | 0.405 | 0.360 | 1.265 |
+
+Let d be the absolute difference between water pH and inherited preferred pH. Within one
+pH unit and inside its temperature range, the founder spends 1.25 ATP/s. Outside the pH band,
+add a separate **pH stress**
+line of `0.30 × A × P × clamp((d − 1) / 2, 0, 1)` ATP/s before other modifiers. At d ≥ 3
+the leak doubles. The response is symmetric and continuous at both boundaries.
+
+| Difference in pH | Standard | Reinforced | Highly reinforced |
+| ---: | ---: | ---: | ---: |
+| 0–1 | 1.250 | 1.255 | 1.265 |
+| 2 | 1.400 | 1.3825 | 1.370 |
+| ≥ 3 | 1.550 | 1.510 | 1.475 |
+
+**Temperature stress** multiplies the pH-adjusted leak. Use the inherited temperature
+range including organelle contributions. Let H and C be degrees above its upper bound
+and below its lower bound respectively, each clamped to 0–20 °C. The additional ATP/s is
+`(0.30 × A × P + pH stress) × (0.025 × H + 0.0125 × C)`. This line includes the interaction
+with pH. The constitutive pumps and other maintenance terms receive no temperature multiplier.
+
+For a standard vent founder at pH 5.5 and 98 ± 10 °C, [Auto-Evo](auto_evo.md#patch-resources)
+uses these samples. Values are ATP/s before membrane type, pressure, resistance and activity.
+
+| Water | °C | pH | pH stress | Temperature stress | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Black smoker | 98 | 5.5 | 0 | 0 | 1.25 |
+| Alkaline vent | 65 | 9.5 | 0.30 | 0.15 | 1.70 |
+| Diffuse vent | 30 | 7.0 | 0.075 | 0.09375 | 1.41875 |
+| Surrounding water | 4 | 7.8 | 0.195 | 0.12375 | 1.56875 |
+
+[Gameplay](play_area.md#spawning-from-a-local-census) samples pH and temperature together
+at the cell centre before physics updates the position. Maintenance uses that pair for
+the entire tick. Live temperature follows the heat field, so it can differ from a
+habitat's representative temperature. The [editor](hud_and_editor.md) uses the destination
+patch's pH and temperature for both the tolerance markers and the ATP estimate.
+
+The 0.10 × V cytoplasmic enzyme demand enters turnover once. Changing expression
+leaves basal upkeep unchanged. Passive pili and a loaded injector have no idle draw.
+Physical organelle layouts retain the occupied hex count with a one-hex minimum.
+
+Each adjustment shows the change in ATP/s from the preceding step. Add the displayed
+amounts to recover the total before rounding.
+
+1. Apply the membrane factor, the combined environmental multiplier and player
+   difficulty in order. Environmental demand combines pressure with the oxygen and UV
+   resistance investments. Only non-bacterial layouts retain the old whole-cell temperature
+   factor. Health and process speed still use their own temperature responses.
+2. For a bacterium with n other members in its colony multiply by
+   `1 + 0.01n + 0.0025n²`. Other colonies use `20 / (20 + member count)`.
+   Completed pilus attachment then saves 10% per adhesion level. The editor shows
+   the free cell. Auto-Evo uses adult membership and weights the saving by attached time.
+3. Organic transport costs another `0.01 × allocation × relative volume` ATP/s,
+   even between plumes. It is independent of all the multipliers above. Live cells
+   still pay this before catabolism and the rest during osmoregulation. The
+   [population budget](../../auto_evo.md) prices transport by biomass after its floor.
+
+Movement, reaction substrates, growth and repair remain separate. The live flow account
+keeps requested maintenance alongside the actual ATP withdrawn over the same interval.
+A starving cell can owe more than it pays. These coefficients are gameplay weights.
+They do not estimate water flux, ion gradients or individual pump stoichiometry.
+
+**CM2A checks against CM1.** The change in base demand for the same bacterium is
+`0.15 × (V − A)` ATP/s for standard composition. The [vent and pond founders](../../../test/auto_evo.tests/HydrogenCycleTests.cs)
+retain the four contributions above. A sphere with eight times the reference volume
+has four times the surface area. With ancestral enzyme investment its cost rises from
+4.65 to 5.25 ATP/s. The [shape comparison](../../../test/microbe_stage.tests/EnergyBalanceTests.cs)
+checks that elongating it at fixed volume raises both area costs and leaves turnover
+and basal cytoplasm unchanged. How often does the extra membrane capacity compensate
+for the higher upkeep in nutrient-poor habitats?
+
+**Live checks.** The [attachment test](../../../test/microbe_stage.tests/EncrustationTests.cs)
+uses spheres with cytoplasm, pili and 10% organic uptake. At reference volume the editor
+and the free cell both report 1.10 ATP/s. At adhesion level five the cell requires 0.50
+for the body and 0.10 for transport. At eightfold volume CM2A gives 5.80 ATP/s free and
+3.30 attached, including 0.80 for transport in both cases. High reinforcement raises
+these totals to 5.86 and 3.33. The attached cell still pays 0.80 for transport.
+[Energy balance tests](../../../test/microbe_stage.tests/EnergyBalanceTests.cs)
+cover limited ATP, physical organelles and modifier order. [Clade tests](../../../test/auto_evo.tests/CladeFluxTests.cs)
+check population pricing and patch forecasts. The two CM1 corrections to estimates can
+affect selection. ATP balances now include transporter upkeep and repair candidates
+pay for adult colony links. How often do these change which designs can divide in
+organic-rich water or sustain long chains?
+
+**CM2B.3 crossing check.** In the [seed 101 vent test](../../../test/microbe_stage.tests/SulfideSourceTests.cs),
+physics moves the founder from background water (pH 7.8) to a black smoker (pH 5.5).
+The ATP account originally combined 5.5 with the background temperature for one tick.
+It now records both background readings on that tick and both vent readings on the next.
+
+### Proposed maintenance work after CM2B.3
+
+The current model prices ion leakage in ATP equivalents. It has no water
+flux, salt balance or internal osmolyte pool. Start with bacteria and keep the shared
+calculator, the adapted 1.25 ATP/s founder and the separate rules for placed organelles
+as controls. Compare live demand, editor estimates and Auto-Evo for the same conditions.
+
+| Phase | Question and first comparison |
+| --- | --- |
+| CM2C · Osmotic environment | Give patches and habitats an external osmolarity in mOsm/L, independent of resource cloud density and hydrostatic pressure. Compare inherited optima in dilute, marine and concentrated water. Price ongoing solute replacement separately from the cost of changing environments. |
+| CM2D · Acclimation and shock | Track compatible solutes and dissolved particles per cell volume. Exclude glycogen and structural biomass. Compare gradual and abrupt transfers in both directions. Test the cost of accumulating solutes, losses through mechanosensitive channels and wall protection against excess turgor. |
+| CM2E · Membrane and protein physiology | Ion permeability already evolves. Test water and solute permeability, thermal stability and specialised transport separately. Investigate protein turnover and repair under heat, pressure, oxygen and UV stress. Check existing speed, health and maintenance effects for overlapping penalties. |
+| CM2F · Ecological integration | Compare the current attachment discount with measured savings on movement and holding position. Account for each colony member's membrane and enzymes separately from links and transport. Test migration and habitat specialisation under both stable and changing conditions. |
+
+Before adding another stressor, compare matched vent and tide pool seeds with CM2A
+where that baseline is available. Record early survival, time to first division, ATP
+shortfalls, membrane investment by habitat, colony prevalence and population stability.
+Repeat the [seed 101 armour comparison](auto_evo.md#contractile-injector) across densities and
+origins to check whether local water changes which defences pay for themselves.
+
+Longer term, investigate explicit proton and sodium gradients and their coupling to
+transport and ATP production. Reconcile the existing light-driven proton pumps with
+that model before crediting them for any reduction in leakage costs.
+
 ## Carbohydrate storage
 
 The basal bacterial glucose pool retains its dissolved and polymer fractions.

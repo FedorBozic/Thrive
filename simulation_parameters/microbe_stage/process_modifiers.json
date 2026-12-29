@@ -48,6 +48,24 @@
       "ShowWhenNeutral": false
     }
   },
+  "temperaturePermeability": {
+    "Name": "MEMBRANE_THERMAL_LEAKAGE",
+    "Description": "MEMBRANE_THERMAL_LEAKAGE_DESCRIPTION",
+    "Category": "Maintenance",
+    "Target": "IonLeakage",
+    "Operation": "Multiply",
+    "Function": "ThermalLeakage",
+    "Source": "DegreesOutsideTolerance",
+    "Parameters": {
+      "HotPerDegree": 0.025,
+      "ColdPerDegree": 0.0125,
+      "MaximumDegrees": 20
+    },
+    "Display": {
+      "Format": "Percentage",
+      "ShowWhenNeutral": false
+    }
+  },
   "pressureSpeed": {
     "Name": "MODIFIER_PRESSURE_SPEED",
     "Description": "MODIFIER_PRESSURE_SPEED_DESCRIPTION",

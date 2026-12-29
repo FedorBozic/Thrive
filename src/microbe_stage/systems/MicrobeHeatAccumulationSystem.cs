@@ -9,7 +9,7 @@ using Components;
 using Godot;
 
 /// <summary>
-///   Handles heating and cooling of microbes based on localised heat zones
+///   Samples local water for maintenance and handles heating and cooling of microbes.
 /// </summary>
 /// <remarks>
 ///   <para>
@@ -36,6 +36,8 @@ public partial class MicrobeHeatAccumulationSystem : BaseSystem<World, float>
     private int noiseHeight;
 
     private GameWorld? gameWorld;
+    private MicrobeSpawnHabitats? habitats;
+    private float waterPh = EnvironmentalTolerances.DefaultPh;
 
     private float patchTemperatureMiddle;
     private float temperatureVarianceScale = 1;
@@ -121,30 +123,41 @@ public partial class MicrobeHeatAccumulationSystem : BaseSystem<World, float>
         patchTemperatureMiddle = patchTemperature.Ambient;
     }
 
+    internal void SetWater(MicrobeSpawnHabitats? map, float ph)
+    {
+        habitats = map;
+        waterPh = ph;
+    }
+
     [Query]
     [All<CompoundStorage>]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Update([Data] in float delta, ref OrganelleContainer organelleContainer, ref CellProperties properties,
         ref WorldPosition position, in Entity entity)
     {
-        // Can't process when the noise isn't ready yet
-        if (noiseImage == null)
+        // Physics can move the cell before it pays for maintenance. Sample both fields here,
+        // including local pH while the noise texture is loading and temperature uses the patch value.
+        properties.WaterPh = properties.IsBacteria ? habitats?.PhAt(position.Position) ?? waterPh : null;
+        properties.WaterTemperature = null;
+        if (noiseImage == null || (!properties.IsBacteria && organelleContainer.HeatCollection < 1))
             return;
 
-        // Only process microbes that can capture heat
+        var heat = SampleTemperatureAt(position.Position);
+
+        if (!float.IsFinite(heat))
+        {
+            GD.PrintErr("Generated invalid temperature for microbe");
+            return;
+        }
+
+        properties.WaterTemperature = heat;
+
+        // Only process heat storage for microbes that can capture heat.
         if (organelleContainer.HeatCollection < 1)
             return;
 
         // Adjust heat speed by surface area to the volume-ratio
         var ratio = properties.CalculateSurfaceAreaToVolume(organelleContainer.HexCount);
-
-        var heat = SampleTemperatureAt(position.Position);
-
-        if (float.IsNaN(heat))
-        {
-            GD.PrintErr("Generated NaN temperature for microbe");
-            return;
-        }
 
         // Initialise the temperature to the environment when initially spawning
         if (!properties.HeatInitialized)

@@ -2022,7 +2022,7 @@ msgstr ""
 "Compound cloud density: {3}\n"
 "Player death population penalty: {4}\n"
 "Environmental glucose retention: {5}\n"
-"Osmoregulation cost multiplier: {6}\n"
+"Energy cost multiplier: {6}\n"
 "Nearby starter glucose cloud: {7}\n"
 "Limit growth compound usage: {8}"
 
@@ -4307,6 +4307,36 @@ msgstr "Macroscopic Editor"
 msgid "MACROSCOPIC_STAGE"
 msgstr "Macroscopic Stage"
 
+msgid "MAINTENANCE_ATTACHMENT"
+msgstr "Surface attachment"
+
+msgid "MAINTENANCE_COLONY"
+msgstr "Colony membership"
+
+msgid "MAINTENANCE_CYTOPLASM"
+msgstr "Basal cytoplasm"
+
+msgid "MAINTENANCE_DEMAND"
+msgstr "Cell maintenance   {0} ATP/s required"
+
+msgid "MAINTENANCE_ENVELOPE"
+msgstr "Envelope upkeep"
+
+msgid "MAINTENANCE_IONS"
+msgstr "Ion homeostasis"
+
+msgid "MAINTENANCE_PH_STRESS"
+msgstr "pH stress"
+
+msgid "MAINTENANCE_PROTEINS"
+msgstr "Protein turnover"
+
+msgid "MAINTENANCE_TEMPERATURE_STRESS"
+msgstr "Temperature stress"
+
+msgid "MAINTENANCE_TOLERANCES"
+msgstr "Stress and resistance"
+
 msgid "MAKE_CELL_THAT_EATS_RADIATION"
 msgstr "Make a cell that gains energy from radioactivity and gain energy"
 
@@ -4406,11 +4436,32 @@ msgstr "Turns [thrive:compound type=\"radiation\"][/thrive:compound] into [thriv
 msgid "MEMBRANE"
 msgstr "Membrane"
 
+msgid "MEMBRANE_ION_PERMEABILITY"
+msgstr "Ion permeability"
+
+msgid "MEMBRANE_PREFERRED_PH"
+msgstr "Preferred pH"
+
+msgid "MEMBRANE_PREFERRED_PH_DESCRIPTION"
+msgstr "The marker shows the patch pH. Within 1 pH unit of your preference, ion pumping costs no extra ATP. Beyond this range, higher leakage increases the cost."
+
 msgid "MEMBRANE_RIGIDITY"
 msgstr "Membrane Rigidity"
 
+msgid "MEMBRANE_THERMAL_LEAKAGE"
+msgstr "Thermal ion leakage"
+
+msgid "MEMBRANE_THERMAL_LEAKAGE_DESCRIPTION"
+msgstr "Outside your temperature range, more ions leak through the membrane. Your cell spends extra ATP pumping them back. Reinforcement reduces this cost."
+
 msgid "MEMBRANE_TYPES"
 msgstr "Membrane Types"
+
+msgid "MEMBRANE_WATER_PH"
+msgstr "Water pH"
+
+msgid "MEMBRANE_WATER_TEMPERATURE"
+msgstr "Water {0} °C   Tolerated {1}–{2} °C"
 
 msgid "MENU"
 msgstr "Menu"
@@ -4909,7 +4960,7 @@ msgid "MODIFIER_OXYGEN_RESISTANCE_COST"
 msgstr "Oxygen resistance upkeep"
 
 msgid "MODIFIER_OXYGEN_RESISTANCE_COST_DESCRIPTION"
-msgstr "Investing in oxygen resistance increases the energy cost of osmoregulation."
+msgstr "Investing in oxygen resistance increases cell maintenance costs."
 
 msgid "MODIFIER_OXYGEN_SPEED"
 msgstr "Oxygen tolerance"
@@ -4930,10 +4981,10 @@ msgid "MODIFIER_PRESSURE_HEALTH_DESCRIPTION"
 msgstr "Pressures outside the cell’s tolerance range reduce maximum health. A narrow range matched to the local pressure increases maximum health."
 
 msgid "MODIFIER_PRESSURE_OSMOREGULATION"
-msgstr "Pressure and osmoregulation"
+msgstr "Pressure and maintenance"
 
 msgid "MODIFIER_PRESSURE_OSMOREGULATION_DESCRIPTION"
-msgstr "Pressures outside the cell’s tolerance range increase the energy needed to maintain water and ion balance."
+msgstr "Pressures outside the cell’s tolerance range increase cell maintenance costs."
 
 msgid "MODIFIER_PRESSURE_SPEED"
 msgstr "Pressure tolerance"
@@ -4966,10 +5017,10 @@ msgid "MODIFIER_TEMPERATURE_HEALTH_DESCRIPTION"
 msgstr "Temperatures outside the cell’s tolerance range reduce maximum health."
 
 msgid "MODIFIER_TEMPERATURE_OSMOREGULATION"
-msgstr "Temperature and osmoregulation"
+msgstr "Temperature and maintenance"
 
 msgid "MODIFIER_TEMPERATURE_OSMOREGULATION_DESCRIPTION"
-msgstr "Temperatures outside the cell’s tolerance range increase the energy needed to maintain water and ion balance."
+msgstr "Temperatures outside the tolerance range increase whole-cell maintenance for cells with physical organelles. Bacteria pay for increased ion leakage instead."
 
 msgid "MODIFIER_TEMPERATURE_SPEED"
 msgstr "Temperature tolerance"
@@ -4993,7 +5044,7 @@ msgid "MODIFIER_UV_RESISTANCE_COST"
 msgstr "UV resistance upkeep"
 
 msgid "MODIFIER_UV_RESISTANCE_COST_DESCRIPTION"
-msgstr "Investing in UV resistance increases the energy cost of osmoregulation."
+msgstr "Investing in UV resistance increases cell maintenance costs."
 
 msgid "MODIFIER_UV_SPEED"
 msgstr "UV tolerance"
@@ -5913,7 +5964,7 @@ msgid "ORGANELLE_PILUS_DESCRIPTION"
 msgstr "Pili are short, thin fibres on the surface of a cell. A bacterium can grow a tuft at one pole, form tufts at both poles or spread pili around its surface."
 
 msgid "ORGANELLE_PILUS_PROCESSES_DESCRIPTION"
-msgstr "Press [thrive:input]g_toggle_encrustation[/thrive:input] to attach to a surface in a habitat with ground. Adhesive pili reduce damage and osmoregulation costs while attached. Motile pili let you crawl along the surface."
+msgstr "Press [thrive:input]g_toggle_encrustation[/thrive:input] to attach to a surface in a habitat with ground. Adhesive pili reduce damage and maintenance costs while attached. Motile pili let you crawl along the surface."
 
 msgid "ORGANELLE_PLURAL"
 msgstr "{0} organelles"
@@ -5978,10 +6029,10 @@ msgid "OR_UNLOCK_CONDITION"
 msgstr "or"
 
 msgid "OSMOREGULATION"
-msgstr "Osmoregulation"
+msgstr "Cell maintenance"
 
 msgid "OSMOREGULATION_COST"
-msgstr "Osmoregulation Cost"
+msgstr "Maintenance cost"
 
 msgid "OTHER_COMPOUNDS"
 msgstr "Other"
@@ -6297,7 +6348,7 @@ msgid "PILUS_ADHESIVE_STRENGTH"
 msgstr "Adhesive strength"
 
 msgid "PILUS_ADHESIVE_STRENGTH_HELP"
-msgstr "Level 1 allows encrustation. Once attached, take {0} less damage and spend {1} less ATP on osmoregulation. Higher levels use mostly protein and some membrane space."
+msgstr "Level 1 allows encrustation. Once attached, take {0} less damage and spend {1} less ATP on maintenance. Organic transport costs stay the same. Higher levels use mostly protein and some membrane space."
 
 msgid "PILUS_LOCOMOTIVE_STRENGTH"
 msgstr "Locomotive strength"
@@ -7802,7 +7853,7 @@ msgid "TEMPERATURE_TOLERANCE_RANGE"
 msgstr "Temperature Tolerance Range"
 
 msgid "TEMPERATURE_TOLERANCE_TOOLTIP"
-msgstr "The temperature preferred by your cell. When in conditions outside the flexibility range around the ideal temperature, there will be negative effects that make it harder to survive. Adapt using the sliders to the patches you plan to play in."
+msgstr "Outside your temperature range, health and process speed fall. Bacterial membranes also leak more ions, increasing ATP demand. Adjust your preferred temperature and range to suit the water you inhabit."
 
 msgid "TEMPERATURE_UNIT_CELSIUS"
 msgstr "℃"
@@ -8054,7 +8105,7 @@ msgid "TOGGLE_ENCRUSTATION"
 msgstr "Toggle Encrustation"
 
 msgid "TOGGLE_ENCRUSTATION_TOOLTIP"
-msgstr "Attach with pili over 2 seconds. Adhesive strength reduces damage and osmoregulation costs. With locomotive strength, use the movement controls to crawl. Press again to cancel or detach."
+msgstr "Attach with pili over 2 seconds. Adhesive strength reduces damage and maintenance costs. With locomotive strength, use the movement controls to crawl. Press again to cancel or detach."
 
 msgid "TOGGLE_ENGULF"
 msgstr "Toggle engulf mode"
@@ -8247,7 +8298,7 @@ msgid "TUTORIAL_MICROBE_EDITOR_ATP_BALANCE_INTRO"
 msgstr ""
 "The ATP Production bar on the right indicates how much [thrive:compound type=\"atp\"][/thrive:compound] your cell produces compared to how much is consumed. If the top bar is shorter than the bottom one, then you are not producing enough [thrive:compound type=\"atp\"][/thrive:compound].\n"
 "\n"
-"The bottom bar contains the [b]osmoregulation[/b] [thrive:icon]OsmoIcon[/thrive:icon] cost and the [b]movement[/b] [thrive:icon]MovementIcon[/thrive:icon] cost. [b]Osmoregulation[/b] [thrive:icon]OsmoIcon[/thrive:icon] is [u]the base cost of staying alive[/u]. Every part you add increases this cost. You don't have to pay the [b]Movement cost[/b] [thrive:icon]MovementIcon[/thrive:icon] when you aren't moving.\n"
+"The bottom bar shows [b]cell maintenance[/b] [thrive:icon]OsmoIcon[/thrive:icon] and [b]movement[/b] [thrive:icon]MovementIcon[/thrive:icon] costs. Maintenance is the ATP your cell needs even at rest. Hover over the maintenance segment to see what contributes to it. Movement costs stop when you stop moving.\n"
 "\n"
 "If your [thrive:compound type=\"atp\"][/thrive:compound] production is negative, be sure to increase [thrive:compound type=\"atp\"][/thrive:compound] production or add [b]storage[/b] [thrive:icon]StorageIcon[/thrive:icon] to allow movement in bursts."
 
@@ -8345,7 +8396,7 @@ msgstr ""
 "\n"
 "When running all processes and moving, your cell will exhaust its [thrive:compound type=\"atp\"][/thrive:compound] and die.\n"
 "\n"
-"There are many ways of regulating [thrive:compound type=\"atp\"][/thrive:compound] production. You can increase it by adding organelles that [u]directly[/u] produce [thrive:compound type=\"atp\"][/thrive:compound] such as [b]hydrogenase[/b]. Some [b]membranes[/b] will also give you osmoregulation [thrive:icon]OsmoIcon[/thrive:icon] discounts. \n"
+"Check the [b]cell maintenance[/b] [thrive:icon]OsmoIcon[/thrive:icon] breakdown when changing your cell. A larger surface costs more to maintain. Expressing more metabolic proteins can increase both [thrive:compound type=\"atp\"][/thrive:compound] production and upkeep.\n"
 "\n"
 "Alternatively, you could also remove unneeded or redundant organelles. Or if you just made a change, you can undo it."
 
@@ -8389,7 +8440,7 @@ msgid "TUTORIAL_MICROBE_EDITOR_SELECT_ORGANELLE_TEXT"
 msgstr ""
 "When selecting parts, [u]pay attention to the tooltips[/u] to understand what they do. Parts can do [u]more harm than good if you don't consider their function[/u].\n"
 "\n"
-"Each part requires maintenance (called [b]osmoregulation[/b] [thrive:icon]OsmoIcon[/thrive:icon]) and some of them run [b]processes[/b] that require certain compounds to function. These can be seen in the [b]Organism Statistics[/b] panel.\n"
+"The [b]Organism Statistics[/b] panel shows [b]cell maintenance[/b] [thrive:icon]OsmoIcon[/thrive:icon] separately from the compounds consumed by [b]processes[/b].\n"
 "\n"
 "Additionally, the more parts you add, the more compounds you will need to reproduce making it take longer.\n"
 "\n"
@@ -10328,7 +10379,7 @@ msgstr ""
 "\n"
 "Every member of a clade that's in a patch with variables outside of its tolerances will receive penalties to its cellular functions. This will be in the form of increased base energy requirements (osmoregulation), reduction to maximum health, and/or reduction to the speed of its compound processing organelles (organelles that turn one compound into another, including ATP). The penalties, per variable, are:\n"
 "\n"
-"[ul]Temperature: +2.5% osmoregulation cost, -2.5% health and -2.5% bioprocess speed for every 1°C out of range, to a maximum of 20%.\n"
+"[ul]Temperature affects health and process speed by up to 20% outside the tolerated range. In bacteria, ion leakage increases by 2.5% per °C above the range or 1.25% per °C below it, up to 20 °C beyond either limit. Other cells pay up to 20% extra maintenance.\n"
 "Pressure: +1.5% osmoregulation cost, -1.5% health and -1.5% bioprocess speed for every 50kPa out of range, to a maximum of +10% osmoregulation cost, -50% health and -20% bioprocess speed.\n"
 "UV: +1% osmoregulation cost and -1% health for every 1% below current UV level, to a maximum of 50%.\n"
 "Oxygen: +1% osmoregulation cost and -1% health for every 1% below current oxygen level.\n"

@@ -15,7 +15,7 @@ public partial class CellEditorComponent :
     HexEditorComponentBase<ICellEditorData, CombinedEditorAction, EditorAction, OrganelleTemplate, CellType>,
     ICellEditorComponent, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 7;
+    public const ushort SERIALIZATION_VERSION = 8;
 
     [Export]
     public bool IsMulticellularEditor;
@@ -99,7 +99,7 @@ public partial class CellEditorComponent :
     private VBoxContainer partsSelectionContainer = null!;
 
     [Export]
-    private CollapsibleList membraneTypeSelection = null!;
+    private PackedScene membraneListScene = null!;
 
     [Export]
     private Control organelleSuggestionLoadingIndicator = null!;
@@ -543,8 +543,8 @@ public partial class CellEditorComponent :
                 morphologyPanel, () => ShowPartsPalette(true),
                 endosymbiosisButton.Visible ? OnEndosymbiosisButtonPressed : null,
                 undiscoveredOrganellesScene, undiscoveredOrganellesTooltipScene);
-            systemsPanel.Membrane.Initialize(rigiditySlider, formSelector, ChangeVolume);
-            systemsPanel.Membrane.InitializeDetails(membraneTypeSelection, morphologyPanel);
+            systemsPanel.Membrane.Initialize(rigiditySlider, formSelector, ChangeVolume,
+                level => CommitMorphology(morphology with { Composition = level }));
             appearanceTabButton.Hide();
             var back = new Button { Name = "BackToStructure", Text = "BACK" };
             var parts = partsSelectionContainer.GetParent<Control>();
@@ -852,7 +852,8 @@ public partial class CellEditorComponent :
         _ = reader.ReadColor(); // Legacy colour slot
         rigidity = reader.ReadFloat();
         morphology = version >= 2 ?
-            MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5, version >= 6, version >= 7) :
+            MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5, version >= 6, version >= 7,
+                version >= 8) :
             default;
         editedMicrobeOrganelles = reader.ReadObject<OrganelleLayout<OrganelleTemplate>>();
         PendingEndosymbiontPlace = reader.ReadObjectOrNull<EndosymbiontPlaceActionData>();
@@ -1930,7 +1931,7 @@ public partial class CellEditorComponent :
         enzymeValue = morphologyPanel.GetNode<Label>("EnzymesRow/Value");
         formSelector = new BacterialFormSelector();
         morphologyPanel.AddChild(formSelector);
-        formSelector.Initialize(CommitMorphology, PreviewMorphology, GetFormPrice, FormConflict);
+        formSelector.Initialize(CommitMorphology, PreviewMorphology, GetMorphologyPrice, FormConflict);
 
         var sliders = new[]
         {
@@ -1962,7 +1963,7 @@ public partial class CellEditorComponent :
         }
     }
 
-    private (double Cost, bool Affordable) GetFormPrice(MorphologySettings requested)
+    private (double Cost, bool Affordable) GetMorphologyPrice(MorphologySettings requested)
     {
         var cost = Editor.WhatWouldActionsCost([new MorphologyActionData(morphology, requested)]);
         return (cost, Editor.CheckEnoughMPForAction(cost, false));
@@ -2157,6 +2158,7 @@ public partial class CellEditorComponent :
         bool visible = !IsMulticellularEditor && !IsMacroscopicEditor && !HasNucleus;
         morphologyPanel.Visible = visible;
         formSelector.Visible = visible;
+        tolerancesEditor.ShowPhControls(visible);
     }
 
     private void UpdateMorphologyControls(MorphologySettings value)
@@ -2186,6 +2188,7 @@ public partial class CellEditorComponent :
         metabolismValue.Text = $"{value.MetabolismShare}%  ×{budget.MetabolismFactor:F2}";
 
         systemsPanel?.Membrane.SetVolume(value.VolumeChange);
+        systemsPanel?.Membrane.SetComposition(value.Composition);
         if (!HasNucleus)
             organismStatisticsPanel.UpdateSize(MathF.Round(value.RelativeVolume, 2));
 
@@ -2521,7 +2524,8 @@ public partial class CellEditorComponent :
             energyBalanceInfo);
 
         organismStatisticsPanel.UpdateEnergyBalance(energyBalanceInfo);
-        systemsPanel?.Membrane.UpdateReadings(energyBalanceInfo.Osmoregulation, CalculateHitpoints());
+        UpdateMaintenanceTooltips(membrane, tolerances, biome.Ph);
+        systemsPanel?.Membrane.UpdateReadings(energyBalanceInfo.Maintenance, CalculateHitpoints());
 
         if (Visible)
         {
@@ -2872,7 +2876,7 @@ public partial class CellEditorComponent :
         float hitpoints = CalculateHitpoints();
         organismStatisticsPanel.UpdateHitpoints(hitpoints);
         if (energyBalanceInfo != null)
-            systemsPanel?.Membrane.UpdateReadings(energyBalanceInfo.Osmoregulation, hitpoints);
+            systemsPanel?.Membrane.UpdateReadings(energyBalanceInfo.Maintenance, hitpoints);
 
         // Osmoregulation efficiency may play a role in the suggestion, so queue a new one
         suggestionDirty = true;
@@ -3390,12 +3394,13 @@ public partial class CellEditorComponent :
         var simulationParameters = SimulationParameters.Instance;
 
         var organelleButtonGroup = new ButtonGroup();
-        var membraneButtonGroup = new ButtonGroup();
 
         if (!TrySetupOrganelleSelections(simulationParameters, organelleButtonGroup))
             return;
 
-        SetupMembraneSelections(simulationParameters, membraneButtonGroup);
+        // Only the later stages still use the separate appearance tab.
+        if (IsMulticellularEditor || IsMacroscopicEditor)
+            SetupMembraneSelections(simulationParameters, new ButtonGroup());
 
         UpdateStageSelectionGroupVisibility();
     }
@@ -3450,6 +3455,12 @@ public partial class CellEditorComponent :
 
     private void SetupMembraneSelections(SimulationParameters simulationParameters, ButtonGroup membraneButtonGroup)
     {
+        var membraneTypeSelection = membraneListScene.Instantiate<CollapsibleList>();
+        membraneTypeSelection.DisplayName = Localization.Translate("MEMBRANE_TYPES");
+        membraneTypeSelection.Columns = 3;
+        morphologyPanel.AddSibling(membraneTypeSelection);
+        morphologyPanel.GetParent().MoveChild(membraneTypeSelection, 0);
+
         foreach (var membraneType in simulationParameters.GetAllMembranes().OrderBy(m => m.EditorButtonOrder))
         {
             var control = organelleSelectionButtonScene.Instantiate<MicrobePartSelection>();
@@ -3458,14 +3469,7 @@ public partial class CellEditorComponent :
             control.SelectionGroup = membraneButtonGroup;
 
             // In multicellular changing membrane costs all MP
-            if (IsMulticellularEditor || IsMacroscopicEditor)
-            {
-                control.MPCost = Constants.BASE_MUTATION_POINTS;
-            }
-            else
-            {
-                control.MPCost = Math.Min(membraneType.EditorCost * CostMultiplier, Constants.MAX_SINGLE_EDIT_MP_COST);
-            }
+            control.MPCost = Constants.BASE_MUTATION_POINTS;
 
             control.Name = membraneType.InternalName;
 

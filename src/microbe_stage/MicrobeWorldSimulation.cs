@@ -500,8 +500,9 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
         CloudSystem.Organics.Update(CloudSystem, PlayerPosition, MicrobeTerrainSystem.Walls, delta);
         CloudSystem.Sulfide.Update(CloudSystem, PlayerPosition, MicrobeTerrainSystem.Walls, FluidCurrentsSystem, delta);
 
-        // AI and spawning can run in parallel. Publish the same outlet positions to both before either runs.
+        // Publish the same outlet map to spawning, AI and ion maintenance before parallel reads.
         SpawnSystem.PrepareHabitats(microbeHeatAccumulationSystem.VentHeat);
+        microbeHeatAccumulationSystem.SetWater(SpawnSystem.Habitats, ProcessSystem.WaterPh);
 
         int availableThreads = TaskExecutor.Instance.ParallelTasks;
 

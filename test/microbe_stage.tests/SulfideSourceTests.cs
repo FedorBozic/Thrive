@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Arch.Core;
 using Arch.Core.Extensions;
 using Components;
@@ -998,6 +999,130 @@ public class SulfideSourceTests
         field.CollectPositions(Vector2.Zero, 400, positions);
         AssertThat(positions.Single(p => p.Tile == site.Tile).Point).IsEqual(new Vector2(moved.X, moved.Z));
         AssertThat(positions.Any(p => p.Point == new Vector2(site.Outlet.X, site.Outlet.Z))).IsFalse();
+    }
+
+    [TestCase]
+    public async Task MaintenanceSamplesOnePositionWhenPhysicsMovesACellIntoAVent()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var root = new Node3D();
+        tree.Root.AddChild(root);
+        using var simulation = new MicrobeWorldSimulation { RunAI = false };
+        try
+        {
+            var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
+            var patch = game.GameWorld.Map.CurrentPatch!;
+            var environment = PredationMotilityTests.SetUpSeafloor(game, patch, simulation, root);
+            var sources = simulation.CloudSystem.Sulfide;
+            sources.SetPatch(simulation.CloudSystem, patch, game.GameWorld);
+            var habitats = MicrobeSpawnHabitats.Create(patch, sources, simulation.MicrobeTerrainSystem.Walls)!;
+            simulation.SpawnSystem.Habitats = habitats;
+            SpawnHelpers.SpawnMicrobe(simulation, environment, game.GameWorld.PlayerSpecies, Vector3.Zero, false,
+                GameteType.All);
+            simulation.ProcessDelaySpawnedEntitiesImmediately();
+            var cell = simulation.FindFirstEntityWithComponent<PlayerMarker>();
+            var tolerances = MicrobeEnvironmentalToleranceCalculations.CalculateTolerances(
+                (MicrobeSpecies)game.GameWorld.PlayerSpecies, patch.Biome);
+            cell.Get<MicrobeEnvironmentalEffects>().ApplyMaintenance(
+                MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(tolerances));
+            for (int i = 0; i < 120; ++i)
+            {
+                await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                PredationMotilityTests.Advance(simulation);
+                if (cell.Get<Physics>().Body != null && float.IsFinite(simulation.SampleTemperatureAt(Vector3.Zero)))
+                    break;
+            }
+
+            var start = cell.Get<WorldPosition>().Position;
+            var mouth = VentGeology.Chimney(Vector2I.Zero);
+            AssertThat(habitats.PhAt(start)).IsEqual(7.8f);
+            AssertThat(habitats.PhAt(mouth)).IsEqual(5.5f);
+
+            // Physics publishes the new position between heat collection and ATP withdrawal.
+            var body = cell.Get<Physics>().Body ?? throw new InvalidOperationException("Missing player body");
+            simulation.PhysicalWorld.SetBodyPositionAndRotation(body, mouth, Quaternion.Identity);
+            PredationMotilityTests.Advance(simulation);
+            var account = cell.Get<CompoundStorage>().Compounds.FlowAccount!;
+            AssertThat(cell.Get<WorldPosition>().Position).IsEqual(mouth);
+            AssertThat(account.LastPh!.Value.Water).IsEqual(7.8f);
+            AssertThat(account.LastTemperature!.Value.Water).IsEqual(simulation.SampleTemperatureAt(start));
+
+            PredationMotilityTests.Advance(simulation);
+            AssertThat(account.LastPh!.Value.Water).IsEqual(5.5f);
+            AssertThat(account.LastTemperature!.Value.Water).IsEqual(simulation.SampleTemperatureAt(mouth));
+        }
+        finally
+        {
+            simulation.FreeNodeResources();
+            root.Free();
+        }
+    }
+
+    [TestCase]
+    public void MaintenanceFollowsTheCellsWaterBeforeTheFirstCensus()
+    {
+        var game = NewWorld();
+        var patch = game.Map.CurrentPatch!;
+        using var water = new Water();
+        water.Start(patch, game);
+        var heat = new VentHeatField();
+        heat.Update(Vector3.Zero, water.Walls, null, 0);
+        var habitats = MicrobeSpawnHabitats.Create(patch, water.Sources, water.Walls)!;
+        habitats.Prepare(Vector2I.Zero, heat);
+        AssertThat(habitats.HasCensus(game.PlayerSpecies.ID)).IsFalse();
+        AssertThat(habitats.PhAt(VentGeology.Chimney(Vector2I.Zero))).IsEqual(5.5f);
+        var samples = new Dictionary<float, Vector3>();
+        for (int z = -256; z < 256; z += 2)
+        {
+            for (int x = -256; x < 256; x += 2)
+            {
+                var point = new Vector3(x + 1, 0, z + 1);
+                samples.TryAdd(habitats.PhAt(point), point);
+            }
+        }
+
+        using var world = new TestWorldSimulation();
+        SpawnHelpers.SpawnMicrobe(world, new DummyMicrobeSpawnEnvironment(), game.PlayerSpecies, Vector3.Zero, false,
+            GameteType.All);
+        world.ProcessAll(0);
+        var cells = new List<Entity>();
+        world.EntitySystem.Query(new QueryDescription().WithAll<SpeciesMember>(), cells.Add);
+        var cell = cells.Single();
+        var bag = cell.Get<CompoundStorage>().Compounds;
+        bag.FlowAccount = new CompoundFlowAccount();
+        using var sampler = new MicrobeHeatAccumulationSystem(world.EntitySystem);
+        sampler.SetWater(habitats, patch.Biome.Ph);
+        using var system = new OsmoregulationAndHealingSystem(world.EntitySystem);
+        system.SetWorld(game);
+        AssertThat(SpendAt(5.5f)).IsEqualApprox(1.25f, 0.00001f);
+        AssertThat(SpendAt(7.0f)).IsEqualApprox(1.325f, 0.00001f);
+        AssertThat(SpendAt(7.8f)).IsEqualApprox(1.445f, 0.00001f);
+        AssertThat(SpendAt(9.5f)).IsEqualApprox(1.55f, 0.00001f);
+        AssertThat(SpendAt(5.5f)).IsEqualApprox(1.25f, 0.00001f);
+
+        // Use the same cell and cache while the water warms. A thermoplast is unnecessary.
+        var tolerances = MicrobeEnvironmentalToleranceCalculations.ResolveToleranceValues(
+            MicrobeEnvironmentalToleranceCalculations.CalculateTolerances((MicrobeSpecies)game.PlayerSpecies,
+                patch.Biome));
+        cell.Get<MicrobeEnvironmentalEffects>().ApplyMaintenance(tolerances);
+        AssertThat(SpendAt(5.5f, 118)).IsEqualApprox(1.325f, 0.00001f);
+        AssertThat(SpendAt(9.5f, 118)).IsEqualApprox(1.7f, 0.00001f);
+        AssertThat(bag.FlowAccount.LastTemperature!.Value.Water).IsEqual(118.0f);
+        AssertThat(SpendAt(5.5f, 98)).IsEqualApprox(1.25f, 0.00001f);
+
+        float SpendAt(float ph, float? temperature = null)
+        {
+            cell.Get<WorldPosition>().Position = samples[ph];
+            sampler.Update(0.25f);
+            if (temperature.HasValue)
+                cell.Get<CellProperties>().WaterTemperature = temperature;
+
+            bag.Compounds[Compound.ATP] = 5;
+            cell.Get<Health>().HealthRegenCooldown = 1;
+            system.Update(0.25f);
+            AssertThat(bag.FlowAccount.LastPh == (ph, 5.5f)).IsTrue();
+            return 4 * (5 - bag.GetCompoundAmount(Compound.ATP));
+        }
     }
 
     [TestCase]

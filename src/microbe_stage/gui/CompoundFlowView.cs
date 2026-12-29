@@ -480,6 +480,23 @@ public partial class CompoundFlowView : Control
             string source = row.SourceName;
             message = (row.Gain ? Localization.Translate("FLOW_GAIN_HINT") : Localization.Translate("FLOW_USE_HINT"))
                 .FormatSafe(source, Number(row.Actual), compound);
+            if (row.Source == CellularMaintenance.FlowSource && bag?.FlowAccount is { } account)
+            {
+                message += "\n" + MaintenanceDisplay.Describe(account.Maintenance);
+                if (account.LastPh is { } ph)
+                {
+                    message += "\n" + Localization.Translate("MEMBRANE_WATER_PH") + $" {ph.Water:0.0}    " +
+                        Localization.Translate("MEMBRANE_PREFERRED_PH") + $" {ph.Preferred:0.0}";
+                }
+
+                if (account.LastTemperature is { } temperature)
+                {
+                    message += "\n" + Localization.Translate("MEMBRANE_WATER_TEMPERATURE").FormatSafe(
+                        temperature.Water.ToString("0.#"), temperature.Minimum.ToString("0.#"),
+                        temperature.Maximum.ToString("0.#"));
+                }
+            }
+
             if (row.Extra > 0)
             {
                 string limiter = row.Flow.Limiter == Compound.Invalid ? string.Empty :
@@ -579,6 +596,7 @@ public partial class CompoundFlowView : Control
             "FLOW_ENGULFMENT" => Localization.Translate("FLOW_ENGULFMENT"),
             "FLOW_OTHER_GAIN" => Localization.Translate("FLOW_OTHER_GAIN"),
             "FLOW_OTHER_USE" => Localization.Translate("FLOW_OTHER_USE"),
+            CellularMaintenance.FlowSource => Localization.Translate("OSMOREGULATION"),
             _ => Localization.Translate(Source),
         };
 

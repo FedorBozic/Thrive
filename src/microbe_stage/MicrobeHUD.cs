@@ -1513,6 +1513,11 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
                 return;
             }
 
+            // Use each contributor's sampled water for leakage. Speed and health use the original patch scores.
+            var local = scores;
+            if (scores.BacterialTemperature is { } band && member.Get<CellProperties>().WaterTemperature is { } water)
+                local.BacterialTemperature = band with { Water = water };
+
             var processes = data.ProcessStatistics.Processes;
             lock (processes)
             {
@@ -1522,7 +1527,7 @@ public partial class MicrobeHUD : CreatureStageHUDBase<MicrobeStage>
                         continue;
 
                     var inspection = new ProcessInspection(stats);
-                    inspection.DescribeCell(container.Organelles.Organelles, scores);
+                    inspection.DescribeCell(container.Organelles.Organelles, local);
                     reactions.Add(inspection);
                 }
             }

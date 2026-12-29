@@ -10,7 +10,7 @@ using Vector3 = Godot.Vector3;
 /// </summary>
 public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
 {
-    public const ushort SERIALIZATION_VERSION = 15;
+    public const ushort SERIALIZATION_VERSION = 16;
 
     // One biomass unit is the construction budget of an ancestral sphere with one cytoplasm.
     internal const float ReferenceCellCost = Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
@@ -264,7 +264,7 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
         if (version >= 3)
         {
             instance.Morphology = MorphologySettings.Read(reader, version >= 5, version >= 6, version >= 8,
-                version >= 9, version >= 13);
+                version >= 9, version >= 13, version >= 16);
         }
 
         if (version >= 4)

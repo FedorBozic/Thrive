@@ -32,7 +32,7 @@ public static class PopulationDynamics
         float cost = energyBalanceInfo.TotalConsumptionStationary + energyBalanceInfo.TotalMovement
             * species.Behaviour.Activity / Constants.MAX_SPECIES_ACTIVITY;
 
-        return CalculateIndividualCost(species, cost);
+        return CalculateIndividualCost(species, cost, energyBalanceInfo.Maintenance.OrganicTransport);
     }
 
     /// <summary>
@@ -114,18 +114,20 @@ public static class PopulationDynamics
         return surviving + potential * vacancies / (potential + vacancies);
     }
 
-    internal static float CalculateIndividualCost(Species species, float cost)
+    internal static float CalculateIndividualCost(Species species, float cost, float organicTransport)
     {
         // Pay for the mature cell and for synthesis associated with balanced turnover and
         // leakage. Only supported survivors can release that material (see OrganicMatterFlux).
         if (species is MicrobeSpecies { IsBacteria: true } cell)
         {
+            // Replace the cellular import expense with its population equivalent after the biomass floor.
+            cost -= organicTransport;
             cost *= 1 + 0.15f * (cell.BiomassPerCell - 1);
             if (cell.Morphology.OrganicShare > 0)
             {
                 // Limit biomass supported by recycled food even for unusually cheap large cells.
                 cost = Math.Max(cost, (float)ResourceSupply.EnergyPerBiomass * cell.BiomassPerCell);
-                cost += 0.01f * cell.Morphology.OrganicShare * cell.BiomassPerCell;
+                cost += CellularMaintenance.TransportCost(cell.Morphology.OrganicShare, cell.BiomassPerCell);
 
                 // Secreted enzymes must be replaced even if no particle is found.
                 cost += 0.015f * cell.Morphology.HydrolaseShare * cell.BiomassPerCell;

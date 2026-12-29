@@ -34,6 +34,7 @@ public enum ProcessModifierSource
     SelfSupply,
     Inventory,
     FreeSpace,
+    DegreesOutsideTolerance,
 }
 
 public enum ProcessModifierTarget
@@ -44,6 +45,7 @@ public enum ProcessModifierTarget
     ResistanceUpkeep,
     PatchProduction,
     OrganicUptake,
+    IonLeakage,
 }
 
 public enum ProcessModifierOperation
@@ -66,6 +68,7 @@ public enum ProcessModifierFunction
     SaturatingFraction,
     Inhibition,
     Availability,
+    ThermalLeakage,
 }
 
 public enum ProcessModifierFormat

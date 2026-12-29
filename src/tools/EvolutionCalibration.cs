@@ -207,8 +207,8 @@ internal static class EvolutionCalibration
         void Compare(string axis, string variant, int opening, float stock, Design? design = null, int grazer = 0,
             int density = 0, float iron = -1, int referenceVolume = 100)
         {
-            var test = CreateCell(1, design ?? new Design());
-            var reference = CreateCell(2, new Design(Volume: referenceVolume,
+            var test = CreateCell(patch, 1, design ?? new Design());
+            var reference = CreateCell(patch, 2, new Design(Volume: referenceVolume,
                 Minerals: iron >= 0 ? MineralSystems.Both : MineralSystems.None));
             if (iron >= 0)
             {
@@ -216,7 +216,7 @@ internal static class EvolutionCalibration
                 reference.ModifiableTolerances.OxygenResistance = oxygen;
             }
 
-            var predator = grazer > 0 ? CreateCell(3, new Design(Volume: grazer * 100)) : null;
+            var predator = grazer > 0 ? CreateCell(patch, 3, new Design(Volume: grazer * 100)) : null;
             if (predator != null)
                 configureGrazer?.Invoke(predator);
 
@@ -367,11 +367,11 @@ internal static class EvolutionCalibration
         var global = world.AutoEvoGlobalCache;
         var cache = new SimulationCache(world.WorldSettings);
         var trials = new List<Hunt>();
-        var prey = CreateCell(1, new Design());
+        var prey = CreateCell(patch, 1, new Design());
 
         foreach (int volume in new[] { 2, 5, 8 })
         {
-            var hunter = CreateCell(2, new Design(Volume: volume * 100));
+            var hunter = CreateCell(patch, 2, new Design(Volume: volume * 100));
             configureGrazer?.Invoke(hunter);
             foreach (int count in new[] { 100, 1000, 10000, 30000 })
             {
@@ -430,13 +430,13 @@ internal static class EvolutionCalibration
 
         foreach (string form in new[] { "Single", "Chain" })
         {
-            var prey = CreateCell(1, new Design(Size: form == "Chain" ? 3 : 1));
+            var prey = CreateCell(patch, 1, new Design(Size: form == "Chain" ? 3 : 1));
 
             foreach (int volume in new[] { 2, 5, 8 })
             {
                 foreach (int aggression in new[] { 100, 250, 400 })
                 {
-                    var hunter = CreateCell(2, new Design(Volume: volume * 100));
+                    var hunter = CreateCell(patch, 2, new Design(Volume: volume * 100));
                     hunter.ModifiableBehaviour.Aggression = aggression;
                     hunter.OnEdited();
                     foreach (float stock in new[] { 0.01f, 6 })
@@ -551,9 +551,9 @@ internal static class EvolutionCalibration
 
         void Trace(int initial, int size, int competitors, int grazers, int shortage)
         {
-            var focal = CreateCell(1, new Design(Size: size));
-            var rival = CreateCell(2, new Design());
-            var hunter = CreateCell(3, new Design(Volume: 200));
+            var focal = CreateCell(patch, 1, new Design(Size: size));
+            var rival = CreateCell(patch, 2, new Design());
+            var hunter = CreateCell(patch, 3, new Design(Volume: 200));
             var feeding = new ResourceCompetition();
             var hunting = new ResourceCompetition();
             patch.SpeciesInPatch.Clear();
@@ -651,8 +651,8 @@ internal static class EvolutionCalibration
 
         void Trace(int change, float supply, int renewal, bool rare)
         {
-            var test = CreateCell(1, new Design(Transport: change));
-            var reference = CreateCell(2, new Design());
+            var test = CreateCell(patch, 1, new Design(Transport: change));
+            var reference = CreateCell(patch, 2, new Design());
             var competition = new ResourceCompetition();
             double opening = rare ? 25 : 1000;
             double resident = rare ? 1000 : 25;
@@ -735,9 +735,9 @@ internal static class EvolutionCalibration
             {
                 foreach (bool mixed in new[] { false, true })
                 {
-                    var focal = CreateCell(1, decomposition ?
+                    var focal = CreateCell(patch, 1, decomposition ?
                         new Design(Organic: 5, Hydrolases: share) : new Design(Organic: share));
-                    var rival = CreateCell(2, new Design(Organic: 5));
+                    var rival = CreateCell(patch, 2, new Design(Organic: 5));
                     double count = 100;
                     double other = mixed ? 100 : 0;
                     patch.SpeciesInPatch.Clear();
@@ -747,7 +747,7 @@ internal static class EvolutionCalibration
 
                     // Build potential leaves once, even for initially empty pools.
                     // Only the fixed producer can use the replenished sulfide in the exudate arm.
-                    var producer = CreateCell(3, new Design(Minerals: MineralSystems.Sulphide));
+                    var producer = CreateCell(patch, 3, new Design(Minerals: MineralSystems.Sulphide));
                     if (treatment == "Exudate")
                     {
                         // The positive control represents an established sulfide producer. Match its
@@ -962,8 +962,9 @@ internal static class EvolutionCalibration
         }
     }
 
-    private static MicrobeSpecies CreateCell(uint id, Design design)
+    private static MicrobeSpecies CreateCell(Patch patch, uint id, Design design)
     {
+        // Keep synthetic comparisons of transport, feeding and size adapted to their test water.
         var parameters = SimulationParameters.Instance;
         var cell = new MicrobeSpecies(id, "Calibration", $"cell{id}")
         {
@@ -974,6 +975,7 @@ internal static class EvolutionCalibration
             CompactColony = design.Compact,
             IsBacteria = true,
         };
+        cell.ModifiableTolerances.PreferredPh = patch.Biome.Ph;
         Add("cytoplasm");
         if (design.Minerals is MineralSystems.Iron or MineralSystems.Both)
             Add("rusticyanin");

@@ -1581,7 +1581,11 @@ public class WaterOpticsTests
         var cell = world.Create(new WorldPosition(mouth), new CompoundStorage { Compounds = bag },
             new OrganelleContainer { HeatCollection = 1, HexCount = 1 },
             new CellProperties { UnadjustedRadius = 1, Temperature = ambient, HeatInitialized = true });
+        var bacterium = world.Create(new WorldPosition(mouth), new CompoundStorage { Compounds = new CompoundBag(1) },
+            new OrganelleContainer { HexCount = 1 }, new CellProperties { IsBacteria = true });
         system.Update(0.1f);
+        AssertThat(bacterium.Get<CellProperties>().WaterTemperature!.Value).IsEqual(hot);
+        AssertThat(bacterium.Get<CellProperties>().HeatInitialized).IsFalse();
         AssertThat(cell.Get<CellProperties>().Temperature).IsGreater(ambient);
         AssertThat(bag.GetCompoundAmount(Compound.Temperature)).IsGreater(0.0f);
         system.VentHeat = null;

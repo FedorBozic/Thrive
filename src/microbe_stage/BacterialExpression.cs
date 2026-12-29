@@ -52,26 +52,39 @@ public static class BacterialExpression
         return cost;
     }
 
-    // In bare cytoplasm, envelope maintenance accounts for 0.90 units and enzyme upkeep
-    // for 0.10. Additional proteins use the same linear investment as the existing capacity budget.
-    // These are balance weights. The live and predicted maintenance bills use the same modifier.
+    // The live and predicted maintenance bills use the same demand before modifiers.
     public static float Maintenance(IReadOnlyPositionedOrganelle system)
     {
-        return system.BacterialGeometry is { } geometry ?
-            BacterialMaintenance(system.Definition, geometry, system.Upgrades) : system.Definition.HexCount;
+        return MaintenanceOf(system).Total;
     }
 
-    public static float BacterialMaintenance(OrganelleDefinition definition, BacterialGeometry geometry,
+    public static MaintenanceDemand MaintenanceOf(IReadOnlyPositionedOrganelle system)
+    {
+        return system.BacterialGeometry is { } geometry ?
+            BacterialMaintenance(system.Definition, geometry, system.Upgrades) :
+            new MaintenanceDemand(Organelles: system.Definition.HexCount);
+    }
+
+    public static MaintenanceDemand BacterialMaintenance(OrganelleDefinition definition, BacterialGeometry geometry,
         IReadOnlyOrganelleUpgrades? upgrades)
     {
         // Passive fibres and the loaded injector take up space and material without idle ATP draw.
         // Pilus motors spend ATP only while crawling.
         if (definition.HasPilusComponent || definition.PenetrationSlider != null)
-            return 0;
+            return default;
 
-        float envelope = definition.InternalName == "cytoplasm" ? 0.90f * geometry.Area : 0;
-        return envelope + BacterialPhysiology.Demand(definition, geometry.Volume).Enzymes *
+        // Turnover follows invested enzymes, including the cytoplasmic 0.10 per unit volume.
+        float turnover = BacterialPhysiology.Demand(definition, geometry.Volume).Enzymes *
             Investment(definition, upgrades);
+        if (definition.InternalName != "cytoplasm")
+            return new MaintenanceDemand(ProteinTurnover: turnover);
+
+        // Charge the body once on the single cytoplasm, independently of enzyme expression. Only the
+        // leakage part of ion regulation varies with permeability. Round after combining the balance weights.
+        float envelope = (float)(0.30 + geometry.Shape.MembraneProperties.ExtraUpkeep);
+        float ions = (float)(0.15 + geometry.IonLeakage);
+        return new MaintenanceDemand(Envelope: envelope * geometry.Area, IonHomeostasis: ions * geometry.Area,
+            BasalCytoplasm: 0.15f * geometry.Volume, ProteinTurnover: turnover);
     }
 
     // Half of the construction budget is fixed scaffolding, the rest scales with protein synthesis.

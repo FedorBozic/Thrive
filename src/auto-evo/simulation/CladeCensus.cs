@@ -201,6 +201,9 @@ internal static class CladeCensus
         double reproduction = 0;
         double fixation = 0;
         double largestArea = 0;
+        var maintenance = default(CellularMaintenance);
+        var unfundedMaintenance = default(CellularMaintenance);
+        bool forecast = config.CollectEnergyInformation && config.ReplacedSpecies.ContainsValue(identity);
         var failure = CladeBudget.Barrier.NoSource;
         bool energyLimited = false;
         bool ammoniaLimited = false;
@@ -220,6 +223,9 @@ internal static class CladeCensus
             phosphorus += area * local.PhosphorusLimit;
             if (supported > 0)
             {
+                if (forecast)
+                    maintenance += local.Maintenance.Scale((float)supported);
+
                 energy += supported * local.Cost;
                 reproduction += supported * local.FedFitness;
                 fixation += supported * local.Fixation;
@@ -241,6 +247,7 @@ internal static class CladeCensus
                 // largest habitat's barrier, including a viable design with no funded route.
                 largestArea = area;
                 failure = local.GetSupportBarrier();
+                unfundedMaintenance = local.Maintenance;
             }
 
             results.Accounting?.RecordClade(patch.ID, habitat.Name, local,
@@ -266,12 +273,14 @@ internal static class CladeCensus
         if (config.CollectEnergyInformation)
         {
             results.AddTrackedEnergyConsumptionForSpecies(identity, patch, (float)energy, cost);
-            if (config.ReplacedSpecies.ContainsValue(identity))
+            if (forecast)
             {
+                // Match the per-cell cost above, or the habitat explaining the failure.
                 results.GetPatchEnergyResults(identity)[patch].Forecast = new CladeBudget.Forecast(
                     energyLimit, nitrogen, phosphorus, capacity, killed, capacity > 0 ? reproduction / capacity : 0,
                     capacity > 0 ? CladeBudget.Barrier.None : failure,
-                    energyLimited, ammoniaLimited, phosphateLimited);
+                    energyLimited, ammoniaLimited, phosphateLimited,
+                    capacity > 0 ? maintenance.Scale((float)(1 / capacity)) : unfundedMaintenance);
             }
         }
 

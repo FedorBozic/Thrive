@@ -142,6 +142,21 @@ internal sealed class CladeMutations
                         }
                     }
                 }
+                else if (action.Type == Operation.AdjustPermeability)
+                {
+                    // Either neighbour can save ATP in the current water. Let the same local budget
+                    // decide which one to keep, independently of the order of exploration draws.
+                    var options = new MetabolicStabilityPressure.AdjustPermeability().MutationsOf(current, mp,
+                        settings.LAWK, random, patch.Biome, cache);
+                    if (options == null)
+                        continue;
+
+                    foreach (var candidate in options)
+                    {
+                        ((MicrobeSpecies)candidate.Species).OnAttemptedInAutoEvo(true, false, specialization);
+                        Consider(candidate);
+                    }
+                }
                 else if (Apply(current, action, mp, parent.PlayerSpecies) is { } option)
                 {
                     Consider(option);
@@ -245,6 +260,8 @@ internal sealed class CladeMutations
                 Pick(new GeneralAvoidPredationSelectionPressure.ChangeBacterialDimensions(allowTransportBias: true)),
             Operation.ChangeMembrane => Pick(new ChangeMembraneType(SimulationParameters.Instance.GetAllMembranes()
                 .Where(m => m != cell.MembraneType).ToList().Random(random).InternalName)),
+            Operation.AdjustPermeability => Pick(new MetabolicStabilityPressure.AdjustPermeability()),
+            Operation.AdjustPhPreference => Pick(new MetabolicStabilityPressure.AdjustPhPreference()),
             Operation.ChangeColonySize => Sample(
                 new GeneralAvoidPredationSelectionPressure.ChangeColonySize().Propose(cell, mp, patch)),
             Operation.GrowForPrey => GrowForPrey(cell, mp),

@@ -2,8 +2,8 @@
 using Godot;
 
 /// <summary>
-///   Shared structure card for the two cell-wide settings. Bacterial shape controls belong to the
-///   icon's upgrade tree. The heading opens membrane selection and its detailed readings.
+///   Shared structure card for cell-wide settings. Bacterial shape controls belong to the
+///   icon's upgrade tree. The detailed readings appear with protein allocation.
 /// </summary>
 public partial class MembraneCard : PanelContainer
 {
@@ -11,6 +11,7 @@ public partial class MembraneCard : PanelContainer
     private readonly OrganelleDial volume = new()
     {
         Name = "CellVolume",
+        ShowSectorValue = true,
         Colour = new Color("61dcfa"),
         MinValue = 35,
         MaxValue = 800,
@@ -19,9 +20,26 @@ public partial class MembraneCard : PanelContainer
         ValueSuffix = "%",
     };
 
-    private readonly OrganelleDial fluidity = new() { Name = "Fluidity", Colour = new Color("63ebbb") };
+    private readonly OrganelleDial fluidity = new()
+    {
+        Name = "Fluidity",
+        Colour = new Color("63ebbb"),
+        ShowSectorValue = true,
+    };
 
     private readonly Label cost = new();
+    private readonly OrganelleDial permeability = new()
+    {
+        Name = "IonPermeability",
+        Colour = new Color("ffbf73"),
+        MinValue = 70,
+        MaxValue = 100,
+        Step = 15,
+        Value = 100,
+        ValueSuffix = "%",
+        ShowSectorValue = true,
+    };
+    private readonly GridContainer breakdown = new() { Name = "MaintenanceBreakdown", Columns = 2 };
     private readonly Label health = new();
     private readonly ProgressBar costGauge = new();
     private readonly ProgressBar healthGauge = new();
@@ -31,39 +49,54 @@ public partial class MembraneCard : PanelContainer
 
     public VBoxContainer Details { get; } = new() { Name = "Details" };
 
-    public Button Heading { get; } = new()
+    public Label Heading { get; } = new()
     {
         Name = "Heading",
-        Flat = true,
+        Text = "MEMBRANE",
         SizeFlagsHorizontal = SizeFlags.ExpandFill,
-        Alignment = HorizontalAlignment.Left,
         TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
-        MouseDefaultCursorShape = CursorShape.PointingHand,
     };
 #pragma warning restore CA2213
 
     internal OrganelleDial Volume => volume;
     internal OrganelleDial Fluidity => fluidity;
+    internal OrganelleDial Permeability => permeability;
 
-    public void Initialize(Slider rigidity, BacterialFormSelector form, Action<int, bool> changeVolume)
+    public void Initialize(Slider rigidity, BacterialFormSelector form, Action<int, bool> changeVolume,
+        Action<MembraneComposition> changeComposition)
     {
         Name = "Membrane";
-        Heading.Text = Localization.Translate("MEMBRANE");
-        Heading.ThriveTooltip = Localization.Translate("MEMBRANE_TYPES");
-        Heading.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
         var (_, _, face) = OrganelleCard.CreateFrame(this, new VBoxContainer(), Heading);
 
-        var ring = OrganelleCard.CreateRing();
         volume.AccessibilityName = volume.ThriveTooltip = Localization.Translate("STRUCTURE_VOLUME");
         fluidity.AccessibilityName = fluidity.ThriveTooltip = Localization.Translate("STRUCTURE_FLUIDITY");
+        permeability.AccessibilityName = permeability.ThriveTooltip =
+            Localization.Translate("MEMBRANE_ION_PERMEABILITY");
 
         fluidity.MinValue = -rigidity.MaxValue;
         fluidity.MaxValue = -rigidity.MinValue;
         fluidity.Step = rigidity.Step;
         SetRigidity(rigidity.Value);
-        ring.AddChild(volume);
-        ring.AddChild(fluidity);
-        face.AddChild(ring);
+
+        // Configure sectors before adding the controls. Otherwise the second dial initializes as a half-ring.
+        volume.SetSector(0, 3);
+        fluidity.SetSector(2, 3);
+        permeability.SetSector(1, 3);
+        foreach (var dial in new[] { volume, fluidity, permeability })
+        {
+            dial.CustomMinimumSize = Vector2.One * OrganelleDial.Diameter;
+            dial.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+            dial.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+            face.AddChild(dial);
+        }
+
+        permeability.ValueChanged += _ =>
+        {
+            if (!permeability.Dragging)
+                changeComposition(SelectedComposition());
+        };
+        permeability.DragEnded += _ => changeComposition(SelectedComposition());
+
         form.Reparent(face, false);
         form.VisibilityChanged += UpdateForm;
         UpdateForm();
@@ -83,19 +116,22 @@ public partial class MembraneCard : PanelContainer
             SetRigidity(rigidity.Value);
         }
 
+        MembraneComposition SelectedComposition()
+        {
+            return (MembraneComposition)(int)((permeability.MaxValue - permeability.Value) / permeability.Step);
+        }
+
         void UpdateForm()
         {
             volume.Visible = form.Visible;
-            fluidity.SetSplit(form.Visible);
+            permeability.Visible = form.Visible;
+            fluidity.SetSector(form.Visible ? 2 : 0, form.Visible ? 3 : 0);
         }
     }
 
-    public void InitializeDetails(CollapsibleList types, Control morphology)
+    public void InitializeDetails(Control morphology)
     {
         Details.AddThemeConstantOverride("separation", 5);
-        AddReading("OSMOREGULATION", cost, costGauge, SimulationParameters.GetCompound(Compound.ATP).LoadedIcon);
-        AddReading("HEALTH", health, healthGauge, GD.Load<Texture2D>("res://assets/textures/gui/bevel/HealthIcon.png"));
-        Details.AddChild(new HSeparator());
 
         // Keep the original sliders with their existing bindings.
         morphology.Reparent(Details, false);
@@ -117,7 +153,17 @@ public partial class MembraneCard : PanelContainer
         }
 
         Details.AddChild(new HSeparator());
-        types.Reparent(Details, false);
+        AddReading("OSMOREGULATION", cost, costGauge, SimulationParameters.GetCompound(Compound.ATP).LoadedIcon);
+        breakdown.AddThemeConstantOverride("v_separation", 1);
+        Details.AddChild(breakdown);
+        AddReading("HEALTH", health, healthGauge, GD.Load<Texture2D>("res://assets/textures/gui/bevel/HealthIcon.png"));
+    }
+
+    public void SetComposition(MembraneComposition composition)
+    {
+        var shape = new MorphologySettings { Composition = composition };
+        permeability.SetValueNoSignal(100 * shape.MembraneProperties.IonPermeability);
+        permeability.QueueRedraw();
     }
 
     public void SetVolume(int change)
@@ -149,14 +195,25 @@ public partial class MembraneCard : PanelContainer
         fluidity.QueueRedraw();
     }
 
-    public void UpdateReadings(float atp, float hp)
+    public void UpdateReadings(CellularMaintenance maintenance, float hp)
     {
+        float atp = maintenance.Total;
         originalCost ??= atp;
         originalHealth ??= hp;
         cost.Text = $"{atp:0.###} ATP/s";
         health.Text = $"{hp:0.#} HP";
         SetGauge(costGauge, atp, originalCost.Value, true);
         SetGauge(healthGauge, hp, originalHealth.Value, false);
+
+        int index = 0;
+        foreach (var (title, amount) in MaintenanceDisplay.Lines(maintenance))
+        {
+            SetDetail(index++, title, false);
+            SetDetail(index++, amount, true);
+        }
+
+        while (index < breakdown.GetChildCount())
+            breakdown.GetChild<Label>(index++).Hide();
     }
 
     private static void SetGauge(ProgressBar bar, float value, float original, bool expense)
@@ -170,6 +227,31 @@ public partial class MembraneCard : PanelContainer
         var fill = (StyleBoxFlat)bar.GetThemeStylebox("fill");
         fill.BgColor = expense ? new Color("ff997b") : new Color("73dec1");
         bar.ThriveTooltip = Localization.Translate("STRUCTURE_OPENING_VALUE").FormatSafe(original.ToString("0.###"));
+    }
+
+    private void SetDetail(int index, string text, bool number)
+    {
+        if (index == breakdown.GetChildCount())
+        {
+            var label = new Label { MouseFilter = MouseFilterEnum.Ignore };
+            label.AddThemeFontSizeOverride("font_size", 13);
+            if (number)
+            {
+                label.HorizontalAlignment = HorizontalAlignment.Right;
+            }
+            else
+            {
+                label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+                label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+                label.Modulate = new Color("bdd6e5");
+            }
+
+            breakdown.AddChild(label);
+        }
+
+        var detail = breakdown.GetChild<Label>(index);
+        detail.Text = text;
+        detail.Show();
     }
 
     private HBoxContainer AddLine(string title, Label value)

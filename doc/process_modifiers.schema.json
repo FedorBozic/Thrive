@@ -8,6 +8,7 @@
     "temperatureSpeed",
     "temperatureHealth",
     "temperatureOsmoregulation",
+    "temperaturePermeability",
     "pressureSpeed",
     "pressureHealth",
     "pressureOsmoregulation",
@@ -116,6 +117,31 @@
               "minimum": 1
             }
           }
+        }
+      }
+    },
+    "temperaturePermeability": {
+      "$ref": "#/$defs/modifier",
+      "properties": {
+        "Source": {
+          "const": "DegreesOutsideTolerance"
+        },
+        "Target": {
+          "const": "IonLeakage"
+        },
+        "Operation": {
+          "const": "Multiply"
+        },
+        "Function": {
+          "const": "ThermalLeakage"
+        },
+        "Parameters": {
+          "maxProperties": 3,
+          "required": [
+            "HotPerDegree",
+            "ColdPerDegree",
+            "MaximumDegrees"
+          ]
         }
       }
     },

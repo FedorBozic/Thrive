@@ -17,6 +17,8 @@
 [ext_resource type="Texture2D" uid="uid://c253x2crwbldo" path="res://assets/textures/gui/bevel/Sunlight.svg" id="14_n6u17"]
 [ext_resource type="FontFile" uid="uid://s8m5c8resd50" path="res://assets/fonts/Lato-Regular.ttf" id="15_n6u17"]
 
+[ext_resource type="Texture2D" uid="uid://ctwwqbn58ofmj" path="res://assets/textures/gui/bevel/Water.png" id="16_water"]
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ftstq"]
 content_margin_top = 1.0
 texture = ExtResource("3_ri2xt")
@@ -44,7 +46,7 @@ font_color = Color(1, 0, 0, 1)
 color = Color(0.4392157, 0.62352943, 0.62352943, 1)
 thickness = 5
 
-[node name="TolerancesEditorSubComponent" type="VBoxContainer" unique_id=1336617322 node_paths=PackedStringArray("temperatureToolTipContainer", "pressureToolTipContainer", "oxygenResistanceToolTipContainer", "uvResistanceToolTipContainer", "temperatureSlider", "temperatureToleranceRangeSlider", "pressureSlider", "pressureToleranceRangeSlider", "oxygenResistanceSlider", "oxygenResistanceSpacer", "uvResistanceSlider", "uvResistanceSpacer", "temperatureMinLabel", "temperatureMaxLabel", "temperatureToleranceLabel", "temperatureModifierLabel", "temperatureRangeDisplay", "temperatureLabelContainer", "pressureMinLabel", "pressureMaxLabel", "pressureToleranceLabel", "pressureModifierLabel", "pressureRangeDisplay", "pressureLabelContainer", "oxygenResistanceModifierLabel", "oxygenResistanceTotalLabel", "oxygenResistanceOsmoregulationCostLabelContainer", "oxygenResistanceOsmoregulationCostLabel", "oxygenResistanceRangeDisplay", "oxygenResistanceLabelContainer", "uvResistanceModifierLabel", "uvResistanceTotalLabel", "uvResistanceOsmoregulationCostLabelContainer", "uvResistanceOsmoregulationCostLabel", "uvResistanceRangeDisplay", "uvResistanceLabelContainer")]
+[node name="TolerancesEditorSubComponent" type="VBoxContainer" unique_id=1336617322 node_paths=PackedStringArray("phSection", "phLabelContainer", "phToolTipContainer", "phSlider", "phRangeDisplay", "phMinimum", "phMaximum", "phValue", "temperatureToolTipContainer", "pressureToolTipContainer", "oxygenResistanceToolTipContainer", "uvResistanceToolTipContainer", "temperatureSlider", "temperatureToleranceRangeSlider", "pressureSlider", "pressureToleranceRangeSlider", "oxygenResistanceSlider", "oxygenResistanceSpacer", "uvResistanceSlider", "uvResistanceSpacer", "temperatureMinLabel", "temperatureMaxLabel", "temperatureToleranceLabel", "temperatureModifierLabel", "temperatureRangeDisplay", "temperatureLabelContainer", "pressureMinLabel", "pressureMaxLabel", "pressureToleranceLabel", "pressureModifierLabel", "pressureRangeDisplay", "pressureLabelContainer", "oxygenResistanceModifierLabel", "oxygenResistanceTotalLabel", "oxygenResistanceOsmoregulationCostLabelContainer", "oxygenResistanceOsmoregulationCostLabel", "oxygenResistanceRangeDisplay", "oxygenResistanceLabelContainer", "uvResistanceModifierLabel", "uvResistanceTotalLabel", "uvResistanceOsmoregulationCostLabelContainer", "uvResistanceOsmoregulationCostLabel", "uvResistanceRangeDisplay", "uvResistanceLabelContainer")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -52,6 +54,14 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_16mn0")
 script = ExtResource("2_kqh2k")
+phSection = NodePath("Ph")
+phLabelContainer = NodePath("Ph/PhLabelContainer")
+phToolTipContainer = NodePath("Ph/Total")
+phSlider = NodePath("Ph/RangeDisplayContainer/VBoxContainer/PhSlider")
+phRangeDisplay = NodePath("Ph/RangeDisplayContainer/VBoxContainer/PhRangeDisplay")
+phMinimum = NodePath("Ph/Total/PhMinimum")
+phMaximum = NodePath("Ph/Total/PhMaximum")
+phValue = NodePath("Ph/PhLabelContainer/PhValue")
 temperatureToolTipContainer = NodePath("Temperature/HBoxContainer2/Total")
 pressureToolTipContainer = NodePath("Pressure/HBoxContainer2/Total")
 oxygenResistanceToolTipContainer = NodePath("Oxygen/HBoxContainer2/Total")
@@ -218,8 +228,8 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 focus_neighbor_top = NodePath("../../RangeDisplayContainer/VBoxContainer/TemperatureSlider")
-focus_neighbor_bottom = NodePath("../../../Pressure/RangeDisplayContainer/VBoxContainer/PressureSlider")
-focus_next = NodePath("../../../Pressure/RangeDisplayContainer/VBoxContainer/PressureSlider")
+focus_neighbor_bottom = NodePath("../../../Ph/RangeDisplayContainer/VBoxContainer/PhSlider")
+focus_next = NodePath("../../../Ph/RangeDisplayContainer/VBoxContainer/PhSlider")
 focus_previous = NodePath("../../RangeDisplayContainer/VBoxContainer/TemperatureSlider")
 mouse_filter = 1
 max_value = 50.0
@@ -246,6 +256,105 @@ label_settings = ExtResource("8_ktuy7")
 horizontal_alignment = 2
 
 [node name="Spacer" type="Control" parent="Temperature" unique_id=1604434442]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+
+[node name="Ph" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+mouse_filter = 0
+
+[node name="PhLabelContainer" type="HBoxContainer" parent="Ph"]
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="Ph/PhLabelContainer"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("16_water")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="PhTitle" type="Label" parent="Ph/PhLabelContainer"]
+layout_mode = 2
+text = "MEMBRANE_PREFERRED_PH"
+label_settings = ExtResource("8_3r1ho")
+
+[node name="HSeparator" type="HSeparator" parent="Ph/PhLabelContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_styles/separator = SubResource("StyleBoxTexture_ftstq")
+
+[node name="PhValue" type="Label" parent="Ph/PhLabelContainer"]
+layout_mode = 2
+label_settings = ExtResource("8_ktuy7")
+
+[node name="Total" type="HBoxContainer" parent="Ph"]
+layout_mode = 2
+alignment = 1
+
+[node name="PhMinimum" type="Label" parent="Ph/Total"]
+layout_mode = 2
+label_settings = ExtResource("11_5y3m2")
+
+[node name="RangeIndicator" type="Label" parent="Ph/Total"]
+editor_description = "PLACEHOLDER"
+layout_mode = 2
+text = "—"
+label_settings = ExtResource("11_5y3m2")
+
+[node name="PhMaximum" type="Label" parent="Ph/Total"]
+layout_mode = 2
+label_settings = ExtResource("11_5y3m2")
+
+[node name="Spacer2" type="Control" parent="Ph"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="RangeDisplayContainer" type="HBoxContainer" parent="Ph"]
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="Ph/RangeDisplayContainer"]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Ph/RangeDisplayContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PhRangeDisplay" parent="Ph/RangeDisplayContainer/VBoxContainer" node_paths=PackedStringArray("relatedSlider") instance=ExtResource("9_xmghy")]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 14.0
+step = 0.1
+hasTwoBounds = true
+showMiddleMarker = true
+beginConnectorFromMarker = 1
+relatedSlider = NodePath("../PhSlider")
+
+[node name="PhSlider" type="HSlider" parent="Ph/RangeDisplayContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_top = NodePath("../../../../Temperature/HBoxContainer3/TemperatureRange")
+focus_neighbor_bottom = NodePath("../../../../Pressure/RangeDisplayContainer/VBoxContainer/PressureSlider")
+focus_next = NodePath("../../../../Pressure/RangeDisplayContainer/VBoxContainer/PressureSlider")
+focus_previous = NodePath("../../../../Temperature/HBoxContainer3/TemperatureRange")
+theme_override_constants/center_grabber = 1
+theme_override_styles/slider = SubResource("StyleBoxEmpty_3r1ho")
+max_value = 14.0
+step = 0.1
+value = 7.5
+scrollable = false
+
+[node name="Spacer2" type="Control" parent="Ph/RangeDisplayContainer"]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Spacer" type="Control" parent="Ph"]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 
@@ -343,10 +452,10 @@ relatedSlider = NodePath("../PressureSlider")
 [node name="PressureSlider" type="HSlider" parent="Pressure/RangeDisplayContainer/VBoxContainer" unique_id=691339473]
 layout_mode = 2
 size_flags_horizontal = 3
-focus_neighbor_top = NodePath("../../../../Temperature/HBoxContainer3/TemperatureRange")
+focus_neighbor_top = NodePath("../../../../Ph/RangeDisplayContainer/VBoxContainer/PhSlider")
 focus_neighbor_bottom = NodePath("../../../HBoxContainer4/PressureRange")
 focus_next = NodePath("../../../HBoxContainer4/PressureRange")
-focus_previous = NodePath("../../../../Temperature/HBoxContainer3/TemperatureRange")
+focus_previous = NodePath("../../../../Ph/RangeDisplayContainer/VBoxContainer/PhSlider")
 theme_override_constants/center_grabber = 1
 theme_override_styles/slider = SubResource("StyleBoxEmpty_n6u17")
 max_value = 80000000.0
@@ -687,6 +796,7 @@ custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 mouse_filter = 2
 
+[connection signal="value_changed" from="Ph/RangeDisplayContainer/VBoxContainer/PhSlider" to="." method="OnPhSliderChanged"]
 [connection signal="value_changed" from="Temperature/RangeDisplayContainer/VBoxContainer/TemperatureSlider" to="." method="OnTemperatureSliderChanged"]
 [connection signal="value_changed" from="Temperature/HBoxContainer3/TemperatureRange" to="." method="OnTemperatureToleranceRangeSliderChanged"]
 [connection signal="value_changed" from="Pressure/RangeDisplayContainer/VBoxContainer/PressureSlider" to="." method="OnPressureSliderChanged"]

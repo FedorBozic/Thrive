@@ -73,15 +73,17 @@ internal readonly record struct SurfaceActivity(PilusStrength Pili, float Attach
 
     public void Apply(EnergyBalanceInfoSimple balance, MicrobeSpecies cell)
     {
-        if (Attached <= 0 && Crawling <= 0)
+        // Apply adult membership even in open water. ATP repair candidates use this same path.
+        if (cell.ColonySize <= 1 && Attached <= 0 && Crawling <= 0)
             return;
 
-        float saved = balance.Osmoregulation * Attached * PilusStrength.MaintenanceReduction(Pili.Adhesion);
-        balance.Osmoregulation -= saved;
-        balance.TotalConsumptionStationary -= saved;
-        balance.FinalBalanceStationary += saved;
-        balance.TotalConsumption -= saved;
-        balance.FinalBalance += saved;
+        var upkeep = balance.Maintenance.WithActivity(cell.IsBacteria, cell.ColonySize, Pili.Adhesion, Attached);
+        float change = upkeep.Total - balance.Maintenance.Total;
+        balance.Maintenance = upkeep;
+        balance.TotalConsumptionStationary += change;
+        balance.FinalBalanceStationary -= change;
+        balance.TotalConsumption += change;
+        balance.FinalBalance -= change;
         if (Crawling <= 0 || balance.TotalMovement <= 0)
             return;
 

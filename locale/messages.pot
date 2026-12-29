@@ -642,11 +642,11 @@ msgstr ""
 msgid "BACK_TO_SETTINGS"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:314
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:317
 msgid "BACTERIAL_ALLOCATION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:170
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:173
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
 
@@ -671,7 +671,7 @@ msgstr ""
 msgid "BACTERIAL_STORAGE_TOOLTIP"
 msgstr ""
 
-#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:315
+#: ../src/microbe_stage/editor/BacterialSystemsPanel.cs:130
 msgid "BACTERIAL_SYSTEMS_HELP"
 msgstr ""
 
@@ -6010,6 +6010,46 @@ msgstr ""
 msgid "MACROSCOPIC_STAGE"
 msgstr ""
 
+#: ../src/microbe_stage/gui/MaintenanceDisplay.cs:51
+msgid "MAINTENANCE_ATTACHMENT"
+msgstr ""
+
+#: ../src/microbe_stage/gui/MaintenanceDisplay.cs:49
+msgid "MAINTENANCE_COLONY"
+msgstr ""
+
+#: ../src/microbe_stage/gui/MaintenanceDisplay.cs:35
+msgid "MAINTENANCE_CYTOPLASM"
+msgstr ""
+
+#: ../src/microbe_stage/gui/MaintenanceDisplay.cs:11
+msgid "MAINTENANCE_DEMAND"
+msgstr ""
+
+#: ../src/microbe_stage/gui/MaintenanceDisplay.cs:23
+msgid "MAINTENANCE_ENVELOPE"
+msgstr ""
+
+#: ../src/microbe_stage/gui/MaintenanceDisplay.cs:25
+msgid "MAINTENANCE_IONS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/MaintenanceDisplay.cs:27
+msgid "MAINTENANCE_PH_STRESS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/MaintenanceDisplay.cs:37
+msgid "MAINTENANCE_PROTEINS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/MaintenanceDisplay.cs:30
+msgid "MAINTENANCE_TEMPERATURE_STRESS"
+msgstr ""
+
+#: ../src/microbe_stage/gui/MaintenanceDisplay.cs:45
+msgid "MAINTENANCE_TOLERANCES"
+msgstr ""
+
 #: ../simulation_parameters/common/achievements.json:72
 msgid "MAKE_CELL_THAT_EATS_RADIATION"
 msgstr ""
@@ -6157,18 +6197,47 @@ msgstr ""
 
 #: ../src/microbe_stage/editor/CapacityRings.cs:58
 #: ../src/microbe_stage/editor/CellEditorComponent.tscn:693
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:869
-#: ../src/microbe_stage/editor/MembraneCard.cs:51
+#: ../src/microbe_stage/editor/CellEditorComponent.tscn:864
+#: ../src/microbe_stage/gui/MaintenanceDisplay.cs:43
 msgid "MEMBRANE"
+msgstr ""
+
+#: ../src/microbe_stage/editor/MembraneCard.cs:74
+msgid "MEMBRANE_ION_PERMEABILITY"
+msgstr ""
+
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:664
+#: ../src/microbe_stage/editor/TolerancesEditorSubComponent.tscn:281
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:489
+msgid "MEMBRANE_PREFERRED_PH"
+msgstr ""
+
+#: ../src/gui_common/tooltip/ToolTipManager.tscn:665
+msgid "MEMBRANE_PREFERRED_PH_DESCRIPTION"
 msgstr ""
 
 #: ../src/gui_common/tooltip/ToolTipManager.tscn:160
 msgid "MEMBRANE_RIGIDITY"
 msgstr ""
 
-#: ../src/microbe_stage/editor/CellEditorComponent.tscn:842
-#: ../src/microbe_stage/editor/MembraneCard.cs:52
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:52
+msgid "MEMBRANE_THERMAL_LEAKAGE"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/process_modifiers.json:53
+msgid "MEMBRANE_THERMAL_LEAKAGE_DESCRIPTION"
+msgstr ""
+
+#: ../src/microbe_stage/editor/CellEditorComponent.cs:3459
 msgid "MEMBRANE_TYPES"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:488
+msgid "MEMBRANE_WATER_PH"
+msgstr ""
+
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:494
+msgid "MEMBRANE_WATER_TEMPERATURE"
 msgstr ""
 
 #: ../simulation_parameters/common/gallery.json:578
@@ -8254,8 +8323,8 @@ msgstr ""
 msgid "OR_UNLOCK_CONDITION"
 msgstr ""
 
+#: ../src/microbe_stage/gui/CompoundFlowView.cs:599
 #: ../src/microbe_stage/gui/ProcessFactorList.cs:272
-#: ../src/microbe_stage/OrganismStatisticsPanel.cs:416
 msgid "OSMOREGULATION"
 msgstr ""
 
@@ -10642,7 +10711,7 @@ msgstr ""
 msgid "STRUCTURE_DYSON_SWARM"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MembraneCard.cs:58
+#: ../src/microbe_stage/editor/MembraneCard.cs:72
 msgid "STRUCTURE_FLUIDITY"
 msgstr ""
 
@@ -10659,7 +10728,7 @@ msgstr ""
 msgid "STRUCTURE_IN_PROGRESS_CONSTRUCTION"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MembraneCard.cs:172
+#: ../src/microbe_stage/editor/MembraneCard.cs:229
 msgid "STRUCTURE_OPENING_VALUE"
 msgstr ""
 
@@ -10689,7 +10758,7 @@ msgstr ""
 msgid "STRUCTURE_UNUSED"
 msgstr ""
 
-#: ../src/microbe_stage/editor/MembraneCard.cs:57
+#: ../src/microbe_stage/editor/MembraneCard.cs:71
 msgid "STRUCTURE_VOLUME"
 msgstr ""
 

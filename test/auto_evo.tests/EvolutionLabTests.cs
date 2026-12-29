@@ -507,6 +507,10 @@ public class EvolutionLabTests
             AssertThat(census.GetProperty("Generation").GetInt32()).IsEqual(1);
             var sample = census.GetProperty("Residents")[0];
             AssertThat(sample.GetProperty("CellEffects").GetArrayLength()).IsEqual(12);
+            var modifiers = sample.GetProperty("CellEffects").EnumerateArray()
+                .Select(e => e.GetProperty("ID").GetString()).ToArray();
+            AssertThat(modifiers.Contains("temperaturePermeability")).IsTrue();
+            AssertThat(modifiers.Contains("temperatureOsmoregulation")).IsFalse();
             var reaction = sample.GetProperty("Reactions")[0];
             var source = reaction.GetProperty("Sources")[0];
             AssertThat(source.GetProperty("Rate").GetDouble()).IsGreater(0.0);

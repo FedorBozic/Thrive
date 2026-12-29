@@ -28,6 +28,9 @@ public class ProcessModifierRegistryTests
     [InlineData("temperatureSpeed.Parameters.Minimum", "1.1")]
     [InlineData("temperatureSpeed.Parameters.BonusFloor", "0.9")]
     [InlineData("pressureOsmoregulation.Parameters.Maximum", "0.9")]
+    [InlineData("temperaturePermeability.Target", "'Osmoregulation'")]
+    [InlineData("temperaturePermeability.Parameters.MaximumDegrees", "0")]
+    [InlineData("temperaturePermeability.Parameters.HotPerDegree", "-0.01")]
     [InlineData("oxygenResistanceCost.Operation", "'Multiply'")]
     [InlineData("uvHealth.Function", "'ScoreWithBonus'")]
     [InlineData("ambientSupply.Function", "'Availability'")]
@@ -97,6 +100,47 @@ public class ProcessModifierRegistryTests
         Assert.Equal(0.5f, registry.Environment.TemperatureEffect(60));
         Assert.Equal(0, registry.Environment.TemperatureEffect(95));
         Assert.Equal(1.5, registry.Environment.PumpTransport(0.5));
+    }
+
+    [Fact]
+    public void BacterialLeakageReplacesJustTheTemperatureUpkeepFactor()
+    {
+        var registry = ProcessModifierRegistry.Load(Data);
+        var scores = new ToleranceResult
+        {
+            TemperatureScore = 0.3, PressureScore = 0.4, OxygenScore = 1, UVScore = 1,
+            OxygenResistance = 0.1f, UVResistance = 0.2f,
+        };
+        var physical = registry.Tolerances.Resolve(scores);
+        scores.BacterialTemperature = new MembraneTemperature(45, 10, 30);
+        var effects = new List<ProcessModifierEffect>();
+        var bacteria = registry.Tolerances.Resolve(scores, effects);
+        Assert.Equal(1.2f * 1.1f, physical.OsmoregulationModifier);
+        Assert.Equal(1.1f, bacteria.OsmoregulationModifier);
+        Assert.Equal(physical.SliderOsmoregulationAdditionalModifier, bacteria.SliderOsmoregulationAdditionalModifier);
+        Assert.Equal(physical.HealthModifier, bacteria.HealthModifier);
+        Assert.Equal(physical.ProcessSpeedModifier, bacteria.ProcessSpeedModifier);
+        Assert.Equal(0.375f, bacteria.ExcessPermeability);
+        var leak = Assert.Single(effects, e => e.Definition.InternalName == "temperaturePermeability");
+        Assert.Equal(15, leak.Input);
+        Assert.Equal(1.375f, leak.Multiplier);
+        Assert.DoesNotContain(effects, e => e.Definition.InternalName == "temperatureOsmoregulation");
+    }
+
+    [Theory]
+    [InlineData(-100, 0.25f)]
+    [InlineData(-10, 0.25f)]
+    [InlineData(0, 0.125f)]
+    [InlineData(10, 0)]
+    [InlineData(19, 0)]
+    [InlineData(30, 0)]
+    [InlineData(40, 0.25f)]
+    [InlineData(50, 0.5f)]
+    [InlineData(120, 0.5f)]
+    public void TemperatureLeakageIsNeutralInsideTheBandAndBoundedOutside(float water, float expected)
+    {
+        var registry = ProcessModifierRegistry.Load(Data);
+        Assert.Equal(expected, registry.Tolerances.ExcessPermeability(new MembraneTemperature(water, 10, 30)));
     }
 
     [Fact]

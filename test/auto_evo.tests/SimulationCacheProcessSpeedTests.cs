@@ -82,7 +82,9 @@ public class SimulationCacheProcessSpeedTests
         VerifyThroughput(species, CytoplasmRate() * volume);
         VerifyThroughput(ancestor, CytoplasmRate());
 
+        // Isolate volume scaling at the cell's preferred pH.
         var biome = SimulationCacheTestFixtures.CreateBiome();
+        biome.Ph = species.Tolerances.PreferredPh;
         var cache = SimulationCacheTestFixtures.CreateCache();
         var balance = new EnergyBalanceInfoFull();
         var neutral = new ResolvedMicrobeTolerances { ProcessSpeedModifier = 1, OsmoregulationModifier = 1 };
