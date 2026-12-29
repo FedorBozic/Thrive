@@ -394,9 +394,9 @@ Encounters use opening density. Only the supported portion can contribute kills.
 ### Feeding at a corpse cloud
 
 After allocating actual kills, estimate the attacker's share of each released compound.
-Use 90% of the victim's structural ammonia and phosphate. Estimate structural glucose
-from the sum of those two recipe amounts in bag units using the live glucose multiplier
-before applying the same release fraction. Auto-Evo does not track individual stores.
+Use 90% of the victim's structural ammonia, phosphate and carbon. Convert carbon
+to glucose with the [same calibration as rupture](cellular_biology.md#contractile-injector).
+Auto-Evo has no individual bags, so it forecasts structure alone.
 
 1. The [first jet](cellular_biology.md#contractile-injector) lasts one third of a second.
    Limit it to the membrane's maximum intake over that interval. A hunter able to engulf
@@ -409,20 +409,45 @@ before applying the same release fraction. Auto-Evo does not track individual st
    provisional competition model. Unclaimed material goes to the residual ledger.
 3. Cap the combined catch by one day (60 seconds) of membrane throughput and by free
    space assuming initially empty stores plus use during that day. Estimate growth
-   consumption at the volume-dependent rate in recipe proportions. Estimate glucose
-   use from maintenance including firing, capped at maximum catabolism. Divide each
+   consumption at the volume-dependent rate in recipe proportions. Divide each
    budget by the larger of one and total actual kills per opening hunter. A rare
    kill has at most one day of collection. Frequent kills share the same day.
-4. Credit N and P independently of catabolism. Express collected glucose as ordinary
-   catch equivalents by dividing its fraction of the body by 0.70, capped at one.
-   Limit energy again by shared catabolic capacity. The [organic balance](population_and_ecology.md#resource-flow)
-   applies ingestion once and returns unused carbon to debris.
+4. Price the glucose needed to support a hunter for one day in that habitat.
+   For ATP production A and glucose burn B per second from active catabolic
+   processes, the local yield is A/B. Daily demand D is 60 seconds of maintenance,
+   movement and reassembly plus 10% of division ATP. A supported cell needs
+   `D × B / A` glucose for ATP and 10% of its structural glucose for replacement.
+   Without both A and B it earns no energy. The processing ceiling in days is
+   `min(1, 60 × A / D)`. Include only this much use when estimating free space.
+5. Let C be the daily glucose requirement times the processing ceiling and k
+   the total lethal injections per opening hunter per day across all victims.
+   At k ≥ 1 each kill can pay for at most C/k glucose. At 0 < k < 1 use
+   `min(C + G, C/k)`, where G is the effective extra capacity of
+   [Glycogen Granules](cellular_biology.md#glycogen-granules), zero without
+   the system. The interval 1/k estimates time to the next kill. This is a
+   steady-state estimate of later consumption. It gives no extra collection
+   time and caps mean daily use at C. It assumes the granules are available
+   when prey arrives, even in a mixotroph.
+6. Use the smaller of that limit and glucose actually collected. Divide by
+   the daily requirement and multiply by the hunter's individual cost to
+   express the award in the same units as other foods. Clip the awards to
+   the final nutrient limits. No stock carries into the next census. N and P
+   collection remains independent. The [organic balance](population_and_ecology.md#resource-flow)
+   returns unused carbon to debris.
+
+**Wild acquisition.** Granules can arise by a general system proposal or local
+transfer. Keep the original injector draw in both cases. If another system
+wins, divide that probability equally between the eligible alternatives and
+granules. If granules alone are available, offer them. Targeted proposals and
+the number of attempts are unchanged. The usual costs, local and range-wide
+selection, inheritance and system loss apply. The [paired control](../../evolution_lab.md#paired-carbohydrate-reserves)
+excludes granules from proposals.
 
 [Controlled communities](../../../test/auto_evo.tests/InjectorEcologyTests.cs) test
-isolated and crowded kills. [Live scavenging](../experiments/established_findings.md#scavenging-after-an-injector-kill)
-supports high nutrient collection and low glucose collection in isolation. Time spent
-feeding, initial free space and losses to wild competitors still need measurement.
-The [paired control](../../evolution_lab.md#paired-corpse-clouds) applies the old
+isolated and crowded kills. Time spent feeding, initial free space and losses to
+wild competitors still need measurement. The [fixed control](../../evolution_lab.md#paired-injector-energy)
+retains the previous large glucose inventory and conventional catch price. The
+[older control](../../evolution_lab.md#paired-corpse-clouds) applies the first
 interception and processing fraction to the entire kill.
 
 ## Pilus use

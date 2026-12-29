@@ -218,7 +218,7 @@ def resources(cell, incoming, loss, density, use, food=None):
             fraction = min(1, 0.18 * local_hydrogen(cell, use) / draw)
         elif kind == "prey":
             fraction = min(1, deaths * limit / draw)
-            caught += draw * fraction * use * key[-1]
+            caught += draw * fraction * use * key[-1] * cell.ingestion[key]
         else:
             fraction = 1
         supported += cap * fraction
@@ -226,7 +226,7 @@ def resources(cell, incoming, loss, density, use, food=None):
             primary += energy * fraction * use
 
     if food is None:
-        debris = deaths * cell.mass - 0.70 * caught
+        debris = deaths * cell.mass - caught
         pom = food_stock(0.65 * debris, pom_draw, 0.4, use)
         shared = 0.35 * use * min(pom_draw, 0.4 * pom)
         exudate = primary * 0.10 / (0.90 * ENERGY_PER_BIOMASS)

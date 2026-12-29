@@ -60,7 +60,7 @@ public class SimulationCache
 
     private readonly Dictionary<int, float> cachedBaseSpeeds = new();
     private readonly Dictionary<int, float> cachedBaseHexSizes = new();
-    private readonly Dictionary<int, (float Nominal, float Factor)> cachedStorage = new();
+    private readonly Dictionary<int, (float Nominal, float Factor, float Glycogen)> cachedStorage = new();
     private readonly Dictionary<int, float> cachedRotationSpeeds = new();
 
     private readonly Dictionary<(int, int, IBiomeConditions), float> predationScores = new();
@@ -426,22 +426,32 @@ public class SimulationCache
 
     public float GetStorageCapacity(MicrobeSpecies species, Compound compound)
     {
+        return GetStorageCapacity(species, compound, out _);
+    }
+
+    public float GetStorageCapacity(MicrobeSpecies species, Compound compound, out float glycogen)
+    {
         var key = GetSpeciesCacheKey(species);
         if (!cachedStorage.TryGetValue(key, out var storage))
         {
             float factor = species.CellTypeSpecializationBonus * species.Physiology.StorageFactor;
-            storage = (MicrobeInternalCalculations.GetTotalNominalCapacity(species.Organelles, factor), factor);
+            float reserve = BacterialStorageProfile.Glycogen(species.Organelles.Organelles,
+                species.Organelles.BacterialGeometry) * factor;
+            float nominal = MicrobeInternalCalculations.GetTotalNominalCapacity(species.Organelles, factor);
+            storage = (nominal, factor, reserve);
             cachedStorage.Add(key, storage);
         }
+
+        glycogen = compound == Compound.Glucose ? storage.Glycogen : 0;
 
         // Preserve the existing nominal score for placed organelles. Avoid building a dictionary per candidate.
         if (compound != Compound.Invalid && species.Organelles.BacterialGeometry is { } geometry &&
             SimulationParameters.GetCompound(compound).BacterialStorage is { } profile)
         {
-            return profile.Capacity(geometry, storage.Factor);
+            return profile.Capacity(geometry, storage.Factor) + glycogen;
         }
 
-        return storage.Nominal;
+        return storage.Nominal + glycogen;
     }
 
     public float GetRotationSpeedForSpecies(Species species)

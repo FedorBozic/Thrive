@@ -524,7 +524,7 @@ public partial class OrganismStatisticsPanel : PanelContainer
                     continue;
 
                 double dissolved = profile.DissolvedCapacityAttomoles(geometry, storage.StorageFactor);
-                double reserve = profile.ReserveAttomoles * geometry.Volume * storage.StorageFactor;
+                double reserve = compound.Physical.ToAttomoles(storage.NominalStorage.Total + offset.Total) - dissolved;
                 description.Append("  ").Append(Localization.Translate("BACTERIAL_STORAGE_POOLS")
                     .FormatSafe(Math.Round(dissolved, 3), Math.Round(reserve, 3)));
             }

@@ -84,6 +84,11 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public bool AutoEvoCanDevelop;
 
     /// <summary>
+    ///   Extra glucose equivalents stored as glycogen per ancestral volume, or per placed organelle.
+    /// </summary>
+    public float GlycogenCapacity;
+
+    /// <summary>
     ///   Phototrophic machinery identity for physiology and mutation strategies. Discovery checks UnlockConditions.
     /// </summary>
     public PhototrophicPathway Innovation;
@@ -663,6 +668,9 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
 
     public override void Check(string name)
     {
+        if (!float.IsFinite(GlycogenCapacity) || GlycogenCapacity < 0 || (GlycogenCapacity > 0 && !Unique))
+            throw new InvalidRegistryDataException(name, GetType().Name, "Invalid glycogen capacity");
+
         if (string.IsNullOrEmpty(Name))
         {
             throw new InvalidRegistryDataException(name, GetType().Name, "Name is not set");

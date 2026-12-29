@@ -199,15 +199,17 @@ public static class MicrobeInternalCalculations
 
             // Template capacities are offsets from the nominal ATP pool. They may be negative.
             float standard = SimulationParameters.GetCompound(Compound.ATP).BacterialStorage!.Capacity(geometry, 1);
+            float glycogen = BacterialStorageProfile.Glycogen(organelles, geometry);
             foreach (var definition in SimulationParameters.Instance.GetAllCompounds().Values)
             {
                 if (definition.BacterialStorage is not { } profile || definition.ID == Compound.ATP)
                     continue;
 
-                float offset = profile.Capacity(geometry, totalSpecializationBonus) -
+                float extra = definition.ID == Compound.Glucose ? glycogen : 0;
+                float offset = profile.Capacity(geometry, totalSpecializationBonus) + extra * totalSpecializationBonus -
                     standard * totalSpecializationBonus;
                 capacities[definition.ID] = capacities.GetValueOrDefault(definition.ID) + offset;
-                breakdown?.AddOffset(definition.ID, profile.Capacity(geometry, 1) - standard, offset);
+                breakdown?.AddOffset(definition.ID, profile.Capacity(geometry, 1) + extra - standard, offset);
             }
 
             return;
@@ -246,12 +248,14 @@ public static class MicrobeInternalCalculations
         int count = organelles.Count;
         if (count > 0 && organelles[0].BacterialGeometry is { } geometry)
         {
+            float glycogen = BacterialStorageProfile.Glycogen(organelles, geometry) * totalSpecializationBonus;
             foreach (var definition in SimulationParameters.Instance.GetAllCompounds().Values)
             {
                 if (definition.BacterialStorage is { } profile)
                 {
                     compoundBag.SetCompoundCapacity(definition.ID,
-                        profile.Capacity(geometry, totalSpecializationBonus));
+                        profile.Capacity(geometry, totalSpecializationBonus) +
+                        (definition.ID == Compound.Glucose ? glycogen : 0));
                 }
             }
 
@@ -312,6 +316,12 @@ public static class MicrobeInternalCalculations
         GetAdditionalCapacityForOrganelle(OrganelleDefinition definition, IReadOnlyOrganelleUpgrades? upgrades,
             float totalSpecializationBonus, StorageValueBreakdown? breakdown = null)
     {
+        if (definition.GlycogenCapacity > 0)
+        {
+            breakdown?.Add(Compound.Glucose, definition.GlycogenCapacity, totalSpecializationBonus);
+            return (Compound.Glucose, definition.GlycogenCapacity * totalSpecializationBonus);
+        }
+
         if (definition.Components.Storage == null)
             return (Compound.Invalid, 0);
 
@@ -672,6 +682,14 @@ public static class MicrobeInternalCalculations
 
             var compoundAmount = totalToFill * (timeToGive / timeToFill);
 
+            // The ordinary spawn allowance is already in the bag. Do not let a night bonus
+            // top it up beyond the basal glucose limit when the cell has extra granules.
+            if (fillTime.Key == Compound.Glucose)
+            {
+                float available = totalToFill - compoundReceiver.GetCompoundAmount(fillTime.Key);
+                compoundAmount = Math.Min(compoundAmount, available);
+            }
+
             compoundReceiver.AddExtraInitialCompoundIfUnderStorageLimit(fillTime.Key, compoundAmount);
         }
     }
@@ -729,6 +747,13 @@ public static class MicrobeInternalCalculations
                 }
 
                 var capacity = cachedCapacity + cachedCapacities.GetValueOrDefault(normalBalance.Key);
+
+                // A night spawn may start with its basal stores. Extra granules start empty.
+                if (normalBalance.Key == Compound.Glucose && organelles.Count > 0)
+                {
+                    capacity -= BacterialStorageProfile.Glycogen(organelles, organelles[0].BacterialGeometry) *
+                        totalSpecializationBonus * storageFactor;
+                }
 
                 var time = capacity / normalBalance.Value.Balance;
 

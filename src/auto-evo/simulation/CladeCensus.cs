@@ -59,9 +59,21 @@ internal static class CladeCensus
             var (index, supply) = group.Key;
             var pressure = site.Resources.PressureAt(index, supply);
             double allocated = 0;
+            double available = supply.Available;
+            if (supply.IsPrey && site.Resources.MetabolicInjector)
+            {
+                // Reserve each struck victim once. The rest retain the ordinary catch price.
+                available = supply.Exposed * supply.EnergyPerKill;
+                foreach (var award in group)
+                {
+                    if (award.Spill is { } meal)
+                        available += award.Injected * (meal.Potential - supply.EnergyPerKill);
+                }
+            }
+
             var portion = supply with
             {
-                Available = (float)(area * supply.Available),
+                Available = (float)(area * available),
                 Stock = area * supply.Stock,
                 MaxWithdrawal = area * supply.MaxWithdrawal,
                 Exposed = area * supply.Exposed,
@@ -83,7 +95,9 @@ internal static class CladeCensus
                 {
                     source.Injectors ??= new();
                     source.Injectors.Add((cell.Identity, cell.Identity == founder, area * award.Injected, energy,
-                        area * award.Recovered, area * award.Nitrogen, area * award.Phosphorus));
+                        area * award.Recovered, area * award.Nitrogen, area * award.Phosphorus,
+                        area * award.Carbon * cell.UsedFraction,
+                        area * award.Injected * (award.Spill?.Potential ?? supply.EnergyPerKill)));
                 }
 
                 if (energy <= 0)
@@ -178,6 +192,7 @@ internal static class CladeCensus
         double capacity = 0;
         double killed = 0;
         double unrecovered = 0;
+        double injected = 0;
         double exposed = 0;
         double energy = 0;
         double energyLimit = 0;
@@ -198,6 +213,7 @@ internal static class CladeCensus
             capacity += supported;
             killed += area * local.Killed;
             unrecovered += area * local.Unrecovered;
+            injected += area * local.InjectorKills;
             exposed += area * local.ExposedPopulation;
             energyLimit += area * (local.Primary + local.Food);
             nitrogen += area * local.NitrogenLimit;
@@ -245,7 +261,7 @@ internal static class CladeCensus
 
         float cost = capacity > 0 ? (float)(energy / capacity) : cell.Cost;
         var flux = OrganicMatterFlux.Estimate(cell.Opening, density, killed, cell.Mass,
-            OrganicMatterFlux.Reference, true, unrecovered);
+            OrganicMatterFlux.Reference, true, unrecovered, community.Resources.MetabolicInjector ? injected : null);
         results.ResourceUse.RecordRelease(patch.ID, flux, identity.PlayerSpecies && !child);
         if (config.CollectEnergyInformation)
         {

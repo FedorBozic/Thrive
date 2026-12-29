@@ -13,8 +13,11 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
     public const ushort SERIALIZATION_VERSION = 15;
 
     // One biomass unit is the construction budget of an ancestral sphere with one cytoplasm.
-    private const float ReferenceCellCost = Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
+    internal const float ReferenceCellCost = Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
         Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES + 2;
+
+    // Picomoles of structural carbon per ancestral cell, shared with habitat production.
+    internal const double CarbonPerBiomass = 12.4 / 12000;
 
     private readonly Dictionary<BiomeConditions, Dictionary<Compound, (float TimeToFill, float Storage)>>
         cachedFillTimes = new();
@@ -483,6 +486,13 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
             cachedCapacities.Specific.TryGetValue(compoundBalance.Key, out var compoundCapacity);
             compoundCapacity += cachedCapacities.Nominal;
 
+            // The optional reserve is empty space. Only seed the basal glucose pool.
+            if (compoundBalance.Key == Compound.Glucose)
+            {
+                float reserve = BacterialStorageProfile.Glycogen(Organelles.Organelles, Organelles.BacterialGeometry);
+                compoundCapacity -= reserve * (CellTypeSpecializationBonus * Physiology.StorageFactor);
+            }
+
             if (compoundBalance.Key == Compound.Glucose && giveBonusGlucose)
             {
                 InitialCompounds.Add(compoundBalance.Key, compoundCapacity);
@@ -764,6 +774,13 @@ public class MicrobeSpecies : Species, IReadOnlyMicrobeSpecies, ICellDefinition
                 Tolerances.PressureMinimum + Tolerances.PressureTolerance,
                 Math.Round(Tolerances.OxygenResistance * 100, 2),
                 Math.Round((Tolerances.UVResistance + Constants.TOLERANCE_UV_DEFAULT_VALUE) * 100, 2));
+    }
+
+    // Glucose has six carbon atoms. The physical calibration takes attomoles.
+    internal static double StructuralGlucose(double biomass)
+    {
+        return SimulationParameters.GetCompound(Compound.Glucose).Physical.FromAttomoles(
+            biomass * CarbonPerBiomass * 1e6 / 6);
     }
 
     /// <summary>

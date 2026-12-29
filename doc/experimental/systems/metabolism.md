@@ -6,6 +6,18 @@ describe net molecular ratios and turnover where supported. [Organelles](../../.
 supply the relevant processes. Inspect [modifier definitions](../../../simulation_parameters/microbe_stage/process_modifiers.json)
 and the [modifier guide](../../process_modifiers.md) for the factors applied to a reaction.
 
+## Carbohydrate storage
+
+The basal bacterial glucose pool retains its dissolved and polymer fractions.
+[Glycogen Granules](cellular_biology.md#glycogen-granules) add only polymer
+capacity. The [storage tooltip](../../../src/microbe_stage/OrganismStatisticsPanel.cs)
+converts total glucose to attomoles and subtracts the dissolved limit to show
+the enlarged reserve. Free glucose concentration and membrane transport limits
+are unchanged. Storage and mobilisation are reversible within the existing
+compound bag. There is no separate polymerisation reaction or ATP yield.
+The [feeding forecast](auto_evo.md#feeding-at-a-corpse-cloud) values this
+space when a hunter has time to consume stored food between kills.
+
 ## Follow a reaction
 
 1. Resolve the recipe once. A concentration used in an environmental response can differ from

@@ -34,6 +34,8 @@ internal static class CladePopulation
             results.Accounting.Allocation = profile;
             results.Accounting.PreyRecovery = global.PreyRecovery;
             results.Accounting.LegacyInjectorRecovery = global.LegacyInjectorRecovery;
+            results.Accounting.MetabolicInjector = global.MetabolicInjector;
+            results.Accounting.CarbohydrateReserves = !global.DisableCarbohydrateReserves;
         }
 
         long start = profile == null ? 0 : Stopwatch.GetTimestamp();

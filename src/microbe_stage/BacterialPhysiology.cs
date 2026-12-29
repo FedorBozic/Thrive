@@ -107,6 +107,10 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         if (definition.WallThicknessSlider != null)
             return default;
 
+        // Granules occupy cytoplasm and require enzymes for storage and mobilisation.
+        if (definition.GlycogenCapacity > 0)
+            return (0.12f * volume, 0, 0.04f * volume);
+
         if (definition.Innovation != PhototrophicPathway.None)
             return (0.12f, 0.28f, 0.20f);
 

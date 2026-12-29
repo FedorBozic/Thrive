@@ -20,7 +20,7 @@ public readonly record struct OrganicMatterFlux(double UnitMass, double Recruits
     ///   twice or assume that cells removed by the numerical viability floor became corpses.
     /// </summary>
     public static OrganicMatterFlux Estimate(double opening, double capacity, double killed, double unitMass,
-        Rates rates, bool settled = false, double unrecovered = 0)
+        Rates rates, bool settled = false, double unrecovered = 0, double? injectorKills = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(opening);
         ArgumentOutOfRangeException.ThrowIfNegative(capacity);
@@ -49,9 +49,20 @@ public readonly record struct OrganicMatterFlux(double UnitMass, double Recruits
         double leakage = supported * unitMass * rates.Leakage;
         double captured = killed * unitMass;
 
-        // A lethal strike may release the entire victim. Only the recovered fraction
-        // follows the normal ingestion split, even when a hunter is nutrient limited.
-        double ingested = (killed - unrecovered) * unitMass * rates.Ingestion;
+        // Metabolically priced kills already report the carbon used after all limits.
+        // Ordinary catches and historical controls still use the fixed ingestion split.
+        double ingested;
+        if (injectorKills is { } injected)
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(injected, unrecovered);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(injected, killed);
+            ingested = ((killed - injected) * rates.Ingestion + (injected - unrecovered)) * unitMass;
+        }
+        else
+        {
+            ingested = (killed - unrecovered) * unitMass * rates.Ingestion;
+        }
+
         double residue = captured - ingested;
         double debris = (deaths + replacements) * unitMass + residue;
         double soluble = debris * rates.Soluble;

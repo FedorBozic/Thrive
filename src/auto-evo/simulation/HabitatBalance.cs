@@ -11,7 +11,7 @@ using System.Linq;
 /// </summary>
 internal sealed class HabitatBalance
 {
-    internal const double CarbonPerBiomass = 12.4 / 12000;
+    internal const double CarbonPerBiomass = MicrobeSpecies.CarbonPerBiomass;
     internal const double PhosphateUptake = 0.000006;
     private const double Turnover = 0.1;
     private const double Retained = 1 - ResourceSupply.ExudationFraction;

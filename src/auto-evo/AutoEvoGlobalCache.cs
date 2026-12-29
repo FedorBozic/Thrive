@@ -142,6 +142,9 @@ public class AutoEvoGlobalCache
 
     internal PreyNutrient.Recovery PreyRecovery { get; init; } = PreyNutrient.Recovery.Combined;
     internal bool LegacyInjectorRecovery { get; init; }
+    internal bool FixedInjectorEnergy { get; init; }
+    internal bool DisableCarbohydrateReserves { get; init; }
+    internal bool MetabolicInjector => !LegacyInjectorRecovery && !FixedInjectorEnergy;
     internal bool FractionalMigration { get; init; } = true;
     internal bool UseMichePopulation { get; init; }
     internal bool EcologicalSettling { get; init; } = true;

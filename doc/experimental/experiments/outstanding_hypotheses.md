@@ -4,6 +4,30 @@ Use these as experiment designs. None of the interventions here is authorised by
 
 ## Wild contractile injectors
 
+In [estuary invasions](established_findings.md#estuary-invasions) an equipped
+hunter established in all seven target estuaries with at least one of four
+starting designs. Which intermediate changes can spread from a resident
+phototroph? Test the same native hosts with single gains and losses of pili,
+glycogen, injector and hunting behaviour in both orders. Compare selection
+at resident abundance and establishment at low density. Track access to prey
+nitrogen before energy becomes limiting. Repeat on independent maps before
+estimating the frequency of this route in the wild.
+
+[Glycogen Granules](established_findings.md#glycogen-and-injector-specialisation)
+supported a range-wide specialist in vent seed 104. By G21 it also qualified
+away from the outlets, still in vent patches. Does that success require
+immigration from the outlets, or can a population persist in background water
+on its own? Compare resident growth with and without redistribution between
+habitats. Track the same prey, local kill rate, daily maintenance, glycogen use
+and dietary share. Repeat with fresh seeds and equally dense non-vent patches.
+
+Outside vent patches, only two IDs maintained granules and an injector
+at ≥1 cell/µL for five censuses. Track which hunters have the opportunity
+to acquire granules, how often a proposal reaches the shortlist and whether
+infrequent contacts or competing energy sources keep the diet below 30%.
+The forecast assumes empty reserve space on arrival. Check how much remains
+in living mixotrophs at the next kill before revising that assumption.
+
 [Scavenging after a kill](established_findings.md#scavenging-after-an-injector-kill)
 recovered almost all released nutrients for an uncontested hunter. How often
 does a hunter keep the spill when other cells can feed there? Measure approach

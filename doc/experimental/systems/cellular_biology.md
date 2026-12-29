@@ -17,6 +17,21 @@ system must not enlarge the cell as a side effect.
   Rupture leaves a fading husk, escaping material and physical organelles that can be scavenged.
   Account for this material alongside [organic recycling](population_and_ecology.md).
 
+## Glycogen Granules
+
+**Implemented on codex/contractile-injector.** A bacterium can install one
+[Glycogen Granules](../../../simulation_parameters/microbe_stage/organelles.json)
+system from the first editor visit. The 20 MP purchase adds no volume. Its base
+construction recipe is 0.5 ammonia and 0.5 phosphate. Granules use 12% of the
+cytoplasm and enzymes equivalent to 4% of the reference protein budget, both
+scaled by cell volume. The enzymes contribute to ordinary maintenance.
+
+Granules add 1.5 glucose units at ancestral volume, bringing capacity to 2.25
+before crowding and specialisation. The extra space starts empty, including
+at night. Glucose from any source can fill it. [Metabolism](metabolism.md#carbohydrate-storage),
+division and rupture all draw from the same bag. Copying the bacterial system
+in preparation for division adds no capacity.
+
 ## Membranes and engulfment
 
 **After `a7a32d92e6`.** The editor and Auto-Evo use the same two
@@ -927,8 +942,11 @@ transfer and tune penetration, payload strength and reassembly speed.
 
 **Feeding after a kill.** Bacterial digestion and corpse release now include the
 body and envelope as well as expressed machinery. The base uses the same 75% volume
-and 25% surface weighting as growth. Convert structural material to the usual glucose
-equivalent and add stored compounds separately. A bite can draw on both stores and
+and 25% surface weighting as growth. Divide the ammonia plus phosphate recipe by
+the ancestral recipe (34 bag units) to get biomass. Each unit contains 12.4 / 12000
+pmol of carbon. Divide its attomoles by six and convert with the physical glucose
+calibration. An ancestral cell contains 1.005 structural glucose and releases
+0.904 at rupture, plus 90% of any actual glucose in storage. A bite can draw on both stores and
 structure but spends its amount once. A lethally digested, ejected cell releases
 only the remaining inventory at the usual corpse fraction.
 

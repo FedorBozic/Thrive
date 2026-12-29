@@ -21,7 +21,8 @@ from evolution_system_removal import (BUDGET, DELETIONS, check_allocation, check
                                       extra_rows, range_rows, transitions)
 from evolution_local import Habitat, Trial, available, check_day, delivery, finite_window, perturb, solve, source, summarize
 from evolution_phosphorus import PhosphorusLedger, Stock, move_cells, route_organics, settle, water_links
-from evolution_prey_recovery import (ARMS as RECOVERY, defense_gains, experiments as recovery_experiments, supported)
+from evolution_prey_recovery import (ARMS as RECOVERY, defense_gains, experiments as recovery_experiments,
+                                     specialist_sites, specialist_windows, supported)
 from evolution_scavenging import budget as scavenging_budget, records as scavenging_records, tables as scavenging_tables
 from evolution_planet import Community, Experiment, Planet, mix, replacement_density
 from evolution_recycling import CARBON, Recycling, Routing, reduction
@@ -163,6 +164,18 @@ class DensityTests(unittest.TestCase):
 
 
 class InjectorTests(unittest.TestCase):
+    def test_non_vent_streak_survives_a_stronger_vent_and_distinguishes_the_patch(self):
+        sample = dict(Generation=7, Patches=[dict(ID=1, Biome="Vents"), dict(ID=2, Biome="Coastal")])
+        sites = {(1, "alkalineVent", 8): (100,) * 5, (1, "diffuseVent", 8): (2,) * 5, (1, None, 8): (1,) * 5,
+                 (2, "spring", 8): (2, 3, 0.001, 4, 5), (2, None, 8): (2,) * 4}
+        cells = {8: dict(granules=True, reserveStreak=4)}
+        streaks = list(specialist_windows(sample, cells, sites))
+        self.assertEqual([(s["vent"], s["biome"], s["minimum"]) for s in streaks],
+                         [(True, "Vents", 100), (True, "Vents", 2), (False, "Vents", 1), (False, "Coastal", 0.001)])
+        self.assertFalse(any(s["granulesThroughout"] for s in streaks))
+        cells[8]["reserveStreak"] = 5
+        self.assertTrue(all(s["granulesThroughout"] for s in specialist_windows(sample, cells, sites)))
+
     def test_local_specialisation_is_separate_from_conventional_catches_and_map_diet(self):
         species = [dict(ID=1, Population=5, ArmorPoints=1, OrganicShare=5, HydrolaseShare=0,
                         Systems=[dict(InternalName="contractileInjector", Sliders=None)])]
@@ -179,7 +192,12 @@ class InjectorTests(unittest.TestCase):
         self.assertEqual(cells[1]["diet"], 0.03)
         self.assertEqual(cells[1]["peakLocalDiet"], 0.30)
         self.assertEqual(cells[1]["injectorSpecialist"], 5)
+        ledger["CladeFlux"][0]["Population"] = 7
+        sites = {(1, "vent", 1): (3,) * 4, (2, "vent", 1): (1, 2, 3, 4, 5)}
+        sites = specialist_sites(ledger, {1}, sites)
+        self.assertEqual(sites, {(2, "vent", 1): (2, 3, 4, 5, 7)})
         ledger["Budgets"][0]["Hunt"]["Injectors"][0]["Energy"] = 2
+        self.assertEqual(specialist_sites(ledger, {1}, sites), {})
         cells = census(dict(Generation=6, Species=species, Events=[], Accounting=ledger), cells)
         self.assertEqual(cells[1]["specialising"], 6)
         self.assertEqual(cells[1]["injectorSpecialist"], 0)
@@ -397,6 +415,41 @@ class PreyRecoveryTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     recovery_experiments(root, True)
 
+    def test_metabolic_comparison_holds_clouds_nutrients_and_search_fixed(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            for arm in ("fixed", "metabolic"):
+                (root / arm).mkdir()
+                manifest = root / arm / "experiment.json"
+                config = dict(systemRemoval="species", preyRecovery="combined", corpseClouds=True,
+                              metabolicInjector=arm == "metabolic", dynamics="clade", treatment="combined",
+                              seed=101, build="same")
+                manifest.write_text(json.dumps(config), encoding="utf-8")
+            self.assertEqual(tuple(recovery_experiments(root, metabolic_injector=True)), ("fixed", "metabolic"))
+            for change in (dict(corpseClouds=False), dict(metabolicInjector=False), dict(preyRecovery="energy"),
+                           dict(retryFailedSplits=True), dict(seed=102), dict(build="other")):
+                manifest.write_text(json.dumps({**config, **change}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    recovery_experiments(root, metabolic_injector=True)
+
+    def test_reserve_comparison_requires_matched_metabolic_worlds(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            for arm in ("baseline", "reserves"):
+                (root / arm).mkdir()
+                manifest = root / arm / "experiment.json"
+                config = dict(systemRemoval="species", preyRecovery="combined", corpseClouds=True,
+                              metabolicInjector=True, carbohydrateReserves=arm == "reserves", dynamics="clade",
+                              treatment="combined", seed=101, build="same")
+                manifest.write_text(json.dumps(config), encoding="utf-8")
+            self.assertEqual(tuple(recovery_experiments(root, carbohydrate_reserves=True)), ("baseline", "reserves"))
+            for change in (dict(carbohydrateReserves=False), dict(metabolicInjector=False), dict(corpseClouds=False),
+                           dict(preyRecovery="energy"), dict(retryFailedSplits=True), dict(noInjectors=True),
+                           dict(systemRemoval="original"), dict(seed=102), dict(build="other")):
+                manifest.write_text(json.dumps({**config, **change}), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    recovery_experiments(root, carbohydrate_reserves=True)
+
     def test_intercepted_and_ordinary_meals_get_one_area_correction(self):
         victim = dict(Patch=1, ID=2, Habitat="edge", BodyNitrogen=20, BodyPhosphorus=2)
         hunter = dict(Patch=1, ID=1, Habitat="edge", Primary=5, Food=5, Capacity=5)
@@ -424,6 +477,18 @@ class PreyRecoveryTests(unittest.TestCase):
         strike["Nitrogen"] = 1.81
         self.assertGreater(prey_diets(ledger)[1], 0)
 
+        # Same two kills. Six units of potential energy priced at the hunter's yield
+        # can exceed their conventional value of four without overdrawn carbon.
+        ledger["MetabolicInjector"] = True
+        strike.update(Nitrogen=1.8, Potential=6, Recovered=3, Energy=3, Carbon=0.9)
+        source["Awards"][0]["Limit"] = 6
+        diets, errors = prey_diets(ledger)
+        self.assertEqual(errors, 0)
+        self.assertAlmostEqual(diets[1, "edge", 1]["OrdinaryNitrogen"], 56)
+        self.assertAlmostEqual(diets[1, "edge", 1]["InjectedEnergy"], 12)
+        strike["Carbon"] = 1.8
+        self.assertGreater(prey_diets(ledger)[1], 0)
+
     def test_fixed_contact_comparison_keeps_other_food_and_limits(self):
         row = dict(Primary=6, Food=4, Cost=2, Nitrogen=2, Phosphorus=1,
                    WaterNitrogenLimit=2, WaterPhosphorusLimit=3)
@@ -433,6 +498,7 @@ class PreyRecoveryTests(unittest.TestCase):
         self.assertEqual(supported(row, diet, "phosphorus"), 2)
         self.assertEqual(supported(row, diet, "combined"), 6.25)
         self.assertEqual(supported(row, diet, "combined", nutrients=False), 2.5)
+        self.assertAlmostEqual(supported(row, diet, "combined", energy=False), 10 / 1.5)
         self.assertAlmostEqual(supported(row, diet, "combined", nutrients=False, energy=False), 4 / 1.5)
         row.update(Nitrogen=0, WaterNitrogenLimit=None)
         self.assertEqual(supported(row, diet, "combined"), 7)
@@ -1349,6 +1415,19 @@ class PlanetTests(unittest.TestCase):
         self.assertAlmostEqual(7, c.earned["prey"])
         self.assertAlmostEqual(3, c.flows["debris"])
         self.assertEqual(0, c.feed(0, 0, 0)[-1])
+
+    def test_metabolic_and_ordinary_catches_share_mortality_but_keep_distinct_yields(self):
+        self.data["Accounting"]["MetabolicInjector"] = True
+        strike = dict(ID=7, Founder=False, Kills=2, Energy=8, Carbon=0.5)
+        self.budget.update(IsPrey=True, Allocated=12,
+                           Awards=[dict(self.award, Energy=4), dict(self.award, Energy=8)],
+                           Hunt=dict(Prey=7, PreyFounder=False, EnergyPerKill=1, Biomass=1, Injectors=[strike]))
+        c = self.community(self.planet().plans[5])
+        c.advance(0.1, 0, 0, False)
+        c.check()
+        self.assertAlmostEqual(6, c.flows["preyTaken"])
+        self.assertAlmostEqual(8 + 4 * 0.7, c.earned["prey"])
+        self.assertAlmostEqual(10 - 0.5 - 4 * 0.7, c.flows["debris"])
 
     def test_capture_limited_by_both_prey_count_and_dead_mass(self):
         for mass, count in ((0.5, 10), (2, 5)):

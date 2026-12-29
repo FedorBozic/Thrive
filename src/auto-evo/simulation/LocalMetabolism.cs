@@ -92,6 +92,24 @@ internal static class LocalMetabolism
         return result;
     }
 
+    // A day supported by food has to pay both the ATP bill and replacement carbon.
+    // Use the same local glucose and ATP fluxes as the time-resolved metabolism.
+    internal static FoodBudget Food(double burn, double power, double maintenance, double division, double biomass,
+        double seconds)
+    {
+        if (burn <= 0 || power <= 0)
+            return default;
+
+        double turnover = OrganicMatterFlux.Reference.Turnover;
+        double demand = maintenance * seconds + division * turnover;
+        if (demand <= 0)
+            return default;
+
+        double fuel = demand * burn / power;
+        double glucose = fuel + MicrobeSpecies.StructuralGlucose(biomass) * turnover;
+        return new FoodBudget(glucose, Math.Min(1, burn * seconds / fuel));
+    }
+
     internal static Result Run(Span<Pool> pools, Production free, in Cell cell, ReadOnlySpan<double> daylight,
         double day, double secondsPerDay)
     {
@@ -166,6 +184,8 @@ internal static class LocalMetabolism
     }
 
     internal readonly record struct Result(double Powered, int Divisions, double Glucose, double ATP);
+
+    internal readonly record struct FoodBudget(double GlucosePerDay, double SupportedDays);
 
     internal readonly record struct Cell(double Catabolism, double Yield, double LightATP, double Maintenance,
         double InitialGlucose, double GlucoseCapacity, double ATPCapacity, double Fitness, double CrossingsPerSecond);

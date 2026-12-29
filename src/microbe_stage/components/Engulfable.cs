@@ -523,6 +523,7 @@ public static class EngulfableHelpers
         Dictionary<Compound, float> result, float releaseFraction = 1.0f)
     {
         var glucoseToAdd = 0.0f;
+        double structuralCost = 0;
 
         if (organelles.BacterialGeometry is { } geometry)
         {
@@ -538,6 +539,11 @@ public static class EngulfableHelpers
                 AddStructure(entry.Key, entry.Value * BacterialExpression.Construction(organelle));
             }
         }
+
+        // Stored compounds already in the bag are a separate inventory. Only convert
+        // the released part of the construction recipe into structural carbon.
+        if (structuralCost > 0)
+            glucoseToAdd = (float)MicrobeSpecies.StructuralGlucose(structuralCost / MicrobeSpecies.ReferenceCellCost);
 
         if (glucoseToAdd <= 0.0f)
             return;
@@ -556,8 +562,14 @@ public static class EngulfableHelpers
             amount *= releaseFraction;
             result[compound] = MathF.Max(0, result.GetValueOrDefault(compound)) + amount;
 
-            // Glucose represents the organic molecules that the cell is made of.
-            glucoseToAdd += amount * Constants.ADDITIONAL_DIGESTIBLE_GLUCOSE_AMOUNT_MULTIPLIER;
+            if (organelles.BacterialGeometry == null)
+            {
+                glucoseToAdd += amount * Constants.ADDITIONAL_DIGESTIBLE_GLUCOSE_AMOUNT_MULTIPLIER;
+            }
+            else if (compound is Compound.Ammonia or Compound.Phosphates)
+            {
+                structuralCost += amount;
+            }
         }
     }
 

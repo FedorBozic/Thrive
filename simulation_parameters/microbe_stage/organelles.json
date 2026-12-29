@@ -2620,5 +2620,37 @@
     "EditorButtonGroup": "External",
     "EditorButtonOrder": 4,
     "SuggestionPlacement": "Front"
+  },
+  "glycogenGranules": {
+    "MPCost": 20,
+    "AvailableFromStart": true,
+    "Unique": true,
+    "AutoEvoCanPlace": false,
+    "AutoEvoCanDevelop": true,
+    "ExcludeFromMarineSnow": true,
+    "GlycogenCapacity": 1.5,
+    "InitialComposition": {
+      "ammonia": 0.5,
+      "phosphates": 0.5
+    },
+    "Hexes": [
+      {
+        "q": 0,
+        "r": 0
+      }
+    ],
+    "Processes": {},
+    "Density": 1200,
+    "RelativeDensityVolume": 0,
+    "CorpseChunkGraphics": {
+      "ScenePath": "res://assets/models/organelles/Cytoplasm.tscn"
+    },
+    "Name": "GLYCOGEN_GRANULES",
+    "Description": "GLYCOGEN_GRANULES_DESCRIPTION",
+    "ProcessesDescription": "GLYCOGEN_GRANULES_EFFECT",
+    "IconColour": "#e6bf76",
+    "IconPath": "res://assets/textures/gui/bevel/Glucose.svg",
+    "EditorButtonGroup": "Structural",
+    "EditorButtonOrder": 3
   }
 }

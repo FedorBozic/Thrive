@@ -104,6 +104,10 @@ upgrade. If the cell has both flagella and pili, either preview shows both syste
 this generation's edits. Moving flagellar motors also updates nearby pilus sites in the
 preview. The companion system keeps its inherited settings.
 
+**Add New** offers [Glycogen Granules](cellular_biology.md#glycogen-granules)
+as a unique structural system with the glucose icon. Check the glucose row of
+the storage tooltip for the increased total and polymer capacity.
+
 **Add New** offers one [Contractile Injector](cellular_biology.md#contractile-injector)
 from the first bacterial editor visit. Select the centre of the card to choose a front
 or rear fan, both poles, lateral rows, staggered sites or an equatorial belt. Adjust

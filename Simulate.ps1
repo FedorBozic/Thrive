@@ -26,6 +26,8 @@ param(
     [switch]$InjectorFirst,
     [ValidateSet("Energy", "Nitrogen", "Phosphorus", "Combined")][string]$PreyRecovery,
     [switch]$LegacyInjectorRecovery,
+    [switch]$FixedInjectorEnergy,
+    [switch]$NoCarbohydrateReserves,
     [switch]$Background
 )
 
@@ -50,6 +52,8 @@ if ($OriginalSearch) { $arguments += "--original-search" }
 if ($InjectorFirst) { $arguments += "--injector-first" }
 if ($PreyRecovery) { $arguments += @("--prey-recovery", $PreyRecovery.ToLowerInvariant()) }
 if ($LegacyInjectorRecovery) { $arguments += "--legacy-injector-recovery" }
+if ($FixedInjectorEnergy) { $arguments += "--fixed-injector-energy" }
+if ($NoCarbohydrateReserves) { $arguments += "--no-carbohydrate-reserves" }
 if ($Modifiers) { $arguments += "--modifiers" }
 if ($ReportOnly) {
     $arguments += "--report-only"

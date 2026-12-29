@@ -160,9 +160,10 @@ internal sealed class CladeBudget
         // prey and finite deposits are still awarded separately by the community.
         if (Routes.Count > 0 && design is MicrobeSpecies { IsBacteria: true } carrier)
         {
-            double capacity = cache.GetStorageCapacity(carrier, Compound.Glucose);
+            double capacity = cache.GetStorageCapacity(carrier, Compound.Glucose, out float glycogen);
+            double basal = capacity - glycogen;
             double initial = carrier.Morphology.RelativeVolume <= Constants.FULL_INITIAL_GLUCOSE_SMALL_SIZE_LIMIT ?
-                capacity : burned * Constants.INITIAL_COMPOUND_TIME;
+                basal : Math.Min(basal, burned * Constants.INITIAL_COMPOUND_TIME);
             double crossings = foraging.Movement > 0 && ForagingRules.CanSwim(carrier) ?
                 cache.GetSpeedForSpecies(carrier, biome) * foraging.Movement * rules.Foraging.Thrust /
                     SulfideSources.Pitch : 0;

@@ -5,6 +5,374 @@ and 239 additional headless Godot runs. The new runs covered 500 Myr without Hea
 migration and settling, 1× hydrogen. The comparison included seeds 101–112 and 2401–2412 with
 51001–51024 added for open water. There were 2,629 new snapshots and 76,453 checked energy sources.
 
+## Estuary invasions
+
+**Headless experiment on codex/contractile-injector after 8bc5fed4e.** Use the
+[reserve panel](#glycogen-and-injector-specialisation) to find dense prey fields.
+Exclude the entire vent biome. Measure opening cells/µL before hunting, in each
+habitat separately. Count oxygenic energy by realised sunlight awards with
+neither iron nor sulphide as donor. In 15 of the 36 histories at least one
+habitat reached 500 cells/µL with ≥50% oxygenic energy. Eight sustained both
+conditions in one place for five censuses, all in estuaries. Six reached
+1,000, none for five censuses. The two arms share their initial maps.
+
+**Opportunity.** In sunlit origin 104 with granules, patch 29 at the river
+mouth sustained 952–1,746 cells/µL over G9–13. Injector carrier 51 faced a
+mean 1,045 other groups/µL, compared with 696 for vent origin 104 ID 2 at the
+alkaline vent in patch 6 over G16–20. Count a colony as one group. Despite
+the abundance of potential targets, ID 51 made 0.031 kills per hunter-day
+and earned 0.57% of its energy by injection. It lacked glycogen and adhesive
+pili and earned 97.0% from oxygenic photosynthesis. Among 156 habitat
+censuses meeting both thresholds in the reserve arm, none had a resident
+with both granules and an injector.
+High cell density alone cannot explain where hunting specialists appeared.
+
+**Transplants.** In the arm with wild granules, take every estuary with a
+qualifying five-census window. Rebuild the preceding checkpoint from seed
+and match its species, patches, events and turn seeds. Choose the most
+abundant surviving wild oxygenic phototroph at the river mouth as the
+resident template. These seven sites represent four worlds.
+
+| Origin | Seed | Patch | Checkpoint | Resident ID |
+| --- | ---: | ---: | ---: | ---: |
+| Sunlit | 103 | 6 | 12 | 2 |
+| Sunlit | 103 | 15 | 12 | 47 |
+| Sunlit | 104 | 29 | 8 | 5 |
+| Vent | 101 | 31 | 11 | 3 |
+| Vent | 106 | 8 | 9 | 2 |
+| Vent | 106 | 11 | 10 | 2 |
+| Vent | 106 | 15 | 10 | 2 |
+
+In each copy introduce one new species at 1 cell/µL in the target patch
+only. Test the G20 vent specialist (vent origin 104 ID 2), the same hunter
+with only the resident's environmental tolerances, the resident with the
+donor's injector, pilus, glycogen and behaviour, and the same equipped
+resident without thylakoids. Pair each with a copy that starts without the
+injector. Run five normal turns with matching seeds. Keep migration,
+selection, equipment costs, acquisition, damage and per-species removal
+unchanged. Failed splits get no in-place retry. Use the introduced ID's
+patch density after migration, excluding daughter IDs. Resource allocation
+can give rare clades an immediate share of local production. The first
+jump is ecological support over a generation.
+
+**Five evolving turns.** Count a persistent specialist if the same ID in the
+same habitat holds the predator role, earns at least 30% of local energy
+from injections and survives at ≥1 cell/µL for all five censuses. The diet
+column pools awarded energy across both habitats in each patch and takes
+the median over the seven sites at the fifth census.
+
+| Introduced design | Median cells/µL | Control median | Denser than control | Injector diet | Persistent specialists |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original vent hunter | 4.04 | 0.066 | 7/7 | 63.1% | 5/7 |
+| Vent hunter with local tolerances | 5.60 | 0.139 | 7/7 | 58.5% | 5/7 |
+| Local phototroph with hunting equipment | 377.62 | 47.11 | 5/7 | 24.1% | 0/7 |
+| Same local design without thylakoids | 7.84 | 0.424 | 7/7 | 52.2% | 5/7 |
+
+All seven estuaries supported a specialist in at least one design. The
+original hunter qualified in both sunlit 103 sites, sunlit 104, vent 101
+and vent 106 patch 11. Changing its tolerances exchanged sunlit 104 for
+vent 106 patch 8. The local design without thylakoids qualified in both
+sunlit 103 sites, vent 101 and vent 106 patches 11 and 15.
+
+All 28 armed colonists still had the injector and granules at the fifth
+census. Twenty-seven finished above their introduction density. None received
+inward migrants in the founding patch. Five controls acquired injectors,
+including both local phototroph controls that beat their paired armed start.
+No control qualified for five censuses. The pairs test the effect of initial
+equipment in evolving communities. Later adaptations and competition can
+differ even with shared turn seeds.
+
+**Late specialisation.** After seeing the first late gains, continue both
+arms when the armed lineage qualified for the last three censuses but had
+yet to complete five. All three selected pairs ran two more turns. Both
+local phototrophs in sunlit 103 completed five at G19. Patches 6 and 15
+ended at 234 and 352 cells/µL, with 53% and 63% injector energy. Their
+controls ended at 11.6 and 11.4 cells/µL. In sunlit 104 the local design
+without thylakoids completed five at G14 and reached 12.1 cells/µL and 77%
+injector energy at G15. Do not pool these selected extensions with the
+fixed five-turn comparison.
+
+**Which return matters?** Hold firing costs, other awards, competition
+and incoming deaths fixed in the fifth census. Remove each injector return
+in turn and recompute surviving density before migration. Across the seven
+armed local phototrophs the median losses were 91.4% without prey nitrogen,
+0% without prey phosphorus and 0% without prey energy. Outcomes vary.
+In sunlit 103, removing nitrogen cost 96–97% and removing energy cost
+52–59%. The original vent hunter lost a median 63.1% without prey energy.
+These marginal losses can overlap. They measure dependence at the observed
+allocation, before any response by competitors.
+
+**New ecological solves with designs held fixed.** Reallocate food and
+water across the connected map. Compare firing, silencing the new ID only
+in the target patch, removing its weapon and removing just the granules.
+These are one-step tests before migration. At introduction densities of
+0.1, 1 and 10 cells/µL, the original hunter grew in all 21 trials and
+declined in every silent or weapon-free counterpart. At 1 cell/µL it
+reached 1.41–1.87 firing and 0.42–0.89 silent. Its overall tolerance
+score at the river mouths was 0.656–0.675, above the 0.5 minimum. Local
+temperature or pressure tolerances each improved support at six sites,
+leaving patch 8 of vent 106 unchanged.
+
+At 1 cell/µL the equipped local phototroph had less support than an
+unmodified copy of its local host in all seven estuaries. It beat the
+same equipped design with the injector removed in two. Only four of
+the 28 introduced designs benefited from granules on arrival. Repeat
+the solve from each fifth-turn armed checkpoint at the actual new
+density. All 28 supported more cells firing than either silent or
+without the injector. Granules helped in 21. The first and last
+comparisons also differ in resident designs, competitors and resources.
+
+**Descendants.** In sunlit 104 patch 29 and vent 106 patches 8 and 15,
+direct daughters of the original vent transplant retained the injector
+and granules and acquired thylakoids. At the fifth census those daughters
+reached 322, 528 and 492 cells/µL respectively. They earned 66–80% of
+their local patch energy from oxygenic photosynthesis and 15–30% from
+injections. Counting all descendants, the original vent treatment still
+beat its control at every site.
+
+**Scope.** These were assembled designs. The experiment demonstrates
+establishment once present, leaving the probability of assembling a
+viable hunter through ordinary mutations open. All 28 pairs and three
+selected extensions matched turn seeds. The 292 evolving censuses passed
+the accounting checks for 411,425 energy sources, population flows,
+predation and elemental budgets. Local records, the archived assay and
+replay instructions are under `reports/lab/estuary-invasion/`.
+
+## Glycogen and injector specialisation
+
+**Implemented and tested on codex/contractile-injector after 8bc5fed4e.**
+Compare the same [metabolic forecast](#glucose-from-injector-kills) with and
+without wild access to [Glycogen Granules](../systems/cellular_biology.md#glycogen-granules).
+Use the [paired lab procedure](../../evolution_lab.md#paired-carbohydrate-reserves)
+for seeds 101–106 from vent, tide-pool and sunlit origins. All 18 pairs ran
+20 generations with shared initial worlds and turn seeds. Both arms have N and P
+recovery, per-species removal and no failed-split retries. The injector proposal
+probability and damage are unchanged. The control reproduced all 378 earlier
+metabolic snapshots excluding time, memory and the treatment flag. Across 720
+evolving censuses the accounting checks found no errors in 648,512 energy sources
+or the demographic, prey and material ledgers. Local records are under
+`reports/lab/reserve-evolution/`.
+
+**Live AI.** Give the reference prey 0.75 glucose before rupture. Follow a
+single uncontested AI hunter with empty food stores in six paired encounters.
+Each victim released 1.579 glucose including structure. At 90 seconds the
+ordinary hunters had collected 1.047 (66.3%), used 0.379 and stored 0.668
+on average. Hunters with granules collected 1.579 (over 99.99%), used 0.385
+and stored 1.194. The gain was predominantly food available for later use.
+The population forecast uses structural carbon alone.
+
+| Across 18 worlds per arm | Baseline | Granules available |
+| --- | ---: | ---: |
+| Hunter-days per lethal injection | 0.777 | 0.880 |
+| Used carbon / body carbon killed by injection | 26.09% | 30.16% |
+| Carrier density dependent on injector energy | 1.93% | 2.51% |
+| Five-census local injector specialists | 16 | 12 |
+| Same patch and habitat throughout | 12 | 11 |
+| Same site outside vent habitats | 3 | 7 |
+| Same site at ≥1 cell/µL throughout, any habitat | 7 | 3 |
+| Same site at ≥1 cell/µL throughout, outside vents | 0 | 0 |
+| Five-census range-wide injector diets | 5 | 5 |
+| Independent injector acquisitions | 99 | 95 |
+| G20 wild injector carriers | 249 | 258 |
+| G20 wild species | 2,141 | 2,061 |
+
+Pool ledger amounts for the first three ratios. Hunter-days per kill and the
+fraction of body carbon used each rose in 13 pairs. The number of abundant
+same-site specialists fell in four pairs and tied in 14. Final richness fell
+in 11 pairs and rose in seven, with a median change of −2.5 species. Changing
+the mutation pool changes later draws and competitors. The paired differences
+include those changes as well as any direct effect of storage.
+
+Wild cells gained granules 39 times excluding inheritance. At G20, 68 wild
+species carried granules in 13 worlds. Just seven carried both systems, in
+three worlds. Only these three worlds recorded support above one hunter-day
+per kill. That excess contributed at least 14.3% of all injector support in
+the treatment. Vent seed 104 alone accounted for 80% of the excess.
+
+**Beyond the vents.** Use the same 30% diet and local predator role for five
+censuses. Keep simultaneous sites separately. The 1 cell/µL floor describes
+abundance and has no effect in the game. Exclude alkaline vents, black smokers
+and diffuse vents. The largest five-census minimum among the seven remaining
+specialists was just 0.0000333 cells/µL, at a tide-pool spring in seed 102.
+Four of the seven qualified outside vent patches entirely.
+
+Dropping the predator role requirement, the best sustained injector share
+among abundant hunters outside vents was 24.9% in background water of a vent
+patch. Outside the entire vent biome it was 12.5%. Only two IDs carried both
+systems there for five censuses at ≥1 cell/µL. The better of those, tide-pool
+seed 101 ID 2, averaged 2.39 hunter-days per kill at a spring but made just
+0.049 kills per opening hunter per day. Its diet averaged 13.2% injector energy.
+
+**One successful hunter.** Vent seed 104 ID 2 acquired granules at G11.
+Its range-wide injector share rose from 14.8% at G10 to 35.0% at G11 and
+stayed above 30% through G20. It reached 69.5% across its range at G20.
+In patch 6 at the alkaline vent, G16–20 averaged 0.366 kills per hunter
+per day, 2.44 hunter-days per kill and 82.0% injector energy. Minimum local
+density there was 1,015 cells/µL. This lineage also qualified at black
+smokers and diffuse vents. No other abundant specialist carried granules
+throughout a qualifying window.
+
+**Does storage help the same hunter?** Freeze each G20 community. Give each
+wild injector carrier its actual opening density and settled water, then add
+or remove just the granules. Repeat with the carrier's injector silent.
+Sum local surviving densities with habitat area weights across its patches.
+Count an advantage above a relative tolerance of 0.000001. These trials
+measure immediate performance. They do not include proposal or split rules.
+
+Of the seven actual carriers of both systems, five retained more surviving
+density with granules. All five advantages disappeared when silent. Of the
+other 251 injector carriers in the same arm, 65 would have benefited from
+granules and 38 of those gains required firing. In the control, adding
+granules helped 72 of 249 carriers. For seed 104 ID 2, the sum rose from
+40.20 to 66.60 with granules. When silent it fell from 17.80 to 16.91.
+
+**Prey.** For continuing IDs that lost at least 1% of opening density to
+injectors, compare armour and pilus adhesion at the next census. The control
+had eight armour and six adhesion gains in 816 observations. With granules
+there were eight of each in 971 observations. All 16 came after G16, too
+late for five observations in the original panel.
+
+At G20 each of the 16 still had the increased trait. Compare the current
+design with its previous wall or adhesion level, keeping other changes.
+Test the weighted range-wide selection rate with provisional water, then
+repeat with all opposing injectors silent. Seven of the eight higher walls
+won only under fire. The eighth lost both comparisons. All eight adhesion
+increases helped even without opposing injections. This measures the value
+of keeping a defence at G20. It cannot establish why the trait first spread.
+
+**Selected follow-up.** Continue copies of both vent seed 104 checkpoints
+through G24 with matched turn seeds. This pair was chosen for the successful
+hunter after inspecting G20. The hunter's range-wide injector diet reached
+81.8% at G24. In background water in both vent patches 6 and 24, it first
+completed five qualifying censuses at G21. Minimum densities at these sites
+over G20–24 were 10.21 and 10.75 cells/µL. No control hunter did so. Neither
+world had an abundant five-census injector specialist outside the vent biome
+through G24. Background water shares a patch population with the outlets.
+These observations do not establish independence from the vent populations.
+
+**Did that hunter select for stronger walls?** In vent seed 104 four prey
+increased peptidoglycan armour from one to two points. ID 35 changed at G17,
+ID 62 at G19 and IDs 30 and 32 at G20. Hunter 2 caused 67–92% of their
+injector losses in the preceding census. All four retained the upgrade
+through G24.
+
+Reload each preceding checkpoint and offer the evolved design against its
+parent in isolation. All four upgrades won with normal firing. They reduced
+lethal injections by 30.8–40.2% and improved the weighted selection rate by
+0.26–0.66%. Silencing only hunter 2 reversed all four decisions, with rate
+changes of −0.26 to −0.19%. These small advantages concern selection over a
+generation. Immediate surviving density actually fell by 0.15–0.41% in the
+normal trials. All four control wall gains retained for five censuses by G20
+also required opposing fire to win, three of them from their main attacker.
+There is evidence for selection by individual hunters in both arms, but no
+increase in the total number of wall gains with granules.
+
+## Glucose from injector kills
+
+**Live recovery.** Repeat the [eight scavenging treatments](../../evolution_lab.md#scavenging-through-division)
+on seeds 101–106. The reference victim had empty stores. Its calibrated structural
+inventory released 0.904 glucose in place of the previous 27.54. Ammonia and
+phosphate remained at 15.30 each. All 48 encounters balanced across the jet,
+fragments, clouds, digestion and uptake. The 36 surviving hunters completed
+the two nutrient budgets at division. See `reports/lab/fuel-evolution/live/`.
+
+At 90 seconds the uncontested AI had recovered over 99.99% of released glucose
+in all six trials, with means of 0.379 used and 0.525 still stored. Its prey
+paid 83.8% of division ammonia and 85.0% of phosphate. The waiting hunter used
+0.279 glucose and stored 0.625. Both survived all six encounters. The AI's
+absolute glucose intake fell from about 1.05 to 0.904. The smaller inventory
+explains the improvement in recovered fraction. With a rival engulfing the
+fragment, the original attacker took just 7.66% of released glucose on average
+and died in all six trials. It previously survived all six.
+
+**Wild evolution.** Compare the previous cloud inventory and fixed price
+with [metabolic pricing](../../evolution_lab.md#paired-injector-energy).
+Run seeds 101–106 in vents, tide pools and surface water for 20 generations.
+The 18 pairs share opening species, patches, turn seeds and build. Both recover
+N and P, use per-species system removal and keep failed-split retries off.
+Acquisition and damage are unchanged. The 378 control snapshots reproduce
+the earlier public cloud arm apart from timing, memory and new diagnostic
+fields. Local reports are in `reports/lab/fuel-evolution/`.
+
+| Across 18 worlds per treatment | Fixed | Metabolic |
+| --- | ---: | ---: |
+| Hunter-days paid per lethal injection | 0.016 | 0.777 |
+| Carbon used / killed body carbon | 1.90% | 26.09% |
+| N and P collected / killed body N and P | 56.3%, 56.6% | 62.2%, 62.7% |
+| Carrier density dependent on injector energy | 0.040% | 1.93% |
+| Wild IDs meeting the local energy test | 0 | 16 |
+| Same patch and habitat throughout | 0 | 12 |
+| Wild IDs meeting the range-wide energy diet test | 0 | 5 |
+| Wild IDs dependent on injector nutrients | 2 | 2 |
+| Independent acquisitions | 91 | 99 |
+| Still carried at the fifth census / eligible | 68/78 | 79/90 |
+| Wild carriers at G20, including upgraded | 220, 14 upgraded | 249, 38 upgraded |
+| Wild species at G20 | 2,115 | 2,141 |
+
+Pool body amounts, density and kills across censuses for the first four
+rows. Hunter-days are energy awards divided by the receiving cell's cost
+after nutrient limits. Measure energy dependence separately by withholding
+that return while retaining the collected nutrients and other claims.
+Support per kill, used carbon fraction and energy dependence each rose in all
+18 pairs. The G20 median injector share of wild carriers' energy rose from
+0.050% to 2.37%. Final richness rose in nine pairs, fell in six and tied
+in three. The paired median difference was +0.5 species.
+
+**Which specialists persisted?** Require at least 30% injector energy
+in a local predator niche for five consecutive censuses of the same wild ID.
+Eight metabolic worlds qualified. Thirteen of the 16 IDs still qualified
+at G20. Tightening this to the same patch and habitat leaves 12. For each,
+take its best five-census minimum surviving density in a single qualifying
+habitat. Seven minima were 23.97–351.81 cells/µL and the other five were
+below 0.001. The separation is descriptive. No abundance cutoff determined
+the original specialist count.
+
+All seven substantial streaks occurred in 1% habitats. Five were at alkaline
+vents and two at black smokers. World origin alone misses those sites. All
+seven retained more surviving density in a G20 replay with firing than when
+silenced or when the system was removed. Across *all* G20 carriers, firing
+helped 221/249, up from 130/220. Carrying the system beat removal for 88/249,
+up from 38/220. Each replay varied just one carrier at a time.
+
+Range-wide specialization is much weaker. All five IDs with a 30% injector
+diet across the range for five censuses were tiny by their last armed census
+(below 0.000001 cells/µL). Six IDs lost at least 30% of surviving density
+for five censuses when withholding just injector energy. One of these,
+vent seed 104 ID 33, retained 0.155 cells/µL and took 53% of its energy from
+injections at G20. Its range-wide diet cleared 30% for four consecutive censuses.
+
+**Defensive responses.** Look for a stronger wall or more adhesive pili
+in a continuing prey ID one census after injectors killed at least 1% of its
+opening density. Among 613 control opportunities there were two wall and
+one adhesion gains. Among 816 metabolic opportunities there were eight wall
+and six adhesion gains. Nine metabolic gains came too late for five observations.
+All five with enough follow-up retained the increase. These are repeated
+observations within related communities.
+
+For every retained gain reproduce the preceding checkpoint, offer just the
+evolved design and run range-wide selection with provisional water. Repeat
+with the largest prior attacker silent and then with all other species'
+injectors silent, preserving construction costs. Results in `selection.csv`
+show the change in weighted selection rate relative to the old design.
+
+| Origin, seed, prey ID, generation | Trait | Normal | Main attacker silent | All opponents silent | Fewer lethal injections |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Vents 102, ID 13, G13 | Armour | +1.565% | −0.402% | −0.402% | 28.3% |
+| Vents 105, ID 17, G10 | Armour | +0.083% | −0.330% | −0.374% | 49.9% |
+| Vents 105, ID 5, G14 | Armour | +0.504% | +0.393% | −0.358% | 49.2% |
+| Tide pools 101, ID 9, G12 | Armour | +0.047% | −0.537% | −0.537% | 41.3% |
+| Tide pools 101, ID 2, G15 | Adhesion | +2.873% | +2.769% | +2.054% | 10.7% |
+
+All four thicker walls required opposing injectors to win. In vents 102
+and tide pools 101 the principal attackers themselves met the local specialist
+test during the run. Only one wall increased immediate surviving density.
+The others won through the selection rule despite construction costs.
+The two retained control gains reproduced the earlier vent 102 wall and tide
+pool 101 adhesion results. The shared vent case is one event seen in both arms.
+Neither retained adhesion gain required opposing fire. These replays establish
+specific benefits of defence. Longer independent runs are needed to test
+reciprocal escalation.
+
 ## Evolution with corpse clouds
 
 Compare the [public spill estimate](../systems/auto_evo.md#feeding-at-a-corpse-cloud)

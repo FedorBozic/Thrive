@@ -1,4 +1,4 @@
-"""Compare matched clade worlds varying prey nutrients or access to the public corpse cloud."""
+"""Compare matched clade worlds varying prey nutrients, corpse access, fuel pricing or storage."""
 import argparse
 from collections import Counter, defaultdict
 import csv
@@ -6,25 +6,39 @@ import json
 import math
 from pathlib import Path
 
-from evolution_injectors import history
+from evolution_injectors import history, local_diets
 from evolution_lab import habitat_areas, prey_diets, ratio
 from evolution_recycling import CARBON
 
 
 ARMS = ("energy", "nitrogen", "phosphorus", "combined")
 CLOUD_ARMS = ("legacy", "clouds")
+FUEL_ARMS = ("fixed", "metabolic")
+RESERVE_ARMS = ("baseline", "reserves")
+# The three chimney microbiomes in biomes.json. White smokers share the alkaline vent habitat.
+VENT_HABITATS = {"alkalineVent", "blackSmoker", "diffuseVent"}
 ELEMENTS = ("Nitrogen", "Phosphorus")
 
 
-def experiments(root, corpse_clouds=False):
+def experiments(root, corpse_clouds=False, metabolic_injector=False, carbohydrate_reserves=False):
     configs, reference = {}, None
-    for arm in CLOUD_ARMS if corpse_clouds else ARMS:
+    arms = FUEL_ARMS if metabolic_injector else CLOUD_ARMS if corpse_clouds else ARMS
+    if carbohydrate_reserves:
+        arms = RESERVE_ARMS
+    for arm in arms:
         config = json.loads((root / arm / "experiment.json").read_text(encoding="utf-8"))
         fixed = config.copy()
         if corpse_clouds:
             if fixed.pop("corpseClouds", None) is not (arm == "clouds"):
                 raise ValueError(f"Wrong corpse cloud setting in {root / arm}")
-        if (fixed.pop("preyRecovery", None) != ("combined" if corpse_clouds else arm) or
+        if metabolic_injector:
+            if not fixed.get("corpseClouds") or fixed.pop("metabolicInjector", None) is not (arm == "metabolic"):
+                raise ValueError(f"Wrong injector pricing in {root / arm}")
+        if carbohydrate_reserves:
+            if (not fixed.get("corpseClouds") or not fixed.get("metabolicInjector") or
+                    fixed.pop("carbohydrateReserves", None) is not (arm == "reserves")):
+                raise ValueError(f"Wrong carbohydrate reserve treatment in {root / arm}")
+        if (fixed.pop("preyRecovery", None) != (arm if arms == ARMS else "combined") or
                 config.get("systemRemoval") != "species" or
                 config["dynamics"] != "clade" or config["treatment"] != "combined" or not config.get("build") or
                 any(config.get(k) for k in ("noInjectors", "extraSearch", "budgetedRemoval", "removalAllocation",
@@ -65,6 +79,7 @@ def meals(ledger, arm, carriers):
     if errors:
         raise ValueError("Unbalanced prey catches")
     balance = Counter(killedCarbon=0, ingestedCarbon=0, injectedKills=0, injectedCarbon=0, injectedBodyCarbon=0,
+                      supportBeyondFirstDay=0,
                       injectedBodyNitrogen=0, injectedBodyPhosphorus=0)
     bodies = {(r["Patch"], r["Habitat"], r["ID"]): r for r in ledger["CladeFlux"]}
     for source in ledger["Budgets"]:
@@ -72,13 +87,29 @@ def meals(ledger, arm, carriers):
             # Hunts have already been multiplied by habitat area.
             carbon = hunt["Biomass"] * CARBON
             balance["killedCarbon"] += carbon * hunt["Killed"]
-            balance["ingestedCarbon"] += (carbon * (hunt["Killed"] - hunt["Unrecovered"]) *
-                                          ledger["OrganicMatter"]["Rates"]["Ingestion"])
+            ingestion = ledger["OrganicMatter"]["Rates"]["Ingestion"]
+            if ledger.get("MetabolicInjector"):
+                injected = math.fsum(s["Carbon"] for s in hunt["Injectors"] or [])
+                # Each real kill can fund at most one hunter-day without storage between meals.
+                # This lower bound misses buffered meals worth less than a full day after clipping.
+                for strike in hunt["Injectors"] or []:
+                    hunter = bodies[source["Patch"], source["Habitat"], strike["ID"]]
+                    # As in prey_diets, use the double-precision gross award and nutrient fraction.
+                    # The exported single-precision energy loses relative accuracy near extinction.
+                    fraction = ratio(hunter["Capacity"], hunter["Primary"] + hunter["Food"])
+                    days = strike["Recovered"] * hunt["EnergyPerKill"] * fraction / hunter["Cost"]
+                    if days > strike["Kills"] * (1 + 1e-6):
+                        if not ledger.get("CarbohydrateReserves"):
+                            raise ValueError("More than one day of support per kill without reserves")
+                        balance["supportBeyondFirstDay"] += days - strike["Kills"]
+            else:
+                injected = (hunt["InjectorKills"] - hunt["Unrecovered"]) * ingestion
+            ordinary = (hunt["Killed"] - hunt["InjectorKills"]) * ingestion
+            balance["ingestedCarbon"] += carbon * (ordinary + injected)
             victim = bodies[source["Patch"], source["Habitat"], hunt["Prey"]]
             balance["injectedKills"] += hunt["InjectorKills"]
             balance["injectedBodyCarbon"] += carbon * hunt["InjectorKills"]
-            injected = sum(s["Energy"] for s in hunt["Injectors"] or []) / hunt["EnergyPerKill"]
-            balance["injectedCarbon"] += carbon * injected * ledger["OrganicMatter"]["Rates"]["Ingestion"]
+            balance["injectedCarbon"] += carbon * injected
             for element in ELEMENTS:
                 balance["injectedBody" + element] += victim["Body" + element] * hunt["InjectorKills"]
     balance["debrisCarbon"] = balance["killedCarbon"] - balance["ingestedCarbon"]
@@ -113,6 +144,7 @@ def meals(ledger, arm, carriers):
         survivors = row["Population"]
         hunter["supported"] += area * support
         hunter["survivors"] += area * survivors
+        hunter["fuelSupport"] += area * fraction * diet.get("InjectedEnergy", 0) / row["Cost"]
         if any(diet.get("Injected" + k) for k in ("Energy", *ELEMENTS)):
             # Withhold one element at a time from this very same meal. Switching the
             # entire world would also change conventional catches and the prey mix.
@@ -121,10 +153,11 @@ def meals(ledger, arm, carriers):
                     reduced = {**diet, "Injected" + element: 0}
                     remaining = supported(row, reduced, arm)
                     hunter[element] += area * max(0, survivors - max(0, remaining - row["Killed"]))
-            for name, energy in (("nutrient", True), ("all", False)):
+            for name, energy, nutrients in (("nutrient", True, False), ("energy", False, True),
+                                             ("all", False, False)):
                 if energy and arm == "energy":
                     continue
-                alternative = supported(row, diet, arm, nutrients=False, energy=energy)
+                alternative = supported(row, diet, arm, nutrients=nutrients, energy=energy)
                 gain = survivors - max(0, alternative - row["Killed"])
                 hunter[name] += area * max(0, gain)
         hunter["faster"] += area * support * (row["FedFitness"] > row["Fitness"] * (1 + 1e-10))
@@ -155,63 +188,131 @@ def defense_gains(observations, end):
                        priorLoss=c["priorLossFraction"], currentLoss=c["lossFraction"], retained5=retained)
 
 
+def specialist_sites(ledger, armed, previous):
+    """Keep the last five surviving densities for each uninterrupted local specialist streak."""
+    shares = local_diets(ledger)
+    current = {}
+    for row in ledger["CladeFlux"]:
+        key = row["Patch"], row["Habitat"], row["ID"]
+        if row["ID"] in armed and shares.get(key, 0) >= 0.30 and row["Population"] > 0:
+            current[key] = (*previous.get(key, ())[-4:], row["Population"])
+    return current
+
+
+def specialist_windows(sample, cells, sites):
+    """Retain simultaneous streaks, including weaker sites outside a carrier's best habitat."""
+    biomes = {p["ID"]: p["Biome"] for p in sample["Patches"]}
+    for (patch, habitat, key), densities in sites.items():
+        if len(densities) != 5:
+            continue
+        yield dict(generation=sample["Generation"], id=key, patch=patch, biome=biomes[patch], habitat=habitat,
+                   vent=habitat in VENT_HABITATS, minimum=min(densities), density=densities[-1],
+                   granules=cells[key]["granules"], granulesThroughout=cells[key]["reserveStreak"] >= 5)
+
+
 def measure(folder, config, seed, arm):
-    turns, carriers, sustained = [], [], set()
-    joint = set()
-    streaks = Counter()
-    combined = Counter()
+    turns, carriers = [], []
+    windows = []
+    streaks, specialists = defaultdict(Counter), defaultdict(set)
+    sites = {}
 
     def observe(sample, previous, cells):
+        nonlocal sites
         generation = sample["Generation"]
         armed = {key for key, c in cells.items() if key != sample["Player"] and c["armed"]}
+        wild_density = math.fsum(c["population"] for key, c in cells.items() if key != sample["Player"])
         ledger = sample["Accounting"]
         if "corpseClouds" in config and ledger.get("CorpseClouds") != config["corpseClouds"]:
             raise ValueError(f"Wrong corpse cloud policy in {folder} at G{generation}")
+        if "metabolicInjector" in config and ledger.get("MetabolicInjector") != config["metabolicInjector"]:
+            raise ValueError(f"Wrong injector pricing in {folder} at G{generation}")
+        if "carbohydrateReserves" in config and (
+                ledger.get("CarbohydrateReserves") != config["carbohydrateReserves"] or
+                (not config["carbohydrateReserves"] and any(c["granules"] for c in cells.values()))):
+            raise ValueError(f"Wrong reserve policy in {folder} at G{generation}")
         balance, feeding = meals(ledger, config["preyRecovery"], armed)
+        # An ID can meet the local test by moving between different patches. Also
+        # report the strongest five-census minimum in a single, unchanged habitat.
+        qualifying = {key for key in armed if cells[key]["injectorSpecialist"]}
+        sites = specialist_sites(ledger, qualifying, sites) if qualifying else {}
+        strongest = {}
+        for window in specialist_windows(sample, cells, sites):
+            windows.append(window)
+            key = window["id"]
+            if window["minimum"] > strongest.get(key, (0,))[0]:
+                strongest[key] = window["minimum"], window["patch"], window["habitat"]
+                specialists["sameSite5"].add(key)
         totals = Counter()
         for key, amounts in feeding.items():
             totals.update(amounts)
             dependence = ratio(amounts["nutrient"], amounts["survivors"])
+            fuel = ratio(amounts["energy"], amounts["survivors"])
             total = ratio(amounts["all"], amounts["survivors"])
             cell = cells[key]
-            for share, counts, specialists in ((dependence, streaks, sustained), (total, combined, joint)):
-                counts[key] = counts[key] + 1 if share >= 0.30 else 0
-                if counts[key] >= 5:
-                    specialists.add(key)
+            for name, share in (("nutrientSpecialist5", dependence), ("jointSpecialist5", total),
+                                ("energyDependent5", fuel), ("rangeEnergy5", cell["diet"])):
+                streaks[key][name] = streaks[key][name] + 1 if share >= 0.30 else 0
+                if streaks[key][name] >= 5:
+                    specialists[name].add(key)
+            minimum, patch, habitat = strongest.get(key, (0, None, None))
             carriers.append(dict(generation=generation, id=key, survivors=amounts["survivors"],
+                                 granules=cell["granules"], reserveStreak=cell["reserveStreak"],
+                                 siteMinimum5=minimum, sitePatch=patch, siteHabitat=habitat,
+                                 population=cell["population"], populationShare=ratio(cell["population"], wild_density),
+                                 localStreak=cell["injectorSpecialist"], rangeStreak=streaks[key]["rangeEnergy5"],
+                                 dependentStreak=streaks[key]["energyDependent5"], fuelSupport=amounts["fuelSupport"],
                                  nitrogenGain=amounts["Nitrogen"], phosphorusGain=amounts["Phosphorus"],
                                  nutrientGain=amounts["nutrient"], allGain=amounts["all"],
+                                 energyGain=amounts["energy"], energyDependence=fuel,
                                  dependence=dependence, totalDependence=total, energyShare=cell["diet"],
                                  localEnergyShare=cell["peakLocalDiet"], kills=cell["kills"], upgraded=cell["upgraded"],
                                  organic=cell["organic"], hydrolase=cell["hydrolase"]))
         for key in set(streaks) - armed:
             del streaks[key]
-            del combined[key]
         turns.append(dict(generation=generation, supported=totals["supported"], survivors=totals["survivors"],
                           nitrogenGain=totals["Nitrogen"], phosphorusGain=totals["Phosphorus"],
-                          nutrientGain=totals["nutrient"], allGain=totals["all"], faster=totals["faster"], **balance))
+                          nutrientGain=totals["nutrient"], energyGain=totals["energy"], allGain=totals["all"],
+                          fuelSupport=totals["fuelSupport"],
+                          faster=totals["faster"], **balance))
 
     match, world, _, observations = history(folder, config, seed, arm, observe)
-    world.update(nutrientSpecialist5=len(sustained), jointSpecialist5=len(joint),
+    for name in ("nutrientSpecialist5", "jointSpecialist5", "energyDependent5", "rangeEnergy5", "sameSite5"):
+        world[name] = len(specialists[name])
+    # Keep the original diet criterion. Separately count IDs above a descriptive density floor.
+    for name, group in (("site", windows), ("nonVent", [w for w in windows if not w["vent"]]),
+                        ("outsideVentPatch", [w for w in windows if w["biome"] != "Vents"])):
+        world[name + "IDs"] = len({w["id"] for w in group})
+        world[name + "DenseIDs"] = len({w["id"] for w in group if w["minimum"] >= 1})
+        world[name + "PeakMinimum"] = max((w["minimum"] for w in group), default=0)
+    last = [c for c in observations if c["generation"] == config["generations"]]
+    world.update(reserveGains=sum(c["reserveGain"] for c in observations),
+                 reserveLosses=sum(c["reserveLoss"] and c["parent"] is None for c in observations),
+                 final_reserves=sum(c["granules"] for c in last),
+                 final_armedReserves=sum(c["granules"] and c["armed"] for c in last),
                  maxTotalDependence=max((c["totalDependence"] for c in carriers), default=0),
                  adhesionAfterHeavyHit=sum(c["adhesion"] > c["priorAdhesion"] for c in observations
                                            if c["parent"] is None and c["priorLossFraction"] >= 0.01),
                  maxDependence=max((c["dependence"] for c in carriers), default=0),
                  **{"final_" + k: v for k, v in turns[-1].items() if k != "generation"})
-    return match, world, turns, carriers, defense_gains(observations, config["generations"])
+    return match, world, turns, carriers, defense_gains(observations, config["generations"]), windows
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("origins", nargs="+", type=Path, help="Folders each containing all treatments")
-    parser.add_argument("--corpse-clouds", action="store_true", help="Pair legacy and clouds with both nutrients on")
+    pairing = parser.add_mutually_exclusive_group()
+    pairing.add_argument("--corpse-clouds", action="store_true", help="Pair legacy and clouds with both nutrients on")
+    pairing.add_argument("--metabolic-injector", action="store_true",
+                         help="Pair fixed and metabolic pricing with clouds and both nutrients on")
+    pairing.add_argument("--carbohydrate-reserves", action="store_true",
+                         help="Pair baseline and reserves with metabolic pricing and both nutrients on")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     tables = defaultdict(list)
     seen = set()
-    arms = CLOUD_ARMS if args.corpse_clouds else ARMS
     for root in args.origins:
-        configs = experiments(root, args.corpse_clouds)
+        configs = experiments(root, args.corpse_clouds, args.metabolic_injector, args.carbohydrate_reserves)
+        arms = list(configs)
         base = configs[arms[0]]
         for i in range(base["worlds"]):
             key = base["scenario"], base["seed"] + i
@@ -221,7 +322,7 @@ def main():
             reference, worlds = None, {}
             for arm, config in configs.items():
                 folder = root / arm / f"world-{i+1:04}"
-                match, world, turns, carriers, gains = measure(folder, config, key[1], arm)
+                match, world, turns, carriers, gains, windows = measure(folder, config, key[1], arm)
                 if reference is not None and match != reference:
                     raise ValueError(f"Different starting world or turn seeds in {folder}")
                 reference = match
@@ -231,6 +332,7 @@ def main():
                 tables["turns"].extend(dict(**label, **row) for row in turns)
                 tables["carriers"].extend(dict(**label, **row) for row in carriers)
                 tables["defenses"].extend(dict(**label, **row) for row in gains)
+                tables["sites"].extend(dict(**label, **row) for row in windows)
                 if arm != arms[0]:
                     delta = {k: v - worlds[arms[0]][k] for k, v in world.items() if k != "first"}
                     tables["pairs"].append(dict(**label, **delta))
@@ -247,7 +349,8 @@ def main():
         group = [w for w in tables["worlds"] if w["arm"] == arm]
         print(arm, "  ".join(f"{k} {sum(w[k] for w in group)}" for k in
                             ("final_wild", "final_armed", "injectorSpecialist5", "nutrientSpecialist5",
-                             "jointSpecialist5", "afterHeavyHit", "armorAfterHeavyHit", "adhesionAfterHeavyHit")))
+                             "jointSpecialist5", "afterHeavyHit", "armorAfterHeavyHit", "adhesionAfterHeavyHit",
+                             "final_reserves", "final_armedReserves", "siteDenseIDs", "nonVentDenseIDs")))
 
 
 if __name__ == "__main__":

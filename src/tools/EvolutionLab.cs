@@ -25,6 +25,8 @@ public partial class EvolutionLab : Node
     private bool noHeat;
     private bool guaranteeInjectorRemoval;
     private bool legacyInjectorRecovery;
+    private bool fixedInjectorEnergy;
+    private bool disableCarbohydrateReserves;
     private bool retryFailedSplits;
     private PreyNutrient.Recovery preyRecovery = PreyNutrient.Recovery.Combined;
     private ExtraMutationSearch.Treatment? extraSearch;
@@ -52,6 +54,10 @@ public partial class EvolutionLab : Node
             noHeat = arguments.Contains("--no-heat");
             guaranteeInjectorRemoval = arguments.Contains("--guarantee-injector-removal");
             legacyInjectorRecovery = arguments.Contains("--legacy-injector-recovery");
+            fixedInjectorEnergy = arguments.Contains("--fixed-injector-energy");
+            disableCarbohydrateReserves = arguments.Contains("--no-carbohydrate-reserves");
+            if (legacyInjectorRecovery && fixedInjectorEnergy)
+                throw new ArgumentException("Choose only one injector recovery control");
             retryFailedSplits = arguments.Contains("--retry-failed-splits");
             bool noPhototrophy = arguments.Contains("--no-phototrophy");
             double hydrogen = 1;
@@ -183,7 +189,8 @@ public partial class EvolutionLab : Node
                     throw new InvalidDataException("Wrong injector replay checkpoint");
 
                 InjectorReplay.Write(Path.Combine(directory, "replay.json"), world, target,
-                    noHeat || IsSurfaceScenario(scenario), preyRecovery, legacyInjectorRecovery);
+                    noHeat || IsSurfaceScenario(scenario), preyRecovery, legacyInjectorRecovery, fixedInjectorEnergy,
+                    disableCarbohydrateReserves);
                 Finish(0);
                 return;
             }
@@ -289,7 +296,8 @@ public partial class EvolutionLab : Node
                 scenario is "NoHydrolysis" or "FadeNoHydrolysis",
                 noHeat || scenario == "NoThermosynthesis" || IsSurfaceScenario(scenario), scenario == "NoPlume", fade,
                 treatment, dynamics, guaranteeInjectorRemoval, retryFailedSplits,
-                SearchForTurn(extraSearch, generation), preyRecovery, legacyInjectorRecovery);
+                SearchForTurn(extraSearch, generation), preyRecovery, legacyInjectorRecovery, fixedInjectorEnergy,
+                disableCarbohydrateReserves);
             EvolutionTelemetry.Write(SnapshotPath(), world, generation, seed, run);
             if (inspectModifiers)
                 EvolutionModifierTelemetry.Write(SnapshotPath(), world, generation);
@@ -342,7 +350,8 @@ public partial class EvolutionLab : Node
         bool disablePlumes = false, bool useLegacyGlucoseDecay = false, string treatment = "combined",
         string dynamics = "clade", bool guaranteeInjectorRemoval = false, bool retryFailedSplits = false,
         ExtraMutationSearch.Treatment? extraSearch = null,
-        PreyNutrient.Recovery preyRecovery = PreyNutrient.Recovery.Combined, bool legacyInjectorRecovery = false)
+        PreyNutrient.Recovery preyRecovery = PreyNutrient.Recovery.Combined, bool legacyInjectorRecovery = false,
+        bool fixedInjectorEnergy = false, bool disableCarbohydrateReserves = false)
     {
         if (treatment is not ("reference" or "ammonia" or "founders" or "combined"))
             throw new ArgumentException("Unknown lab treatment", nameof(treatment));
@@ -361,6 +370,8 @@ public partial class EvolutionLab : Node
             RetryFailedSplits = retryFailedSplits,
             PreyRecovery = preyRecovery,
             LegacyInjectorRecovery = legacyInjectorRecovery,
+            FixedInjectorEnergy = fixedInjectorEnergy,
+            DisableCarbohydrateReserves = disableCarbohydrateReserves,
             ExtraSearch = extraSearch ?? (guaranteeInjectorRemoval || retryFailedSplits ?
                 ExtraMutationSearch.Treatment.None : ExtraMutationSearch.Default),
             UseMichePopulation = dynamics != "clade",

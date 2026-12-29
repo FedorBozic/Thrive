@@ -90,6 +90,8 @@ internal static class EvolutionTelemetry
                 PredationVersion = results.ResourceUse.CladeFlux ? 4 : 3,
                 PreyRecovery = results.ResourceUse.CladeFlux ? results.Accounting.PreyRecovery.ToString() : null,
                 CorpseClouds = results.ResourceUse.CladeFlux && !results.Accounting.LegacyInjectorRecovery,
+                MetabolicInjector = results.ResourceUse.CladeFlux && results.Accounting.MetabolicInjector,
+                CarbohydrateReserves = results.ResourceUse.CladeFlux && results.Accounting.CarbohydrateReserves,
                 RunoffFraction = Constants.AUTO_EVO_CHUNK_LEAK_MULTIPLIER,
                 ResourceChanges = results.ResourceUse.Changes,
                 results.ResourceUse.MineralBalances,

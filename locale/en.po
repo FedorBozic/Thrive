@@ -3274,6 +3274,15 @@ msgstr "Glucose concentrations have drastically dropped!"
 msgid "GLUCOSE_LEVEL"
 msgstr "Glucose level"
 
+msgid "GLYCOGEN_GRANULES"
+msgstr "Glycogen Granules"
+
+msgid "GLYCOGEN_GRANULES_DESCRIPTION"
+msgstr "Pack surplus glucose into glycogen. Your cell draws on this reserve automatically when food is scarce or daylight fades."
+
+msgid "GLYCOGEN_GRANULES_EFFECT"
+msgstr "Adds 1.5 glucose storage at ancestral size. Bacterial capacity scales with volume and available space. Granules start empty and require cytoplasm and enzymes."
+
 msgid "GLYCOLYSIS"
 msgstr "Glycolysis"
 

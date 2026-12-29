@@ -122,6 +122,10 @@ def run_worker(folder, seed, config, godot, replay=None):
         command.append("--prey-recovery=" + config["preyRecovery"])
     if config.get("corpseClouds") is False:
         command.append("--legacy-injector-recovery")
+    elif config.get("corpseClouds") and not config.get("metabolicInjector"):
+        command.append("--fixed-injector-energy")
+    if config.get("carbohydrateReserves") is False:
+        command.append("--no-carbohydrate-reserves")
     if config.get("modifiers"):
         command.append("--modifiers")
     if config["scenario"] != "Calibration":
@@ -163,8 +167,13 @@ def main():
                         help="Try the injector first when a carrier receives a normal paid removal turn")
     parser.add_argument("--prey-recovery", choices=("energy", "nitrogen", "phosphorus", "combined"),
                         help="Recover energy alone or also the chosen elements from prey (default both)")
-    parser.add_argument("--legacy-injector-recovery", action="store_true",
+    pricing = parser.add_mutually_exclusive_group()
+    pricing.add_argument("--legacy-injector-recovery", action="store_true",
                         help="Control using the former interception and catabolism limits for all elements")
+    pricing.add_argument("--fixed-injector-energy", action="store_true",
+                         help="Control using the previous corpse inventory and fixed energy per catch")
+    parser.add_argument("--no-carbohydrate-reserves", action="store_true",
+                        help="Disable wild acquisition of glycogen granules")
     parser.add_argument("--checkpoint", type=int, default=10)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--background", action="store_true")
@@ -178,8 +187,12 @@ def main():
     manifest = output / "experiment.json"
     if args.report_only or args.resume:
         config = json.loads(manifest.read_text(encoding="utf-8"))
+        if args.no_carbohydrate_reserves and config.get("carbohydrateReserves") is not False:
+            parser.error("Carbohydrate reserves are fixed by the original experiment")
         if args.legacy_injector_recovery and config.get("corpseClouds", True):
             parser.error("Injector recovery is fixed by the original experiment")
+        if args.fixed_injector_energy and (not config.get("corpseClouds") or config.get("metabolicInjector")):
+            parser.error("Injector pricing is fixed by the original experiment")
         if args.prey_recovery and args.prey_recovery != config.get("preyRecovery", "energy"):
             parser.error("Prey recovery is fixed by the original experiment")
         if args.extra_search and args.extra_search != config.get("extraSearch"):
@@ -250,7 +263,11 @@ def main():
         if args.scenario != "Calibration" and args.dynamics in (None, "clade"):
             config["preyRecovery"] = args.prey_recovery or "combined"
             config["corpseClouds"] = not args.legacy_injector_recovery
-        elif args.prey_recovery or args.legacy_injector_recovery:
+            config["metabolicInjector"] = config["corpseClouds"] and not args.fixed_injector_energy
+            config["carbohydrateReserves"] = not args.no_carbohydrate_reserves
+        elif args.no_carbohydrate_reserves:
+            parser.error("Carbohydrate reserves require evolving clade worlds")
+        elif args.prey_recovery or args.legacy_injector_recovery or args.fixed_injector_energy:
             parser.error("Prey recovery requires evolving clade worlds")
         if (args.extra_search or args.budgeted_removal or args.removal_allocation or args.original_search or
                 args.injector_first):
@@ -601,7 +618,7 @@ def predation_metrics(ledger):
         killed, exposed = hunt["Killed"], hunt["Exposed"]
         injected = hunt.get("InjectorKills", 0)
         lost = hunt.get("Unrecovered", 0)
-        recovered = killed - lost
+        metabolic = ledger.get("MetabolicInjector", False)
         unit, demand = hunt["EnergyPerKill"], hunt["Demand"]
         awards = source["Awards"]
         expected = 0
@@ -610,19 +627,27 @@ def predation_metrics(ledger):
             encounters = exposed * (demand / (available + demand))
             expected = encounters if continuous else min(math.floor(encounters + 0.5), math.floor(demand / unit))
         energy = math.fsum(a["Energy"] for a in awards)
+        supply = exposed * unit
+        earned = (killed - lost) * unit
         # An injector can kill without an award or take food alongside ordinary hunting.
         # Old histories only have the aggregate mortality on the victim.
         if "Injectors" in hunt:
             strikes = hunt["Injectors"] or []
             strike_energy = math.fsum(i["Energy"] for i in strikes)
+            if metabolic:
+                supply = (exposed - injected) * unit + math.fsum(i["Potential"] for i in strikes)
+                earned = (killed - injected) * unit + strike_energy
+                returned = math.fsum(i["Carbon"] for i in strikes)
+            else:
+                returned = strike_energy / unit if unit else 0
             counts["injectorEnergy"] += strike_energy
             counts["predationErrors"] += (
                 not math.isclose(injected, math.fsum(i["Kills"] for i in strikes), rel_tol=1e-6) or
-                not math.isclose(strike_energy, (injected - lost) * unit, rel_tol=1e-5, abs_tol=1e-6) or
+                not math.isclose(returned, injected - lost, rel_tol=1e-5, abs_tol=1e-6) or
                 len(strikes) != len({(i["ID"], i["Founder"]) for i in strikes}) or
                 any(i["Kills"] <= 0 or i["Energy"] < 0 or (source["Patch"], i["ID"], i["Founder"]) == key or
                     (source["Patch"], i["ID"], i["Founder"]) not in outcomes or
-                    i["Energy"] > i["Kills"] * unit * 1.00001 + 1e-12 or
+                    i["Energy"] > (i["Potential"] if metabolic else i["Kills"] * unit) * 1.00001 + 1e-12 or
                     i["Energy"] > math.fsum(a["Energy"] for a in awards if a["ID"] == i["ID"] and
                                             a["Founder"] == i["Founder"]) for i in strikes))
         prey = victim.get("Opening", 0)
@@ -631,7 +656,7 @@ def predation_metrics(ledger):
             prey = min(prey, density)
         flux = ledger.get("CladeFluxVersion") == 1
         # Injector fatalities can leave some or all of the biomass unclaimed.
-        encounter_error = (recovered * unit > demand * 1.000001 + 1e-12 if flux else
+        encounter_error = (earned > demand * 1.000001 + 1e-12 if flux else
                            not math.isclose(killed, expected, rel_tol=1e-6))
         counts["predationErrors"] += (
             not source["IsPrey"] or (site, key) in seen or not victim or
@@ -643,8 +668,8 @@ def predation_metrics(ledger):
             not math.isclose(killed, area * victim.get("Killed", 0)) or
             killed > outcome.get("Deaths", 0) or demand < 0 or
             not math.isclose(unit, yield_per_mass * hunt["Biomass"], rel_tol=1e-5) or
-            not math.isclose(source["Available"], exposed * unit, rel_tol=1e-5) or
-            not math.isclose(energy, recovered * unit, rel_tol=1e-5, abs_tol=1e-6) or
+            not math.isclose(source["Available"], supply, rel_tol=1e-5, abs_tol=1e-12) or
+            not math.isclose(energy, earned, rel_tol=1e-5, abs_tol=1e-6) or
             (killed > 0 and not math.isclose(demand, math.fsum(a["Limit"] for a in awards), rel_tol=1e-5)) or
             any((source["Patch"], a["ID"], a["Founder"]) == key for a in awards))
         seen.add((site, key))
@@ -660,7 +685,7 @@ def predation_metrics(ledger):
         counts["injectorKills"] += injected
         counts["unrecoveredPrey"] += lost
         counts["founderKills"] += killed if hunt["PreyFounder"] else 0
-        counts["biomassEaten"] += recovered * hunt["Biomass"]
+        counts["biomassEaten"] += (killed - lost) * hunt["Biomass"]
         counts["preyEnergy"] += energy
 
     for key, received in consumers.items():
@@ -754,8 +779,16 @@ def prey_diets(ledger):
             hunter = strike["ID"]
             row = cells[(*site, hunter)]
             intercepted = strike["Recovered"]
-            errors += not 0 <= intercepted <= strike["Kills"] * (1 + 1e-10)
             fraction = ratio(row["Capacity"], row["Primary"] + row["Food"])
+            if ledger.get("MetabolicInjector"):
+                # Recovered is gross award / conventional unit price. It can exceed
+                # the kill count. Audit actual body carbon and the ATP award separately.
+                errors += not 0 <= intercepted * unit <= strike["Potential"] * (1 + 1e-10)
+                used = ratio(intercepted * unit, strike["Potential"]) * fraction
+                errors += not math.isclose(strike["Carbon"], used * 0.9 * strike["Kills"],
+                                           rel_tol=1e-6, abs_tol=1e-14)
+            else:
+                errors += not 0 <= intercepted <= strike["Kills"] * (1 + 1e-10)
             errors += not math.isclose(strike["Energy"], intercepted * unit * fraction, rel_tol=1e-5, abs_tol=1e-12)
             if fraction:
                 ordinary[hunter] -= intercepted
@@ -1042,7 +1075,8 @@ ORGANIC_TREATMENTS = {
 }
 
 
-def balanced_flux(flux, rates, opening, capacity, killed, closing, continuous=False, settled=False, unrecovered=0):
+def balanced_flux(flux, rates, opening, capacity, killed, closing, continuous=False, settled=False, unrecovered=0,
+                  injected=None):
     """Reconstruct overlapping losses without counting the viability cutoff as mortality."""
     mass = flux["UnitMass"]
     if not math.isfinite(mass) or mass <= 0 or not 0 <= killed <= opening or capacity < 0:
@@ -1068,7 +1102,12 @@ def balanced_flux(flux, rates, opening, capacity, killed, closing, continuous=Fa
     leakage = supported * rates["Leakage"] * mass
     if not 0 <= unrecovered <= killed:
         return False
-    residue = (killed - (killed - unrecovered) * rates["Ingestion"]) * mass
+    if injected is None:
+        residue = (killed - (killed - unrecovered) * rates["Ingestion"]) * mass
+    else:
+        if not unrecovered <= injected <= killed:
+            return False
+        residue = ((killed - injected) * (1 - rates["Ingestion"]) + unrecovered) * mass
     debris = (turnover + shortfall) * mass + residue
     expected = dict(Recruits=recruits, ShortfallDeaths=shortfall, BelowThreshold=cutoff,
                     Replacements=turnover, Leakage=leakage, GrazingResidue=residue,
@@ -1104,10 +1143,12 @@ def organic_metrics(ledger, patches=None, player=None):
     outcomes = {(r["Patch"], r["ID"], r["Founder"]): r for r in ledger["Outcomes"]}
     totals["organicErrors"] += len(ledger["Outcomes"]) - len(outcomes)
     unrecovered = {}
+    injected = Counter()
     for source in ledger.get("Budgets", []):
         if hunt := source.get("Hunt"):
             key = source["Patch"], hunt["Prey"], hunt["PreyFounder"]
             unrecovered[key] = unrecovered.get(key, 0) + hunt.get("Unrecovered", 0)
+            injected[key] += hunt.get("InjectorKills", 0)
     for record in material["Cohorts"]:
         key = record["Patch"], record["ID"], record["Founder"]
         row = outcomes.pop(key, None)
@@ -1118,7 +1159,7 @@ def organic_metrics(ledger, patches=None, player=None):
         opening, capacity, killed, closing = (row[k] for k in ("Opening", "Capacity", "Killed", "Population"))
         if not balanced_flux(flux, material["Rates"], opening, capacity, killed, closing,
                              ledger.get("DemographyVersion") == 2, ledger.get("CladeFluxVersion") == 1,
-                             unrecovered.get(key, 0)):
+                             unrecovered.get(key, 0), injected[key] if ledger.get("MetabolicInjector") else None):
             totals["organicErrors"] += 1
             continue
         mass = flux["UnitMass"]
@@ -2758,6 +2799,12 @@ def report(output, config):
             if generation and "corpseClouds" in config and (
                     sample["Accounting"].get("CorpseClouds") != config["corpseClouds"]):
                 raise ValueError(f"Unexpected corpse recovery in {folder} at {generation}")
+            if generation and "metabolicInjector" in config and (
+                    sample["Accounting"].get("MetabolicInjector") != config["metabolicInjector"]):
+                raise ValueError(f"Unexpected injector pricing in {folder} at {generation}")
+            if generation and "carbohydrateReserves" in config and (
+                    sample["Accounting"].get("CarbohydrateReserves") != config["carbohydrateReserves"]):
+                raise ValueError(f"Unexpected reserve treatment in {folder} at {generation}")
             if generation == 0:
                 initial_water = {p["ID"]: p for p in sample["Patches"]}
                 units = sample.get("PhysicalUnits")

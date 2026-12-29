@@ -256,7 +256,7 @@ public class OrganelleDiscoveryTests
                 continue;
 
             bool starting = definition.InternalName is "acetogenesis" or "cytoplasm" or "pilus" or "peptidoglycan"
-                or "contractileInjector";
+                or "contractileInjector" or "glycogenGranules";
             AssertThat(definition.AvailableFromStart).IsEqual(starting);
             AssertThat(progress.RequiresUnlock(definition, game)).IsEqual(!starting);
         }

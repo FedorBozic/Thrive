@@ -13,7 +13,8 @@ using AutoEvo;
 internal static class InjectorReplay
 {
     public static void Write(string path, GameWorld world, int generation, bool disableHeat,
-        PreyNutrient.Recovery recovery = PreyNutrient.Recovery.Combined, bool legacyInjectorRecovery = false)
+        PreyNutrient.Recovery recovery = PreyNutrient.Recovery.Combined, bool legacyInjectorRecovery = false,
+        bool fixedInjectorEnergy = false, bool disableCarbohydrateReserves = false)
     {
         var timer = Stopwatch.StartNew();
         var rules = CladeRules.For(world) ?? throw new InvalidDataException("Expected microbial clade flux");
@@ -22,6 +23,8 @@ internal static class InjectorReplay
             DisableThermosynthesis = disableHeat,
             PreyRecovery = recovery,
             LegacyInjectorRecovery = legacyInjectorRecovery,
+            FixedInjectorEnergy = fixedInjectorEnergy,
+            DisableCarbohydrateReserves = disableCarbohydrateReserves,
         };
         var cache = new SimulationCache(world.WorldSettings);
         var residents = world.Map.FindAllSpeciesWithPopulation().ToList();
@@ -167,7 +170,7 @@ internal static class InjectorReplay
             if (award.Injected > 0)
             {
                 kills += award.Injected;
-                double offered = award.Injected * award.Supply.EnergyPerKill;
+                double offered = award.Injected * (award.Spill?.Potential ?? award.Supply.EnergyPerKill);
                 potential += offered;
                 accessible += offered * (award.Spill?.Accessible ??
                     InjectorHunt.InterceptedFraction((MicrobeSpecies)cell.Design, award.Supply.Prey!, cache,

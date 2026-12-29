@@ -543,6 +543,10 @@ public class MicrobeDeathSystemTests
         {
             foreach (var element in new[] { Compound.Ammonia, Compound.Phosphates })
                 AssertThat(structure[element]).IsEqualApprox(species.TotalReproductionCost[element], 0.0001f);
+
+            double carbon = SimulationParameters.GetCompound(Compound.Glucose).Physical
+                .ToAttomoles(structure[Compound.Glucose]) * 6;
+            AssertThat(carbon).IsEqualApprox(species.BiomassPerCell * 12.4 / 12000 * 1e6, 0.001);
         }
 
         if (digested)
@@ -592,9 +596,7 @@ public class MicrobeDeathSystemTests
                 {
                     Compound.Ammonia => Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA,
                     Compound.Phosphates => Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES,
-                    Compound.Glucose => (Constants.MICROBE_REPRODUCTION_COST_BASE_AMMONIA +
-                        Constants.MICROBE_REPRODUCTION_COST_BASE_PHOSPHATES) *
-                        Constants.ADDITIONAL_DIGESTIBLE_GLUCOSE_AMOUNT_MULTIPLIER,
+                    Compound.Glucose => (float)MicrobeSpecies.StructuralGlucose(species.BiomassPerCell),
                     _ => 0,
                 };
                 released += Constants.COMPOUND_MAKEUP_RELEASE_FRACTION * body;
@@ -607,7 +609,7 @@ public class MicrobeDeathSystemTests
                     if (composition.Key == compound.ID)
                         released += composition.Value * Constants.COMPOUND_MAKEUP_RELEASE_FRACTION;
 
-                    if (compound.ID == Compound.Glucose)
+                    if (!bacterial && compound.ID == Compound.Glucose)
                     {
                         released += composition.Value * Constants.COMPOUND_MAKEUP_RELEASE_FRACTION *
                             Constants.ADDITIONAL_DIGESTIBLE_GLUCOSE_AMOUNT_MULTIPLIER;

@@ -585,8 +585,9 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
 
                 var hunter = award.Cell;
                 var victim = consumers[award.Supply.Prey!];
-                var meal = hunter.Injector!.Recover(victim, hunter.Meals / hunter.Opening, award.Supply.EnergyPerKill);
-                double density = award.Injected * meal.Energy * award.Supply.EnergyPerKill / hunter.Cost;
+                var meal = hunter.Injector!.Recover(victim, hunter.Meals / hunter.Opening, award.Supply.EnergyPerKill,
+                    hunter.Cost);
+                double density = award.Injected * meal.Energy * meal.Potential / hunter.Cost;
                 hunter.Food += density;
                 hunter.PreySupport += density;
                 awards[i] = award with { Density = density, Spill = meal };
@@ -625,6 +626,9 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
             if (award.Injected > 0)
             {
                 victim.InjectorKills += award.Injected;
+                if (global.MetabolicInjector)
+                    taken = award.Carbon * award.Cell.UsedFraction;
+
                 victim.Unrecovered += Math.Max(0, award.Injected - taken);
                 taken = award.Injected;
             }
@@ -667,6 +671,8 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
         Compound Donor, double Need, bool Runoff = false, double Injected = 0, InjectorHunt.Meal? Spill = null)
     {
         public double Recovered => Density * Cell.Cost / Supply.EnergyPerKill;
+        public double Carbon => Spill is { } meal ? Injected * meal.Carbon :
+            Recovered * OrganicMatterFlux.Reference.Ingestion;
 
         // Whole victim equivalents for each element, before clipping to the hunter's remaining needs.
         public double Nitrogen => Spill is { } meal ? Injected * meal.Nitrogen :

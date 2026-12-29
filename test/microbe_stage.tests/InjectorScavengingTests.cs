@@ -42,6 +42,21 @@ public class InjectorScavengingTests
     }
 
     [TestCase]
+    public void GlycogenLetsAnAIKeepMoreGlucoseFromTheSameLoadedVictim()
+    {
+        bool full = Environment.GetEnvironmentVariable("THRIVE_SCAVENGING_FULL") == "1";
+        for (int seed = 101; seed <= (full ? 106 : 101); ++seed)
+        {
+            var basal = RunTrial("basal", seed, full);
+            var reserve = RunTrial("granules", seed, full);
+            AssertThat(basal.Stored).IsLessEqual(0.75001f);
+            AssertThat(reserve.Stored).IsGreater(0.75f);
+            AssertThat(reserve.Jet + reserve.Cloud).IsGreater(basal.Jet + basal.Cloud);
+            AssertThat(reserve.OtherUse).IsGreater(0.0f);
+        }
+    }
+
+    [TestCase]
     public void NearbyScavengerSeeksPublicFoodButStillFleesDanger()
     {
         using var session = new ContractileInjectorTests.Session(aiCarrier: true);
@@ -74,17 +89,21 @@ public class InjectorScavengingTests
         AssertThat((cell.Get<MicrobeAI>().TargetPosition - here).Dot(away)).IsGreater(0.0f);
     }
 
-    private static void RunTrial(string treatment, int seed, bool full)
+    private static Intake RunTrial(string treatment, int seed, bool full)
     {
-        bool ai = treatment is "ai" or "stop" or "guard";
+        bool loaded = treatment is "basal" or "granules";
+        bool ai = loaded || treatment is "ai" or "stop" or "guard";
         using var session = new ContractileInjectorTests.Session(aiCarrier: ai, transport: 10, hydrolases: 5,
-            volumeChange: treatment is "engulf" or "large" ? 200 : 0, seed: seed);
+            volumeChange: treatment is "engulf" or "large" ? 200 : 0, seed: seed, granules: treatment == "granules");
         var sim = session.Simulation;
         var hunter = ai ? session.Other : session.Player;
         var prey = ai ? session.Player : session.Other;
         var attacker = new Collector(hunter);
         foreach (var id in Food)
             prey.Get<CompoundStorage>().Compounds.Compounds[id] = 0;
+
+        if (loaded)
+            prey.Get<CompoundStorage>().Compounds.AddCompound(Compound.Glucose, 0.75f, true);
 
         sim.CloudSystem.EmptyAllClouds();
         session.Aim(Vector3.Forward);
@@ -118,10 +137,21 @@ public class InjectorScavengingTests
 
         var release = prey.Get<OrganelleContainer>().Release!;
         var opening = new Dictionary<Compound, float>(release.Compounds);
+
+        // An empty ancestral victim releases 90% of its structural carbon at six C per glucose.
+        if (loaded)
+        {
+            AssertThat(opening[Compound.Glucose]).IsGreater(1.5f);
+        }
+        else
+        {
+            AssertThat(opening[Compound.Glucose]).IsEqualApprox(0.9041667f, 0.0001f);
+        }
+
         var rival = treatment == "rival" ? new Collector(session.SpawnScavenger()) : null;
         for (int i = 0; i < 20 && prey.Get<OrganelleContainer>().Wound != null; ++i)
         {
-            if (treatment is not ("ai" or "stop"))
+            if (!loaded && treatment is not ("ai" or "stop"))
             {
                 physics.SetBodyPositionAndRotation(shooter, firing.Position, firing.Rotation);
                 physics.SetBodyPositionAndRotation(victim, target.Position, target.Rotation);
@@ -140,7 +170,7 @@ public class InjectorScavengingTests
         if (treatment == "sealed")
             chunk.Get<CompoundVenter>().VentingPrevented = true;
 
-        int seconds = full ? 90 : 3;
+        int seconds = full ? 90 : loaded ? 30 : 3;
         int ticks = 0;
         while (ticks < seconds / Step && !hunter.Get<Health>().Dead && rival?.Cell.Get<Health>().Dead != true)
         {
@@ -168,11 +198,14 @@ public class InjectorScavengingTests
         if (ticks != EarlySample)
             Report();
 
-        if (full && !hunter.Get<Health>().Dead)
+        var glucose = attacker.Measure(Compound.Glucose);
+        if (full && !loaded && !hunter.Get<Health>().Dead)
         {
             AssertThat(ticks * Step).IsEqual(90.0f);
             attacker.CompleteDivision(session, treatment, seed);
         }
+
+        return glucose;
 
         void StopSwimming()
         {
@@ -215,11 +248,21 @@ public class InjectorScavengingTests
                     AssertThat(intake.Cloud + (float)water).IsEqualApprox(vent, 0.002f);
                     AssertThat(intake.Cloud).IsGreater(0.0f);
 
-                    if (full && ticks != EarlySample && id != Compound.Glucose && treatment is "wait" or "ai")
-                        AssertThat(intake.Reproduction).IsGreater(0.95f * opening[id]);
+                    if (full && ticks != EarlySample && treatment is "wait" or "ai")
+                    {
+                        if (id == Compound.Glucose)
+                        {
+                            AssertThat(intake.Jet + intake.Cloud).IsEqualApprox(opening[id], 0.002f);
+                            AssertThat(intake.OtherUse).IsGreater(0.0f).IsLess(opening[id]);
+                        }
+                        else
+                        {
+                            AssertThat(intake.Reproduction).IsGreater(0.95f * opening[id]);
+                        }
+                    }
                 }
 
-                GD.Print("Scavenging ", JsonSerializer.Serialize(new
+                GD.Print(loaded ? "ReserveTrial " : "Scavenging ", JsonSerializer.Serialize(new
                 {
                     Treatment = treatment,
                     Seed = seed,

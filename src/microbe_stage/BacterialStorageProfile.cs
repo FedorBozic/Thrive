@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using ThriveScriptsShared;
 
 /// <summary>
@@ -23,6 +24,19 @@ public sealed class BacterialStorageProfile
     ///   Secretion or light charges in gameplay units per ancestral volume.
     /// </summary>
     public float ProductCapacity { get; init; }
+
+    // A dividing bacterium still has one cytoplasm. Ignore the temporary copy of the system.
+    public static float Glycogen(IReadOnlyList<IReadOnlyPositionedOrganelle> systems, BacterialGeometry? geometry)
+    {
+        float capacity = 0;
+        for (int i = 0; i < systems.Count; ++i)
+        {
+            if (systems[i] is not PlacedOrganelle { IsDuplicate: true })
+                capacity += systems[i].Definition.GlycogenCapacity;
+        }
+
+        return capacity * (geometry?.Volume ?? 1);
+    }
 
     public void Check(string name, CompoundCalibration calibration)
     {

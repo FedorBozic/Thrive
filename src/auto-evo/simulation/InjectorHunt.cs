@@ -16,7 +16,9 @@ internal sealed class InjectorHunt
     private Intake throughput;
     private Intake jet;
     private double processingLimit;
+    private double glycogenCapacity;
     private double publicShare;
+    private LocalMetabolism.FoodBudget? food;
 
     public double ShotsPerSecond { get; private set; }
     public float ATPPerSecond { get; private set; }
@@ -67,22 +69,42 @@ internal sealed class InjectorHunt
         return attacks.GetValueOrDefault(target);
     }
 
-    // Each real kill gets at most a day of feeding. A hunter making several kills must
-    // divide the same transport, storage, growth and processing budgets between them.
-    public Meal Recover(CladeBudget victim, double killsPerHunter, double energyPerKill)
+    // Each real kill gets at most a day of collection. All prey share that day's transport,
+    // storage and processing. Granules can also supply the interval until the next meal.
+    public Meal Recover(CladeBudget victim, double killsPerHunter, double energyPerKill, double hunterCost)
     {
         var attack = Against(victim.Design);
         double meals = Math.Max(1, killsPerHunter);
+        double nitrogen = Fraction(victim.NitrogenUnits, jet.Nitrogen, throughput.Nitrogen);
+        double phosphorus = Fraction(victim.PhosphorusUnits, jet.Phosphorus, throughput.Phosphorus);
+        if (food is { } budget)
+        {
+            // Forecast structure alone. No live bag is available at the census.
+            double body = MicrobeSpecies.StructuralGlucose(victim.Mass);
+            double collected = Fraction(body, jet.Glucose, throughput.Glucose);
+            double release = Constants.COMPOUND_MAKEUP_RELEASE_FRACTION;
+            double potential = budget.GlucosePerDay > 0 ? body * release / budget.GlucosePerDay * hunterCost : 0;
+            double daily = budget.SupportedDays * budget.GlucosePerDay;
+            double use = daily;
+            if (glycogenCapacity > 0 && killsPerHunter is > 0 and < 1)
+            {
+                // A steady-state average over all hunters. Only count glucose that fits in the
+                // granules and can be consumed before the next kill, including other targets.
+                use = Math.Min(daily + glycogenCapacity, daily / killsPerHunter);
+            }
+
+            double used = body > 0 ? Math.Min(collected, use / (meals * body)) : 0;
+            return new Meal(used / release, nitrogen, phosphorus, collected / release, potential, used);
+        }
+
+        // Matched control with the original structural inventory and fixed energy per catch.
         double glucose = (victim.NitrogenUnits + victim.PhosphorusUnits) *
             Constants.ADDITIONAL_DIGESTIBLE_GLUCOSE_AMOUNT_MULTIPLIER;
         double sugar = Fraction(glucose, jet.Glucose, throughput.Glucose);
-
-        // Prey energy is already priced per normal catch. Convert collected glucose
-        // back to those units so that the carbon ledger applies ingestion exactly once.
         double accessible = Math.Min(1, sugar / OrganicMatterFlux.Reference.Ingestion);
-        return new Meal(Math.Min(accessible, processingLimit / (meals * energyPerKill)),
-            Fraction(victim.NitrogenUnits, jet.Nitrogen, throughput.Nitrogen),
-            Fraction(victim.PhosphorusUnits, jet.Phosphorus, throughput.Phosphorus), accessible);
+        double energy = Math.Min(accessible, processingLimit / (meals * energyPerKill));
+        return new Meal(energy, nitrogen, phosphorus, accessible, energyPerKill,
+            energy * OrganicMatterFlux.Reference.Ingestion);
 
         double Fraction(double body, double first, double daily)
         {
@@ -155,8 +177,8 @@ internal sealed class InjectorHunt
             foreach (var (target, attempt) in attacks)
                 attacks[target] = attempt with { Kills = attempt.Kills * available };
 
-            SetThroughput(hunter, cache, rules, processing, glucoseBurn *
-                (catabolism > 0 ? Math.Min(1, (maintenance + ATPPerSecond) / catabolism) : 0));
+            SetThroughput(hunter, cache, rules, processing, catabolism, glucoseBurn, maintenance + ATPPerSecond,
+                resources.MetabolicInjector);
             return;
         }
 
@@ -227,7 +249,7 @@ internal sealed class InjectorHunt
     }
 
     private void SetThroughput(MicrobeSpecies hunter, SimulationCache cache, CladeRules rules, double processing,
-        double glucoseUse)
+        double catabolism, double glucoseBurn, double maintenance, bool metabolic)
     {
         const double duration = (OrganelleReleaseHelpers.FirstRelease - CytoplasmSpill.Start) /
             Constants.MEMBRANE_DISSOLVE_SPEED;
@@ -241,6 +263,16 @@ internal sealed class InjectorHunt
         double phosphorus = costs[Compound.Phosphates];
         double combined = nitrogen + phosphorus;
         processingLimit = processing;
+        double glucoseUse = glucoseBurn * (catabolism > 0 ? Math.Min(1, maintenance / catabolism) : 0);
+        if (metabolic)
+        {
+            var budget = LocalMetabolism.Food(glucoseBurn, catabolism, maintenance,
+                combined * rules.ReproductionATPPerUnit, hunter.BiomassPerCell, rules.SecondsPerDay);
+            food = budget;
+            glucoseUse = budget.GlucosePerDay * budget.SupportedDays / rules.SecondsPerDay;
+            CanFeed = glucoseUse > 0;
+        }
+
         jet = new Intake(Rate(Compound.Glucose) * duration, Rate(Compound.Ammonia) * duration,
             Rate(Compound.Phosphates) * duration);
         throughput = new Intake(Budget(Compound.Glucose, glucoseUse),
@@ -251,7 +283,10 @@ internal sealed class InjectorHunt
 
         double Budget(Compound compound, double consumption)
         {
-            double capacity = cache.GetStorageCapacity(hunter, compound);
+            double capacity = cache.GetStorageCapacity(hunter, compound, out float reserve);
+            if (compound == Compound.Glucose)
+                glycogenCapacity = reserve;
+
             return capacity > 0 ? Math.Min(Rate(compound) * rules.SecondsPerDay,
                 capacity + consumption * rules.SecondsPerDay) : 0;
         }
@@ -259,7 +294,10 @@ internal sealed class InjectorHunt
 
     internal readonly record struct Attack(double Kills, double Recovery, double Interception = 0);
 
-    internal readonly record struct Meal(double Energy, double Nitrogen, double Phosphorus, double Accessible);
+    // Potential is game energy per kill before uptake and daily use limits. Accessible and Energy
+    // are fractions of it. Carbon, Nitrogen and Phosphorus are fractions of the whole victim.
+    internal readonly record struct Meal(double Energy, double Nitrogen, double Phosphorus, double Accessible,
+        double Potential, double Carbon);
 
     private readonly record struct Intake(double Glucose, double Nitrogen, double Phosphorus);
 }

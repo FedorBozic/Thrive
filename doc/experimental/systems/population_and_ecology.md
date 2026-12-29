@@ -85,9 +85,14 @@ keep each hypothetical cohort isolated. Only an accepted move changes patch dens
 
 ## Resource flow
 
-**P1–P3.** [Contact predation](auto_evo.md#predation-and-selection) can remove cells
-without feeding the attacker. For K total deaths from predation and U unrecovered
-victim equivalents, reserve 70% of (K − U) times unit mass for ingestion. The remainder
+**Carbon.** [Contact predation](auto_evo.md#predation-and-selection) can remove cells
+without feeding the attacker. For K total deaths from predation, I injector kills
+and U unused injected body equivalents, ingested mass is
+`(0.70 × (K − I) + I − U) × unit mass`. The injector term already accounts for
+release, uptake, metabolic use and nutrient limits. Metabolic use includes the
+estimated draw on [glycogen between kills](auto_evo.md#feeding-at-a-corpse-cloud).
+That glucose leaves the victim's budget once. The fixed-price controls
+retain their original `0.70 × (K − U) × unit mass` convention. The remainder
 of K times unit mass enters debris alongside replacement and shortfall deaths.
 The same 35% soluble fraction applies to this debris. Apply the area weight once.
 The realised energy award already accounts for feeding. Never credit that energy

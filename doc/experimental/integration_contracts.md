@@ -36,11 +36,20 @@ The quickest way to find a double conversion is to follow one cell and one compo
 
 ## Evolutionary habitat budgets
 
+**Glucose capacity.** Add [glycogen](systems/cellular_biology.md#glycogen-granules)
+once per bacterial cell. Multiply the additional capacity by relative volume
+and the same storage and specialisation factors as the basal glucose pool.
+Use the enlarged limit in live cells, the editor and Auto-Evo. Seed only the
+basal pool. Only the machinery adds structural biomass. Empty storage adds no
+glucose, dissolved concentration, uptake rate or second death inventory.
+
 **Contact predation P1–P3.** Estimate shots per cell per gameplay second and charge
 reassembly ATP in the [local budget](systems/auto_evo.md#contractile-injector).
 Use the clade day for lethal contacts. In each habitat, `Killed`, `InjectorKills` and
 `Unrecovered` are densities in cells/µL, with the last two nested inside the first.
-Only `Killed − Unrecovered` earns prey energy. All deaths reduce survival. See the
+In the metabolic forecast `InjectorKills − Unrecovered` is used carbon in
+whole-victim equivalents. Its energy value depends on the hunter's daily
+glucose requirement. All deaths reduce survival. See the
 [mass balance](systems/population_and_ecology.md#resource-flow).
 
 **Prey nutrients.** Use the victim's full growth recipe in pmol per cell for body N and P.
@@ -54,6 +63,9 @@ only as they are killed. Keep all three elements separate in the
 [paired lab accounting](../evolution_lab.md#matched-prey-recovery).
 
 **Live injector feeding.** Use the ordinary corpse inventory in compound bag units.
+For bacteria, convert structural biomass to glucose at six C per molecule using
+the habitat carbon budget. Add actual stores separately. Apply the respective
+release fractions once. The forecast sees only structural material.
 Only the cell that delivered the lethal hit has [first access](systems/cellular_biology.md#contractile-injector).
 For each compound, initial release equals direct deposits plus the sum of the public
 portions at spawn. Exclude later venting and scavenging from this comparison. Keep

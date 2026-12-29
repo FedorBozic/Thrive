@@ -389,13 +389,34 @@ internal sealed class CladeMutations
         if (name != null)
             return TryAdd(parameters.GetOrganelleType(name));
 
-        // Sample only legal systems, without cloning a candidate for every organelle in the registry.
+        // Keep the injector's probability in the original pool, including horizontal transfer.
+        // Granules share only non-injector outcomes. A named acquisition still has exactly one target.
         OrganelleDefinition? chosen = null;
+        OrganelleDefinition? granules = null;
         int count = 0;
+        int alternatives = 0;
         foreach (var system in transfer ? donors.Keys : parameters.GetAllOrganelles())
         {
-            if (CanAdd(system) && random.Next(++count) == 0)
+            if (!CanAdd(system))
+                continue;
+
+            if (system.GlycogenCapacity > 0)
+            {
+                granules = system;
+                continue;
+            }
+
+            if (system.PenetrationSlider == null)
+                ++alternatives;
+
+            if (random.Next(++count) == 0)
                 chosen = system;
+        }
+
+        if (granules != null && chosen?.PenetrationSlider == null &&
+            (chosen == null || random.Next(alternatives + 1) == 0))
+        {
+            chosen = granules;
         }
 
         return chosen == null ? null : TryAdd(chosen);
@@ -405,6 +426,7 @@ internal sealed class CladeMutations
             if (system.MPCost > mp || system.DisabledForGameplay || system.Unimplemented ||
                 (settings.LAWK && !system.LAWK) || (system.RequiresNucleus && cell.IsBacteria) ||
                 (global.DisableThermosynthesis && system.InternalName == "thermosynthase") ||
+                (global.DisableCarbohydrateReserves && system.GlycogenCapacity > 0) ||
                 system.IsIncompatibleWithMembrane(cell.MembraneType) ||
                 (!CanPlaceInMicrobeStage(system) && !(cell.IsBacteria && system.AutoEvoCanDevelop)))
             {

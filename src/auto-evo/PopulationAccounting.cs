@@ -18,6 +18,8 @@ internal sealed class PopulationAccounting
     public ExtraMutationSearch? ExtraSearch { get; set; }
     public PreyNutrient.Recovery PreyRecovery { get; set; }
     public bool LegacyInjectorRecovery { get; set; }
+    public bool MetabolicInjector { get; set; }
+    public bool CarbohydrateReserves { get; set; }
 
     public AllocationProfile? Allocation { get; set; }
     public double MigrationMs { get; set; }
@@ -154,6 +156,8 @@ internal sealed class PopulationAccounting
                 i.Kills,
                 i.Energy,
                 Recovered = i.Capture,
+                i.Carbon,
+                i.Potential,
                 i.Nitrogen,
                 i.Phosphorus,
             }),
@@ -376,7 +380,7 @@ internal sealed class PopulationAccounting
         public double InjectorKills { get; set; }
         public double Unrecovered { get; set; }
         public List<(Species Hunter, bool Founder, double Kills, float Energy, double Capture, double Nitrogen,
-            double Phosphorus)>? Injectors { get; set; }
+            double Phosphorus, double Carbon, double Potential)>? Injectors { get; set; }
         public double Demand { get; set; }
         public int Patch => patch;
         public int Leaf => leaf;

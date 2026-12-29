@@ -12,12 +12,18 @@ using static SimulationCacheTestFixtures;
 [RequireGodotRuntime]
 public class BacterialStorageTests
 {
-    [TestCase(0, 0)]
-    [TestCase(80, -60)]
-    [TestCase(0, 100)]
-    public void LimitsAgreeAcrossLiveCellsEditorAndAutoEvo(int elongation, int size)
+    [TestCase(0, 0, false)]
+    [TestCase(80, -60, false)]
+    [TestCase(0, 100, false)]
+    [TestCase(0, 0, true)]
+    [TestCase(80, -60, true)]
+    [TestCase(0, 100, true)]
+    public void LimitsAgreeAcrossLiveCellsEditorAndAutoEvo(int elongation, int size, bool granules)
     {
         var species = CreateMicrobe(352, "Pools", "single", "cytoplasm", "acetogenesis", "rusticyanin");
+        if (granules)
+            species.Organelles.Add(CreateOrganelle("glycogenGranules", new Hex(12, 0)));
+
         species.Morphology = new MorphologySettings(elongation, 0, 0, size);
         species.OnEdited();
         var factor = species.Physiology.StorageFactor;
@@ -59,6 +65,47 @@ public class BacterialStorageTests
             AssertThat(balance.FillTime * 2).IsEqualApprox(storage.Compounds.GetCapacityForCompound(id, true),
                 0.000001f);
         }
+    }
+
+    [TestCase]
+    public void GranulesCostMaterialAndAddEmptySpaceOnceEvenWhileDividing()
+    {
+        var parent = CreateMicrobe(354, "Simple", "single", "cytoplasm");
+        var cell = CreateMicrobe(355, "Storing", "single", "cytoplasm", "glycogenGranules");
+        var cache = CreateCache();
+        AssertThat(cell.Physiology.CytoplasmLoad).IsGreater(parent.Physiology.CytoplasmLoad);
+        AssertThat(cell.Physiology.ProteinLoad).IsGreater(parent.Physiology.ProteinLoad);
+        AssertThat(cell.BiomassPerCell).IsGreater(parent.BiomassPerCell);
+        AssertBits(cache.GetStorageCapacity(parent, Compound.Glucose), 0.75f);
+        AssertBits(cache.GetStorageCapacity(cell, Compound.Glucose, out float extra), 2.25f);
+        AssertBits(extra, 1.5f);
+        AssertBits(parent.InitialCompounds[Compound.Glucose], cell.InitialCompounds[Compound.Glucose]);
+        foreach (var compound in new[] { Compound.ATP, Compound.Ammonia, Compound.Phosphates })
+            AssertBits(cache.GetStorageCapacity(cell, compound), cache.GetStorageCapacity(parent, compound));
+
+        var bag = new CompoundBag(cell.NominalStorageCapacity);
+        var shape = cell.Organelles.BacterialGeometry!;
+        var granules = cell.Organelles[1].Definition;
+        var dividing = new[]
+        {
+            new PlacedOrganelle(cell.Organelles[0].Definition, default, 0, null, shape),
+            new PlacedOrganelle(granules, new Hex(1, 0), 0, null, shape),
+            new PlacedOrganelle(granules, new Hex(2, 0), 0, null, shape) { IsDuplicate = true },
+        };
+        MicrobeInternalCalculations.UpdateSpecificCapacities(bag, dividing, cell.Physiology.StorageFactor);
+        AssertBits(bag.GetCompoundAmount(Compound.Glucose), 0);
+        AssertBits(bag.AddCompound(Compound.Glucose, 5, true), 2.25f);
+        AssertBits(bag.TakeCompound(Compound.Glucose, 2), 2);
+        AssertBits(bag.TakeCompound(Compound.Glucose, 2), 0.25f);
+        AssertBits(bag.GetCompoundAmount(Compound.Glucose), 0);
+
+        var night = new DummyLightCycle { SecondsUntilNightStart = 0 };
+        var fill = new Dictionary<Compound, (float, float)> { [Compound.Glucose] = (1, 0.75f) };
+        bag.AddCompound(Compound.Glucose, 0.5f, true);
+        MicrobeInternalCalculations.GiveNearNightInitialCompoundBuff(bag, fill, night);
+        AssertBits(bag.GetCompoundAmount(Compound.Glucose), 0.75f);
+        MicrobeInternalCalculations.GiveNearNightInitialCompoundBuff(bag, fill, night);
+        AssertBits(bag.GetCompoundAmount(Compound.Glucose), 0.75f);
     }
 
     [TestCase]

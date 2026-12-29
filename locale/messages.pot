@@ -4237,6 +4237,18 @@ msgstr ""
 msgid "GLUCOSE_LEVEL"
 msgstr ""
 
+#: ../simulation_parameters/microbe_stage/organelles.json:2648
+msgid "GLYCOGEN_GRANULES"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/organelles.json:2649
+msgid "GLYCOGEN_GRANULES_DESCRIPTION"
+msgstr ""
+
+#: ../simulation_parameters/microbe_stage/organelles.json:2650
+msgid "GLYCOGEN_GRANULES_EFFECT"
+msgstr ""
+
 #: ../simulation_parameters/microbe_stage/bio_processes.json:25
 msgid "GLYCOLYSIS"
 msgstr ""

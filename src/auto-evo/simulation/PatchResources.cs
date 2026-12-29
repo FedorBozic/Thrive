@@ -120,6 +120,7 @@ internal sealed class PatchResources
     public bool Hydrolysis => !global.DisableHydrolysis;
     public PreyNutrient.Recovery PreyRecovery => global.PreyRecovery;
     public bool LegacyInjectorRecovery => global.LegacyInjectorRecovery;
+    public bool MetabolicInjector => global.MetabolicInjector;
 
     public ForagingEstimate.Pressure ForagingPressure { get; }
     public Dictionary<Compound, NutrientField> Water { get; }

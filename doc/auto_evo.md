@@ -34,7 +34,12 @@ include reciprocal attacks, injector operating costs, recovery of prey material 
 the survival benefit of defence. The clade census can record a kill without a food award.
 Even hunters without organic transporters can feed at the
 [public corpse cloud](experimental/systems/auto_evo.md#feeding-at-a-corpse-cloud).
-They use recovered nitrogen and phosphorus towards replacement and division
+Injector energy uses the local glucose-to-ATP yield and daily cost of supporting
+a hunter, including weapon reassembly and replacement biomass.
+[Glycogen Granules](experimental/systems/cellular_biology.md#glycogen-granules)
+let hunters keep surplus glucose from infrequent kills up to their additional
+storage and expected consumption before the next kill.
+Hunters use recovered nitrogen and phosphorus towards replacement and division
 independently of how much glucose they can store or burn.
 Only unmet nutrient demand draws on the water. The [paired lab controls](evolution_lab.md#matched-prey-recovery)
 can withhold either element or both from the diet.
@@ -539,7 +544,7 @@ Protection reduces the damaging toxin terms in both directions. A pilus alone ca
 attack prey or prevent an otherwise valid engulfment.
 
 The provisional exposure ceiling is one quarter of each opening density after splitting.
-A kill yields 0.96 energy units per unit of structural biomass. For
+An ordinary catch yields 0.96 energy units per unit of structural biomass. For
 non-bacterial targets the existing predation size factor estimates biomass.
 The gross energy estimate is therefore 0.24 per unit of standing biomass
 before handling. These are provisional game balance parameters.

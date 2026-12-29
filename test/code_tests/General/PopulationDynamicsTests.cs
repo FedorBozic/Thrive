@@ -132,6 +132,18 @@ public class PopulationDynamicsTests
     }
 
     [Fact]
+    public void InjectorCarbonIsAlreadyNetOfReleaseAndProcessingLosses()
+    {
+        var rates = OrganicMatterFlux.Reference with { Turnover = 0, Leakage = 0 };
+        var mixed = OrganicMatterFlux.Estimate(100, 75, 25, 2, rates, true, 6, 10);
+        Assert.Equal(2 * (15 * rates.Ingestion + 4), mixed.Ingested);
+        Assert.Equal(50 - mixed.Ingested, mixed.GrazingResidue);
+        Assert.Equal(mixed.GrazingResidue, mixed.Dissolved + mixed.Particulate, 10);
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            OrganicMatterFlux.Estimate(100, 75, 25, 2, rates, true, 11, 10));
+    }
+
+    [Fact]
     public void MaterialBalancesForEveryLocalTransition()
     {
         foreach (int opening in new[] { 0, 1, 5, 9, 50, 1000 })

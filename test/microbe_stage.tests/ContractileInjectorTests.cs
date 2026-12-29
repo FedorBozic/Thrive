@@ -619,7 +619,7 @@ public class ContractileInjectorTests
 
         public Session(int armor = 0, int penetration = 0, bool aiCarrier = false, InjectorUpgrades? layout = null,
             int strength = 0, int speed = 0, int transport = 0, int hydrolases = 0, int volumeChange = 0,
-            int seed = 101)
+            int seed = 101, bool granules = false)
         {
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(root);
             var clouds = new CompoundCloudSystem();
@@ -649,6 +649,12 @@ public class ContractileInjectorTests
                 // Rule out the usual engulfment hunting path.
                 var wall = SimulationParameters.Instance.GetOrganelleType("peptidoglycan");
                 carrier.Organelles.Add(new OrganelleTemplate(wall, new Hex(0, 4), 0));
+            }
+
+            if (granules)
+            {
+                var reserve = SimulationParameters.Instance.GetOrganelleType("glycogenGranules");
+                carrier.Organelles.Add(new OrganelleTemplate(reserve, new Hex(0, -4), 0));
             }
 
             carrier.OnEdited();

@@ -61,6 +61,11 @@ def feeding_plan(sample, reference, mineral_cost=None):
         if not b["Allocated"] or not size[i]:
             continue
         compound, chunk = b["Compound"], b["Chunk"]
+        # Each strike has its own award even when the same hunter also feeds conventionally.
+        # Match that exact published float once. Identical awards are interchangeable.
+        strikes = {}
+        if b["IsPrey"] and accounting.get("MetabolicInjector"):
+            strikes = {(s["ID"], s["Founder"], s["Energy"]): s for s in b["Hunt"]["Injectors"] or []}
         for a in b["Awards"]:
             cohort = cohorts.get((i, a["ID"], a["Founder"]))
             if not cohort or not cohort["Capacity"] or not a["Energy"]:
@@ -90,13 +95,26 @@ def feeding_plan(sample, reference, mineral_cost=None):
             if not energy:
                 continue
             if b["IsPrey"]:
-                # Only 70% of each new catch is ingested. Leave the rest as grazing residue.
                 hunt = b["Hunt"]
                 prey = cohorts.get((i, hunt["Prey"], hunt["PreyFounder"]))
                 if prey:
                     key = ("prey", hunt["Prey"], hunt["PreyFounder"], hunt["Biomass"])
-                    add_source(plans[i], key, energy / hunt["EnergyPerKill"], 0.70 * energy, conversion,
-                               prey.get("SettledDensity", prey["Population"]) / size[i])
+                    limit = prey.get("SettledDensity", prey["Population"]) / size[i]
+                    strike = strikes.pop((a["ID"], a["Founder"], a["Energy"]), None)
+                    if strike:
+                        # A metabolic award already pays for the glucose used. Neither deaths
+                        # nor ingestion can be reconstructed from the ordinary catch price.
+                        draw, used = strike["Kills"], strike["Carbon"]
+                    else:
+                        draw = energy / hunt["EnergyPerKill"]
+                        used = 0.70 * draw
+                        energy *= 0.70
+                    add_source(plans[i], key, draw, energy, conversion, limit)
+                    if accounting.get("MetabolicInjector"):
+                        totals = plans[i][key]
+                        if len(totals) == 4:
+                            totals.append(0.0)
+                        totals[4] += used
             elif compound in ("DOM", "POM"):
                 add_source(plans[i], compound.lower(), energy / (0.72 if compound == "DOM" else 0.468),
                            energy, conversion)
@@ -152,6 +170,7 @@ class Community:
         oxygen = patch["Compounds"].get("Oxygen", {}).get("Ambient", 0)
         self.hydrogen_loss = (0.08 if exposed else 0.04) + 0.4 * min(1, max(0, oxygen))
         self.sources = []
+        self.ingestion = {}
         self.deposits = {}
         self.fe_request = 0
         self.earned = defaultdict(float)
@@ -160,7 +179,8 @@ class Community:
         # selected population. Respect both the cohort counts and total dead mass.
         prey_mass = sum(key[-1] * values[3] for key, values in plan.items()
                         if isinstance(key, tuple) and key[0] == "prey")
-        for key, (draw, energy, supported, limit) in plan.items():
+        for key, values in plan.items():
+            draw, energy, supported, limit = values[:4]
             kind = key[0] if isinstance(key, tuple) else key
             if not settings.food and kind in ("dom", "pom", "prey"):
                 continue
@@ -171,8 +191,10 @@ class Community:
                 self.fe_request += draw
             if kind == "deposit":
                 self.deposits[key] = limit
-            if kind == "prey" and prey_mass > self.mass:
-                limit *= self.mass / prey_mass
+            if kind == "prey":
+                if prey_mass > self.mass:
+                    limit *= self.mass / prey_mass
+                self.ingestion[key] = values[4] / draw if len(values) > 4 else 0.70
             self.sources.append((kind, key, draw, energy, supported, limit))
         self.initial_deposits = sum(self.deposits.values())
         if self.cells and (self.quota <= 0 or self.mass <= 0):
@@ -207,7 +229,7 @@ class Community:
         # Do not harvest enough for thousands of cells if only a handful can use it.
         possible = cells * (1 - RATES.turnover + RATES.uptake / self.quota)
         use = min(1, possible / supported) if supported else 0
-        fe = hs = primary = eaten_mass = shared = 0.0
+        fe = hs = primary = ingested = shared = 0.0
         for (kind, key, draw, energy, _, _), fraction in zip(self.sources, fractions, strict=True):
             amount = draw * fraction * use
             award = energy * fraction * use
@@ -233,7 +255,8 @@ class Community:
                 self.flows["pomTaken"] += amount * 0.65
             elif kind == "prey":
                 self.flows["preyTaken"] += amount
-                eaten_mass += amount * key[-1]
+                self.flows["preyMass"] += amount * key[-1]
+                ingested += amount * key[-1] * self.ingestion[key]
             if kind in ("light", "ironLight", "sulfide", "hydrogen") or (
                     kind in ("deposit", "ambient") and key[-1] in ("Hydrogensulfide", "Temperature")):
                 primary += award
@@ -241,8 +264,8 @@ class Community:
         self.dom += shared
         self.flows["ironUsed"] += fe
         self.flows["sulfideUsed"] += hs
-        self.flows["preyMass"] += eaten_mass
-        return supported * use, fe, hs, primary, eaten_mass
+        self.flows["ingested"] += ingested
+        return supported * use, fe, hs, primary, ingested
 
     def renew_hydrogen(self, opening):
         lost = opening * self.hydrogen_loss
@@ -276,7 +299,7 @@ class Community:
         decay = (self.dom + self.pom) * RATES.processing
         self.dom *= 1 - RATES.processing
         self.pom *= 1 - RATES.processing
-        residue = deaths * self.mass - 0.70 * eaten
+        residue = deaths * self.mass - eaten
         exudate = primary * 0.10 / (0.90 * ENERGY_PER_BIOMASS)
         self.dom += 0.35 * residue + exudate
         self.pom += 0.65 * residue
@@ -294,7 +317,7 @@ class Community:
         reconcile(self.initial_deposits, sum(self.deposits.values()) + f["depositUsed"], "deposits")
         reconcile(self.initial_carbon + f["debris"] + f["exudate"],
                   self.dom + self.pom + f["domTaken"] + f["pomTaken"] + f["decay"], "organic food")
-        reconcile(f["deaths"] * self.mass, f["debris"] + 0.70 * f["preyMass"], "prey")
+        reconcile(f["deaths"] * self.mass, f["debris"] + f["ingested"], "prey")
         reconcile(self.earned["dom"], 0.72 * f["domTaken"], "DOM energy")
         reconcile(self.earned["pom"], 0.72 * f["pomTaken"], "POM energy")
         if min(self.live, self.dom, self.pom, self.glucose, self.hydrogen, *self.deposits.values()) < -1e-12:

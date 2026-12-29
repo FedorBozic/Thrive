@@ -45,6 +45,51 @@ public class InjectorEcologyTests
     }
 
     [TestCase]
+    public void GranulesAreOptionalPaidEquipmentAndPreserveInjectorDraws()
+    {
+        var world = World();
+        var parent = Strain(world);
+        var control = new AutoEvoGlobalCache(world.WorldSettings) { DisableCarbohydrateReserves = true };
+        var cache = new SimulationCache(world.WorldSettings);
+        var system = SimulationParameters.Instance.GetOrganelleType("glycogenGranules");
+        var plan = new MutationPlan { Type = MutationPlan.Operation.AcquireSystem, System = system.InternalName };
+        var actions = Actions(world.AutoEvoGlobalCache, 1);
+        AssertThat(Actions(control, 1).TryPlan(parent, plan, 100).HasValue).IsFalse();
+        AssertThat(actions.TryPlan(parent, plan, system.MPCost - 1).HasValue).IsFalse();
+        var acquired = actions.TryPlan(parent, plan, system.MPCost)!.Value;
+        var carrier = (MicrobeSpecies)acquired.Species;
+        AssertThat(acquired.MP).IsEqual(0.0);
+        AssertThat(actions.TryPlan(carrier, plan, 100).HasValue).IsFalse();
+        AssertThat(CladeRules.Divergence(parent, carrier)).IsEqual(1);
+        var removed = CladeMutations.WithoutSystem(carrier, system);
+        AssertThat(removed.Organelles.Count).IsEqual(parent.Organelles.Count);
+        AssertThat(removed.Organelles.Any(o => o.Definition == system)).IsFalse();
+
+        // Leave non-weapon choices available. If only the injector is eligible in the old pool,
+        // preserving its probability means that every such draw must still offer the injector.
+        var bare = SimulationCacheTestFixtures.CreateMicrobe(354, "bare", "single", "cytoplasm");
+        var any = new MutationPlan { Type = MutationPlan.Operation.AcquireSystem };
+        bool injector = false;
+        bool granules = false;
+        for (int i = 0; i < 64; ++i)
+        {
+            var before = (MicrobeSpecies)Actions(control, i).TryPlan(bare, any, 100)!.Value.Species;
+            var after = (MicrobeSpecies)Actions(world.AutoEvoGlobalCache, i).TryPlan(bare, any, 100)!.Value.Species;
+            bool armed = after.Organelles.Any(o => o.Definition.PenetrationSlider != null);
+            AssertThat(armed).IsEqual(before.Organelles.Any(o => o.Definition.PenetrationSlider != null));
+            injector |= armed;
+            granules |= after.Organelles.Any(o => o.Definition == system);
+        }
+
+        AssertThat(injector && granules).IsTrue();
+
+        CladeMutations Actions(AutoEvoGlobalCache global, int seed)
+        {
+            return new CladeMutations(world.Map.CurrentPatch!, cache, global, new Random(seed), seed, true);
+        }
+    }
+
+    [TestCase]
     public void WildTuningChangesOnlyOnePaidSliderAndPreservesTheInheritedLayout()
     {
         var world = World();
@@ -109,12 +154,20 @@ public class InjectorEcologyTests
         double release = Constants.COMPOUND_MAKEUP_RELEASE_FRACTION;
         AssertThat(award.Nitrogen / award.Injected).IsGreater(0.85).IsLessEqual(release);
         AssertThat(award.Phosphorus / award.Injected).IsGreater(0.85).IsLessEqual(release);
-        AssertThat(award.Recovered).IsGreater(0.0).IsLess(award.Nitrogen);
+        AssertThat(award.Carbon).IsGreater(0.0).IsLess(award.Nitrogen);
 
-        var many = hunt.Recover(site.Cells[1], 10, award.Supply.EnergyPerKill);
+        var many = hunt.Recover(site.Cells[1], 10, award.Supply.EnergyPerKill, award.Cell.Cost);
         AssertThat(many.Nitrogen).IsGreater(0.0).IsLess(0.5);
         AssertThat(many.Phosphorus).IsGreater(0.0).IsLess(0.5);
         AssertThat(many.Energy * 10).IsEqualApprox(award.Spill!.Value.Energy, 1e-10);
+
+        // Price the very same strike with the previous glucose inventory and energy convention.
+        var control = new AutoEvoGlobalCache(world.WorldSettings) { FixedInjectorEnergy = true };
+        var baseline = Allocate(world, control, (hunter, 1), (prey, 1)).Awards.Single(a => a.Injected > 0);
+        AssertThat(baseline.Injected).IsEqual(award.Injected);
+        AssertThat(baseline.Nitrogen).IsEqual(award.Nitrogen);
+        AssertThat(baseline.Phosphorus).IsEqual(award.Phosphorus);
+        AssertThat(baseline.Density).IsLess(award.Density);
 
         // Even a group immune to the weapon can compete for the public cloud.
         var neighbours = Wall(Strain(world), 5);
@@ -125,7 +178,7 @@ public class InjectorEcologyTests
     }
 
     [TestCase]
-    public void IsolatedWalledHunterCollectsNutrientsButHasLittleRoomForGlucose()
+    public void IsolatedWalledHunterCanCollectTheBodyButIsLimitedByCatabolism()
     {
         // The isolated AI scavenging trial empties the victim's stores. Compare the
         // forecast's one day to the same structural inventory before nutrient clipping.
@@ -144,16 +197,101 @@ public class InjectorEcologyTests
         var biome = site.Patch.Biome;
         double power = cache.GetCatabolicCapacity(hunter, biome, out _, out double burn);
         double maintenance = cache.GetEnergyBalanceForSpecies(hunter, biome).TotalConsumptionStationary;
-        var hunt = InjectorHunt.Plan(hunter, site.Patch, cache, CladeRules.For(world)!, site.Cells, 1,
+        var rules = CladeRules.For(world)!;
+        var hunt = InjectorHunt.Plan(hunter, site.Patch, cache, rules, site.Cells, 1,
             site.Resources, power, burn, maintenance)!;
         AssertThat(hunt.Against(victim).Kills).IsGreater(0.0);
-        var meal = hunt.Recover(prey, 1, prey.Mass * ResourceSupply.EnergyPerBiomass);
-        double glucose = (prey.NitrogenUnits + prey.PhosphorusUnits) *
-            Constants.ADDITIONAL_DIGESTIBLE_GLUCOSE_AMOUNT_MULTIPLIER;
-        double collected = meal.Accessible * OrganicMatterFlux.Reference.Ingestion * glucose;
+        var meal = hunt.Recover(prey, 1, prey.Mass * ResourceSupply.EnergyPerBiomass, site.Cells[0].Cost);
+        double glucose = MicrobeSpecies.StructuralGlucose(prey.Mass);
+        double collected = meal.Accessible * Constants.COMPOUND_MAKEUP_RELEASE_FRACTION * glucose;
         AssertThat(meal.Nitrogen * prey.NitrogenUnits).IsEqualApprox(15.3, 0.1);
         AssertThat(meal.Phosphorus * prey.PhosphorusUnits).IsEqualApprox(15.3, 0.1);
-        AssertThat(collected).IsGreater(0.7).IsLess(1.5);
+        AssertThat(collected).IsEqualApprox(0.904, 0.01);
+        AssertThat(meal.Carbon * glucose).IsGreater(0.0).IsLess(collected);
+        double division = (site.Cells[0].NitrogenUnits + site.Cells[0].PhosphorusUnits) * rules.ReproductionATPPerUnit;
+        double demand = (maintenance + hunt.ATPPerSecond) * rules.SecondsPerDay +
+            division * OrganicMatterFlux.Reference.Turnover;
+        double support = power * rules.SecondsPerDay / demand;
+        AssertThat(support).IsGreater(0.0).IsLess(1.0);
+        AssertThat(meal.Energy * meal.Potential / site.Cells[0].Cost).IsEqualApprox(support, 1e-7);
+    }
+
+    [TestCase]
+    public void GlycogenFeedsOnlyTheGapBetweenKillsAndNeverCreatesEnergy()
+    {
+        var world = World();
+        var hunter = Carrier(world);
+        var prey = Strain(world);
+        var granules = SimulationParameters.Instance.GetOrganelleType("glycogenGranules");
+        var addition = new OrganelleTemplate(granules, default, 0);
+        AssertThat(BacterialSystemLayout.FindSpace(hunter.Organelles, addition)).IsTrue();
+        hunter.Organelles.Add(addition);
+        hunter.OnEdited();
+        var site = Allocate(world, (hunter, 1), (prey, 1));
+        var cache = new SimulationCache(world.WorldSettings);
+        var rules = CladeRules.For(world)!;
+        var victim = site.Cells[1];
+        var hunt = Plan(0.001);
+        var daily = Meal(1);
+        var alternate = Meal(0.5);
+        var rare = Meal(0.001);
+        AssertThat(daily.Carbon).IsGreater(0.0);
+        AssertThat(alternate.Carbon).IsEqualApprox(2 * daily.Carbon, 1e-8);
+        AssertThat(alternate.Nitrogen).IsEqual(daily.Nitrogen);
+        AssertThat(alternate.Phosphorus).IsEqual(daily.Phosphorus);
+        AssertThat(rare.Carbon).IsGreater(alternate.Carbon);
+        AssertThat(rare.Carbon).IsEqualApprox(rare.Accessible * Constants.COMPOUND_MAKEUP_RELEASE_FRACTION, 1e-8);
+        AssertThat(Meal(4).Carbon * 4).IsEqualApprox(daily.Carbon, 1e-8);
+
+        // A larger meal can fill the basal pool too. Only the added reserve earns use beyond today.
+        var large = Strain(world);
+        large.Morphology = large.Morphology with { VolumeChange = 200 };
+        large.OnEdited();
+        site = Allocate(world, (hunter, 1), (large, 1));
+        victim = site.Cells[1];
+        hunt = Plan(0.001);
+        double body = MicrobeSpecies.StructuralGlucose(victim.Mass);
+        double stored = (Meal(0.001).Carbon - Meal(1).Carbon) * body;
+        cache.GetStorageCapacity(hunter, Compound.Glucose, out float capacity);
+        AssertThat(stored).IsEqualApprox(capacity, 1e-7);
+
+        hunt = Plan(0);
+        AssertThat(Meal(0.001).Carbon).IsEqual(0.0);
+
+        InjectorHunt Plan(double burn)
+        {
+            return InjectorHunt.Plan(hunter, site.Patch, cache, rules, site.Cells, 1, site.Resources, 1,
+                burn, 0.2)!;
+        }
+
+        InjectorHunt.Meal Meal(double kills)
+        {
+            return hunt.Recover(victim, kills, victim.Mass * ResourceSupply.EnergyPerBiomass, site.Cells[0].Cost);
+        }
+    }
+
+    [TestCase]
+    public void PreyFuelPaysForMaintenanceReassemblyAndReplacementAtTheLocalYield()
+    {
+        const double burn = 0.01;
+        const double atp = 2;
+        const double maintenance = 0.5;
+        const double reassembly = 0.25;
+        const double division = 150;
+        const double day = 60;
+        double turnover = OrganicMatterFlux.Reference.Turnover;
+        double demand = (maintenance + reassembly) * day + division * turnover;
+        double construction = MicrobeSpecies.StructuralGlucose(1) * turnover;
+        var budget = LocalMetabolism.Food(burn, atp, maintenance + reassembly, division, 1, day);
+        AssertThat(budget.GlucosePerDay).IsEqualApprox(construction + demand * burn / atp, 1e-10);
+        AssertThat(budget.SupportedDays).IsEqual(1.0);
+        var efficient = LocalMetabolism.Food(burn, atp * 2, maintenance + reassembly, division, 1, day);
+        AssertThat(efficient.GlucosePerDay - construction)
+            .IsEqualApprox((budget.GlucosePerDay - construction) / 2, 1e-10);
+        var slow = LocalMetabolism.Food(burn, atp / 4, maintenance + reassembly, division, 1, day);
+        AssertThat(slow.SupportedDays).IsEqualApprox(0.5, 1e-10);
+        AssertThat(LocalMetabolism.Food(0, atp, maintenance, division, 1, day).SupportedDays).IsEqual(0.0);
+        AssertThat(LocalMetabolism.Food(burn, 0, maintenance, division, 1, day).SupportedDays).IsEqual(0.0);
     }
 
     [TestCase]
@@ -215,10 +353,9 @@ public class InjectorEcologyTests
         AssertThat(site.Cells.Select(c => c.Killed).SequenceEqual(first)).IsTrue();
         foreach (var cell in site.Cells)
         {
-            double energy = site.Awards.Where(a => a.Supply.Prey == cell.Design)
-                .Sum(a => a.Density * a.Cell.UsedFraction * a.Cell.Cost);
-            AssertThat(energy).IsEqualApprox((cell.Killed - cell.Unrecovered) *
-                cell.Mass * ResourceSupply.EnergyPerBiomass, 1e-8);
+            double carbon = site.Awards.Where(a => a.Supply.Prey == cell.Design && a.Injected > 0)
+                .Sum(a => a.Carbon * a.Cell.UsedFraction);
+            AssertThat(carbon).IsEqualApprox(cell.InjectorKills - cell.Unrecovered, 1e-8);
         }
     }
 
@@ -849,9 +986,8 @@ public class InjectorEcologyTests
         AssertThat(carrier.Injector!.ShotsPerSecond).IsEqual(shots);
         AssertThat(carrier.UsedFraction).IsGreater(0.0).IsLess(1.0);
         AssertThat(target.Unrecovered).IsGreater(0.0).IsLess(target.Killed);
-        double yield = target.Mass * ResourceSupply.EnergyPerBiomass;
-        AssertThat((target.Killed - target.Unrecovered) * yield)
-            .IsEqualApprox(carrier.PreySupport * carrier.Cost * carrier.UsedFraction, 1e-10);
+        var award = site.Awards.Single(a => a.Injected > 0);
+        AssertThat(target.Killed - target.Unrecovered).IsEqualApprox(award.Carbon * carrier.UsedFraction, 1e-10);
     }
 
     [TestCase(false)]
@@ -919,6 +1055,8 @@ public class InjectorEcologyTests
             .IsEqualApprox(victim.Killed, 1e-9);
         AssertThat(sources.Sum(s => s.Allocated)).IsGreater(0.0);
         AssertThat(victim.Flux.Ingested).IsGreater(0.0);
+        AssertThat(victim.Flux.Ingested).IsEqualApprox(sources.Sum(s => s.Injectors!.Sum(i => i.Carbon)) *
+            victim.Flux.UnitMass, 1e-9);
         AssertThat(victim.Flux.GrazingResidue + victim.Flux.Ingested)
             .IsEqualApprox(victim.Killed * victim.Flux.UnitMass, 1e-9);
     }

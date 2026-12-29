@@ -15,12 +15,13 @@ def traits(cell):
     return dict(id=cell["ID"], population=cell["Population"], armor=cell["ArmorPoints"],
                 organic=cell["OrganicShare"], hydrolase=cell["HydrolaseShare"],
                 adhesion=systems.get("pilus", {}).get("adhesiveStrength", 0),
+                granules="glycogenGranules" in systems,
                 armed="contractileInjector" in systems, penetration=injector.get("penetration", 0),
                 payload=injector.get("payloadStrength", 0), speed=injector.get("reassemblySpeed", 0))
 
 
-def predator_diets(ledger):
-    """Peak injector fraction in a habitat where the clade holds the all-prey predator role."""
+def local_diets(ledger):
+    """Injector fraction in each habitat where the clade holds the all-prey predator role."""
     sites = {(c["Patch"], c["Habitat"], c["ID"]) for c in ledger["CladeFlux"] if "predator" in c["Niches"]}
     if not sites:
         return {}
@@ -38,10 +39,14 @@ def predator_diets(ledger):
                 if key in sites:
                     injected[key] += strike["Energy"]
 
+    return {key: ratio(injected[key], energy[key]) for key in sites}
+
+
+def predator_diets(ledger):
     peak = {}
-    for key in sites:
+    for key, share in local_diets(ledger).items():
         species = key[2]
-        peak[species] = max(peak.get(species, 0), ratio(injected[key], energy[key]))
+        peak[species] = max(peak.get(species, 0), share)
     return peak
 
 
@@ -72,6 +77,8 @@ def census(sample, previous):
         # A split inherits from the previous census. Its parent can also change this turn.
         old = previous[parent if parent is not None else key]
         cell.update(parent=parent, gain=cell["armed"] and not old["armed"],
+                    reserveGain=cell["granules"] and not old["granules"],
+                    reserveLoss=old["granules"] and not cell["granules"],
                     loss=old["armed"] and not cell["armed"], kills=killers[key], caught=victims[key],
                     lossFraction=ratio(victims[key], opening[key]), priorLossFraction=old.get("lossFraction", 0),
                     energy=energy[key], injectorEnergy=feeding[key], diet=ratio(feeding[key], energy[key]),
@@ -79,7 +86,8 @@ def census(sample, previous):
                     upgraded=cell["penetration"] + cell["payload"] + cell["speed"] > 0,
                     priorArmor=old["armor"], priorAdhesion=old["adhesion"], priorCaught=old.get("caught", 0),
                     priorOrganic=old["organic"], priorHydrolase=old["hydrolase"])
-        for name, condition in (("carrying", cell["armed"]), ("killing", killers[key] > 0),
+        for name, condition in (("carrying", cell["armed"]), ("reserveStreak", cell["granules"]),
+                                ("killing", killers[key] > 0),
                                 ("feeding", feeding[key] > 0), ("hunting", key in predators),
                                 ("specialising", cell["armed"] and key in predators),
                                 ("injectorSpecialist", cell["armed"] and cell["peakLocalDiet"] >= 0.30)):
@@ -188,7 +196,8 @@ def paired_runs(root):
         raise ValueError(f"Expected an injector exclusion paired with ordinary clade flux in {root}")
     for key in ("schema", "scenario", "seed", "worlds", "generations", "checkpoint", "build", "treatment",
                 "dynamics", "hydrogen", "noHeat", "noPhototrophy", "guaranteeInjectorRemoval", "retryFailedSplits",
-                "extraSearch", "budgetedRemoval", "removalAllocation", "systemRemoval", "preyRecovery", "corpseClouds"):
+                "extraSearch", "budgetedRemoval", "removalAllocation", "systemRemoval", "preyRecovery", "corpseClouds",
+                "metabolicInjector", "carbohydrateReserves"):
         if control.get(key) != enabled.get(key):
             raise ValueError(f"Different {key} settings in {root}")
     for index in range(enabled["worlds"]):

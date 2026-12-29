@@ -49,6 +49,9 @@ seed, completion time and generation count before using a directory as a baselin
 | Injector feeding at rupture | What fraction of a kill reaches the attacker's stores first? | [Live strikes](established_findings.md#injector-feeding-at-rupture) compare transport, storage, contact duration and six AI kills paired with held contact. |
 | Scavenging after an injector kill | How much more reaches the attacker's next division? | [48 paired encounters](established_findings.md#scavenging-after-an-injector-kill) compare drifting debris with persistent clouds, AI feeding, digestion and competition. |
 | Evolution with corpse clouds | Does public scavenging support injector specialists or select for defence? | [Paired histories and replays](established_findings.md#evolution-with-corpse-clouds) separate energy, nitrogen and phosphorus dependence, inheritance and prey responses. |
+| Glucose from injector kills | Does a real glucose budget support energy specialists and defensive adaptations? | [Calibrated live trials and paired worlds](established_findings.md#glucose-from-injector-kills) compare the previous cloud price with local ATP yield and daily demand. |
+| Glycogen Granules | Can hunters store enough of a meal to specialise away from vents? | [Paired storage trials](established_findings.md#glycogen-and-injector-specialisation) separate access to the system, actual carriers, local abundance and prey defence. |
+| Estuary invasions | Can a rare specialist establish in oxygenic estuaries? | [Paired transplants](established_findings.md#estuary-invasions) compare the vent strain and three local variants across seven sites. |
 | Discovery conditions | Do independent origins occur where a clade can use the system? | [Eighteen matched worlds](established_findings.md#discovery-conditions) including a check of ammonia limitation at acquisition. |
 
 ## Rules for comparisons

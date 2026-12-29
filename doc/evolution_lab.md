@@ -1245,7 +1245,10 @@ Feeding draws at most half the DOM and 40% of the POM. Of the POM draw,
 All predators drawing on the same prey cohort share its day's mortality
 allowance. The recorded mass per prey converts catches (`preyTaken`) to
 biomass (`preyMass`). Total catches cannot exceed the biomass lost that
-day. Ingestion uses 70% of the catch. Remaining losses become debris.
+day. Ordinary ingestion uses 70% of the catch. Metabolic injector awards
+use the recorded deaths, actual carbon consumed and energy earned. When
+replaying fewer catches, scale all three by the same fraction. Remaining
+losses become debris.
 Old unconsumed food decays at 10% per day in assessed communities.
 Debris and exudate enter after feeding. Edible carbon and structural P
 have separate ledgers. Predator energy does not create extra structural P.
@@ -1671,6 +1674,89 @@ means no lethal injections in this catch. Histories before P4 lack this field.
 subset in `InjectorProposals`, `InjectorShortlisted`, `ArmorProposals` and
 `ArmorShortlisted`. A proposal may fail later selection.
 
+#### Paired carbohydrate reserves
+
+In clade worlds, wild bacteria can evolve [Glycogen Granules](experimental/systems/cellular_biology.md#glycogen-granules).
+Use `-NoCarbohydrateReserves` (`--no-carbohydrate-reserves`) to exclude this
+system from acquisition and transfer. The manifest fixes `carbohydrateReserves`
+on resume and replay. Use the switch in both arms when repeating comparisons
+that predate granules.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$root = "reports/lab/reserve-pair"
+$origins = "Default", "PondOrigin", "SunlitOrigin"
+foreach ($scenario in $origins) {
+    $settings = @{ Seed = 101; Worlds = 6; Workers = 4; Generations = 20; Scenario = $scenario }
+    .\Simulate.ps1 @settings -Output "$root/$scenario/baseline" -NoCarbohydrateReserves
+    .\Simulate.ps1 @settings -Output "$root/$scenario/reserves"
+}
+$paths = $origins | ForEach-Object { "$root/$_" }
+python -B tools/evolution_prey_recovery.py --carbohydrate-reserves @paths --output "$root/analysis"
+```
+
+Both arms use metabolic pricing, corpse clouds, N and P recovery and per-species
+system loss. The analysis rejects failed-split retries and unmatched experiments.
+In `pairs.csv`, subtract baseline from reserves. In `worlds.csv`, `reserveGains`
+excludes inheritance. `final_armedReserves` counts wild species with both systems.
+In `turns.csv`, `supportBeyondFirstDay` sums the positive excess of realised
+hunter-days over kills for each local attacker and prey pair. This is a lower
+bound on support from storage between kills. A cell with limited throughput
+may benefit from storage even when its meal funds less than one day.
+
+`sites.csv` lists **every** five-census window with the same wild ID, patch
+and habitat meeting the local predator and 30% injector energy tests below.
+Windows overlap. Count distinct IDs within each world. `minimum` is the lowest
+surviving density in that window, in local cells/µL before area weighting.
+`granulesThroughout` requires granules in all five observations. `nonVentIDs`
+excludes alkaline vents, black smokers and diffuse vents. `outsideVentPatchIDs`
+also excludes background water in a Vents patch. The `DenseIDs` columns apply
+a descriptive floor of 1 cell/µL throughout the window. This floor does not
+affect the simulated niche or the original diet test.
+
+For the paired live test run `InjectorScavengingTests` with
+`THRIVE_SCAVENGING_FULL=1`. The `ReserveTrial` log entries compare otherwise
+identical AI hunters after a lethal injection of a victim initially holding
+0.75 glucose. Keep these separate from the empty-victim series.
+
+#### Paired injector energy
+
+The default [clade forecast](experimental/systems/auto_evo.md#feeding-at-a-corpse-cloud)
+uses structural glucose and the hunter's daily ATP and replacement requirements.
+For the previous cloud inventory and fixed catch value use `-FixedInjectorEnergy`
+(`--fixed-injector-energy`). Both arms collect N and P and compete for the same
+public cloud. The manifest fixes `metabolicInjector` on resume and replay.
+
+```powershell
+. .\reports\lab\master-integration\Use-ThriveMaster.ps1
+$root = "reports/lab/fuel-pair"
+$origins = "Default", "PondOrigin", "SunlitOrigin"
+foreach ($scenario in $origins) {
+    $settings = @{ Seed = 101; Worlds = 6; Workers = 4; Generations = 20; Scenario = $scenario }
+    .\Simulate.ps1 @settings -Output "$root/$scenario/fixed" -FixedInjectorEnergy
+    .\Simulate.ps1 @settings -Output "$root/$scenario/metabolic"
+}
+$paths = $origins | ForEach-Object { "$root/$_" }
+python -B tools/evolution_prey_recovery.py --metabolic-injector @paths --output "$root/analysis"
+```
+
+In `pairs.csv` the differences are metabolic minus fixed. `injectorSpecialist5`
+counts wild IDs that meet the local predator and 30% injector energy tests
+for five consecutive censuses. As a separate test, remove only injector energy
+and recompute the support ceiling with the same nutrient claims, costs and deaths.
+`energyGain` measures the surviving density lost. `energyDependent5` requires a
+loss of at least 30% of an ID's surviving density across its range for five
+consecutive censuses. `rangeEnergy5` requires a 30% injector diet across
+the range, irrespective of the local predator niche. Use the streaks in
+`carriers.csv` alongside `population` and `populationShare` to distinguish
+near-extinct IDs. `sameSite5` also requires the same patch and habitat for
+five censuses. `siteMinimum5` reports the minimum local surviving density
+over the last five censuses in the qualifying site with the highest minimum,
+or zero if none qualifies. This density precedes area weighting.
+`fuelSupport` is the density paid for by injector energy
+after nutrient clipping, before incoming deaths. It can exceed `energyGain`
+when other foods could pay the same bill.
+
 #### Paired corpse clouds
 
 Clade worlds default to the [public spill estimate](experimental/systems/auto_evo.md#feeding-at-a-corpse-cloud).
@@ -1686,7 +1772,7 @@ $origins = "Default", "PondOrigin", "SunlitOrigin"
 foreach ($scenario in $origins) {
     $settings = @{ Seed = 101; Worlds = 6; Workers = 6; Generations = 20; Scenario = $scenario }
     .\Simulate.ps1 @settings -Output "$root/$scenario/legacy" -LegacyInjectorRecovery
-    .\Simulate.ps1 @settings -Output "$root/$scenario/clouds"
+    .\Simulate.ps1 @settings -Output "$root/$scenario/clouds" -FixedInjectorEnergy
 }
 $paths = $origins | ForEach-Object { "$root/$_" }
 python -B tools/evolution_prey_recovery.py --corpse-clouds @paths --output "$root/analysis"
@@ -1915,7 +2001,9 @@ Differences within 1e-12 cells/µL or one part per million are labelled similar.
 Summing independent trials in `worlds.csv` describes the paired effects on
 the original carriers. Simultaneously removing all weapons would change opponents.
 
-Start with the prey energy of actual lethal strikes (`Potential`). Apply the
+Start with the prey energy of actual lethal strikes (`Potential`). In metabolic
+runs this prices all released structural glucose at the hunter's daily cost before
+the handling ceiling. It is a theoretical upper bound. Apply the
 glucose collection estimate (`Accessible`, interception alone in legacy), then catabolic
 capacity (`Processed`) and nutrient limits (`Realised`). `SupportFromRecovery`
 is the extra supported density over zero injector energy with the nutrient
@@ -2223,7 +2311,11 @@ These are flows per generation, distinct from the surviving population.
 A zero `predationSteps` count indicates that mortality observations are unavailable.
 
 Versions 3 and 4 retain fractional exposure and catch. Versions 2–4 use a yield
-of 0.96 per unit of recovered biomass. The report retains version
+of 0.96 per unit of recovered biomass for conventional catches. With
+`MetabolicInjector`, each strike records the hunter-specific `Potential`,
+realised `Energy` and used `Carbon` in whole-victim equivalents.
+`Recovered` is the gross energy divided by the conventional price. Use it to
+separate mixed awards. It can exceed the kill count. The report retains version
 1's 0.32 for historical samples. `hunters` counts local cohorts with prey
 awards. `majorityHunters` obtain at least half their energy from prey,
 `viableHunters` receive positive prey energy and
