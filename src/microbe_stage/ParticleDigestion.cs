@@ -10,7 +10,8 @@ using Xoshiro.PRNG32;
 
 /// <summary>
 ///   Local hydrolysis runs once per cell before parallel absorption, venting and engulfment.
-///   Snow lives in the chunk's bag. For the seeded flocs only touched portions need saving.
+///   Snow lives in the chunk's bag and suspended particles in the cloud grid. Older samples
+///   keep their stationary flocs with a saved fraction per touched portion.
 /// </summary>
 internal sealed class ParticleDigestion
 {
@@ -26,6 +27,8 @@ internal sealed class ParticleDigestion
     private float largestRadius;
 
     public int Revision { get; private set; }
+
+    public ParticulateCloud? Cloud { get; set; }
 
     public double Fraction(Vector2I tile, int part)
     {
@@ -62,7 +65,15 @@ internal sealed class ParticleDigestion
                 var lobe = lobes[i];
                 var position = site.Position + lobe.Offset;
                 position.Y = 0;
-                Add(tile, i, position, lobe.Radius, site.Biomass * (lobe.Radius * lobe.Radius) / area);
+                double mass = site.Biomass * (lobe.Radius * lobe.Radius) / area;
+                if (Cloud != null)
+                {
+                    Cloud.Seed(position, lobe.Radius, mass, walls, site.Position);
+                }
+                else
+                {
+                    Add(tile, i, position, lobe.Radius, mass);
+                }
             }
         }
 
@@ -78,8 +89,15 @@ internal sealed class ParticleDigestion
             if (walls?.IsSolid(position) == true)
                 continue;
 
-            Add(tile, ParticulateOrganics.MaxLobes + i, position, fragment.Radius,
-                portion.FragmentBiomass / portion.Fragments);
+            double mass = portion.FragmentBiomass / portion.Fragments;
+            if (Cloud != null)
+            {
+                Cloud.Seed(position, fragment.Radius, mass, walls, position);
+            }
+            else
+            {
+                Add(tile, ParticulateOrganics.MaxLobes + i, position, fragment.Radius, mass);
+            }
         }
     }
 
@@ -191,12 +209,20 @@ internal sealed class ParticleDigestion
 
         var snow = TouchingSnow(cell);
         Particle particle = default;
+        int pixel = -1;
+        float after = 0;
         Vector3 position;
         double available;
         if (snow != Entity.Null)
         {
             position = snow.Get<WorldPosition>().Position;
             available = snow.Get<CompoundStorage>().Compounds.GetCompoundAmount(Compound.Glucose) / conversion;
+        }
+        else if (Cloud != null)
+        {
+            available = Cloud.Contact(cell, limit / Private, out position, out pixel, out after);
+            if (available <= 0)
+                return 0;
         }
         else
         {
@@ -212,12 +238,20 @@ internal sealed class ParticleDigestion
 
         double gross = Math.Min(available, limit / Private);
         float glucose = (float)(gross * Private * conversion);
-        if (bag.AddCompound(Compound.Glucose, glucose, false, "PARTICULATE_ORGANIC_MATTER") <= 0)
+        float stored = bag.GetCompoundAmount(Compound.Glucose);
+        if (stored + glucose == stored ||
+            bag.AddCompound(Compound.Glucose, glucose, false, "PARTICULATE_ORGANIC_MATTER") <= 0)
+        {
             return 0;
+        }
 
         if (snow != Entity.Null)
         {
             DigestSnow(snow, gross / available);
+        }
+        else if (Cloud != null)
+        {
+            Cloud.Commit(pixel, after);
         }
         else
         {

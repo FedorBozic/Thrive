@@ -10,7 +10,7 @@ using Systems;
 using Xoshiro.PRNG32;
 
 /// <summary>
-///   Projects the accessible part of the patch DOM inventory into representative water samples.
+///   Projects the accessible DOM and POM inventories into representative water samples.
 ///   The live stage and Auto-Evo describe the same food at different scales. Local uptake draws
 ///   from the cloud grid and sampled particles. The patch ledger belongs exclusively to Auto-Evo.
 /// </summary>
@@ -35,6 +35,8 @@ internal sealed class DissolvedOrganics
     private readonly List<Pulse> pending = new();
 
     private CompoundCloudPlane? plane;
+    private ParticulateCloud? particulate;
+    private bool legacyParticles;
     private int channel;
     private ParticulateOrganics particles;
     private long sampleSeed;
@@ -94,6 +96,10 @@ internal sealed class DissolvedOrganics
         plane = clouds.Find(c => c.HandlesCompound(Compound.DissolvedOrganicMatter));
         if (plane != null)
             channel = Array.IndexOf(plane.Compounds, Compound.DissolvedOrganicMatter);
+
+        var pom = clouds.Find(c => c.HandlesCompound(Compound.ParticulateOrganicMatter));
+        particulate = pom == null ? null : new ParticulateCloud(pom);
+        Digestion.Cloud = legacyParticles ? null : particulate;
     }
 
     public void SetPatch(Patch patch, int generation)
@@ -107,17 +113,16 @@ internal sealed class DissolvedOrganics
 
         sampleSeed = next;
         center = null;
+        legacyParticles = false;
+        Digestion.Cloud = particulate;
         Digestion.Clear();
         released.Clear();
         pending.Clear();
 
         // A new generation in the same patch retains ordinary clouds. Replacing the organic
         // sample must not stack the old generation's leftovers on top of its new inventory.
-        if (plane != null)
-        {
-            foreach (ref var density in plane.Density.AsSpan())
-                density[channel] = 0;
-        }
+        plane?.ScaleCompound(Compound.DissolvedOrganicMatter, 0);
+        particulate?.Clear();
     }
 
     public void CancelPulses()
@@ -162,10 +167,14 @@ internal sealed class DissolvedOrganics
             {
                 var tile = next + new Vector2I(x, z);
                 var portion = particles.Sample(tile, terrain);
-                Digestion.AddTile(particles, tile, portion, terrain);
 
-                // One saved opening per tile for both resources, including water with no DOM.
-                if (!released.Add(tile))
+                // Rebuild the contact index only for older, stationary deposits. The moving
+                // POM inventory lives in the saved density grid and is released exactly once.
+                bool fresh = released.Add(tile);
+                if (fresh || Digestion.Cloud == null)
+                    Digestion.AddTile(particles, tile, portion, terrain);
+
+                if (!fresh)
                     continue;
 
                 var site = portion.Site;
@@ -244,6 +253,7 @@ internal sealed class DissolvedOrganics
         }
 
         Digestion.Write(writer);
+        writer.Write(Digestion.Cloud != null);
     }
 
     public void Read(ISArchiveReader reader, ushort version)
@@ -263,6 +273,9 @@ internal sealed class DissolvedOrganics
         Digestion.Clear();
         if (version >= 6)
             Digestion.Read(reader);
+
+        // Keep a partially eaten particle sample intact until the next patch or generation.
+        legacyParticles = version < 7 || !reader.ReadBool();
     }
 
     private void Release(CompoundCloudSystem clouds, Vector2I tile, VentWalls walls, ParticulateOrganics.Deposit? site)

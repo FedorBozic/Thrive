@@ -422,5 +422,23 @@
       "b": 0.39
     },
     "IconPath": "res://assets/textures/gui/bevel/AminoAcids.png"
+  },
+  "particulateOrganicMatter": {
+    "Physical": {
+      "Quantity": "OrganicCarbon",
+      "Basis": "C",
+      "AttomolesPerUnit": 1033.3333333333333
+    },
+    "Name": "PARTICULATE_ORGANIC_MATTER",
+    "Volume": 1,
+    "IsCloud": true,
+    "IsAbsorbable": false,
+    "CanBeInitialCompound": false,
+    "Colour": {
+      "r": 0.91,
+      "g": 0.68,
+      "b": 0.34
+    },
+    "IconPath": "res://assets/textures/gui/bevel/AminoAcids.png"
   }
 }

@@ -39,7 +39,9 @@ internal sealed partial class OrganicGraveyards : Node3D
     {
         Clear();
         digestion = consumption;
-        particles = ParticulateOrganics.For(patch);
+
+        // A cloud sample already displays its full inventory on the compound plane.
+        particles = consumption?.Cloud != null ? default : ParticulateOrganics.For(patch);
         vents = patch.BiomeType == BiomeType.Vents;
         wireframeModeLocked = lockWireframeMode;
         if (particles.Concentration <= 0)

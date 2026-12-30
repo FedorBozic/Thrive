@@ -8,6 +8,9 @@ render_mode unshaded;
 // B-Spline uses linear filtering and UVOffset wraps around the plane
 uniform sampler2D densities : filter_linear, repeat_enable;
 uniform sampler2D noise : repeat_enable;
+uniform sampler2D detailNoise : repeat_enable, filter_linear_mipmap;
+
+#include "res://shaders/SnowMatrix.gdshaderinc"
 
 uniform vec4 colour1 : source_color = vec4(0, 0, 0, 0);
 uniform vec4 colour2 : source_color = vec4(0, 0, 0, 0);
@@ -19,6 +22,7 @@ uniform vec2 UVOffset = vec2(0, 0);
 uniform int mucilageChannel = -1;
 uniform int sulfideChannel = -1;
 uniform int organicChannel = -1;
+uniform int particulateChannel = -1;
 uniform bool chemicalView = false;
 uniform float NoiseScale = 14;
 
@@ -261,11 +265,71 @@ vec4 shadedCloud(vec4 density, vec4 contours, float pixel, float peak, float tim
     }
 }
 
+// Borrow the broken violet facets of cellular remains. Bend the wires more than
+// the grains and fade them out before each triangle spans only a few pixels.
+vec4 particulateWireframe(vec2 point, float pixel, float cover, float pocket, float opacity) {
+    vec2 grid = (point + 1.8 * (point - waterPosition)) * vec2(2.35, 2.7);
+    grid.x += 0.5 * grid.y;
+    vec3 edges = abs(fract(vec3(grid, grid.x - grid.y) + 0.5) - 0.5);
+    float nearest = min(min(edges.x, edges.y), edges.z);
+    float width = max(0.001, 1.96 * pixel);
+    float distant = smoothstep(0.06, 0.20, pixel);
+    float wire = (1.0 - smoothstep(0.10 * width, 0.94 * width, nearest)) * (1.0 - distant);
+    float intact = smoothstep(0.28, 0.65, pocket);
+    float mesh = (0.034 + 0.105 * distant + 0.72 * wire) * (0.11 + 0.89 * intact);
+
+    float grains = suspendedGrains(point * 3.7, pixel * 1.85, cover);
+    grains += suspendedGrains(point * 1.55 + 0.31, pixel * 0.775, cover);
+    float fleck = min(1.0, grains * 2.75);
+    vec3 tint = mix(vec3(0.49, 0.27, 1.02), vec3(1.18, 0.46, 0.23), fleck);
+    return vec4(tint, min(0.78, (mesh + fleck) * opacity * (0.23 + 0.77 * cover)));
+}
+
+// The measured density supplies the silhouette in place of the radius of an individual tuft.
+// Keep the fine texture in world space so it doesn't jump as the grid changes sectors.
+vec4 particulateCloud(float density, float pixel, float time, bool wireframeMode) {
+    vec2 drift = cloudFlow(waterPosition * 0.021, time);
+    vec2 point = waterPosition + turbulence * (0.54 * drift + 0.17 * cloudFlow(waterPosition * 0.08, time));
+
+    // Break up the smooth outline at two scales. Limit thinning in dense cores and
+    // keep the gel and grains together as the edges disperse.
+    float clump = texture(detailNoise, point * 0.0085 + vec2(0.27, 0.67)).r;
+    float pocket = texture(detailNoise, point * 0.026).r;
+    float variation = 1.54 * (clump - 0.5) + 0.86 * (pocket - 0.5);
+    float cover = smoothstep(0.25, 1.02, density + max(-0.36, variation));
+    float opacity = smoothstep(0.16, 0.83, density) * (0.12 + 0.88 * cover);
+    if (wireframeMode)
+        return particulateWireframe(point, pixel, cover, pocket, opacity);
+
+    float edge = 1.16 - 0.94 * cover + 0.54 * (pocket - 0.5);
+    float night = snowNight();
+    float grain;
+    vec4 gel = snowGel(point * 0.145, edge, 0.18 + 0.69 * pocket, 0.24, night, 0.45, grain);
+    float grains = suspendedGrains(point * 5.3, pixel * 2.65, cover);
+    gel.a = min(0.79, (0.045 + gel.a + 0.25 * grains) * opacity);
+    gel.rgb += grains * (0.82 - 0.61 * night);
+    if (chemicalView) {
+        gel.rgb += vec3(0.26, 0.13, 0.034);
+    } else {
+        WaterLight water = sampleWaterLight(waterPosition, 0.29, TIME);
+        gel.rgb *= water.transmission * (0.97 + water.shafts + 1.52 * water.caustics);
+    }
+    return gel;
+}
+
 void fragment() {
     float pixel = length(fwidth(waterPosition));
     vec4 encoded = sampleDensitiesBSpline(UV + UVOffset);
     vec4 density = encoded;
     bool wireframeMode = wireframeModeLocked || (chemicalView && visualBiome == VENTS);
+
+    // Keep the particulate layer separate from the colour weights and contours of solutes.
+    float particles = 0.0;
+    if (particulateChannel >= 0) {
+        particles = density[particulateChannel];
+        density[particulateChannel] = 0.0;
+        encoded[particulateChannel] = 0.0;
+    }
 
     // Dissolved substrates are nearly transparent. Reveal their gradient in chemical
     // view without letting them mask iron, slime or other compounds in ordinary light.
@@ -298,19 +362,26 @@ void fragment() {
     // Fourth-root encoding keeps dilute trails visible. Fade the lowest texels to
     // zero so interpolation across empty water doesn't expand their apparent reach.
     float peak = max(max(density.r, density.g), max(density.b, density.a));
-    if (peak < 0.045) {
+    if (peak < 0.045 && particles < 0.16) {
         discard;
     }
 
     float time = TIME * CLOUD_SPEED;
-    vec4 cloud;
-    if (wireframeMode) {
+    vec4 cloud = vec4(0.0);
+    if (peak >= 0.045 && wireframeMode) {
         vec4 strength = vec4(1.0);
         if (visualBiome == VENTS)
             strength = max(ventTrailStrength(UV + UVOffset, density), 0.35 * contours);
         cloud = ventTrails(density, contours, strength, pixel, time);
-    } else {
+    } else if (peak >= 0.045) {
         cloud = shadedCloud(density, contours, pixel, peak, time);
+    }
+
+    if (particles >= 0.16) {
+        vec4 gel = particulateCloud(particles, pixel, time, wireframeMode);
+        float behind = gel.a * (1.0 - cloud.a);
+        cloud.rgb = (cloud.rgb * cloud.a + gel.rgb * behind) / max(0.00001, cloud.a + behind);
+        cloud.a += behind;
     }
     ALBEDO = cloud.rgb;
     ALPHA = cloud.a;

@@ -379,7 +379,10 @@ public partial class MicrobeCamera : Camera3D, ISaveLoadedTracked, IGameCamera, 
         foreach (var child in clouds.GetChildren())
         {
             if (child is CompoundCloudPlane plane)
-                backgroundPlane.RegisterWaterMaterial((ShaderMaterial)plane.MaterialOverride);
+            {
+                backgroundPlane.RegisterWaterMaterial((ShaderMaterial)plane.MaterialOverride,
+                    plane.HandlesCompound(Compound.ParticulateOrganicMatter));
+            }
         }
     }
 

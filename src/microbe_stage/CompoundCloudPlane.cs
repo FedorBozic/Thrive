@@ -84,6 +84,7 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
     private FluidCurrentsSystem? fluidSystem;
 
     private Vector4 decayRates;
+    private int particulateChannel = -1;
 
     private byte[] tempBuffer = null!;
 
@@ -360,6 +361,8 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         material.SetShaderParameter("mucilageChannel", Array.IndexOf(Compounds, Compound.Mucilage));
         material.SetShaderParameter("sulfideChannel", Array.IndexOf(Compounds, Compound.Hydrogensulfide));
         material.SetShaderParameter("organicChannel", Array.IndexOf(Compounds, Compound.DissolvedOrganicMatter));
+        particulateChannel = Array.IndexOf(Compounds, Compound.ParticulateOrganicMatter);
+        material.SetShaderParameter("particulateChannel", particulateChannel);
 
         var blank = new Color(0, 0, 0, 0);
 
@@ -1096,6 +1099,18 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
             Compounds[3] == compound ? density : 0.0f);
     }
 
+    private Vector4 DiffusionAmount(float delta)
+    {
+        var amount = new Vector4(delta * Constants.CLOUD_DIFFUSION_RATE);
+
+        // Keep suspended aggregates together longer than solutes while they travel with
+        // the same current. Scale the random walk by pixel area to keep its world width.
+        if (particulateChannel >= 0)
+            amount[particulateChannel] *= 0.32f / (CloudResolution * CloudResolution);
+
+        return amount;
+    }
+
     private void PartialDiffuse(int x0, int y0, int size, float delta)
     {
         int halfEdge = Constants.CLOUD_PLANE_EDGE_WIDTH / 2;
@@ -1105,17 +1120,17 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         int endY = y0 + size - halfEdge;
 
         int planeSize = PlaneSize;
-        float diffusionAmount = delta * Constants.CLOUD_DIFFUSION_RATE;
-        float neighborWeight = diffusionAmount * 0.25f;
-        float centerWeight = 1.0f - diffusionAmount;
+        var diffusionAmount = DiffusionAmount(delta);
+        var neighborWeight = diffusionAmount * 0.25f;
+        var centerWeight = Vector4.One - diffusionAmount;
 
         ReadOnlySpan<Vector4> sourceDensity = Density.AsSpan();
         Span<Vector4> destinationDensity = OldDensity.AsSpan();
         ReadOnlySpan<float> sourceFloats = MemoryMarshal.Cast<Vector4, float>(sourceDensity);
         Span<float> destinationFloats = MemoryMarshal.Cast<Vector4, float>(destinationDensity);
 
-        var centerWeightVector = Vector256.Create(centerWeight);
-        var neighborWeightVector = Vector256.Create(neighborWeight);
+        var centerWeightVector = Vector256.Create(centerWeight.AsVector128(), centerWeight.AsVector128());
+        var neighborWeightVector = Vector256.Create(neighborWeight.AsVector128(), neighborWeight.AsVector128());
 
         ref float sourceReference = ref MemoryMarshal.GetReference(sourceFloats);
         ref float destinationReference = ref MemoryMarshal.GetReference(destinationFloats);
@@ -1168,9 +1183,9 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
     /// </summary>
     private void PartialDiffuseScalar(int x0, int y0, int width, int height, float deltaTime)
     {
-        float diffusionAmount = deltaTime * Constants.CLOUD_DIFFUSION_RATE;
-        float cellMultiplier = diffusionAmount * 0.25f;
-        float neighbourMultiplier = 1.0f - diffusionAmount;
+        var diffusionAmount = DiffusionAmount(deltaTime);
+        var cellMultiplier = diffusionAmount * 0.25f;
+        var neighbourMultiplier = Vector4.One - diffusionAmount;
         int planeSize = PlaneSize;
 
         var sourceDensity = Density.AsSpan();
@@ -1199,9 +1214,9 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         float delta)
     {
         int planeSize = PlaneSize;
-        float diffusionAmount = delta * Constants.CLOUD_DIFFUSION_RATE;
-        float neighborWeight = diffusionAmount * 0.25f;
-        float centerWeight = 1.0f - diffusionAmount;
+        var diffusionAmount = DiffusionAmount(delta);
+        var neighborWeight = diffusionAmount * 0.25f;
+        var centerWeight = Vector4.One - diffusionAmount;
 
         var sourceDensity = Density.AsSpan();
         var destinationDensity = OldDensity.AsSpan();

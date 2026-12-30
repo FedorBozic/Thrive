@@ -177,6 +177,11 @@ reservoir belongs to Auto-Evo. For a snow parcel of mass M, set the glucose payl
 vent rate by the same ratio to its original glucose. The template is shared. Leave it unchanged.
 Apply neither a generic chunk density roll nor another difficulty multiplier.
 
+For new live samples, non-snow flocs and loose groups enter the particulate cloud channel
+once. Use the same biomass per density and pixel volume as DOM below. The two channels
+are separate inventories. The saved grid replaces the stationary particle stock for these
+samples. Marine snow keeps its own compound bag and never seeds the POM channel.
+
 For live contact, cap private import by the exposed DOM transport rate times
 `HydrolaseShare / (HydrolaseShare + 5)`, elapsed seconds and glucose headroom.
 Divide the allowed private biomass by `ParticulateOrganicPressure.PrivateFraction`

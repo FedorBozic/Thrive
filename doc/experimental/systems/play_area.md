@@ -78,11 +78,11 @@ site carrying 0.3 units. Otherwise that mass joins the loose fraction. Stochasti
 the number of loose groups at 0.1 units per group, then share the available loose mass among
 them. A zero draw leaves the material dispersed. Above 25 aggregates or 250 groups, increase
 mass per parcel. Exposed faces retain 64% of a deposit. The balance and material excluded by
-rock stay dispersed. Hiding off-plane scraps leaves the allocation unchanged.
+rock stay dispersed. Graphics settings leave the allocation unchanged.
 
 In biomes with a marine snow recipe, each coarse site has a 50% chance of becoming a physical
-chunk. The other sites form [aggregates](../../../src/microbe_stage/OrganicGraveyards.cs).
-Local and upstream organelles guide the type of debris. The regular chunk spawner ignores the old
+chunk. The other sites and the loose groups seed the suspended POM channel.
+Local and upstream organelles guide the type of snow. The regular chunk spawner ignores the old
 snow density, including in earlier saves. Snow uses normal spawn limits and nearby clearance.
 A failed placement or a discarded spawn queue leaves its share unavailable. The saved 7 × 7
 organic tile stream opens each tile once per patch and generation, even with zero DOM.
@@ -116,33 +116,43 @@ the shift from warm, mottled patches to soft blue-grey material at night and in 
 The dissolve value belongs to one chunk. Changing it erodes only that clump. These visual
 details add no biomass or separate collision bodies.
 
-### POM aggregate appearance
+### Suspended POM experiment
 
-[OrganicFloc](../../../src/microbe_stage/OrganicFloc.cs) builds a larger clump around the
-same lobes used for contact digestion. Each lobe has a dense centre, wisps of translucent
-gel and torn cellular material at different depths. The gel shares marine snow's
-[grain and lighting response](../../../shaders/SnowMatrix.gdshaderinc). Local species
-provide colours and cell proportions as a visual approximation. A lobe can also contain
-an organelle remnant when the donor is eukaryotic.
+[ParticulateCloud](../../../src/microbe_stage/ParticulateCloud.cs) spreads each aggregate
+over its seeded lobes in proportion to projected area. Loose groups divide their tile's
+loose allocation equally. Each lobe or group supplies 24 equal deposits inside its radius.
+The [cloud grid](../../../src/microbe_stage/CompoundCloudPlane.cs) then owns this mass.
+POM moves with the ordinary current. Its diffusion rate is multiplied by
+`0.32 / resolution²` to retain small clumps across graphics settings. The default
+two-unit grid gives 8% of the solute diffusion rate.
 
-Each clump uses one depth-sorted batch. The gel and debris carry their lobe's depletion
-index, so digesting that lobe erodes both together. Lower detail omits fine grains and
-small wisps and reduces mesh resolution while retaining the placement of the cell remains.
+The [cloud shader](../../../shaders/CompoundCloudPlane.gdshader) uses local density to
+shape a translucent layer of marine snow's [gel and silt](../../../shaders/SnowMatrix.gdshaderinc).
+Broad folds and smaller pockets group the gel and grains into irregular clumps.
+These gaps are visual only. Contact and uptake still use the underlying density grid.
+In lit open water, chemical view highlights POM in amber.
+[Wireframe Mode](environmental_graphics.md#wireframe-mode) traces the same clumps with
+a broken violet mesh and warm grains. At a distance the fine lines fade to keep the
+clumps legible. Overlapping solute trails retain their own colours.
+
+New samples have no individual membrane or organelle meshes. A version 6 or older
+organic sample keeps its [stationary debris](../../../src/microbe_stage/OrganicFloc.cs)
+and saved depletion fractions until the next generation or patch change. Version 7 records
+which representation is active, including when an older sample is saved again.
 
 ### Contact digestion
 
 [ParticleDigestion](../../../src/microbe_stage/ParticleDigestion.cs) checks each living
 bacterium with POM digestion enabled once per fixed tick. Marine snow uses recorded
 Jolt contacts, resolving colony members and excluding pili and swallowed chunks.
-Otherwise the cell outline can touch a disk representing an aggregate lobe or loose
-fragment. The closest touching centre wins. Each lobe carries a share of the aggregate
-proportional to its projected area. Loose groups share the tile's loose mass equally.
+Otherwise the cell selects the densest POM pixel it touches. The contact test uses the
+pixel square against the cell's bounding circle and a circumscribed disk against the
+rotated membrane when available. Ordinary passive uptake skips POM.
 
 The [live split](../integration_contracts.md#a-reference-water-sample) applies to the
-portion consumed during contact. The corresponding lobe or fragment erodes in both
-views. Its neighbours keep their appearance. Edible fragments stay at swimming depth,
-while decorative droplets can move out of focus. Only depleted fractions are saved
-for the seeded geometry. Reloading or moving the camera cannot restore them. Snow
+portion consumed during contact. The pixel loses the gross amount and the next cloud
+update shows its lower density. Legacy deposits still erode by lobe or loose fragment.
+Reloading or moving the camera cannot restore the consumed supply. Snow
 uses its remaining compound bag and its own dissolve material. Older saves lack a
 reliable snow tag, so existing unmarked chunks retain ordinary venting and engulfment.
 
@@ -152,7 +162,14 @@ streaming, terrain, snow, contact, storage limits, colony competition and reload
 A Forward+ render compared a single lobe and loose fragment at 100%, 50% and 0% remaining.
 The surrounding lobes stayed visible. Separate Godot 4.8 .NET previews after `d5e7c1e3d`
 show all three snow forms in daylight, darkness, mesopelagic light and at field scale under
-`reports/lab/marine-snow/`.
+`reports/lab/marine-snow/`. The cloud comparison in `reports/lab/pom-cloud/` uses
+the same two one-unit parcels (seeds 129 and 371) with a physical snow chunk between
+them. The flow preview follows five seconds of diffusion and five seconds with currents.
+The revised clump outlines in `reports/lab/pom-clumps/` use the same seeds in daylight,
+at night, in chemical view and after five seconds of diffusion in still water.
+Godot 4.8 Forward+ captures in `reports/lab/pom-wireframe/` show those two parcels in
+dark open water and at vents, with DOM added on the left and sulfide on the right
+for the mixed views.
 
 ## Pilus ground alignment
 

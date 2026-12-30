@@ -102,7 +102,8 @@ public sealed class ReactionStoichiometry
     {
         // ATP represents energy transfer through a recycled carrier, not a net carbon source.
         return 6 * (side.GetValueOrDefault(Compound.Glucose) + side.GetValueOrDefault(Compound.Mucilage)) +
-            side.GetValueOrDefault(Compound.Carbondioxide) + side.GetValueOrDefault(Compound.DissolvedOrganicMatter);
+            side.GetValueOrDefault(Compound.Carbondioxide) + side.GetValueOrDefault(Compound.DissolvedOrganicMatter) +
+            side.GetValueOrDefault(Compound.ParticulateOrganicMatter);
     }
 
     private static double Nitrogen(Dictionary<Compound, double> side)

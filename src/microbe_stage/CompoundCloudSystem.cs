@@ -12,7 +12,7 @@ using Systems;
 [RuntimeCost(17.5f)]
 public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveLoadedTracked, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 6;
+    public const ushort SERIALIZATION_VERSION = 7;
 
     private int neededCloudsAtOnePosition;
 
@@ -97,10 +97,13 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         {
             bool loadSucceeded = true;
 
-            // Legacy saves have two unused channels on the last plane. Keep every occupied
+            // Legacy saves have one or two unused channels on the last plane. Keep every occupied
             // channel in place as the density vectors in the archive depend on this order.
-            if (!clouds.Exists(c => c.Compounds != null && c.HandlesCompound(Compound.DissolvedOrganicMatter)))
+            foreach (var organic in new[] { Compound.DissolvedOrganicMatter, Compound.ParticulateOrganicMatter })
             {
+                if (clouds.Exists(c => c.Compounds != null && c.HandlesCompound(organic)))
+                    continue;
+
                 foreach (var plane in clouds)
                 {
                     if (plane.Compounds == null)
@@ -110,7 +113,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
                     if (slot < 0)
                         continue;
 
-                    plane.Compounds[slot] = Compound.DissolvedOrganicMatter;
+                    plane.Compounds[slot] = organic;
                     break;
                 }
             }
