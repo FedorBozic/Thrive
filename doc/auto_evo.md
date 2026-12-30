@@ -640,8 +640,8 @@ An explicit no-decay setting of 1 retains the previous unlimited behaviour.
 The same rule applies to both fluid buffers on return from the editor.
 A nearby starter cloud requires the difficulty option and positive patch
 stock. Glucose meteor events stop when the primordial supply ends.
-Cell stores, metabolic production, chunks and the DOM and POM reservoirs
-are independent. The cutoff uses elapsed world time, including in older saves.
+The cutoff leaves cell stores, metabolic production, chunks and the DOM
+and POM reservoirs alone. It uses elapsed world time, including in older saves.
 
 An exhausted cloud has zero density and zero size. Ignore Easter egg
 chunks in nutrient estimates. Genuine food such as marine snow can
@@ -931,11 +931,11 @@ still exchange and lose material. Perform these operations in order.
    death cannot support the same selection round.
 
 These percentages are provisional step fractions, independent of real
-elapsed time. Sinking POM represents marine snow in Auto-Evo. The stage's
-existing snow chunks still depend on source populations and available meshes.
-Multiply their density by 0.5 + 0.5 P / (P + 100), where P is the local
-particulate inventory. This leaves some background snow and never exceeds
-the legacy density. Auto-Evo never counts the chunks as an extra carbon source.
+elapsed time. Sinking POM represents marine snow in Auto-Evo. The
+[live stage](experimental/systems/play_area.md#particulate-organic-matter-and-marine-snow)
+allocates snow chunks from the same sampled particulate inventory as other
+debris. Source populations influence available meshes. Auto-Evo never
+counts the chunks as an extra carbon source.
 
 ##### Producer exudation
 
@@ -994,7 +994,9 @@ compared with 32% around a random focus in open water. A delayed pulse
 releases the last 35% of the focused share after 9 to 34 seconds. The
 rest starts dispersed. Solid vent rock excludes sources. The ordinary
 cloud solver moves and dilutes the resulting green chemical signal.
-Particle inventory only affects placement. Off-plane debris has no effect.
+Particle placement concentrates the opening DOM without increasing its total.
+[Live contact digestion](experimental/systems/play_area.md#contact-digestion) can
+then transfer carbon from individual particles into the cell and the DOM grid.
 
 Each unit/µL contributes 1600 density times area to the cloud grid.
 The [sample volume](experimental/integration_contracts.md#a-reference-water-sample)

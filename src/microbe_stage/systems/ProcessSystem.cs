@@ -1450,23 +1450,9 @@ public partial class ProcessSystem : BaseSystem<World, float>
         }
 
         ref var absorber = ref entity.Get<CompoundAbsorber>();
-        int size = 1;
-        if (entity.Has<MicrobeColony>())
-        {
-            size = entity.Get<MicrobeColony>().ColonyMembers.Length;
-        }
-        else if (entity.Has<MicrobeColonyMember>() &&
-            entity.Get<MicrobeColonyMember>().GetColonyFromMember(out var leader))
-        {
-            size = leader.Get<MicrobeColony>().ColonyMembers.Length;
-        }
-
-        // The absorber already includes membrane permeability and crowding. Colony contacts
-        // reduce the exposed area available for organic import.
-        double exposure = shape.SurfaceArea / default(MorphologySettings).SurfaceArea *
-            absorber.AbsorptionRate * (1 - (1 - 1.0 / size) * (species.CompactColony ? 0.22 : 0.10));
+        double exposure = DissolvedOrganics.Exposure(in entity, species, absorber.AbsorptionRate);
         float imported = organics!.Import(position, shape.OrganicShare, exposure, bag, delta,
-            Photosynthesis.PumpTransport(pumping * speed));
+            Photosynthesis.PumpTransport(pumping * speed), absorber.ParticleImport);
         if (imported > 0 && absorber.TotalAbsorbedCompounds is { } totals)
         {
             const Compound dom = Compound.DissolvedOrganicMatter;

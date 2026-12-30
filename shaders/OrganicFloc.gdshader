@@ -8,6 +8,10 @@ render_mode unshaded, depth_draw_never, skip_vertex_transform;
 uniform sampler2D detailNoise : repeat_enable;
 uniform bool chemicalView = false;
 instance uniform vec2 flow = vec2(0.0);
+instance uniform vec4 parts0 = vec4(1.0);
+instance uniform vec4 parts1 = vec4(1.0);
+instance uniform vec4 parts2 = vec4(1.0);
+instance uniform vec4 parts3 = vec4(1.0);
 
 // OrganicFloc.Kind. The long axis of each piece is local Y.
 const int MATRIX = 0;
@@ -24,10 +28,14 @@ varying vec3 shell;
 varying vec3 world;
 varying vec4 traits;
 varying float defocus;
+varying float remaining;
 
 void vertex() {
     shell = VERTEX;
     traits = INSTANCE_CUSTOM;
+    int part = int(round(COLOR.a * 16.0));
+    vec4 group = part < 4 ? parts0 : (part < 8 ? parts1 : (part < 12 ? parts2 : parts3));
+    remaining = group[part % 4];
     int kind = int(traits.x + 0.5);
     float seed = traits.y * 6.283185;
     float age = traits.z;
@@ -70,8 +78,7 @@ void vertex() {
         p *= 1.0 + 0.14 * buckle + 0.09 * fold;
     }
 
-    // A slow excursion of the suspended floc, then shear of its outer edges. Loose
-    // particles travel further along the local current and fade before recirculating.
+    // Keep edible material close to its contact site. Only decorative particles recirculate.
     vec2 current = flow / (0.72 + length(flow));
     float travel = fract(0.24 * t + traits.y);
     defocus = 0.0;
@@ -86,9 +93,12 @@ void vertex() {
         }
         float life = fract(phase + t * (0.11 + 0.05 * phase));
         float pulse = phase * 62.83 + t * 1.34;
-        traits.w = smoothstep(0.0, 0.16, life) * (1.0 - smoothstep(0.76, 1.0, life));
-        origin.xz += (life - 0.5) * (current * 13.0 + vec2(sin(phase * 31.0), cos(phase * 31.0)) * 4.0);
-        origin.xz += vec2(sin(pulse), cos(pulse * 0.78)) * 0.54;
+        traits.w = 1.0;
+        if (defocus > 0.0) {
+            traits.w = smoothstep(0.0, 0.16, life) * (1.0 - smoothstep(0.76, 1.0, life));
+            origin.xz += (life - 0.5) * (current * 13.0 + vec2(sin(phase * 31.0), cos(phase * 31.0)) * 4.0);
+        }
+        origin.xz += vec2(sin(pulse), cos(pulse * 0.78)) * 0.13;
         float angle = sin(pulse + seed * 0.28) * 0.46;
         mat2 turn = mat2(vec2(cos(angle), sin(angle)), vec2(-sin(angle), cos(angle)));
         axis.xz = turn * axis.xz;
@@ -101,7 +111,7 @@ void vertex() {
     }
 
     if (!anchored && !loose) {
-        origin.xz += current * (0.91 + 0.74 * sin(t * 0.91)) + 0.23 * vec2(sin(t), cos(t * 0.76));
+        origin.xz += current * 0.18 * sin(t * 0.91) + 0.09 * vec2(sin(t), cos(t * 0.76));
     }
 
     origin.xz += (0.075 + drift * 0.54) * vec2(sin(wave + seed * drift), cos(wave * 0.86));
@@ -277,5 +287,10 @@ void fragment() {
     color = mix(color, pigment * 0.64 + 0.23, defocus);
     alpha = mix(alpha, soft * 0.16, defocus);
     ALBEDO = kind == SWARM || remains ? color : color * lighting * water.transmission;
+    // Erode the matrix and its inclusions together, keeping adjacent lobes intact.
+    if (remaining < 1.0) {
+        float erosion = texture(detailNoise, shell.xy * 0.33 + vec2(seed, 0.7 * seed)).r;
+        alpha *= smoothstep(0.0, 0.32, remaining * 1.32 - erosion) * sqrt(remaining);
+    }
     ALPHA = min(0.94, alpha) * traits.w;
 }

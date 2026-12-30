@@ -12,6 +12,7 @@ using Components;
 using Godot;
 using Nito.Collections;
 using SharedBase.Archive;
+using Xoshiro.PRNG32;
 using Xoshiro.PRNG64;
 
 /// <summary>
@@ -434,6 +435,29 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
     internal void PrepareHabitats(VentHeatField? heat)
     {
         Habitats?.Prepare(PlayerSector, heat);
+    }
+
+    /// <summary>
+    ///   Organic water tiles are already sampled, including the initial field. Use the nearby water
+    ///   clearance rule and normal queue limits without a second density roll or a distant-sector gate.
+    /// </summary>
+    internal void QueueMarineSnow(ChunkConfiguration chunk, Vector3 position, long key)
+    {
+        if (!IsEnabled || estimateEntityCount + queuedSpawns.Count >= Settings.Instance.MaxSpawnedEntities.Value)
+            return;
+
+        // Keep mesh selection independent of the draw that chose snow over a floc.
+        var spawner = new ChunkSpawner(chunk, new XoShiRo128starstar(long.RotateLeft(key, 17)), Cancel)
+        {
+            SpawnRadius = Constants.MICROBE_SPAWN_RADIUS,
+        };
+        queuedSpawns.AddToBack(spawner.Spawn(worldSimulation, position, this));
+
+        bool Cancel(Vector3 point, Vector3 player)
+        {
+            return point.DistanceSquaredTo(player) > Constants.MICROBE_DESPAWN_RADIUS_SQUARED ||
+                !IsSpawnAreaClear(point, chunk.Radius);
+        }
     }
 
     private void HandleQueuedSpawns(ref float spawnsLeftThisFrame)

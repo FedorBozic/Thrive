@@ -20,6 +20,7 @@ internal sealed class OrganicFloc
     private readonly List<Source> sources = new();
 
     private double total;
+    private int part;
 
     // Keep in sync with OrganicFloc.gdshader.
     private enum Kind
@@ -59,42 +60,21 @@ internal sealed class OrganicFloc
         sources.Sort(static (a, b) => a.Id.CompareTo(b.Id));
     }
 
-    public MultiMesh Build(OrganicGraveyards.Deposit site, bool coarse, bool distant)
+    public MultiMesh Build(ParticulateOrganics.Deposit site, bool coarse, bool distant)
     {
         pieces.Clear();
 
-        // Use a different sequence from occupancy so sparse patches don't contain only fresh material.
-        var random = new XoShiRo128starstar(long.RotateLeft(site.Key, 17));
-        float richness = (float)Math.Sqrt(site.Particles / (site.Particles + 110));
-        float decay = random.NextSingle();
-        float spread = 0.42f + 0.96f * decay;
-        float direction = random.NextSingle() * MathF.Tau;
-        bool anchored = site.Normal != Vector3.Zero;
-        if (anchored)
-            direction = MathF.Atan2(site.Normal.Z, site.Normal.X) + MathF.PI * 0.5f;
-
-        // Wander along a spine with lateral branches. Individual lobes share a source and decay
-        // state but can have very different sizes. Leave open water between the outer branches.
-        int count = 2 + (int)(richness * 11);
-        Span<Vector3> centers = stackalloc Vector3[count];
-        centers[0] = Vector3.Zero;
+        Span<ParticulateOrganics.Lobe> lobes = stackalloc ParticulateOrganics.Lobe[ParticulateOrganics.MaxLobes];
+        int count = ParticulateOrganics.Lobes(site, lobes, out float decay);
+        var random = new XoShiRo128starstar(site.Key);
         for (int i = 0; i < count; ++i)
         {
-            float radius = (0.49f + richness * 1.53f) * (0.51f + random.NextSingle() * 0.82f);
-            float angle = direction + (random.NextSingle() - 0.5f) * 2.7f;
+            part = i;
+            var lobe = lobes[i];
+            var point = lobe.Offset;
             if (i > 0)
             {
-                int parent = i < 3 || random.NextSingle() < 0.35f ? random.Next(i) : i - 2;
-                if (i % 2 == 1)
-                    angle += MathF.PI;
-
-                var previous = centers[parent];
-                var point = previous + Axis(angle) * radius * (0.8f + random.NextSingle() * 1.36f) * spread;
-                point.Y = (random.NextSingle() - 0.5f) * radius;
-                if (anchored)
-                    point -= site.Normal * Math.Min(0, point.Dot(site.Normal));
-
-                centers[i] = point;
+                var previous = lobes[lobe.Parent].Offset;
                 float span = point.DistanceTo(previous);
                 float bearing = MathF.Atan2(point.Z - previous.Z, point.X - previous.X);
                 for (int j = 0; j < 3; ++j)
@@ -104,7 +84,7 @@ internal sealed class OrganicFloc
                 }
             }
 
-            AddLobe(random, centers[i], radius, angle, decay, coarse);
+            AddLobe(random, point, lobe.Radius, lobe.Angle, decay, coarse);
         }
 
         // Independent detail stream keeps changes in debris count from moving the main lobes.
@@ -112,7 +92,8 @@ internal sealed class OrganicFloc
         int flecks = count * (coarse ? 8 : 29);
         for (int i = 0; i < flecks; ++i)
         {
-            var origin = centers[dust.Next(count)];
+            part = dust.Next(count);
+            var origin = lobes[part].Offset;
             float distance = dust.NextSingle();
             var point = origin + Axis(dust.NextSingle() * MathF.Tau) * (0.35f + distance * distance * 3.4f);
             point.Y += 2 * dust.NextSingle() - 1;
@@ -121,34 +102,36 @@ internal sealed class OrganicFloc
                 Chaff.Lerp(Straw, dust.NextSingle()), decay, distance * distance);
         }
 
-        return CreateBatch(distant, anchored);
+        return CreateBatch(distant, site.Normal != Vector3.Zero);
     }
 
     /// <summary>
     ///   Scattered material between the main deposits. The same patch sample controls the expected
-    ///   count, but these visual tracers never create a second inventory of food.
+    ///   count and placement. The host stays at swimming depth even when depth effects are off.
     /// </summary>
-    public MultiMesh? BuildFragments(long key, Vector3 origin, float spacing, double particles, bool vents,
+    public MultiMesh? BuildFragments(long key, Vector3 origin, int count, bool vents,
         bool depthLayers, bool distant, bool wireframeModeLocked = false, TidePoolGeology? pool = null)
     {
+        if (count <= 0)
+            return null;
+
         pieces.Clear();
         var random = new XoShiRo128starstar(key);
-        int count = (int)(random.NextDouble() + 10 * (particles / (particles + 65)));
         for (int i = 0; i < count; ++i)
         {
-            var position = new Vector3(random.NextSingle() - 0.5f, 0, random.NextSingle() - 0.5f) * spacing;
-            float layer = random.NextSingle();
-            float depth = random.NextSingle();
+            part = i;
+            var fragment = ParticulateOrganics.NextFragment(random);
+            var position = fragment.Offset;
 
             // Every group consumes the same placement draws, regardless of graphics settings.
-            if ((!depthLayers && layer < 0.4f) || (vents && VentGeology.IsSolid(origin + position)) ||
+            if ((vents && VentGeology.IsSolid(origin + position)) ||
                 pool?.HeightAt(origin + position) >= TidePoolGeology.SwimmingLevel)
             {
                 continue;
             }
 
-            position.Y = layer < 0.16f ? 4 + depth * 5 : layer < 0.4f ? -6 - depth * 5 : -0.3f - depth * 0.9f;
-            AddFragment(new XoShiRo128starstar(key ^ (i + 1)), position);
+            position.Y = -0.3f - fragment.Depth * 0.9f;
+            AddFragment(new XoShiRo128starstar(key ^ (i + 1)), position, fragment, depthLayers);
         }
 
         return pieces.Count == 0 ? null : CreateBatch(distant, false, (wireframeModeLocked || vents) && depthLayers);
@@ -204,7 +187,9 @@ internal sealed class OrganicFloc
             buffer[start + 12] = piece.Tint.R;
             buffer[start + 13] = piece.Tint.G;
             buffer[start + 14] = piece.Tint.B;
-            buffer[start + 15] = 1;
+
+            // Four per-instance vec4 uniforms hold the remaining fractions. Sorting preserves this index.
+            buffer[start + 15] = piece.Part / 16.0f;
             buffer[start + 16] = (float)piece.Kind;
             buffer[start + 17] = piece.Phase;
             buffer[start + 18] = piece.Decay;
@@ -215,16 +200,16 @@ internal sealed class OrganicFloc
         return mesh;
     }
 
-    private void AddFragment(Random random, Vector3 position)
+    private void AddFragment(Random random, Vector3 position, ParticulateOrganics.Fragment fragment, bool depthLayers)
     {
         var source = Pick(random.NextDouble());
         float direction = MathF.Tau * random.NextSingle();
-        float size = 0.43f + 0.98f * random.NextSingle();
+        float size = fragment.Radius;
         float age = 0.34f + 0.59f * random.NextSingle();
         var tint = source.Pigment.Lerp(Straw, age * 0.55f);
 
         // A negative drift stores a common animation phase so a torn membrane and its
-        // inclusions travel together. The shader fades them before restarting their path.
+        // inclusions sway together.
         float drift = -1 - random.NextSingle();
         if (random.NextSingle() < 0.36f)
         {
@@ -248,6 +233,15 @@ internal sealed class OrganicFloc
                 Add(random, Kind.Shred, position + offset, direction + random.NextSingle() * 2,
                     size * (0.23f + random.NextSingle() * 0.55f), size * 0.19f, tint, age, drift);
             }
+        }
+
+        // Only decorative droplets can go out of focus. A graphics preset cannot hide a meal.
+        if (fragment.Layer < 0.4f)
+        {
+            if (!depthLayers)
+                return;
+
+            position.Y = fragment.Layer < 0.16f ? 4 + fragment.Depth * 5 : -6 - fragment.Depth * 5;
         }
 
         for (int i = 0; i < 5; ++i)
@@ -323,12 +317,12 @@ internal sealed class OrganicFloc
     private void Add(Random random, Kind kind, Vector3 point, float angle, float length, float width,
         Color tint, float decay, float drift)
     {
-        pieces.Add(new Piece(kind, point, angle, length, width, tint, decay, random.NextSingle(), drift));
+        pieces.Add(new Piece(kind, point, angle, length, width, tint, decay, random.NextSingle(), drift, part));
     }
 
     private readonly record struct Source(uint Id, double Population, Color Pigment, MorphologySettings Shape,
         bool Eukaryote);
 
     private readonly record struct Piece(Kind Kind, Vector3 Position, float Angle, float Length, float Width,
-        Color Tint, float Decay, float Phase, float Drift);
+        Color Tint, float Decay, float Phase, float Drift, int Part);
 }

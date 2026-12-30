@@ -12,7 +12,7 @@ using Systems;
 [RuntimeCost(17.5f)]
 public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveLoadedTracked, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 5;
+    public const ushort SERIALIZATION_VERSION = 6;
 
     private int neededCloudsAtOnePosition;
 
@@ -455,7 +455,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
         elapsed = reader.ReadDouble();
         clouds = reader.ReadObject<List<CompoundCloudPlane>>();
         if (version >= 2)
-            Organics.Read(reader);
+            Organics.Read(reader, version);
         if (version >= 3)
             Sulfide.Read(reader, version);
     }

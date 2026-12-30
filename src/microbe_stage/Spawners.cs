@@ -506,6 +506,7 @@ public static class SpawnHelpers
                 {
                     VentEachCompoundPerSecond = chunkType.VentAmount,
                     CorpseOrigin = corpseOrigin,
+                    IsMarineSnow = chunkType.Name == "MARINE_SNOW",
                     DestroyOnEmpty = chunkType.DespawnMode == ChunkConfiguration.ChunkDespawnMode.Dissolves,
                     UsesMicrobialDissolveEffect = hasMicrobeShaderParameters,
                 });
@@ -2045,9 +2046,23 @@ public class CompoundCloudSpawner : Spawner
 /// <summary>
 ///   Spawns chunks of a specific type
 /// </summary>
-public class ChunkSpawner(ChunkConfiguration chunkType) : Spawner
+public class ChunkSpawner : Spawner
 {
-    private readonly Random random = new();
+    private readonly ChunkConfiguration chunkType;
+    private readonly Random random;
+    private readonly SingleItemSpawnQueue.CheckTooCloseToPlayer cancel;
+
+    public ChunkSpawner(ChunkConfiguration chunkType) : this(chunkType, new Random(), SpawnQueue.IsTooCloseToPlayer)
+    {
+    }
+
+    internal ChunkSpawner(ChunkConfiguration chunkType, Random random,
+        SingleItemSpawnQueue.CheckTooCloseToPlayer cancel)
+    {
+        this.chunkType = chunkType;
+        this.random = random;
+        this.cancel = cancel;
+    }
 
     public override bool SpawnsEntities => true;
 
@@ -2065,7 +2080,7 @@ public class ChunkSpawner(ChunkConfiguration chunkType) : Spawner
             ModLoader.ModInterface.TriggerOnChunkSpawned(entity, true, recorder);
 
             return (recorder, Constants.FLOATING_CHUNK_ENTITY_WEIGHT);
-        }, location, SpawnQueue.IsTooCloseToPlayer, this);
+        }, location, cancel, this);
     }
 
     public override string ToString()

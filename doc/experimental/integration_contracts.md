@@ -167,6 +167,26 @@ If those residents form five-member chains, the expectation is one group. One ce
 0.01 expected neighbours. Scarcity is a real gameplay problem even when the arithmetic is correct.
 Never add free residents to satisfy an encounter target without a separate design decision.
 
+For [particulate organics](systems/play_area.md#particulate-organic-matter-and-marine-snow), multiply
+opening POM in ancestral biomass units/µL by `(5 × 42)² × MicrobeSpawner.MicrolitresPerArea`.
+Within that block, flocs + snow + loose fragments + dispersed material equal this mass before
+placement losses. A 0.01 µL view samples 0.01 times the concentration on average. Its edges can
+cross several blocks. Do not add residents, colony size or sinking imports again. The patch
+reservoir belongs to Auto-Evo. For a snow parcel of mass M, set the glucose payload to
+`MicrobeSpecies.StructuralGlucose(M)` in bag units and scale the recipe's other compounds and
+vent rate by the same ratio to its original glucose. The template is shared. Leave it unchanged.
+Apply neither a generic chunk density roll nor another difficulty multiplier.
+
+For live contact, cap private import by the exposed DOM transport rate times
+`HydrolaseShare / (HydrolaseShare + 5)`, elapsed seconds and glucose headroom.
+Divide the allowed private biomass by `ParticulateOrganicPressure.PrivateFraction`
+to get the gross limit. Debit at most the remaining touched mass. Capture 65% via
+`DissolvedOrganics.GlucosePerUnit` and deduct this private uptake from the cell's
+transport capacity for the tick. Release the other 35% into the local DOM pixel
+after soluble imports, converting mass back to density using the pixel volume below.
+For snow remove the same fraction of every remaining compound. The glucose debit
+alone measures carbon. Venting and engulfment can only use what remains.
+
 For [dissolved organics](systems/metabolism.md#dissolved-organic-carbon), distribute half the
 opening patch concentration over each 42 × 42 sample. Multiply by its water volume
 (about 0.000388 µL) for the available biomass, including delayed releases. At the primordial

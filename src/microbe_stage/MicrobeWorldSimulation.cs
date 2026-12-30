@@ -497,7 +497,8 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
             microbeHeatAccumulationSystem.VentHeat = null;
         }
 
-        CloudSystem.Organics.Update(CloudSystem, PlayerPosition, MicrobeTerrainSystem.Walls, delta);
+        CloudSystem.Organics.Update(CloudSystem, PlayerPosition, MicrobeTerrainSystem.Walls, delta, SpawnSystem);
+        CloudSystem.Organics.Digestion.Feed(EntitySystem, CloudSystem, delta);
         CloudSystem.Sulfide.Update(CloudSystem, PlayerPosition, MicrobeTerrainSystem.Walls, FluidCurrentsSystem, delta);
 
         // Publish the same outlet map to spawning, AI and ion maintenance before parallel reads.
@@ -530,6 +531,7 @@ public partial class MicrobeWorldSimulation : WorldSimulationWithPhysics
             OnProcessFixedWithoutThreads(delta);
         }
 
+        CloudSystem.Organics.Digestion.Release(CloudSystem);
         Encrustation.UpdateDisplay(visualsParent);
         AIAttachments.UpdateDisplay(visualsParent);
     }

@@ -2,14 +2,14 @@
 using SharedBase.Archive;
 
 /// <summary>
-///   Adjusts marine snow densities in patches to correlate with populations of species (so that it makes sense for
-///   it to appear only after there are microbes that are assumed to have died to create the marine snow)
+///   Updates the available marine snow meshes. Retains its archive identity from the old density model.
 /// </summary>
 public class MarineSnowDensityEffect : IWorldEffect
 {
     public const ushort SERIALIZATION_VERSION = 1;
 
-    private const string MarineSnowConfiguration = "marineSnow";
+    internal const string MarineSnowConfiguration = "marineSnow";
+
     private const string TemplateBiomeForMarineSnow = "mesopelagic";
     private const float DepthDifferenceForMarineSnowFalling = 10;
     private const float MarineSnowPatchBottomExtraForFalling = 200;
@@ -52,147 +52,54 @@ public class MarineSnowDensityEffect : IWorldEffect
         foreach (var patch in targetWorld.Map.Patches.Values)
         {
             if (patch.Biome.Chunks.TryGetValue(MarineSnowConfiguration, out var snowConfig))
-            {
-                // Found a patch with marine snow in it, update the density and available organelles
-                AdjustMarineSnowDensity(patch, snowConfig, templateMarineSnowConfig);
-            }
+                UpdateMarineSnow(patch, snowConfig, templateMarineSnowConfig);
         }
     }
 
-    private void AdjustMarineSnowDensity(Patch patch, ChunkConfiguration snowConfig, ChunkConfiguration templateConfig)
+    private void UpdateMarineSnow(Patch patch, ChunkConfiguration snowConfig, ChunkConfiguration templateConfig)
     {
-        double totalPopulation = GetPopulationFromPatch(patch);
-
-        // To avoid extra list allocations, first inspect if something needs to change
-        bool requiresMeshChanges = false;
-        bool hashAtLeastOneOrganelle = false;
-
-        // Existing ones that need to be removed
-        foreach (var configMesh in snowConfig.Meshes)
-        {
-            if (IsMeshAllowed(configMesh, availableOrganelles))
-            {
-                hashAtLeastOneOrganelle = true;
-            }
-            else
-            {
-                // Need to remove this
-                requiresMeshChanges = true;
-            }
-        }
-
-        // New ones that need to be added
-        foreach (var configMesh in templateConfig.Meshes)
-        {
-            if (IsMeshAllowed(configMesh, availableOrganelles))
-            {
-                hashAtLeastOneOrganelle = true;
-            }
-            else
-            {
-                // Need to add this
-                requiresMeshChanges = true;
-            }
-        }
-
-        // In case there are no allowed organelles to be chunks, force the population to zero
-        if (!hashAtLeastOneOrganelle)
-            totalPopulation = 0;
-
-        // And finally perform the modification
-        if (requiresMeshChanges && totalPopulation > 0)
-        {
-            var newMeshes = new List<ChunkConfiguration.ChunkScene>();
-
-            // Template always must have all meshes, so we can use it to populate the new mesh list and not need to
-            // read snowConfig at all here
-            foreach (var configMesh in templateConfig.Meshes)
-            {
-                if (IsMeshAllowed(configMesh, availableOrganelles))
-                {
-                    newMeshes.Add(configMesh);
-                }
-            }
-
-            snowConfig.Meshes = newMeshes;
-        }
-
+        // Keep the source organelles as a proxy for appearance only. Imported or old particles
+        // can remain after the last source dies out, in which case keep the existing meshes.
         availableOrganelles.Clear();
+        CollectOrganelles(patch);
 
-        // Finally, adjust the density and reassign the struct to apply the changes
-        // Keep the existing source populations and mesh restrictions. The standing inventory
-        // includes sinking imports and any losses to hydrolysis. Never budget the visual chunks
-        // as a second Auto-Evo food source.
-        double particles = patch.CurrentSnapshot.OrganicMatter.Particulate;
-        snowConfig.Density = CalculateDensity(totalPopulation) * (float)(0.5 + 0.5 * particles / (particles + 100));
+        var meshes = new List<ChunkConfiguration.ChunkScene>();
+        foreach (var mesh in templateConfig.Meshes)
+        {
+            if (IsMeshAllowed(mesh, availableOrganelles))
+                meshes.Add(mesh);
+        }
 
-        // This is left here commented out for further tweaking of the algorithm for calculating marine snow amounts
-        // GD.Print("Marine snow density for patch ", patch.Name, ": ", snowConfig.Density, " from population: ",
-        //     totalPopulation);
+        if (meshes.Count > 0)
+            snowConfig.Meshes = meshes;
+
+        // The live organic sample owns placement and payload. Also retire old saved densities
+        // so the chunk template contributes no extra stock to the patch's compound totals.
+        snowConfig.Density = 0;
         patch.Biome.Chunks[MarineSnowConfiguration] = snowConfig;
     }
 
-    private double GetPopulationFromPatch(Patch patch)
+    private void CollectOrganelles(Patch patch)
     {
-        double totalPopulation = 0;
-        foreach (var tuple in patch.SpeciesInPatch)
+        foreach (var (species, population) in patch.SpeciesInPatch)
         {
-            if (tuple.Value <= 0)
+            if (population <= 0 || species is not MicrobeSpecies microbe)
                 continue;
 
-            // For now, only microbe species affect what organelles are available
-            if (tuple.Key is MicrobeSpecies microbeSpecies)
-            {
-                foreach (var organelle in microbeSpecies.Organelles)
-                {
-                    availableOrganelles.Add(organelle.Definition);
-                }
-            }
-
-            totalPopulation += tuple.Value;
+            foreach (var organelle in microbe.Organelles)
+                availableOrganelles.Add(organelle.Definition);
         }
 
-        // Add population from patches above this to simulate marine snow falling down
+        // Retain the existing source layers for selecting the meshes of sinking debris.
         foreach (var adjacentPatch in patch.Adjacent)
         {
-            // If either totally above this patch, or the bottom of this patch is way deeper, then consider
-            // the other patch above this one
-            // TODO: somehow check lateral distance?
             if ((patch.Depth[0] - adjacentPatch.Depth[0] >= DepthDifferenceForMarineSnowFalling &&
                     adjacentPatch.Depth[1] > patch.Depth[1]) || (adjacentPatch.Depth[0] <= patch.Depth[0] &&
                     patch.Depth[1] - adjacentPatch.Depth[1] > MarineSnowPatchBottomExtraForFalling))
             {
-                totalPopulation += GetPopulationFromPatch(adjacentPatch) *
-                    Constants.MARINE_SNOW_LOSS_MULTIPLIER_PER_PATCH;
+                CollectOrganelles(adjacentPatch);
             }
         }
-
-        return totalPopulation;
-    }
-
-    private float CalculateDensity(double population)
-    {
-        if (population < Constants.MINIMUM_MARINE_SNOW_POPULATION)
-            return 0;
-
-        if (population >= Constants.MAXIMUM_MARINE_SNOW_POPULATION)
-            return Constants.MAXIMUM_MARINE_SNOW_DENSITY;
-
-        // The math scales the population ranges on how far into the specific range the population is and multiplies
-        // the range end density with that and finally adds the base density
-
-        if (population >= Constants.NORMAL_HIGH_MARINE_SNOW_POPULATION)
-        {
-            return (float)((Constants.MAXIMUM_MARINE_SNOW_DENSITY - Constants.NORMAL_HIGH_MARINE_SNOW_DENSITY) *
-                (population - Constants.NORMAL_HIGH_MARINE_SNOW_POPULATION) /
-                (Constants.MAXIMUM_MARINE_SNOW_POPULATION - Constants.NORMAL_HIGH_MARINE_SNOW_POPULATION) +
-                Constants.NORMAL_HIGH_MARINE_SNOW_DENSITY);
-        }
-
-        return (float)((Constants.NORMAL_HIGH_MARINE_SNOW_DENSITY - Constants.MINIMUM_MARINE_SNOW_DENSITY) *
-            (population - Constants.MINIMUM_MARINE_SNOW_POPULATION) / (Constants.NORMAL_HIGH_MARINE_SNOW_POPULATION -
-                Constants.MINIMUM_MARINE_SNOW_POPULATION) +
-            Constants.MINIMUM_MARINE_SNOW_DENSITY);
     }
 
     private bool IsMeshAllowed(ChunkConfiguration.ChunkScene chunk, HashSet<OrganelleDefinition> allowedOrganelles)

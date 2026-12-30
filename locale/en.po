@@ -6112,7 +6112,7 @@ msgid "PARTICLE_HYDROLASES"
 msgstr "POM digestion"
 
 msgid "PARTICLE_HYDROLASES_TOOLTIP"
-msgstr "Secrete enzymes to break down large organic molecules (high-molecular-weight DOM) in detritus and marine snow between editor visits. Your cell captures some products through its DOM transporters and shares the rest. Digestion also releases more food at injector wounds. At 0% you only take up soluble material."
+msgstr "Automatically digest organic aggregates, loose fragments and marine snow on contact. Your DOM transporters capture 65% of the products. The remaining 35% dissolves into the water as DOM. Digestion also releases more food at injector wounds. At 0% you only take up soluble material."
 
 msgid "PARTICULATE_ORGANIC_MATTER"
 msgstr "Particulate organic matter and marine snow"

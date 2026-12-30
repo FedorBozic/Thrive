@@ -8,7 +8,7 @@ using SharedBase.Archive;
 /// </summary>
 public struct CompoundVenter : IArchivableComponent
 {
-    public const ushort SERIALIZATION_VERSION = 2;
+    public const ushort SERIALIZATION_VERSION = 3;
 
     /// <summary>
     ///   How much of each compound is vented per second
@@ -20,6 +20,9 @@ public struct CompoundVenter : IArchivableComponent
     ///   Ordinary mineral chunks vent at their current position.
     /// </summary>
     public Vector3? CorpseOrigin;
+
+    // Older chunks have no reliable source tag.
+    public bool IsMarineSnow;
 
     /// <summary>
     ///   When true venting is prevented (used, for example, when a chunk is engulfed)
@@ -49,6 +52,8 @@ public struct CompoundVenter : IArchivableComponent
         writer.Write(CorpseOrigin.HasValue);
         if (CorpseOrigin.HasValue)
             writer.Write(CorpseOrigin.Value);
+
+        writer.Write(IsMarineSnow);
     }
 }
 
@@ -67,6 +72,7 @@ public static class CompoundVenterHelpers
             UsesMicrobialDissolveEffect = reader.ReadBool(),
             RanOutOfVentableCompounds = reader.ReadBool(),
             CorpseOrigin = version >= 2 && reader.ReadBool() ? reader.ReadVector3() : null,
+            IsMarineSnow = version >= 3 && reader.ReadBool(),
         };
     }
 

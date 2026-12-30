@@ -11,7 +11,7 @@ using static GdUnit4.Assertions;
 public class OrganicGraveyardTests
 {
     [TestCase]
-    public void LooseFragmentsFollowParticleStockAndRespectDepthSettings()
+    public void LooseFragmentsRespectAllocatedCountAndDepthSettings()
     {
         var floc = new OrganicFloc();
         int sparse = 0;
@@ -19,12 +19,12 @@ public class OrganicGraveyardTests
         int flat = 0;
         for (long seed = 101; seed <= 116; ++seed)
         {
-            using var empty = floc.BuildFragments(seed, Vector3.Zero, 42, 0, false, true, false);
+            using var empty = floc.BuildFragments(seed, Vector3.Zero, 0, false, true, false);
             AssertThat(empty == null).IsTrue();
-            using var few = floc.BuildFragments(seed, Vector3.Zero, 42, 12, false, true, false);
-            using var many = floc.BuildFragments(seed, Vector3.Zero, 42, 400, false, true, false);
-            using var focused = floc.BuildFragments(seed, Vector3.Zero, 42, 400, false, false, false);
-            using var zoomed = floc.BuildFragments(seed, Vector3.Zero, 42, 400, false, true, true);
+            using var few = floc.BuildFragments(seed, Vector3.Zero, 1, false, true, false);
+            using var many = floc.BuildFragments(seed, Vector3.Zero, 10, false, true, false);
+            using var focused = floc.BuildFragments(seed, Vector3.Zero, 10, false, false, false);
+            using var zoomed = floc.BuildFragments(seed, Vector3.Zero, 10, false, true, true);
             AssertThat(many!.InstanceCount).IsEqual(zoomed!.InstanceCount);
             sparse += few?.InstanceCount ?? 0;
             full += many.InstanceCount;
@@ -61,21 +61,23 @@ public class OrganicGraveyardTests
     [TestCase]
     public void RicherSamplesRetainExistingSitesWithoutCreatingExtraMass()
     {
+        var poor = new ParticulateOrganics(101, 15);
+        var abundant = new ParticulateOrganics(101, 400);
+        var different = new ParticulateOrganics(202, 400);
         int sparse = 0;
         int rich = 0;
-        for (int z = -10; z < 10; ++z)
+        for (int z = -30; z < 30; ++z)
         {
-            for (int x = -10; x < 10; ++x)
+            for (int x = -30; x < 30; ++x)
             {
                 var tile = new Vector2I(x, z);
-                var small = OrganicGraveyards.Sample(101, tile, 15, null);
-                var large = OrganicGraveyards.Sample(101, tile, 400, null);
+                var small = poor.Sample(tile, null).Site;
+                var large = abundant.Sample(tile, null).Site;
                 if (large is { } deposit)
                 {
                     ++rich;
-                    AssertThat(deposit.Particles).IsGreater(0.0);
-                    AssertThat(deposit.Particles).IsLessEqual(400.0);
-                    AssertThat(OrganicGraveyards.Sample(202, tile, 400, null)?.Key != deposit.Key).IsTrue();
+                    AssertThat(deposit.Biomass).IsGreater(0.0).IsLessEqual(1.0);
+                    AssertThat(different.Sample(tile, null).Site?.Key != deposit.Key).IsTrue();
                 }
 
                 if (small is not { } original)
@@ -84,12 +86,74 @@ public class OrganicGraveyardTests
                 ++sparse;
                 AssertThat(large?.Key == original.Key).IsTrue();
                 AssertThat(large?.Position == original.Position).IsTrue();
-                AssertThat(large?.Particles > original.Particles).IsTrue();
+                AssertThat(large?.Biomass > original.Biomass).IsTrue();
             }
         }
 
         AssertThat(sparse).IsGreater(0);
         AssertThat(rich).IsGreater(sparse);
+    }
+
+    [TestCase(0.0)]
+    [TestCase(0.001)]
+    [TestCase(3.9)]
+    [TestCase(310.0)]
+    [TestCase(100000.0)]
+    public void WaterBudgetIncludesSnowLooseFragmentsAndUnresolvedMatter(double concentration)
+    {
+        var snow = SimulationParameters.Instance.GetBiome("mesopelagic").Conditions.Chunks["marineSnow"];
+        var deep = new ParticulateOrganics(101, concentration, snow);
+        var shallow = deep with { Snow = null };
+        const int side = ParticulateOrganics.BlockSide;
+        double area = System.Math.Pow(side * ParticulateOrganics.Spacing, 2);
+        double expected = concentration * 0.01 * area / MicrobeSpawner.ReferenceArea;
+        int chunks = 0;
+        int deposits = 0;
+        for (int block = -10; block <= 10; ++block)
+        {
+            double mass = 0;
+            for (int z = 0; z < side; ++z)
+            {
+                for (int x = 0; x < side; ++x)
+                {
+                    var tile = new Vector2I(block * side + x, -block * side + z);
+                    var sample = deep.Sample(tile, null);
+                    var other = shallow.Sample(tile, null);
+                    AssertThat(sample.Fragments).IsGreaterEqual(0).IsLessEqual(10);
+                    AssertThat(sample.FragmentBiomass).IsEqual(other.FragmentBiomass);
+                    AssertThat(sample.Site?.Biomass == other.Site?.Biomass).IsTrue();
+                    mass += sample.FragmentBiomass + sample.Dispersed;
+                    if (sample.Site is not { } site)
+                        continue;
+
+                    AssertThat(other.Site?.IsSnow == false).IsTrue();
+                    if (site.IsSnow)
+                    {
+                        ++chunks;
+                        var chunk = deep.CreateSnow(site.Biomass);
+                        float glucose = chunk.Compounds![Compound.Glucose].Amount;
+                        mass += glucose / MicrobeSpecies.StructuralGlucose(1);
+                        AssertThat(chunk.Compounds[Compound.Ammonia].Amount).IsEqualApprox(glucose / 2, 1e-6f);
+                        AssertThat(chunk.Compounds[Compound.Phosphates].Amount).IsEqualApprox(glucose / 2, 1e-6f);
+                        AssertThat(chunk.VentAmount).IsEqualApprox(glucose / 120, 1e-6f);
+                    }
+                    else
+                    {
+                        ++deposits;
+                        mass += site.Biomass;
+                    }
+                }
+            }
+
+            AssertThat(System.Math.Abs(mass - expected)).IsLess(System.Math.Max(1e-12, expected * 1e-7));
+        }
+
+        AssertThat(snow.Compounds![Compound.Glucose].Amount).IsEqual(120.0f);
+        if (concentration >= 310)
+        {
+            AssertThat(chunks).IsGreater(0);
+            AssertThat(deposits).IsGreater(0);
+        }
     }
 
     [TestCase]
@@ -103,11 +167,17 @@ public class OrganicGraveyardTests
             new PatchSnapshot((BiomeConditions)biome.Conditions.Clone(), biome.Background), 101));
         terrain.PrepareWalls(simulation, Vector3.Zero);
         int anchored = 0;
-        for (int x = -5; x < 5; ++x)
+        for (int x = -8; x < 8; ++x)
         {
-            for (int z = -5; z < 5; ++z)
+            for (int z = -8; z < 8; ++z)
             {
-                var site = OrganicGraveyards.Sample(101, new Vector2I(x, z), 400, terrain.Walls);
+                var tile = new Vector2I(x, z);
+                var water = new ParticulateOrganics(101, 400);
+                var sample = water.Sample(tile, terrain.Walls);
+                var open = water.Sample(tile, null);
+                AssertThat((sample.Site?.Biomass ?? 0) + sample.Dispersed)
+                    .IsEqualApprox((open.Site?.Biomass ?? 0) + open.Dispersed, 1e-12);
+                var site = sample.Site;
                 if (site is not { } deposit)
                     continue;
 

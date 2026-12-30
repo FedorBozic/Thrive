@@ -230,6 +230,10 @@ public class PatchManager
 
         foreach (var entry in biome.Chunks)
         {
+            // Organic tiles own marine snow, including in older saves with a non-zero legacy density.
+            if (entry.Key == MarineSnowDensityEffect.MarineSnowConfiguration)
+                continue;
+
             if (IsFloatingMineral(entry.Value.Name))
                 continue;
 

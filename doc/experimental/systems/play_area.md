@@ -64,6 +64,66 @@
 - Reuse organic particles, graveyards, DOM and the local cloud grid. Do not give decorative surfaces
   an additional material budget without a transfer out of an existing pool.
 
+## Particulate organic matter and marine snow
+
+**POM spawning after `cec99882b`.** [ParticulateOrganics](../../../src/microbe_stage/ParticulateOrganics.cs)
+pools 5 × 5 organic tiles so debris can clump. Each block represents about 0.00969 µL.
+The [opening concentration](../integration_contracts.md#a-reference-water-sample) already includes
+local production, losses and imports. A patch with no POM has no deposits, scraps or snow,
+even with a large population. An empty community can still have sinking or retained debris.
+
+Reserve 75% of the block's mass for aggregates. Assign one ancestral biomass unit at a
+time to distinct tiles in a seeded shuffle. A remainder of 0.3 gives a 30% chance of one more
+site carrying 0.3 units. Otherwise that mass joins the loose fraction. Stochastically round
+the number of loose groups at 0.1 units per group, then share the available loose mass among
+them. A zero draw leaves the material dispersed. Above 25 aggregates or 250 groups, increase
+mass per parcel. Exposed faces retain 64% of a deposit. The balance and material excluded by
+rock stay dispersed. Hiding off-plane scraps leaves the allocation unchanged.
+
+In biomes with a marine snow recipe, each coarse site has a 50% chance of becoming a physical
+chunk. The other sites form [aggregates](../../../src/microbe_stage/OrganicGraveyards.cs).
+Local and upstream organelles guide mesh selection. The regular chunk spawner ignores the old
+snow density, including in earlier saves. Snow uses normal spawn limits and nearby clearance.
+A failed placement or a discarded spawn queue leaves its share unavailable. The saved 7 × 7
+organic tile stream opens each tile once per patch and generation, even with zero DOM.
+Revisiting a dissolved chunk or reloading the water gives no second chunk. Existing saved
+entities retain their contents. The same coarse sites focus the existing DOM allocation.
+
+Applying the old and new formulas to the generation-ten starting patches from the
+[shared protein capacity study](../experiments/established_findings.md#shared-protein-capacity)
+gives the following medians. These are expected counts per 0.01 µL before terrain, placement
+and graphics limits. They include snow in the new coarse count. No new worlds were simulated.
+
+| Scenario | Seeds | Biomass per field | Previous clumps | New coarse sites | New loose groups |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Default | 101–106 | 3.102 | 21.33 | 2.33 | 9.71 |
+| PondOrigin | 101–118 | 1.123 | 16.33 | 0.84 | 4.53 |
+| SunlitRedox | 101–118 | 0.039 | 1.46 | 0.03 | 0.38 |
+| SunlitForager | 101–106 | 0.066 | 2.37 | 0.05 | 0.63 |
+
+### Contact digestion
+
+[ParticleDigestion](../../../src/microbe_stage/ParticleDigestion.cs) checks each living
+bacterium with POM digestion enabled once per fixed tick. Marine snow uses recorded
+Jolt contacts, resolving colony members and excluding pili and swallowed chunks.
+Otherwise the cell outline can touch a disk representing an aggregate lobe or loose
+fragment. The closest touching centre wins. Each lobe carries a share of the aggregate
+proportional to its projected area. Loose groups share the tile's loose mass equally.
+
+The [live split](../integration_contracts.md#a-reference-water-sample) applies to the
+portion consumed during contact. The corresponding lobe or fragment erodes in both
+views. Its neighbours keep their appearance. Edible fragments stay at swimming depth,
+while decorative droplets can move out of focus. Only depleted fractions are saved
+for the seeded geometry. Reloading or moving the camera cannot restore them. Snow
+uses its remaining compound bag and the chunk dissolve shader. Older saves lack a
+reliable snow tag, so existing unmarked chunks retain ordinary venting and engulfment.
+
+[OrganicGraveyardTests](../../../test/microbe_stage.tests/OrganicGraveyardTests.cs) and
+[LiveOrganicTests](../../../test/microbe_stage.tests/LiveOrganicTests.cs) cover allocation,
+streaming, terrain, snow, contact, storage limits, colony competition and reload.
+All 27 cases passed on Godot 4.8 .NET. A separate Forward+ render compared a single lobe
+and loose fragment at 100%, 50% and 0% remaining. The surrounding lobes stayed visible.
+
 ## Pilus ground alignment
 
 **After `d28e8578eb`.** [Settling cells](../../../src/microbe_stage/EncrustationDisplay.cs)

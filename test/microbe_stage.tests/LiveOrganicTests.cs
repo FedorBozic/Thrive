@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -11,6 +12,7 @@ using Godot;
 using Saving.Serializers;
 using SharedBase.Archive;
 using Systems;
+using Test.Utils;
 using static GdUnit4.Assertions;
 
 [TestSuite]
@@ -141,6 +143,327 @@ public class LiveOrganicTests
         double fresh = sample.Units();
         sample.Advance(1);
         AssertThat(sample.Units()).IsEqual(fresh);
+    }
+
+    [TestCase]
+    public void LegacySnowDensityCannotSpawnExtraChunksOrPayForAnEmptyPatch()
+    {
+        var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
+        var world = game.GameWorld;
+        var patch = world.Map.Patches.Values.First(p => p.Biome.Chunks.ContainsKey("marineSnow"));
+        var chunk = patch.Biome.Chunks["marineSnow"];
+        chunk.Density = 1.0f / Constants.CLOUD_SPAWN_DENSITY_SCALE_FACTOR;
+        patch.Biome.Chunks.Clear();
+        patch.Biome.Chunks.Add("marineSnow", chunk);
+        patch.CurrentSnapshot.OrganicMatter = default;
+        var environment = new DummyMicrobeSpawnEnvironment
+        {
+            CurrentBiome = patch.Biome,
+            WorldSettings = world.WorldSettings,
+        };
+
+        var root = new Node3D();
+        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(root);
+        var clouds = new CompoundCloudSystem();
+        root.AddChild(clouds);
+        var light = new DirectionalLight3D();
+        root.AddChild(light);
+        using var simulation = new MicrobeWorldSimulation();
+        simulation.Init(root, clouds, environment);
+        try
+        {
+            simulation.InitForCurrentGame(game);
+            var manager = new PatchManager(simulation.SpawnSystem, simulation.MicrobeTerrainSystem,
+                simulation.ProcessSystem, clouds, simulation.TimedLifeSystem, light) { CurrentGame = game };
+            manager.UpdateSpawners(patch, environment);
+            clouds.Organics.SetPatch(patch, 1);
+            clouds.Organics.Update(clouds, Vector3.Zero, new VentWalls(), 0, simulation.SpawnSystem);
+            simulation.SpawnSystem.Update(1);
+            simulation.ProcessDelaySpawnedEntitiesImmediately();
+            AssertThat(simulation.FindFirstEntityWithComponent<CompoundVenter>() == Arch.Core.Entity.Null).IsTrue();
+
+            // Even abundant source cells cannot augment the organic reservoir.
+            patch.AddSpecies(world.PlayerSpecies, 20000);
+            new MarineSnowDensityEffect(world).OnTimePassed(1, 1);
+            AssertThat(patch.Biome.Chunks["marineSnow"].Density).IsEqual(0.0f);
+            AssertThat(ParticulateOrganics.For(patch).Concentration).IsEqual(0.0);
+        }
+        finally
+        {
+            simulation.FreeNodeResources();
+            root.Free();
+        }
+    }
+
+    [TestCase(0.0)]
+    [TestCase(120.0)]
+    public void SnowUsesItsOwnParcelOnceEvenWithoutDissolvedFood(double dissolved)
+    {
+        using var world = new TestWorldSimulation();
+        using var spawns = new SpawnSystem(world, world.EntitySystem, (point, _) => point.X < 0);
+        using var sample = new Sample();
+        var patch = CreatePatch(dissolved, 1800);
+        var opening = patch.CurrentSnapshot.OrganicMatter;
+        var particles = ParticulateOrganics.For(patch);
+        var expected = new Dictionary<Vector3, double>();
+        for (int z = -3; z <= 3; ++z)
+        {
+            for (int x = -3; x <= 3; ++x)
+            {
+                var site = particles.Sample(new Vector2I(x, z), null).Site;
+                if (site is { IsSnow: true } snow && spawns.IsSpawnAreaClear(snow.Position, 1))
+                    expected.Add(snow.Position, MicrobeSpecies.StructuralGlucose(snow.Biomass));
+            }
+        }
+
+        AssertThat(expected.Count).IsGreater(0);
+        var query = new Arch.Core.QueryDescription().WithAll<Spawned, CompoundStorage>();
+        var chunks = new List<Arch.Core.Entity>();
+        Open(sample, 1);
+        AssertThat(chunks.Count).IsEqual(expected.Count);
+        foreach (var chunk in chunks)
+        {
+            var position = chunk.Get<WorldPosition>().Position;
+            AssertThat(chunk.Has<Engulfable>() && chunk.Has<CompoundVenter>()).IsTrue();
+            AssertThat(chunk.Get<CompoundVenter>().IsMarineSnow).IsTrue();
+            AssertThat((double)chunk.Get<CompoundStorage>().Compounds.GetCompoundAmount(Compound.Glucose))
+                .IsEqualApprox(expected[position], 1e-6);
+        }
+
+        // Destroy every physical chunk. Revisiting and loading the same water cannot replace it.
+        spawns.DespawnAll();
+        world.ProcessAll(0.1f);
+        Open(sample, 1);
+        AssertThat(chunks).IsEmpty();
+        using var loaded = new Sample(sample.Clouds);
+        Open(loaded, 1);
+        AssertThat(chunks).IsEmpty();
+        Open(loaded, 2);
+        AssertThat(chunks.Count).IsEqual(expected.Count);
+        AssertThat(patch.CurrentSnapshot.OrganicMatter == opening).IsTrue();
+
+        void Open(Sample water, int generation)
+        {
+            water.Clouds.Organics.SetPatch(patch, generation);
+            water.Clouds.Organics.Update(water.Clouds, Vector3.Zero, new VentWalls(), 0, spawns);
+            for (int i = 0; i < 55; ++i)
+            {
+                spawns.Update(0.05f);
+                world.ProcessAll(0.05f);
+            }
+
+            chunks.Clear();
+            world.EntitySystem.Query(query, chunks.Add);
+        }
+    }
+
+    [TestCase]
+    public void ContactDigestsOnlyTheTouchedLobeAndPersistsAcrossStreamingAndReload()
+    {
+        using var sample = new Sample();
+        var patch = CreatePatch(0, 4000);
+        patch.Biome.Chunks.Clear();
+        var stock = patch.CurrentSnapshot.OrganicMatter;
+        sample.Start(patch, 1);
+        var tile = Vector2I.Zero;
+        var site = ParticulateOrganics.For(patch).Sample(tile, null).Site!.Value;
+        var digestion = sample.Clouds.Organics.Digestion;
+        var cell = sample.AddCell(5);
+        var bag = cell.Get<CompoundStorage>().Compounds;
+        cell.Get<BioProcesses>().ATPProductionSpeedModifier = -1;
+        cell.Get<WorldPosition>().Position = site.Position;
+        sample.Tick();
+        AssertThat(digestion.Fraction(tile, 0)).IsEqual(1.0);
+
+        var species = cell.Get<MicrobeSpeciesMember>().Species;
+        species.Morphology = species.Morphology with { HydrolaseShare = 5 };
+        cell.Get<Health>().Dead = true;
+        sample.Tick();
+        cell.Get<Health>().Dead = false;
+        bag.AddCompound(Compound.Glucose, 10);
+        sample.Tick();
+        bag.TakeCompound(Compound.Glucose, 10);
+        AssertThat(digestion.Fraction(tile, 0)).IsEqual(1.0);
+        AssertThat(sample.Units()).IsEqual(0.0);
+
+        sample.Tick();
+        double captured = bag.GetCompoundAmount(Compound.Glucose) / DissolvedOrganics.GlucosePerUnit;
+        AssertThat(captured).IsEqualApprox(DissolvedOrganics.MaximumRate(5, 1) * 0.5 * 0.1, 1e-8);
+        AssertThat(sample.Units()).IsEqualApprox(captured * 0.35 / 0.65, 1e-8);
+        AssertThat(bag.GetCompoundAmount(Compound.ATP)).IsEqual(0.0f);
+        AssertThat(sample.Clouds.AmountAvailable(DOM, site.Position, 1)).IsGreater(0.0f);
+        AssertThat(digestion.Fraction(tile, 1)).IsEqual(1.0);
+        double fraction = digestion.Fraction(tile, 0);
+        AssertThat(fraction).IsGreater(0.0).IsLess(1.0);
+
+        var residents = new OrganicGraveyards();
+        try
+        {
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(residents);
+            residents.SetPatch(patch, false, digestion);
+            var camera = Vector3.Up * 12;
+            sample.Draw(residents, camera);
+            sample.Draw(residents, camera + Vector3.Left * 680);
+            sample.Draw(residents, camera);
+            var node = residents.GetChildren().Cast<MultiMeshInstance3D>().Single(n => n.Position == site.Position);
+            var visible = node.GetInstanceShaderParameter("parts0").AsVector4();
+            AssertThat(visible.X).IsEqualApprox((float)fraction, 1e-6f);
+            AssertThat(visible.Y).IsEqual(1.0f);
+        }
+        finally
+        {
+            residents.Free();
+        }
+
+        sample.Advance(1, Vector3.Left * 680);
+        sample.Advance(1);
+        AssertThat(digestion.Fraction(tile, 0)).IsEqual(fraction);
+        using var loaded = new Sample(sample.Clouds);
+        loaded.Start(patch, 1);
+        AssertThat(loaded.Clouds.Organics.Digestion.Fraction(tile, 0)).IsEqual(fraction);
+        loaded.Start(patch, 2);
+        AssertThat(loaded.Clouds.Organics.Digestion.Fraction(tile, 0)).IsEqual(1.0);
+        AssertThat(patch.CurrentSnapshot.OrganicMatter == stock).IsTrue();
+    }
+
+    [TestCase]
+    public void ColonyMembersShareOneLooseFragmentWithoutDuplicatingTheLeader()
+    {
+        using var sample = new Sample();
+        var digestion = sample.Clouds.Organics.Digestion;
+        var field = new ParticulateOrganics(101, 400);
+        const double mass = 0.01;
+        var tile = Vector2I.Zero;
+        digestion.AddTile(field, tile, new ParticulateOrganics.Portion(null, 1, mass, 0), null);
+        var random = new Xoshiro.PRNG32.XoShiRo128starstar(field.FragmentKey(tile));
+        var position = new Vector3(21, 0, 21) + ParticulateOrganics.NextFragment(random).Offset;
+        var leader = sample.AddCell(5, 5);
+        var member = sample.AddCell(5, 5);
+        leader.Add(new MicrobeColony(leader, MicrobeState.Normal, leader, member));
+        member.Add(new MicrobeColonyMember(leader));
+        leader.Get<WorldPosition>().Position = position + Vector3.Right * 20;
+        member.Get<WorldPosition>().Position = position;
+        var first = leader.Get<CompoundStorage>().Compounds;
+        var second = member.Get<CompoundStorage>().Compounds;
+        double conversion = DissolvedOrganics.GlucosePerUnit;
+        sample.Feed(0.1f);
+        double taken = second.GetCompoundAmount(Compound.Glucose) / conversion;
+        AssertThat(taken).IsGreater(0.0);
+        AssertThat(first.GetCompoundAmount(Compound.Glucose)).IsEqual(0.0f);
+
+        leader.Get<WorldPosition>().Position = position;
+        sample.Feed(0.1f);
+        AssertThat(first.GetCompoundAmount(Compound.Glucose) / conversion).IsEqualApprox(taken, 1e-8);
+        AssertThat(second.GetCompoundAmount(Compound.Glucose) / conversion).IsEqualApprox(2 * taken, 1e-8);
+
+        sample.Feed(10);
+        sample.Feed(10);
+        double total = (first.GetCompoundAmount(Compound.Glucose) + second.GetCompoundAmount(Compound.Glucose)) /
+            conversion;
+        AssertThat(total).IsEqualApprox(0.65 * mass, 1e-8);
+        AssertThat(sample.Units()).IsEqualApprox(0.35 * mass, 1e-8);
+        AssertThat(digestion.Fraction(tile, ParticulateOrganics.MaxLobes)).IsEqual(0.0);
+    }
+
+    [TestCase]
+    public void ElongatedCellMustTouchWithItsMembraneAndStopsWhenFull()
+    {
+        using var sample = new Sample();
+        var field = new ParticulateOrganics(101, 400);
+        var tile = new Vector2I(-1, 0);
+        var digestion = sample.Clouds.Organics.Digestion;
+        digestion.AddTile(field, tile, new ParticulateOrganics.Portion(null, 1, 0.1, 0), null);
+        var random = new Xoshiro.PRNG32.XoShiRo128starstar(field.FragmentKey(tile));
+        var fragment = ParticulateOrganics.NextFragment(random);
+        var position = new Vector3(-21, 0, 21) + fragment.Offset;
+        var cell = sample.AddCell(5, 5);
+        var bag = cell.Get<CompoundStorage>().Compounds;
+        bag.AddCompound(Compound.Glucose, 9.9995f);
+        double space = bag.GetFreeSpaceForCompound(Compound.Glucose);
+        var type = SimulationParameters.Instance.GetMembrane("single");
+        using var data = new MembranePointData(ArrayPool<Vector2>.Shared.Rent(1), 0, type,
+            [new Vector2(-1, -5), new Vector2(-1, 5), new Vector2(1, 5), new Vector2(1, -5)], isBacteria: true);
+        var membrane = new Membrane { MembraneData = data };
+        try
+        {
+            cell.Add(new CellProperties { CreatedMembrane = membrane, IsBacteria = true });
+            ref var pose = ref cell.Get<WorldPosition>();
+            pose.Position = position + Vector3.Right * (fragment.Radius + 3 * Constants.BACTERIA_CELL_SCALE);
+            sample.Feed(1);
+            AssertThat(sample.Units()).IsEqual(0.0);
+            pose.Rotation = new Quaternion(Vector3.Up, MathF.PI * 0.5f);
+            sample.Feed(1);
+            AssertThat(bag.GetCompoundAmount(Compound.Glucose)).IsEqual(10.0f);
+            double gross = space / (DissolvedOrganics.GlucosePerUnit * 0.65);
+            AssertThat(sample.Units()).IsEqualApprox(gross * 0.35, 1e-8);
+            AssertThat(digestion.Fraction(tile, ParticulateOrganics.MaxLobes)).IsEqualApprox(1 - gross / 0.1, 1e-8);
+        }
+        finally
+        {
+            membrane.Free();
+        }
+    }
+
+    [TestCase]
+    public void RealSnowContactDebitsOnlyTheRemainingRecipeAndSharesTransportWithDom()
+    {
+        using var sample = new Sample();
+        using var world = PhysicalWorld.Create();
+        using var shape = PhysicsShape.CreateCylinder(0.5f, 0.65f);
+        var cell = sample.AddCell(5, 5);
+        var bag = cell.Get<CompoundStorage>().Compounds;
+        cell.Get<BioProcesses>().ATPProductionSpeedModifier = -1;
+        var food = new CompoundBag(1);
+        food.AddCompound(Compound.Glucose, 0.1f, true);
+        food.AddCompound(Compound.Ammonia, 0.04f, true);
+        var position = Vector3.Right * 1.2f;
+        var snow = sample.Entities.Create(new WorldPosition(position), new CompoundStorage { Compounds = food },
+            default(CompoundVenter), default(MicrobeShaderParameters), default(Engulfable));
+        var body = world.CreateMovingBodyWithAxisLock(shape, Vector3.Zero, Quaternion.Identity, Vector3.Up, true);
+        var chunk = world.CreateStaticBody(shape, position, Quaternion.Identity);
+        try
+        {
+            body.SetEntityReference(cell);
+            chunk.SetEntityReference(snow);
+            var contacts = new CollisionManagement { RecordingBody = body };
+            contacts.ActiveCollisions = world.BodyStartCollisionRecording(body, 8,
+                out contacts.ActiveCollisionCountPtr);
+            cell.Add(contacts);
+            cell.Add(new MicrobePhysicsExtraData { MicrobeShapesCount = 1 });
+            world.ProcessPhysics(1.0f / 60);
+            AssertThat(contacts.GetActiveCollisions(out _)).IsGreater(0);
+            sample.Feed(1);
+            snow.Get<CompoundVenter>().IsMarineSnow = true;
+            snow.Get<CompoundVenter>().VentingPrevented = true;
+            sample.Feed(1);
+            AssertThat(food.GetCompoundAmount(Compound.Glucose)).IsEqual(0.1f);
+
+            snow.Get<CompoundVenter>().VentingPrevented = false;
+            sample.Clouds.AddCloud(DOM, 1000000, Vector3.Zero);
+            sample.Tick();
+            double limit = DissolvedOrganics.MaximumRate(5, 1) * 0.1;
+            double remaining = food.GetCompoundAmount(Compound.Glucose) / 0.1;
+            AssertThat(remaining).IsLess(1.0);
+            AssertThat((double)food.GetCompoundAmount(Compound.Ammonia)).IsEqualApprox(0.04 * remaining, 1e-7);
+            AssertThat((double)snow.Get<MicrobeShaderParameters>().DissolveValue).IsEqualApprox(1 - remaining, 1e-7);
+            AssertThat(bag.GetCompoundAmount(Compound.Glucose) / DissolvedOrganics.GlucosePerUnit)
+                .IsEqualApprox(limit, 1e-8);
+            AssertThat(cell.Get<CompoundAbsorber>().ParticleImport).IsEqualApprox(limit * 0.5, 1e-8);
+
+            sample.Clouds.EmptyAllClouds();
+            bag.ClearCompounds();
+            sample.Feed(100);
+            AssertThat(food.GetCompoundAmount(Compound.Glucose)).IsEqual(0.0f);
+            AssertThat(food.GetCompoundAmount(Compound.Ammonia)).IsEqual(0.0f);
+            AssertThat(snow.Get<MicrobeShaderParameters>().DissolveValue).IsEqual(1.0f);
+            AssertThat((double)bag.GetCompoundAmount(Compound.Glucose)).IsEqualApprox(0.065 * remaining, 1e-7);
+            AssertThat(sample.Units() * DissolvedOrganics.GlucosePerUnit).IsEqualApprox(0.035 * remaining, 1e-7);
+        }
+        finally
+        {
+            world.DestroyBody(chunk);
+            world.DestroyBody(body);
+        }
     }
 
     [TestCase]
@@ -320,7 +643,9 @@ public class LiveOrganicTests
 
         public CompoundCloudSystem Clouds { get; } = new();
 
-        public Arch.Core.Entity AddCell(int share)
+        public Arch.Core.World Entities => world;
+
+        public Arch.Core.Entity AddCell(int share, int hydrolases = 0)
         {
             var bag = new CompoundBag(10);
             bag.SetUseful(Compound.ATP);
@@ -328,7 +653,7 @@ public class LiveOrganicTests
             var species = new MicrobeSpecies(1, "Test", "carrier")
             {
                 IsBacteria = true,
-                Morphology = new MorphologySettings(0, 0, 0, OrganicShare: share),
+                Morphology = new MorphologySettings(0, 0, 0, OrganicShare: share, HydrolaseShare: hydrolases),
             };
             var process = SimulationParameters.Instance.GetBioProcess("glycolysis_cytoplasm");
             return world.Create(new CompoundStorage { Compounds = bag }, new WorldPosition(Vector3.Zero),
@@ -351,7 +676,7 @@ public class LiveOrganicTests
 
         public void Advance(float delta, Vector3 position = default)
         {
-            Clouds.Organics.Update(Clouds, position, walls, delta);
+            Clouds.Organics.Update(Clouds, position, walls, delta, null);
         }
 
         public double Units()
@@ -362,12 +687,25 @@ public class LiveOrganicTests
                 DissolvedOrganics.SampleVolume / 1600;
         }
 
+        public void Draw(OrganicGraveyards residents, Vector3 camera)
+        {
+            residents.Update(camera, currents, walls, false, 1);
+        }
+
+        public void Feed(float delta)
+        {
+            Clouds.Organics.Digestion.Feed(world, Clouds, delta);
+            Clouds.Organics.Digestion.Release(Clouds);
+        }
+
         public void Tick()
         {
+            Clouds.Organics.Digestion.Feed(world, Clouds, 0.1f);
             absorption.Update(0.1f);
             processes.BeforeUpdate(0.1f);
             processes.Update(0.1f);
             processes.AfterUpdate(0.1f);
+            Clouds.Organics.Digestion.Release(Clouds);
         }
 
         public void Dispose()

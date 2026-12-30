@@ -1,24 +1,24 @@
 ﻿using System;
 using System.Collections.Generic;
-using AutoEvo;
 using Godot;
 using Systems;
-using Xoshiro.PRNG32;
 
 /// <summary>
 ///   A representative sample of patch detritus, reconstructed from the saved patch seed and stocks.
-///   These deposits are scenery. They neither debit the reservoir nor create edible chunks or clouds.
+///   Show depletion from the live sample without letting camera streaming change the food supply.
 /// </summary>
 internal sealed partial class OrganicGraveyards : Node3D
 {
-    internal const int Spacing = 42;
+    private const int Spacing = ParticulateOrganics.Spacing;
 
     private readonly Dictionary<Vector2I, Tile> visible = new();
     private readonly OrganicFloc floc = new();
     private readonly StringName flowParameter = new("flow");
+    private readonly StringName[] fractions = [new("parts0"), new("parts1"), new("parts2"), new("parts3")];
 
-    private long seed;
-    private OrganicReservoir.Stock stock;
+    private ParticulateOrganics particles;
+    private ParticleDigestion? digestion;
+    private int revision;
     private bool vents;
     private bool wireframeModeLocked;
     private bool chemicalView;
@@ -35,14 +35,14 @@ internal sealed partial class OrganicGraveyards : Node3D
         RenderPriority = -5,
     };
 
-    public void SetPatch(Patch patch, bool lockWireframeMode = false)
+    public void SetPatch(Patch patch, bool lockWireframeMode = false, ParticleDigestion? consumption = null)
     {
         Clear();
-        seed = WorldSeed.Derive(patch.DynamicDataSeed, WorldSeed.Domain.OrganicGraveyards, patch.ID);
-        stock = patch.CurrentSnapshot.OrganicMatter;
+        digestion = consumption;
+        particles = ParticulateOrganics.For(patch);
         vents = patch.BiomeType == BiomeType.Vents;
         wireframeModeLocked = lockWireframeMode;
-        if (stock.Particulate <= 0)
+        if (particles.Concentration <= 0)
             return;
 
         floc.SetSources(patch);
@@ -50,7 +50,7 @@ internal sealed partial class OrganicGraveyards : Node3D
 
     public void Update(Vector3 camera, FluidCurrentsSystem currents, VentWalls walls, bool perception, double delta)
     {
-        if (stock.Particulate <= 0)
+        if (particles.Concentration <= 0)
             return;
 
         if (chemicalView != perception)
@@ -91,68 +91,45 @@ internal sealed partial class OrganicGraveyards : Node3D
             }
         }
 
-        if (next != center || range != radius)
+        bool streamed = next != center || range != radius;
+        if (streamed)
         {
             center = next;
             range = radius;
             Stream(next, vents || walls.Pool.HasValue ? walls : null);
         }
 
-        foreach (var tile in visible.Values)
+        bool refresh = digestion != null && (streamed || revision != digestion.Revision);
+        revision = digestion?.Revision ?? 0;
+        foreach (var (key, tile) in visible)
         {
             if (tile.Aggregate != null)
-                UpdateFlow(tile.Aggregate, currents);
-            if (tile.Fragments != null)
-                UpdateFlow(tile.Fragments, currents);
-        }
-    }
-
-    /// <summary>
-    ///   One candidate per sample. Clumping is more frequent at high POM and the remainder stays dispersed.
-    ///   Amounts are bounded shares of a representative sample, not a conversion to live compound units.
-    ///   The stable key, occupancy and amount do not depend on camera, clock, draw order or detail level.
-    /// </summary>
-    internal static Deposit? Sample(long patchSeed, Vector2I tile, double particles, VentWalls? walls)
-    {
-        if (particles <= 0)
-            return null;
-
-        long key = WorldSeed.Derive(patchSeed, WorldSeed.Domain.OrganicGraveyards,
-            ((long)tile.X << 32) | (uint)tile.Y);
-        var random = new XoShiRo128starstar(key);
-        if (random.NextDouble() >= particles / (particles + 65))
-            return null;
-
-        var offset = new Vector2(random.NextSingle(), random.NextSingle()) * 0.84f + Vector2.One * 0.08f;
-        var p = ((Vector2)tile + offset) * Spacing;
-        var position = new Vector3(p.X, 0, p.Y);
-        var normal = Vector3.Zero;
-        if (walls != null)
-        {
-            // Intercept loose flocs on the water side of an actual exposed contour. Keep deep rock empty.
-            if (walls.TryFindSurface(position, 10, out var surface, out var outward))
             {
-                position = surface + outward * 1.25f;
-                normal = outward;
-
-                // Retain more material in recesses shielded by a second face than on exposed ridges.
-                var tangent = outward.Cross(Vector3.Up) * 5;
-                if (!walls.IsSolid(position + tangent) && !walls.IsSolid(position - tangent))
-                    particles *= 0.64;
+                UpdateFlow(tile.Aggregate, currents);
+                if (refresh)
+                    UpdateFractions(tile.Aggregate, key, 0, ParticulateOrganics.MaxLobes);
             }
 
-            if (walls.IsSolid(position))
-                return null;
+            if (tile.Fragments != null)
+            {
+                UpdateFlow(tile.Fragments, currents);
+                if (refresh)
+                {
+                    UpdateFractions(tile.Fragments, key, ParticulateOrganics.MaxLobes,
+                        ParticulateOrganics.MaxFragments);
+                }
+            }
         }
-
-        double amount = particles * (0.12 + 0.78 * Math.Pow(random.NextDouble(), 1.5));
-        return new Deposit(key, position, normal, amount);
     }
 
     protected override void Dispose(bool disposing)
     {
         if (disposing)
+        {
             flowParameter.Dispose();
+            foreach (var name in fractions)
+                name.Dispose();
+        }
 
         base.Dispose(disposing);
     }
@@ -186,17 +163,16 @@ internal sealed partial class OrganicGraveyards : Node3D
                 if (visible.ContainsKey(tile))
                     continue;
 
-                var site = Sample(seed, tile, stock.Particulate, walls);
-                var aggregate = site is { } deposit ?
+                // The simulation owns the snow parcel even after it has dissolved or been engulfed.
+                var portion = particles.Sample(tile, walls);
+                var aggregate = portion.Site is { IsSnow: false } deposit ?
                     AddBatch(floc.Build(deposit, coarse, distant), deposit.Position) : null;
 
                 // Independent of aggregate occupancy. A tile can contain only drifting scraps.
                 var origin = new Vector3(tile.X + 0.5f, 0, tile.Y + 0.5f) * Spacing;
-                long key = WorldSeed.Derive(seed, WorldSeed.Domain.OrganicFragments,
-                    ((long)tile.X << 32) | (uint)tile.Y);
-                var fragments = floc.BuildFragments(key, origin, Spacing, stock.Particulate, vents, depthLayers,
-                    distant, wireframeModeLocked, walls?.Pool);
-                visible.Add(tile, new Tile(site, aggregate, fragments == null ? null : AddBatch(fragments, origin)));
+                var fragments = floc.BuildFragments(particles.FragmentKey(tile), origin, portion.Fragments, vents,
+                    depthLayers, distant, wireframeModeLocked, walls?.Pool);
+                visible.Add(tile, new Tile(aggregate, fragments == null ? null : AddBatch(fragments, origin)));
             }
         }
     }
@@ -216,15 +192,26 @@ internal sealed partial class OrganicGraveyards : Node3D
         return node;
     }
 
+    private void UpdateFractions(MultiMeshInstance3D node, Vector2I tile, int offset, int count)
+    {
+        for (int i = 0; i < count; i += 4)
+        {
+            var amounts = Vector4.One;
+            for (int j = 0; j < 4 && i + j < count; ++j)
+                amounts[j] = (float)digestion!.Fraction(tile, offset + i + j);
+
+            if (amounts != Vector4.One)
+                node.SetInstanceShaderParameter(fractions[i / 4], amounts);
+        }
+    }
+
     private void UpdateFlow(MultiMeshInstance3D node, FluidCurrentsSystem currents)
     {
         var p = node.Position;
         node.SetInstanceShaderParameter(flowParameter, currents.VelocityAt(new Vector2(p.X, p.Z)));
     }
 
-    internal readonly record struct Deposit(long Key, Vector3 Position, Vector3 Normal, double Particles);
-
-    private readonly record struct Tile(Deposit? Site, MultiMeshInstance3D? Aggregate, MultiMeshInstance3D? Fragments)
+    private readonly record struct Tile(MultiMeshInstance3D? Aggregate, MultiMeshInstance3D? Fragments)
     {
         public void Remove()
         {

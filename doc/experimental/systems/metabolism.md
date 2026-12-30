@@ -181,11 +181,14 @@ organic molecules, including high-molecular-weight DOM. Both use the response
 `share / (share + 5)` with shares in protein percentage points. At 5%, 10% and 15%
 the respective factors relative to the first step are 1, 1.33 and 1.5.
 
-Digestion starts off. It uses [existing particle stocks](auto_evo.md#organic-import)
-between editor visits and increases access to material at an
-[injector wound](../../../src/microbe_stage/InjectorWound.cs). It creates no separate
-live cloud. The two substrates share transport capacity. Raising digestion alone
-does not increase uptake of ordinary dissolved material.
+Digestion starts at zero. With both dials above zero, contact with a
+[particle](play_area.md#particulate-organic-matter-and-marine-snow) automatically feeds
+the cell. Its DOM transporters capture 65% as glucose equivalents. The other 35% enters
+the local DOM cloud after uptake for this tick. The two sources share one transport
+limit and a full reserve stops digestion. Raising digestion alone does not increase
+uptake of ordinary dissolved material. The same enzymes also improve access to food
+at an [injector wound](../../../src/microbe_stage/InjectorWound.cs) and use
+[existing particle stocks](auto_evo.md#organic-import) between editor visits.
 
 ## Follow a reaction
 

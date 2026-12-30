@@ -32,6 +32,9 @@ public struct CompoundAbsorber : IArchivableComponent
     // can have their world position updated concurrently with metabolism.
     public Vector3? OrganicSamplePosition;
 
+    // Private hydrolysate already imported this tick, in biomass units. Shares the DOM transport limit.
+    public double ParticleImport;
+
     // Local dissolved H₂ is an ambient substrate, never a second pickup in the bag.
     public float? LocalHydrogen;
 

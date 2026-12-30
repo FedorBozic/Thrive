@@ -477,6 +477,42 @@ public partial class Membrane : MeshInstance3D
         return default;
     }
 
+    // The encompassing circle alone would let a long bacterium digest food far from its sides.
+    // Test a particle disk against the moving outline, including the inner contour of rings.
+    internal bool Touches(Vector3 centre, Vector3 scale, float radius)
+    {
+        var data = MembraneData;
+        var points = data.Vertices2D.AsSpan(0, data.VertexCount);
+        if (points.IsEmpty)
+            return false;
+
+        bool inside = false;
+        var start = GetDeformedFrame(points[^1]).Origin * scale;
+        for (int i = 0; i < points.Length; ++i)
+        {
+            var end = GetDeformedFrame(points[i]).Origin * scale;
+
+            // A ring has two closed loops. Skip the artificial joins across the opening.
+            if (!data.Morphology.IsRing || i is not (0 or BacterialShell.Sections + 1))
+            {
+                var edge = end - start;
+                float along = Math.Clamp((centre - start).Dot(edge) / Math.Max(edge.LengthSquared(), 1e-12f), 0, 1);
+                if (centre.DistanceSquaredTo(start + edge * along) <= radius * radius)
+                    return true;
+
+                if ((start.Z > centre.Z) != (end.Z > centre.Z) &&
+                    centre.X < start.X + edge.X * (centre.Z - start.Z) / edge.Z)
+                {
+                    inside = !inside;
+                }
+            }
+
+            start = end;
+        }
+
+        return inside;
+    }
+
     // Use the same perimeter coordinate as CalculateRupture. A ray can hit between vertices,
     // including on a stretched or bent cell. Measure distance in the physical frame.
     internal float RuptureAt(Vector3 impact, Vector3 scale)

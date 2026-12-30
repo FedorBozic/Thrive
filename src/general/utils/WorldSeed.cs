@@ -26,6 +26,7 @@ public static class WorldSeed
         VisualBranch = 12,
         VisualSystemOrigin = 13,
         AutoEvoExtraSearch = 14,
+        OrganicAllocation = 15,
     }
 
     /// <summary>

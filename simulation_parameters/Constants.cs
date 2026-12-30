@@ -1560,19 +1560,6 @@ public static class Constants
     public const float COMPOUND_DIFFUSE_BASE_MOVE_AMOUNT = 1;
     public const float COMPOUND_DIFFUSE_BASE_DISTANCE = 1;
 
-    // Marine snow display density by local and upstream abundance per microlitre.
-    public const float MINIMUM_MARINE_SNOW_DENSITY = 0.00008f;
-    public const double MINIMUM_MARINE_SNOW_POPULATION = 200;
-    public const float NORMAL_HIGH_MARINE_SNOW_DENSITY = 0.0001f;
-    public const double NORMAL_HIGH_MARINE_SNOW_POPULATION = 10000;
-    public const float MAXIMUM_MARINE_SNOW_DENSITY = 0.0004f;
-    public const double MAXIMUM_MARINE_SNOW_POPULATION = 20000;
-
-    /// <summary>
-    ///   Reduces marine snow the farther it needs to fall down
-    /// </summary>
-    public const float MARINE_SNOW_LOSS_MULTIPLIER_PER_PATCH = 0.7f;
-
     // Volcanism co2 production configuration
     public const float VOLCANISM_VENTS_CO2_STRENGTH = 0.19f;
     public const float VOLCANISM_VENTS_CO2_THRESHOLD = 0.3f;

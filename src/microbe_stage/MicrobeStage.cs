@@ -2002,8 +2002,8 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         UpdatePatchLightLevelSettings();
         Clouds.SetPatchLight(maxLightLevel);
         Camera.UpdateWireframeMode(Clouds.ChemicalView, Clouds.WireframeModeLocked);
-        graveyards.SetPatch(currentPatch, Clouds.WireframeModeLocked);
         Clouds.Organics.SetPatch(currentPatch, GameWorld.PlayerSpecies.Generation);
+        graveyards.SetPatch(currentPatch, Clouds.WireframeModeLocked, Clouds.Organics.Digestion);
         Clouds.Sulfide.SetPatch(Clouds, currentPatch, GameWorld);
 
         fluidCurrentDisplay.ApplyBiome(currentPatch.BiomeTemplate);
