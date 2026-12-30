@@ -6,6 +6,8 @@ render_mode unshaded, depth_draw_never, skip_vertex_transform;
 #include "res://shaders/WireframeModeVirus.gdshaderinc"
 
 uniform sampler2D detailNoise : repeat_enable;
+#include "res://shaders/SnowMatrix.gdshaderinc"
+
 uniform bool chemicalView = false;
 instance uniform vec2 flow = vec2(0.0);
 instance uniform vec4 parts0 = vec4(1.0);
@@ -29,6 +31,7 @@ varying vec3 world;
 varying vec4 traits;
 varying float defocus;
 varying float remaining;
+varying flat float night;
 
 void vertex() {
     shell = VERTEX;
@@ -41,6 +44,7 @@ void vertex() {
     float age = traits.z;
     bool anchored = traits.w >= 2.0;
     bool loose = traits.w < 0.0;
+    night = loose ? 0.0 : snowNight();
     float drift = loose ? 0.0 : traits.w - (anchored ? 2.0 : 0.0);
     float t = TIME * layerAnimateSpeed;
     vec3 p = VERTEX;
@@ -62,8 +66,8 @@ void vertex() {
         p.xz *= 1.0 + 0.15 * buckle;
         p.z *= 0.48;
     } else if (kind == MATRIX) {
-        p *= 1.0 + 0.12 * fold + 0.11 * buckle;
-        p.z *= 0.53;
+        p *= 1.0 + 0.09 * fold + 0.08 * buckle;
+        p.z *= 0.62;
     } else if (kind == STRAND) {
         float bend = 0.115 * sin(4.0 * u + seed) + 0.051 * sin(wave - u * 3.0);
         origin += normalize(side) * length(axis) * bend * (1.0 - u * u);
@@ -103,7 +107,7 @@ void vertex() {
         mat2 turn = mat2(vec2(cos(angle), sin(angle)), vec2(-sin(angle), cos(angle)));
         axis.xz = turn * axis.xz;
         side.xz = turn * side.xz;
-    } else if (kind == CRUMB) {
+    } else if (kind == CRUMB && drift > 0.04) {
         traits.w = smoothstep(0.0, 0.18, travel) * (1.0 - smoothstep(0.73, 1.0, travel));
         origin.xz += current * (travel * 10.0 * drift);
     } else {
@@ -188,6 +192,7 @@ void fragment() {
     vec3 pigment = COLOR.rgb * COLOR.rgb;
     vec3 color = pigment * light;
     float alpha = 0.82;
+    float erosion = seed;
 
     bool wireframeMode = wireframeModeLocked || (chemicalView && visualBiome == VENTS);
     bool remains = wireframeMode && (kind == HUSK || kind == SHRED);
@@ -195,9 +200,21 @@ void fragment() {
         vec4 swarm = huskSwarm(shell.xy, seed);
         color = swarm.rgb;
         alpha = swarm.a;
+    } else if (kind == MATRIX) {
+        // The background's higher resolution noise needs less distortion to resolve individual grains.
+        float algae = smoothstep(0.0, 0.37, pigment.g - pigment.r);
+        vec4 gel = snowMatrix(shell.xy, seed, traits.z, algae, night, 0.45, erosion);
+        color = gel.rgb * 1.24;
+        // Several lobes overlap in a clump. Let the water and buried cell walls show through.
+        alpha = gel.a * 0.42;
+        if (chemicalView) {
+            // Amber identifies the particulate matrix. Solutes have their own advected signal.
+            color += vec3(0.92, 0.45, 0.12) * 0.28;
+        }
     } else if (kind == CRUMB) {
-        color += 0.28 * glint;
-        alpha = 0.29 + 0.42 * seed;
+        vec4 grain = snowGrain(shell.xy, seed, traits.z, night);
+        color = grain.rgb;
+        alpha = grain.a;
     } else if (kind == DROPLET) {
         color = pigment * (0.09 + 0.45 * abs(key)) + vec3(2.7 * glint + rim * 0.85);
         color += vec3(0.52, 0.31, 0.08) * smoothstep(0.45, 0.89, -key);
@@ -226,19 +243,6 @@ void fragment() {
             float fringe = 1.0 - smoothstep(0.23, 1.0, dot(shell.xy, shell.xy) + 0.36 * (fine - 0.5));
             color = mix(pigment, vec3(0.63, 0.79, 0.74), 0.32 + 0.43 * threads) + 0.24 * flecks;
             alpha = fringe * (0.035 + 0.16 * threads + 0.11 * flecks + 0.09 * seam);
-        } else if (kind == MATRIX) {
-            // Transparent polymer binds small pockets of darker decomposed material.
-            float solids = smoothstep(0.39, 0.65, mottling);
-            color = mix(vec3(0.014, 0.011, 0.007), pigment * 0.61, solids * fine);
-            float dust = texture(detailNoise, 26.0 * uv).r;
-            float speckle = smoothstep(0.54, 0.80, dust + grain * 0.39 - 0.18);
-            color += 0.24 * flecks + 0.077 * seam + 0.09 * rim + 0.37 * speckle;
-            float edgeFade = smoothstep(0.0, 0.71, 1.0 - dot(shell.xy, shell.xy) + fine * 0.37 - 0.23);
-            alpha = (0.13 + solids * 0.65 + 0.32 * speckle + seam * 0.18) * edgeFade;
-            if (chemicalView) {
-                // Amber identifies the particulate matrix. Solutes have their own advected signal.
-                color += vec3(0.92, 0.45, 0.12) * 0.28;
-            }
         } else {
             // A weak secondary internal reflection and a jagged edge bordering each tear.
             float exposed = exp(-18.0 * abs(tear));
@@ -281,6 +285,12 @@ void fragment() {
         lighting += 0.23 + 0.38 * ice.beam + 0.86 * ice.focus;
     }
 
+    // Dim the remnants with the surrounding gel, preserving the wireframe signal.
+    if (kind != MATRIX && kind != CRUMB && !remains) {
+        color = mix(color, vec3(0.27, 0.47, 0.62) * (0.18 + dot(color, vec3(0.33))), night);
+        alpha *= 1.0 - 0.35 * night;
+    }
+
     // Off-plane material loses contrast and edge detail, with the strongest attenuation
     // between the player and the camera.
     float soft = 1.0 - smoothstep(0.09, 1.0, dot(shell.xy, shell.xy));
@@ -289,7 +299,8 @@ void fragment() {
     ALBEDO = kind == SWARM || remains ? color : color * lighting * water.transmission;
     // Erode the matrix and its inclusions together, keeping adjacent lobes intact.
     if (remaining < 1.0) {
-        float erosion = texture(detailNoise, shell.xy * 0.33 + vec2(seed, 0.7 * seed)).r;
+        if (kind != MATRIX)
+            erosion = texture(detailNoise, shell.xy * 0.33 + vec2(seed, 0.7 * seed)).r;
         alpha *= smoothstep(0.0, 0.32, remaining * 1.32 - erosion) * sqrt(remaining);
     }
     ALPHA = min(0.94, alpha) * traits.w;

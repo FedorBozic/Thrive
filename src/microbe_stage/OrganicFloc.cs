@@ -23,7 +23,7 @@ internal sealed class OrganicFloc
     private int part;
 
     // Keep in sync with OrganicFloc.gdshader.
-    private enum Kind
+    internal enum Kind
     {
         Matrix,
         Husk,
@@ -77,29 +77,26 @@ internal sealed class OrganicFloc
                 var previous = lobes[lobe.Parent].Offset;
                 float span = point.DistanceTo(previous);
                 float bearing = MathF.Atan2(point.Z - previous.Z, point.X - previous.X);
-                for (int j = 0; j < 3; ++j)
-                {
-                    Add(random, Kind.Strand, (previous + point) * 0.5f, bearing, span * 0.63f,
-                        0.009f + 0.021f * random.NextSingle(), Straw, decay, 0);
-                }
+                Add(random, Kind.Strand, (previous + point) * 0.5f, bearing, span * 0.63f,
+                    0.009f + 0.021f * random.NextSingle(), Straw, decay, 0);
             }
 
             AddLobe(random, point, lobe.Radius, lobe.Angle, decay, coarse);
         }
 
-        // Independent detail stream keeps changes in debris count from moving the main lobes.
+        // Independent detail stream keeps changes in grain count from moving the main lobes.
         var dust = new XoShiRo128starstar(~site.Key);
-        int flecks = count * (coarse ? 8 : 29);
+        int flecks = count * (coarse ? 4 : 20);
         for (int i = 0; i < flecks; ++i)
         {
             part = dust.Next(count);
-            var origin = lobes[part].Offset;
+            var lobe = lobes[part];
             float distance = dust.NextSingle();
-            var point = origin + Axis(dust.NextSingle() * MathF.Tau) * (0.35f + distance * distance * 3.4f);
-            point.Y += 2 * dust.NextSingle() - 1;
-            float size = 0.024f + 0.082f * MathF.Pow(dust.NextSingle(), 4);
-            Add(dust, Kind.Crumb, point, dust.NextSingle() * MathF.Tau, size * (1 + dust.NextSingle()), size,
-                Chaff.Lerp(Straw, dust.NextSingle()), decay, distance * distance);
+            var point = lobe.Offset + Axis(dust.NextSingle() * MathF.Tau) * lobe.Radius * (0.15f + distance);
+            point.Y += lobe.Radius * (0.25f + dust.NextSingle() * 0.33f);
+            float size = 0.015f + 0.047f * MathF.Pow(dust.NextSingle(), 4);
+            Add(dust, Kind.Crumb, point, dust.NextSingle() * MathF.Tau, size * 1.3f, size, Straw,
+                dust.NextSingle(), 0.28f * MathF.Pow(distance, 5));
         }
 
         return CreateBatch(distant, site.Normal != Vector3.Zero);
@@ -256,48 +253,70 @@ internal sealed class OrganicFloc
     {
         var donor = Pick(random.NextDouble());
         var stain = donor.Pigment.Lerp(Straw, 0.14f + decay * 0.52f);
-        Add(random, Kind.Matrix, center + Vector3.Down * 0.46f, angle, radius * 1.64f, radius, stain, decay, 0);
 
-        int count = 4 + (int)(radius * 4);
-        for (int i = 0; i < count; ++i)
+        // A dark core and branching tufts of marine snow fill one contact disk. Matrix and
+        // grain pieces use the decay slot for the amount of trapped pigment, as in physical snow.
+        Add(random, Kind.Matrix, center + Vector3.Down * radius * 0.34f, angle, radius * 1.09f, radius * 0.83f,
+            stain, 0.83f, 0);
+        for (int i = 0; i < 6; ++i)
         {
-            var point = center + Axis(random.NextSingle() * MathF.Tau) * radius * random.NextSingle();
-            float orientation = angle + (random.NextSingle() - 0.5f) * 3.4f;
-            point.Y += random.NextSingle() * 1.17f - 0.52f;
-            float size = (0.25f + random.NextSingle() * 0.44f) * Math.Min(1, radius) * (1.35f - decay * 0.8f);
-            float age = 0.82f * decay + 0.18f * random.NextSingle();
-            float choice = random.NextSingle();
-            if (choice < 0.59f - age * 0.47f)
+            float bearing = angle + (i + random.NextSingle()) * MathF.Tau / 6;
+            var axis = Axis(bearing);
+            var point = center + axis * radius * (0.28f + random.NextSingle() * 0.61f);
+            point.Y += radius * (random.NextSingle() * 0.75f - 0.43f);
+            float size = radius * (0.38f + 0.33f * random.NextSingle());
+            float pigment = 0.33f + 0.64f * random.NextSingle();
+            Add(random, Kind.Matrix, point, bearing, size, size * 0.82f, stain, pigment, 0);
+
+            // Some wisps pass in front of the torn membranes, others show through them.
+            for (int j = 0; j < 2; ++j)
             {
-                float aspect = Math.Min(4, donor.Shape.AspectRatio);
-                float width = size * donor.Shape.Scale / MathF.Cbrt(aspect);
-                Add(random, Kind.Husk, point, orientation, width * aspect * 1.3f, width, stain, age, 0);
+                var tuft = point + Axis(bearing + random.NextSingle() * 4 - 2) * size * 0.76f;
+                tuft.Y += (random.NextSingle() - 0.21f) * size;
+                float width = size * (0.22f + random.NextSingle() * 0.36f);
+
+                // Draw the phase even when omitting the smallest wisps. Switching presets
+                // must not reroll the embedded remains or the rest of the clump.
+                var wisp = new Piece(Kind.Matrix, tuft, bearing, width * 1.2f, width, stain,
+                    pigment * 0.72f, random.NextSingle(), 0, part);
+                if (!coarse || width >= radius * 0.24f)
+                    pieces.Add(wisp);
             }
-            else if (choice < 0.67f)
+
+            if (i % 3 == 0)
             {
-                Add(random, Kind.Shred, point, orientation, size * 2.25f, size * 0.57f, stain, age, 0.08f);
-            }
-            else if (donor.Eukaryote && choice < 0.81f)
-            {
-                Add(random, Kind.Organelle, point, orientation, size, size * 0.48f, donor.Pigment, age, 0);
-            }
-            else
-            {
-                float bead = size * (0.15f + random.NextSingle() * 0.31f);
-                Add(random, Kind.Droplet, point, orientation, bead, bead, Lipid, age, 0.14f);
+                Add(random, Kind.Strand, point + axis * (size * 0.49f), bearing, size * 0.91f,
+                    0.008f + random.NextSingle() * 0.013f, Straw, decay, 0.08f);
             }
         }
 
-        if (coarse)
-            return;
-
-        var fibers = new XoShiRo128starstar(BitConverter.SingleToInt32Bits(angle + radius));
-        for (int i = 0; i < 5; ++i)
+        // Keep a few recognisable remains inside the gel even in old, dispersed deposits.
+        var position = center + Axis(random.NextSingle() * MathF.Tau) * radius * 0.42f;
+        position.Y += radius * (0.05f + 0.33f * random.NextSingle());
+        float orientation = angle + (random.NextSingle() - 0.5f) * 3.4f;
+        float age = 0.24f + 0.53f * decay + 0.19f * random.NextSingle();
+        float length = Math.Min(1.25f, radius) * (0.42f + 0.33f * random.NextSingle());
+        float choice = part == 0 ? 0 : random.NextSingle();
+        if (donor.Eukaryote && choice < 0.38f)
         {
-            var point = center + Axis(fibers.NextSingle() * MathF.Tau) * radius * 0.67f;
-            Add(fibers, Kind.Strand, point, angle + fibers.NextSingle(), radius * 1.26f,
-                0.009f + fibers.NextSingle() * 0.018f, stain, decay, 0.08f);
+            Add(random, Kind.Organelle, position, orientation, length, length * 0.48f, donor.Pigment, age, 0);
         }
+        else if (choice < 0.81f - 0.39f * decay)
+        {
+            float aspect = Math.Min(4, donor.Shape.AspectRatio);
+            float span = Math.Min(radius * 0.84f, length * donor.Shape.Scale * MathF.Sqrt(aspect));
+            Add(random, Kind.Husk, position, orientation, span, span / (1.47f * aspect), stain, age, 0);
+        }
+        else
+        {
+            Add(random, Kind.Shred, position, orientation, length, length * 0.34f, stain, age, 0);
+        }
+
+        var torn = position + Axis(orientation) * (length * 0.79f);
+        Add(random, Kind.Shred, torn, orientation + random.NextSingle() * 2, length * 0.41f, length * 0.17f,
+            stain, age, 0.04f);
+        float bead = length * (0.05f + 0.11f * random.NextSingle());
+        Add(random, Kind.Droplet, torn + Axis(angle) * length * 0.34f, angle, bead, bead, Lipid, age, 0.06f);
     }
 
     private Source Pick(double fraction)

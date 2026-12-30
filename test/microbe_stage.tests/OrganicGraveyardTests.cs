@@ -45,6 +45,60 @@ public class OrganicGraveyardTests
         }
     }
 
+    [TestCase(129)]
+    [TestCase(371)]
+    public void AggregateRemainsStayInTheirContactLobesAcrossPresets(int seed)
+    {
+        var site = new ParticulateOrganics.Deposit(seed, Vector3.Zero, Vector3.Zero, 1, false);
+        var lobes = new ParticulateOrganics.Lobe[ParticulateOrganics.MaxLobes];
+        int count = ParticulateOrganics.Lobes(site, lobes, out _);
+        var floc = new OrganicFloc();
+        using var full = floc.Build(site, false, false);
+        using var low = floc.Build(site, true, true);
+        AssertThat(low.InstanceCount).IsLess(full.InstanceCount);
+
+        // Reconstruct the shader's part index after depth sorting. Every edible lobe must
+        // have both gel and cellular remains, even with no local species to draw from.
+        var remains = new HashSet<(int Part, OrganicFloc.Kind Kind, Vector3 Position)>();
+        foreach (var mesh in new[] { full, low })
+        {
+            var gel = new int[count];
+            var cells = new int[count];
+
+            // The headless renderer returns defaults for individual instance colours. Read
+            // the packed transform, colour and custom data from the upload instead.
+            var buffer = mesh.Buffer;
+            AssertThat(buffer.Length).IsEqual(mesh.InstanceCount * 20);
+            for (int i = 0; i < buffer.Length; i += 20)
+            {
+                int part = (int)System.MathF.Round(buffer[i + 15] * 16);
+                var kind = (OrganicFloc.Kind)buffer[i + 16];
+                if (kind == OrganicFloc.Kind.Matrix)
+                {
+                    ++gel[part];
+                }
+                else if (kind is OrganicFloc.Kind.Husk or OrganicFloc.Kind.Shred or OrganicFloc.Kind.Organelle)
+                {
+                    ++cells[part];
+                    var piece = (part, kind, new Vector3(buffer[i + 3], buffer[i + 7], buffer[i + 11]));
+                    if (mesh == full)
+                    {
+                        remains.Add(piece);
+                    }
+                    else
+                    {
+                        AssertThat(remains.Remove(piece)).IsTrue();
+                    }
+                }
+            }
+
+            AssertThat(gel.Min()).IsGreater(1);
+            AssertThat(cells.Min()).IsGreater(0);
+        }
+
+        AssertThat(remains.Count).IsEqual(0);
+    }
+
     [TestCase]
     public void LooseFragmentsRespectAllocatedCountAndDepthSettings()
     {

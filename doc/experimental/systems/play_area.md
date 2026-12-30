@@ -116,6 +116,19 @@ the shift from warm, mottled patches to soft blue-grey material at night and in 
 The dissolve value belongs to one chunk. Changing it erodes only that clump. These visual
 details add no biomass or separate collision bodies.
 
+### POM aggregate appearance
+
+[OrganicFloc](../../../src/microbe_stage/OrganicFloc.cs) builds a larger clump around the
+same lobes used for contact digestion. Each lobe has a dense centre, wisps of translucent
+gel and torn cellular material at different depths. The gel shares marine snow's
+[grain and lighting response](../../../shaders/SnowMatrix.gdshaderinc). Local species
+provide colours and cell proportions as a visual approximation. A lobe can also contain
+an organelle remnant when the donor is eukaryotic.
+
+Each clump uses one depth-sorted batch. The gel and debris carry their lobe's depletion
+index, so digesting that lobe erodes both together. Lower detail omits fine grains and
+small wisps and reduces mesh resolution while retaining the placement of the cell remains.
+
 ### Contact digestion
 
 [ParticleDigestion](../../../src/microbe_stage/ParticleDigestion.cs) checks each living
