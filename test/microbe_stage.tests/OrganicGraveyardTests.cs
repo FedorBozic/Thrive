@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using AutoEvo;
 using GdUnit4;
@@ -10,6 +11,40 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class OrganicGraveyardTests
 {
+    [TestCase("Cytoplasm", MarineSnow.Form.Detritus)]
+    [TestCase("Chloroplast", MarineSnow.Form.Algae)]
+    [TestCase("Flagellum", MarineSnow.Form.Fibres)]
+    public void SnowSharesGeometryButDissolvesEachChunkIndependently(string donor, MarineSnow.Form expected)
+    {
+        var template = SimulationParameters.Instance.GetBiome("mesopelagic").Conditions.Chunks["marineSnow"];
+        var source = template.Meshes.Single(m => m.ScenePath.GetFile() == donor + ".tscn");
+        var scene = GD.Load<PackedScene>(MarineSnow.FromSource(source.ScenePath).ScenePath);
+        var first = scene.Instantiate<MarineSnow>();
+        var second = scene.Instantiate<MarineSnow>();
+        try
+        {
+            var root = ((SceneTree)Engine.GetMainLoop()).Root;
+            root.AddChild(first);
+            root.AddChild(second);
+            AssertThat(first.Source).IsEqual(expected);
+            AssertThat(first.Multimesh.InstanceCount).IsGreater(0);
+            AssertThat(first.Multimesh == second.Multimesh).IsTrue();
+
+            var materials = new List<ShaderMaterial>();
+            AssertThat(first.GetMaterial(materials)).IsTrue();
+            AssertThat(second.GetMaterial(materials)).IsTrue();
+            AssertThat(materials.Count).IsEqual(2);
+            materials[0].SetShaderParameter("dissolveValue", 0.65f);
+            AssertThat(materials[0].GetShaderParameter("dissolveValue").AsSingle()).IsEqual(0.65f);
+            AssertThat(materials[1].GetShaderParameter("dissolveValue").AsSingle()).IsEqual(0.0f);
+        }
+        finally
+        {
+            first.Free();
+            second.Free();
+        }
+    }
+
     [TestCase]
     public void LooseFragmentsRespectAllocatedCountAndDepthSettings()
     {

@@ -82,7 +82,7 @@ rock stay dispersed. Hiding off-plane scraps leaves the allocation unchanged.
 
 In biomes with a marine snow recipe, each coarse site has a 50% chance of becoming a physical
 chunk. The other sites form [aggregates](../../../src/microbe_stage/OrganicGraveyards.cs).
-Local and upstream organelles guide mesh selection. The regular chunk spawner ignores the old
+Local and upstream organelles guide the type of debris. The regular chunk spawner ignores the old
 snow density, including in earlier saves. Snow uses normal spawn limits and nearby clearance.
 A failed placement or a discarded spawn queue leaves its share unavailable. The saved 7 × 7
 organic tile stream opens each tile once per patch and generation, even with zero DOM.
@@ -101,6 +101,21 @@ and graphics limits. They include snow in the new coarse count. No new worlds we
 | SunlitRedox | 101–118 | 0.039 | 1.46 | 0.03 | 0.38 |
 | SunlitForager | 101–106 | 0.066 | 2.37 | 0.05 | 0.63 |
 
+### Marine snow appearance
+
+[MarineSnow](../../../src/microbe_stage/MarineSnow.cs) gives each newly spawned chunk a
+porous three-dimensional clump. Plastid donors give an olive tint, cilia, pili and flagella
+leave longer fibres, and other sources give ochre detritus. The selected organelle remains
+a source identifier in the biome recipe. A spherical collider uses the recipe radius in
+place of the organelle hull. Fresh corpse fragments and already spawned chunks retain their
+original models and colliders.
+
+Each form shares a single multimesh of gel, grains and fibres. The
+[shader](../../../shaders/MarineSnow.gdshader) uses the stage's ambient light response for
+the shift from warm, mottled patches to soft blue-grey material at night and in deep water.
+The dissolve value belongs to one chunk. Changing it erodes only that clump. These visual
+details add no biomass or separate collision bodies.
+
 ### Contact digestion
 
 [ParticleDigestion](../../../src/microbe_stage/ParticleDigestion.cs) checks each living
@@ -115,14 +130,16 @@ portion consumed during contact. The corresponding lobe or fragment erodes in bo
 views. Its neighbours keep their appearance. Edible fragments stay at swimming depth,
 while decorative droplets can move out of focus. Only depleted fractions are saved
 for the seeded geometry. Reloading or moving the camera cannot restore them. Snow
-uses its remaining compound bag and the chunk dissolve shader. Older saves lack a
+uses its remaining compound bag and its own dissolve material. Older saves lack a
 reliable snow tag, so existing unmarked chunks retain ordinary venting and engulfment.
 
 [OrganicGraveyardTests](../../../test/microbe_stage.tests/OrganicGraveyardTests.cs) and
 [LiveOrganicTests](../../../test/microbe_stage.tests/LiveOrganicTests.cs) cover allocation,
 streaming, terrain, snow, contact, storage limits, colony competition and reload.
-All 27 cases passed on Godot 4.8 .NET. A separate Forward+ render compared a single lobe
-and loose fragment at 100%, 50% and 0% remaining. The surrounding lobes stayed visible.
+A Forward+ render compared a single lobe and loose fragment at 100%, 50% and 0% remaining.
+The surrounding lobes stayed visible. Separate Godot 4.8 .NET previews after `d5e7c1e3d`
+show all three snow forms in daylight, darkness, mesopelagic light and at field scale under
+`reports/lab/marine-snow/`.
 
 ## Pilus ground alignment
 

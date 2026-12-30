@@ -333,6 +333,9 @@ public static class SpawnHelpers
     {
         // Resolve the final chunk settings as the chunk configuration is a group of potential things
         var selectedMesh = chunkType.Meshes.Random(random);
+        bool marineSnow = chunkType.Name == "MARINE_SNOW";
+        if (marineSnow)
+            selectedMesh = MarineSnow.FromSource(selectedMesh.ScenePath);
 
         // Ejected organelles keep their orientation. Other chunks spawn with random rotation
         // (on the 2D plane if it's an Easter egg).
@@ -506,7 +509,7 @@ public static class SpawnHelpers
                 {
                     VentEachCompoundPerSecond = chunkType.VentAmount,
                     CorpseOrigin = corpseOrigin,
-                    IsMarineSnow = chunkType.Name == "MARINE_SNOW",
+                    IsMarineSnow = marineSnow,
                     DestroyOnEmpty = chunkType.DespawnMode == ChunkConfiguration.ChunkDespawnMode.Dissolves,
                     UsesMicrobialDissolveEffect = hasMicrobeShaderParameters,
                 });

@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://dnaw7xo4yp36u"]
+
+[ext_resource type="Script" uid="uid://d2y34061kl6ne" path="res://src/microbe_stage/MarineSnow.cs" id="1_snow"]
+[ext_resource type="Shader" uid="uid://b74hocg04cufe" path="res://shaders/MarineSnow.gdshader" id="2_snow"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_floc"]
+seed = 217
+frequency = 0.037
+fractal_octaves = 5
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_floc"]
+noise = SubResource("FastNoiseLite_floc")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_snow"]
+resource_local_to_scene = true
+shader = ExtResource("2_snow")
+shader_parameter/detailNoise = SubResource("NoiseTexture2D_floc")
+shader_parameter/dissolveValue = 0.0
+
+[node name="MarineSnow" type="MultiMeshInstance3D"]
+cast_shadow = 0
+material_override = SubResource("ShaderMaterial_snow")
+script = ExtResource("1_snow")

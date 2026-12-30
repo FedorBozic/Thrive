@@ -226,6 +226,12 @@ public class LiveOrganicTests
             var position = chunk.Get<WorldPosition>().Position;
             AssertThat(chunk.Has<Engulfable>() && chunk.Has<CompoundVenter>()).IsTrue();
             AssertThat(chunk.Get<CompoundVenter>().IsMarineSnow).IsTrue();
+            var path = chunk.Get<PathLoadedSceneVisuals>().ScenePath!;
+            AssertThat(path.StartsWith("res://src/microbe_stage/MarineSnow", StringComparison.Ordinal)).IsTrue();
+            AssertThat(chunk.Get<SimpleShapeCreator>().ShapeType).IsEqual(SimpleShapeType.Sphere);
+            AssertThat(chunk.Get<SimpleShapeCreator>().Size).IsEqual(patch.Biome.Chunks["marineSnow"].Radius);
+            AssertThat(chunk.Has<CollisionShapeLoader>() || chunk.Has<AnimationControl>()).IsFalse();
+            AssertThat(chunk.Has<MicrobeShaderParameters>()).IsTrue();
             AssertThat((double)chunk.Get<CompoundStorage>().Compounds.GetCompoundAmount(Compound.Glucose))
                 .IsEqualApprox(expected[position], 1e-6);
         }

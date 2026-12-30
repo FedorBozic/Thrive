@@ -2,7 +2,8 @@
 using SharedBase.Archive;
 
 /// <summary>
-///   Updates the available marine snow meshes. Retains its archive identity from the old density model.
+///   Updates the source meshes used to select a marine snow form at spawn time.
+///   Retains its archive identity from the old density model.
 /// </summary>
 public class MarineSnowDensityEffect : IWorldEffect
 {

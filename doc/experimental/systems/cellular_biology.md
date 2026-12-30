@@ -380,8 +380,9 @@ their models. The same eight cells appear in both views under `reports/lab/dispe
 
 Rupture includes the proteins' construction costs in the shared food budget. A bacterium with only
 dispersed systems leaves ordinary cytoplasmic fragments according to its volume. Older saves with a
-protein queued for release give that portion to a fragment once. Marine snow uses the same fragment
-mesh. Basal cytoplasm and thermosynthase stay excluded as sources, preserving the previous 25 eligible
+protein queued for release give that portion to a fragment once. [Marine snow](play_area.md#marine-snow-appearance)
+uses the fragment mesh to identify a donor and displays the material as detritus.
+Basal cytoplasm and thermosynthase stay excluded as sources, preserving the previous 25 eligible
 definitions. `MicrobeDeathSystemTests` checks the fragments, remaining food and eligibility.
 `WaterOpticsTests` checks that acetogenesis leaves the flow map clear in both views.
 
