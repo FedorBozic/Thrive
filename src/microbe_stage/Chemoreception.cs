@@ -123,17 +123,28 @@ internal static class Chemoreception
             var water = clouds.Sulfide;
             index = water.ChannelIndex(compound);
             double conversion = SimulationParameters.GetCompound(compound).Physical.ToAttomoles(1) / 1e6;
-            perSample = conversion / SulfideSources.Volume;
-            PerPixel = compound is Compound.DissolvedOrganicMatter or Compound.ParticulateOrganicMatter ?
-                conversion * DissolvedOrganics.ConcentrationPerDensity :
-                conversion * Constants.ABSORPTION_RATIO /
-                (clouds.Resolution * clouds.Resolution * MicrobeSpawner.MicrolitresPerArea);
-            Baseline = index < 0 ? 0 : water.Channels[index].Background * perSample;
+            if (compound is Compound.DissolvedOrganicMatter or Compound.ParticulateOrganicMatter)
+            {
+                var background = clouds.Organics.Background;
+                perSample = conversion;
+                PerPixel = conversion * DissolvedOrganics.ConcentrationPerDensity;
+                Baseline = conversion * (compound == Compound.DissolvedOrganicMatter ?
+                    background.Dissolved : background.Particulate);
+            }
+            else
+            {
+                perSample = conversion / SulfideSources.Volume;
+                PerPixel = conversion * Constants.ABSORPTION_RATIO /
+                    (clouds.Resolution * clouds.Resolution * MicrobeSpawner.MicrolitresPerArea);
+                Baseline = index < 0 ? 0 : water.Channels[index].Background * perSample;
+            }
         }
 
         public Reading Read(Vector3 point)
         {
-            double background = index < 0 ? 0 : clouds.Sulfide.BackgroundAt(point, index) * perSample;
+            double background = compound is Compound.DissolvedOrganicMatter or Compound.ParticulateOrganicMatter ?
+                clouds.Organics.BackgroundAt(point, compound) * perSample :
+                index < 0 ? 0 : clouds.Sulfide.BackgroundAt(point, index) * perSample;
             return new Reading(background, clouds.AmountAvailable(compound, point, 1) * PerPixel);
         }
     }

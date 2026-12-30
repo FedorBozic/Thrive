@@ -12,7 +12,7 @@ using Systems;
 [RuntimeCost(17.5f)]
 public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveLoadedTracked, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 7;
+    public const ushort SERIALIZATION_VERSION = 8;
 
     private int neededCloudsAtOnePosition;
 

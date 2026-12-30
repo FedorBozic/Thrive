@@ -170,6 +170,8 @@ Later ATP production depends on its actual pathways, expression, process control
 The transporter costs ATP even between plumes and while the store is full.
 
 The [water sample](../integration_contracts.md#a-reference-water-sample) sets local inventory.
+DOM transport responds to the combined concentration of the background and cloud.
+Neighbours share both pools, so feeding can deplete the water between visible plumes.
 With five protein points, ancestral exposed area and 60 accessible units/µL, transport supplies
 1.2 amol glucose equivalents/s before local depletion. Exposure includes membrane crowding,
 permeability and colony contact. Light-driven pumps improve affinity.
@@ -183,7 +185,9 @@ the respective factors relative to the first step are 1, 1.33 and 1.5.
 
 Digestion starts at zero. With both dials above zero, contact with a
 [particle](play_area.md#particulate-organic-matter-and-marine-snow) automatically feeds
-the cell. Its DOM transporters capture 65% as glucose equivalents. The other 35% enters
+the cell. Diffuse POM in the surrounding water also needs both dials and uses spare
+capacity after feeding from a cloud pixel. Its half-saturation is 60 biomass units/µL.
+DOM transporters capture 65% as glucose equivalents. The other 35% enters
 the local DOM cloud after uptake for this tick. The two sources share one transport
 limit and a full reserve stops digestion. Raising digestion alone does not increase
 uptake of ordinary dissolved material. The same enzymes also improve access to food

@@ -123,18 +123,22 @@ public class LiveOrganicTests
 
         foreach (int particles in new[] { 0, 400 })
         {
-            patch.CurrentSnapshot.OrganicMatter = new OrganicReservoir.Stock(120, particles);
+            // Above the site cap every tile has an equal share, even at the streaming boundary.
+            patch.CurrentSnapshot.OrganicMatter = new OrganicReservoir.Stock(1200, particles);
             sample.Start(patch, particles + 2);
             double initial = sample.Units();
-            sample.Advance(40);
+            sample.Advance(120);
             double released = sample.Units();
             AssertThat(initial).IsLess(released);
 
             // Seven samples per axis, half the opening concentration in the actual tile volume.
             double volume = 42 * 42 * MicrobeSpawner.MicrolitresPerArea;
-            AssertThat(Math.Abs(released - 49 * 60 * volume)).IsLess(0.00001);
+            double background = clouds.Organics.BackgroundAt(Vector3.Zero, DOM);
+            AssertThat(background).IsGreater(0.0).IsLess(600.0);
+            AssertThat(initial).IsEqualApprox(released * 0.6, 1e-5);
+            AssertThat(released + 49 * background * volume).IsEqualApprox(49 * 600 * volume, 1e-5);
             AssertThat(clouds.AmountAvailable(Compound.Glucose, Vector3.Zero, 1)).IsEqual(100.0f);
-            AssertThat(patch.CurrentSnapshot.OrganicMatter.Dissolved).IsEqual(120.0);
+            AssertThat(patch.CurrentSnapshot.OrganicMatter.Dissolved).IsEqual(1200.0);
             sample.Advance(100);
             AssertThat(sample.Units()).IsEqual(released);
         }
@@ -144,6 +148,153 @@ public class LiveOrganicTests
         double fresh = sample.Units();
         sample.Advance(1);
         AssertThat(sample.Units()).IsEqual(fresh);
+    }
+
+    [TestCase]
+    public void BiomassAndMixingControlSiteCountsWithoutChangingTheBlockInventory()
+    {
+        const int side = ParticulateOrganics.BlockSide;
+        double volume = side * side * DissolvedOrganics.SampleVolume;
+        var calm = DissolvedOrganics.FocusedStock(60, 400, 0.15);
+        var mixed = DissolvedOrganics.FocusedStock(60, 400, 3);
+        AssertThat(mixed.Dissolved).IsLess(calm.Dissolved / 3);
+        AssertThat(mixed.Particulate / calm.Particulate).IsGreater(0.95).IsLess(1.0);
+        AssertThat(CountSites(calm.Dissolved)).IsGreater(CountSites(mixed.Dissolved));
+        AssertThat(CountSites(mixed.Dissolved)).IsGreater(CountSites(0.001));
+        AssertThat(CountSites(0)).IsEqual(0);
+
+        int CountSites(double concentration)
+        {
+            int count = 0;
+            double total = 0;
+            for (int z = -side; z < 0; ++z)
+            {
+                for (int x = 0; x < side; ++x)
+                {
+                    double dose = ParticulateOrganics.DissolvedExcess(101, new Vector2I(x, z), concentration,
+                        out var diffuse);
+                    if (dose > 0)
+                        ++count;
+
+                    total += (dose + diffuse) * DissolvedOrganics.SampleVolume;
+                }
+            }
+
+            AssertThat(total).IsEqualApprox(concentration * volume, 1e-10);
+            return count;
+        }
+    }
+
+    [TestCase]
+    public void MixingDelaysDissolvedPulsesButBarelyAffectsParticles()
+    {
+        using var calm = new Sample();
+        using var mixed = new Sample();
+        var cave = CreatePatch(1200, 400, "underwater_cave", BiomeType.Cave);
+        var surface = CreatePatch(1200, 400, "default", BiomeType.Epipelagic);
+        cave.Biome.Chunks.Clear();
+        surface.Biome.Chunks.Clear();
+        calm.Start(cave, 1);
+        mixed.Start(surface, 1);
+        double calmDom = calm.Units();
+        double mixedDom = mixed.Units();
+        double calmPom = calm.Units(POM);
+        double mixedPom = mixed.Units(POM);
+        AssertThat(mixed.Clouds.Organics.Background.Dissolved).IsGreater(calm.Clouds.Organics.Background.Dissolved);
+        AssertThat(mixedDom).IsLess(calmDom / 3);
+        AssertThat(mixedPom / calmPom).IsGreater(0.95).IsLess(1.0);
+
+        // At 60 seconds per day the first cave pulse arrives within 26 seconds.
+        // Even the earliest surface pulse needs 30 seconds.
+        calm.Advance(28);
+        mixed.Advance(28);
+        AssertThat(calm.Units()).IsGreater(calmDom);
+        AssertThat(mixed.Units()).IsEqual(mixedDom);
+
+        // Both sets of POM outlets have delivered the full inventory by 80 seconds.
+        calm.Advance(52);
+        mixed.Advance(52);
+        AssertThat(calm.Units(POM) * 0.6).IsEqualApprox(calmPom, 1e-5);
+        AssertThat(mixed.Units(POM) * 0.6).IsEqualApprox(mixedPom, 1e-5);
+        mixed.Advance(100);
+        AssertThat(mixed.Units() * 0.6).IsEqualApprox(mixedDom, 1e-5);
+        AssertThat(mixed.Units(POM) * 0.6).IsEqualApprox(mixedPom, 1e-5);
+    }
+
+    [TestCase]
+    public void BackgroundAndCloudShareTransportAndDepletionAcrossReload()
+    {
+        using var sample = new Sample();
+        var patch = CreatePatch(120, 0);
+        sample.Start(patch, 1);
+        var clouds = sample.Clouds;
+        var water = clouds.Organics;
+        clouds.EmptyAllClouds();
+        var point = Vector3.One;
+        double background = water.BackgroundAt(point, DOM);
+        AssertThat(background).IsGreater(0.0);
+        AssertThat(Chemoreception.LocalFraction(clouds, point, DOM, out double baseline)).IsEqualApprox(1, 1e-6);
+        AssertThat(baseline).IsGreater(0.0);
+        clouds.AddCloud(DOM, (float)(background / DissolvedOrganics.ConcentrationPerDensity), point);
+        AssertThat(Chemoreception.LocalFraction(clouds, point, DOM, out _)).IsEqualApprox(2, 1e-6);
+
+        var bag = new CompoundBag(1);
+        bag.SetUseful(Compound.Glucose);
+        double opening = sample.Units();
+        double taken = water.Import(point, 5, 1, bag, 0.001f);
+        double rate = DissolvedOrganics.MaximumRate(5, 1) * DissolvedOrganics.Saturation(2 * background);
+        AssertThat(taken).IsEqualApprox(rate * 0.001, 1e-9);
+        AssertThat(opening - sample.Units()).IsEqualApprox(taken / 2, 1e-9);
+        double left = water.BackgroundAt(point, DOM);
+        AssertThat((background - left) * DissolvedOrganics.SampleVolume).IsEqualApprox(taken / 2, 1e-9);
+
+        using var loaded = new Sample(clouds);
+        loaded.Start(patch, 1);
+        var saved = loaded.Clouds.Organics;
+        AssertThat(saved.BackgroundAt(point, DOM)).IsEqual(left);
+        loaded.Clouds.EmptyAllClouds();
+        var bags = Enumerable.Range(0, 32).Select(_ => new CompoundBag(1)).ToArray();
+        foreach (var storage in bags)
+            storage.SetUseful(Compound.Glucose);
+
+        Parallel.ForEach(bags, storage => saved.Import(point, 5, 1, storage, 1000));
+        double total = bags.Sum(b => (double)b.GetCompoundAmount(Compound.Glucose));
+        AssertThat(total / DissolvedOrganics.GlucosePerUnit).IsEqualApprox(left * DissolvedOrganics.SampleVolume, 1e-8);
+        AssertThat(saved.BackgroundAt(point, DOM)).IsEqual(0.0);
+        AssertThat(saved.BackgroundAt(point + Vector3.Left * 42, DOM)).IsGreater(0.0);
+        loaded.Advance(120);
+        AssertThat(saved.BackgroundAt(point, DOM)).IsEqual(0.0);
+    }
+
+    [TestCase]
+    public void DiffuseParticlesNeedEnzymesAndFundTheSamePrivateAndSharedProducts()
+    {
+        using var sample = new Sample();
+        var patch = CreatePatch(0, 400);
+        sample.Start(patch, 1);
+        sample.Clouds.EmptyAllClouds();
+        var organics = sample.Clouds.Organics;
+        double opening = organics.BackgroundAt(Vector3.Zero, POM) * DissolvedOrganics.SampleVolume;
+        AssertThat(opening).IsGreater(0.0);
+        var cell = sample.AddCell(5);
+        var storage = cell.Get<CompoundStorage>().Compounds;
+        sample.Feed(10);
+        AssertThat(storage.GetCompoundAmount(Compound.Glucose)).IsEqual(0.0f);
+        var species = cell.Get<MicrobeSpeciesMember>().Species;
+        species.Morphology = species.Morphology with { HydrolaseShare = 5 };
+        sample.Feed(0.1f);
+        double left = organics.BackgroundAt(Vector3.Zero, POM) * DissolvedOrganics.SampleVolume;
+        AssertThat(left).IsGreater(0.0).IsLess(opening);
+        using var loaded = new Sample(sample.Clouds);
+        loaded.Start(patch, 1);
+        AssertThat(loaded.Clouds.Organics.BackgroundAt(Vector3.Zero, POM) * DissolvedOrganics.SampleVolume)
+            .IsEqual(left);
+        sample.Feed(1000);
+        sample.Feed(1000);
+        AssertThat(organics.BackgroundAt(Vector3.Zero, POM)).IsEqual(0.0);
+        AssertThat(storage.GetCompoundAmount(Compound.Glucose) / DissolvedOrganics.GlucosePerUnit)
+            .IsEqualApprox(opening * 0.65, 1e-8);
+        AssertThat(sample.Units()).IsEqualApprox(opening * 0.35, 1e-8);
     }
 
     [TestCase]
@@ -205,7 +356,9 @@ public class LiveOrganicTests
         using var sample = new Sample();
         var patch = CreatePatch(dissolved, 1800);
         var opening = patch.CurrentSnapshot.OrganicMatter;
-        var particles = ParticulateOrganics.For(patch);
+        sample.Clouds.Organics.SetPatch(patch, 1);
+        double background = sample.Clouds.Organics.Background.Particulate;
+        var particles = ParticulateOrganics.For(patch) with { Concentration = opening.Particulate - background };
         var expected = new Dictionary<Vector3, double>();
         double suspended = 0;
         for (int z = -3; z <= 3; ++z)
@@ -226,7 +379,7 @@ public class LiveOrganicTests
         AssertThat(expected.Count).IsGreater(0);
         var query = new Arch.Core.QueryDescription().WithAll<Spawned, CompoundStorage>();
         var chunks = new List<Arch.Core.Entity>();
-        Open(sample, 1);
+        Open(sample, 1, true);
         AssertThat(chunks.Count).IsEqual(expected.Count);
         foreach (var chunk in chunks)
         {
@@ -251,14 +404,17 @@ public class LiveOrganicTests
         using var loaded = new Sample(sample.Clouds);
         Open(loaded, 1);
         AssertThat(chunks).IsEmpty();
-        Open(loaded, 2);
+        Open(loaded, 2, true);
         AssertThat(chunks.Count).IsEqual(expected.Count);
         AssertThat(patch.CurrentSnapshot.OrganicMatter == opening).IsTrue();
 
-        void Open(Sample water, int generation)
+        void Open(Sample water, int generation, bool fresh = false)
         {
             water.Clouds.Organics.SetPatch(patch, generation);
             water.Clouds.Organics.Update(water.Clouds, Vector3.Zero, new VentWalls(), 0, spawns);
+            if (fresh)
+                AssertThat(water.Units(POM)).IsEqualApprox(suspended * 0.6, 1e-5);
+            water.Advance(120);
             AssertThat(water.Units(POM)).IsEqualApprox(suspended, 1e-5);
             for (int i = 0; i < 55; ++i)
             {
@@ -313,6 +469,33 @@ public class LiveOrganicTests
         AssertThat(loaded.Units(POM)).IsEqual(0.0);
         loaded.Start(patch, 2);
         AssertThat(loaded.Units(POM)).IsEqual(opening);
+    }
+
+    [TestCase]
+    public void CurrentsMoveBothOrganicCloudsWhileParticlesStayConcentrated()
+    {
+        using var sample = new Sample();
+        var clouds = sample.Clouds;
+        var game = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 101 });
+        sample.Currents.SetWorld(game.GameWorld);
+        var point = new Vector3(12, 0, 12);
+        const float dose = 100000;
+        clouds.AddCloud(POM, dose, point);
+        clouds.AddCloud(DOM, dose, point);
+        double opening = sample.Units(POM);
+        for (int i = 0; i < 120; ++i)
+        {
+            sample.Currents.BeforeUpdate(0.1f);
+            clouds._Process(0.1);
+        }
+
+        var plane = clouds.GetChildren().Cast<CompoundCloudPlane>().Single(p => p.HandlesCompound(POM));
+        int particles = Array.IndexOf(plane.Compounds, POM);
+        int dissolved = Array.IndexOf(plane.Compounds, DOM);
+        float peak = plane.Density.Max(d => d[particles]);
+        AssertThat(peak).IsGreater(plane.Density.Max(d => d[dissolved]) * 1.5f);
+        AssertThat(clouds.AmountAvailable(POM, point, 1)).IsLess(peak);
+        AssertThat(sample.Units(POM)).IsEqualApprox(opening, opening * 0.001);
     }
 
     [TestCase]
@@ -684,7 +867,7 @@ public class LiveOrganicTests
         var patch = CreatePatch(120, 200);
         sample.Start(patch, 3);
         sample.Advance(5);
-        var position = sample.Clouds.FindCompoundNearPoint(Vector3.Zero, DOM, 100, 20)!.Value;
+        var position = sample.Clouds.FindCompoundNearPoint(Vector3.Zero, DOM, 150, 20)!.Value;
         var bag = new CompoundBag(1);
         bag.SetUseful(Compound.Glucose);
         AssertThat(sample.Clouds.Organics.Import(position, 15, 1, bag, 1)).IsGreater(0.0f);
@@ -692,10 +875,59 @@ public class LiveOrganicTests
         using var loaded = new Sample(sample.Clouds);
         loaded.Start(patch, 3);
         AssertThat(loaded.Units()).IsEqual(before);
-        sample.Advance(40);
-        loaded.Advance(40);
+        sample.Advance(120);
+        loaded.Advance(120);
         AssertThat(loaded.Units()).IsGreater(before);
         AssertThat(loaded.Units()).IsEqual(sample.Units());
+        AssertThat(loaded.Units(POM)).IsEqual(sample.Units(POM));
+    }
+
+    [TestCase]
+    public void VersionSevenKeepsPaidTilesAndPendingDoseUntilTheNextGeneration()
+    {
+        using var sample = new Sample();
+        var patch = CreatePatch(120, 400);
+        var organics = sample.Clouds.Organics;
+        var manager = new ThriveArchiveManager();
+        using var data = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        var archive = (ISArchiveWriter)writer;
+        archive.Write(WorldSeed.Derive(ParticulateOrganics.For(patch).Seed, WorldSeed.Domain.DissolvedOrganics, 1));
+        archive.Write(49);
+        for (int z = -3; z <= 3; ++z)
+        {
+            for (int x = -3; x <= 3; ++x)
+                archive.Write(new Vector2I(x, z));
+        }
+
+        archive.Write(1);
+        archive.Write(Vector3.Zero);
+        archive.Write(10.0f);
+        archive.Write(0.0f);
+        archive.Write(2.0f);
+        organics.Digestion.Write(archive);
+        archive.Write(true);
+        manager.OnFinishWrite(writer);
+        data.Position = 0;
+        using var reader = new SArchiveMemoryReader(data, manager);
+        manager.OnStartNewRead(reader);
+        organics.Read(reader, 7);
+        manager.OnFinishRead(reader);
+        sample.Start(patch, 1);
+        AssertThat(organics.BackgroundAt(Vector3.Zero, DOM)).IsEqual(0.0);
+        AssertThat(sample.Units()).IsEqual(0.0);
+        AssertThat(sample.Units(POM)).IsEqual(0.0);
+
+        using var loaded = new Sample(sample.Clouds);
+        loaded.Start(patch, 1);
+        loaded.Advance(3);
+        AssertThat(loaded.Units()).IsEqualApprox(10 * DissolvedOrganics.SampleVolume, 1e-7);
+        loaded.Advance(200);
+        AssertThat(loaded.Units()).IsEqualApprox(10 * DissolvedOrganics.SampleVolume, 1e-7);
+        AssertThat(loaded.Clouds.Organics.BackgroundAt(Vector3.Zero, POM)).IsEqual(0.0);
+        loaded.Start(patch, 2);
+        AssertThat(loaded.Clouds.Organics.BackgroundAt(Vector3.Zero, POM)).IsGreater(0.0);
     }
 
     [TestCase]
@@ -722,10 +954,11 @@ public class LiveOrganicTests
         AssertThat(loaded.Clouds.AmountAvailable(DOM, Vector3.Zero, 1)).IsEqual(100.0f);
     }
 
-    private static Patch CreatePatch(double dissolved, double particles)
+    private static Patch CreatePatch(double dissolved, double particles, string biome = "mesopelagic",
+        BiomeType type = BiomeType.Mesopelagic)
     {
-        var template = SimulationParameters.Instance.GetBiome("mesopelagic");
-        var patch = new Patch(new LocalizedString("Sample"), 1, template, BiomeType.Mesopelagic,
+        var template = SimulationParameters.Instance.GetBiome(biome);
+        var patch = new Patch(new LocalizedString("Sample"), 1, template, type,
             new PatchSnapshot((BiomeConditions)template.Conditions.Clone(), template.Background), 101);
         patch.CurrentSnapshot.OrganicMatter = new OrganicReservoir.Stock(dissolved, particles);
         return patch;
@@ -754,6 +987,8 @@ public class LiveOrganicTests
         }
 
         public CompoundCloudSystem Clouds { get; } = new();
+
+        public FluidCurrentsSystem Currents => currents;
 
         public Arch.Core.World Entities => world;
 

@@ -169,7 +169,7 @@ Never add free residents to satisfy an encounter target without a separate desig
 
 For [particulate organics](systems/play_area.md#particulate-organic-matter-and-marine-snow), multiply
 opening POM in ancestral biomass units/µL by `(5 × 42)² × MicrobeSpawner.MicrolitresPerArea`.
-Within that block, flocs + snow + loose fragments + dispersed material equal this mass before
+Within that block, flocs + snow + loose fragments + background equal this mass before
 placement losses. A 0.01 µL view samples 0.01 times the concentration on average. Its edges can
 cross several blocks. Do not add residents, colony size or sinking imports again. The patch
 reservoir belongs to Auto-Evo. For a snow parcel of mass M, set the glucose payload to
@@ -177,25 +177,30 @@ reservoir belongs to Auto-Evo. For a snow parcel of mass M, set the glucose payl
 vent rate by the same ratio to its original glucose. The template is shared. Leave it unchanged.
 Apply neither a generic chunk density roll nor another difficulty multiplier.
 
-For new live samples, non-snow flocs and loose groups enter the particulate cloud channel
-once. Use the same biomass per density and pixel volume as DOM below. The two channels
-are separate inventories. The saved grid replaces the stationary particle stock for these
-samples. Marine snow keeps its own compound bag and never seeds the POM channel.
+For new live samples, use the [organic source split](systems/play_area.md#organic-background-and-cloud-sources)
+before allocating either compound. Count scheduled doses as part of each source's allocation.
+Non-snow flocs and loose groups enter the particulate cloud channel in three doses.
+Dispersed material joins the finite background. Use the same biomass per density and pixel
+volume as DOM below. The two channels are separate inventories. Marine snow keeps its own
+compound bag and never seeds the POM channel.
 
 For live contact, cap private import by the exposed DOM transport rate times
 `HydrolaseShare / (HydrolaseShare + 5)`, elapsed seconds and glucose headroom.
 Divide the allowed private biomass by `ParticulateOrganicPressure.PrivateFraction`
-to get the gross limit. Debit at most the remaining touched mass. Capture 65% via
+to get the gross limit. Debit at most the remaining touched mass. After pixel contact
+apply the remaining limit to background POM at its local saturation. Capture 65% via
 `DissolvedOrganics.GlucosePerUnit` and deduct this private uptake from the cell's
 transport capacity for the tick. Release the other 35% into the local DOM pixel
 after soluble imports, converting mass back to density using the pixel volume below.
 For snow remove the same fraction of every remaining compound. The glucose debit
 alone measures carbon. Venting and engulfment can only use what remains.
 
-For [dissolved organics](systems/metabolism.md#dissolved-organic-carbon), distribute half the
-opening patch concentration over each 42 × 42 sample. Multiply by its water volume
-(about 0.000388 µL) for the available biomass, including delayed releases. At the primordial
-25 units/µL this gives about 0.00485 accessible units per sample. A cloud pixel represents
+For [dissolved organics](systems/metabolism.md#dissolved-organic-carbon), multiply half the
+opening patch concentration by the same block volume. At the primordial 25 units/µL the mean
+accessible stock is about 0.00485 units per 42 × 42 tile, including delayed releases.
+Apply saturation once to the sum of local background and pixel concentrations. Split uptake
+in proportion to those concentrations, capped by each remaining mass. A tile holds about
+0.000388 µL of background water. A cloud pixel represents
 density × 42² / 1600 units/µL. Multiply by pixel area and `MicrobeSpawner.MicrolitresPerArea`
 once when removing mass. This preserves the saved concentration scale across resolutions.
 Only Auto-Evo settles the patch reservoir. Local plumes draw from the live sample alone.

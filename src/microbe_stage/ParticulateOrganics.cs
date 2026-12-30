@@ -71,6 +71,22 @@ internal readonly record struct ParticulateOrganics(long Seed, double Concentrat
         return new Fragment(offset, random.NextSingle(), random.NextSingle());
     }
 
+    // Use the same sampling area for dissolved hotspots and particles, with independent
+    // draws. Share the entire excess among the selected tiles. A zero draw stays diffuse.
+    public static double DissolvedExcess(long seed, Vector2I tile, double concentration, out double diffuse)
+    {
+        const double targetMass = 0.05;
+        int x = tile.X.PositiveModulo(BlockSide);
+        int z = tile.Y.PositiveModulo(BlockSide);
+        var block = tile - new Vector2I(x, z);
+        var random = new XoShiRo128starstar(WorldSeed.Derive(seed, WorldSeed.Domain.OrganicAllocation,
+            ((long)block.X << 32) | (uint)block.Y));
+        double total = concentration * TileVolume * Tiles;
+        int count = (int)Math.Min(Tiles, total / targetMass + random.NextDouble());
+        diffuse = count == 0 ? concentration : 0;
+        return count > 0 && ShuffleRank(z * BlockSide + x, random) < count ? concentration * Tiles / count : 0;
+    }
+
     public Portion Sample(Vector2I tile, VentWalls? walls)
     {
         if (Concentration <= 0)

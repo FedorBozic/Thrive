@@ -66,15 +66,39 @@
 
 ## Particulate organic matter and marine snow
 
-**POM spawning after `cec99882b`.** [ParticulateOrganics](../../../src/microbe_stage/ParticulateOrganics.cs)
-pools 5 × 5 organic tiles so debris can clump. Each block represents about 0.00969 µL.
+### Organic background and cloud sources
+
+[DissolvedOrganics](../../../src/microbe_stage/DissolvedOrganics.cs) splits half the opening
+DOM and all the POM between a shared background and local sources. Each 42 × 42 tile stores
+its remaining background mass. Chemical receptors read it alongside the cloud pixel.
+Cells can exhaust this water, including in a group. The background has no visible cloud.
+
 The [opening concentration](../integration_contracts.md#a-reference-water-sample) already includes
 local production, losses and imports. A patch with no POM has no deposits, scraps or snow,
 even with a large population. An empty community can still have sinking or retained debris.
 
-Reserve 75% of the block's mass for aggregates. Assign one ancestral biomass unit at a
-time to distinct tiles in a seeded shuffle. A remainder of 0.3 gives a 30% chance of one more
-site carrying 0.3 units. Otherwise that mass joins the loose fraction. Stochastically round
+As for sulfide and iron, stronger mixing shifts more of the stock into the background.
+Let `r` be biome mixing divided by the reference 0.1/day. Use `0.9 / (1 + r)` of accessible
+DOM for clouds. For POM use `0.9 / (1 + 0.01r)` for clouds and snow together. This gives
+78.3% and 89.9% respectively in caves, versus 22.5% and 87.4% at the open surface.
+
+[ParticulateOrganics](../../../src/microbe_stage/ParticulateOrganics.cs) pools the local
+source allocation across 5 × 5 tiles, about 0.00969 µL. For DOM, stochastically round
+one site per 0.05 biomass units and share the block's allocation among up to 25 sites.
+A zero draw returns it to background water. Where a selected tile also has a coarse
+particle, centre its DOM plume there. DOM uses the same mixing factor for plume area
+as sulfide and iron.
+
+Each cloud site releases 60% immediately and two further 20% doses. The DOM interval
+is `0.25 × (1 + r)` days. The POM interval is `0.5 × (1 + 0.01r)` days. The first delay
+is between half and one and a half intervals, fixed by the sample seed. A release
+outside the streamed water expires. Organic sources have no independent geological
+input, so waiting cannot generate more than the opening stock.
+
+Reserve 75% of the block's local POM allocation for aggregates. Assign one ancestral
+biomass unit at a time to distinct tiles in a seeded shuffle. A remainder of 0.3 gives
+a 30% chance of one more site carrying 0.3 units. Otherwise that mass joins the loose
+fraction. Stochastically round
 the number of loose groups at 0.1 units per group, then share the available loose mass among
 them. A zero draw leaves the material dispersed. Above 25 aggregates or 250 groups, increase
 mass per parcel. Exposed faces retain 64% of a deposit. The balance and material excluded by
@@ -87,9 +111,10 @@ snow density, including in earlier saves. Snow uses normal spawn limits and near
 A failed placement or a discarded spawn queue leaves its share unavailable. The saved 7 × 7
 organic tile stream opens each tile once per patch and generation, even with zero DOM.
 Revisiting a dissolved chunk or reloading the water gives no second chunk. Existing saved
-entities retain their contents. The same coarse sites focus the existing DOM allocation.
+entities retain their contents.
 
-Applying the old and new formulas to the generation-ten starting patches from the
+The following historical comparison predates the background split. Applying the old
+and biomass-derived formulas to the generation-ten starting patches from the
 [shared protein capacity study](../experiments/established_findings.md#shared-protein-capacity)
 gives the following medians. These are expected counts per 0.01 µL before terrain, placement
 and graphics limits. They include snow in the new coarse count. No new worlds were simulated.
@@ -123,8 +148,9 @@ over its seeded lobes in proportion to projected area. Loose groups divide their
 loose allocation equally. Each lobe or group supplies 24 equal deposits inside its radius.
 The [cloud grid](../../../src/microbe_stage/CompoundCloudPlane.cs) then owns this mass.
 POM moves with the ordinary current. Its diffusion rate is multiplied by
-`0.32 / resolution²` to retain small clumps across graphics settings. The default
-two-unit grid gives 8% of the solute diffusion rate.
+`0.04 / resolution²` to retain small clumps across graphics settings. The default
+two-unit grid gives 1% of the solute diffusion rate. A slope limiter reduces blurring
+during fractional pixel moves while conserving the mass sent to the four neighbours.
 
 The [cloud shader](../../../shaders/CompoundCloudPlane.gdshader) uses local density to
 shape a translucent layer of marine snow's [gel and silt](../../../shaders/SnowMatrix.gdshaderinc).
@@ -139,6 +165,8 @@ New samples have no individual membrane or organelle meshes. A version 6 or olde
 organic sample keeps its [stationary debris](../../../src/microbe_stage/OrganicFloc.cs)
 and saved depletion fractions until the next generation or patch change. Version 7 records
 which representation is active, including when an older sample is saved again.
+Version 8 saves the two background balances and outstanding doses. Earlier samples keep
+their existing release schedule until the next patch or generation, including on resave.
 
 ### Contact digestion
 
@@ -147,7 +175,8 @@ bacterium with POM digestion enabled once per fixed tick. Marine snow uses recor
 Jolt contacts, resolving colony members and excluding pili and swallowed chunks.
 Otherwise the cell selects the densest POM pixel it touches. The contact test uses the
 pixel square against the cell's bounding circle and a circumscribed disk against the
-rotated membrane when available. Ordinary passive uptake skips POM.
+rotated membrane when available. After the pixel, spare enzyme capacity can digest
+diffuse POM in the cell's tile. Ordinary passive uptake skips POM.
 
 The [live split](../integration_contracts.md#a-reference-water-sample) applies to the
 portion consumed during contact. The pixel loses the gross amount and the next cloud
@@ -159,6 +188,12 @@ reliable snow tag, so existing unmarked chunks retain ordinary venting and engul
 [OrganicGraveyardTests](../../../test/microbe_stage.tests/OrganicGraveyardTests.cs) and
 [LiveOrganicTests](../../../test/microbe_stage.tests/LiveOrganicTests.cs) cover allocation,
 streaming, terrain, snow, contact, storage limits, colony competition and reload.
+They also compare cave and surface release timing, background depletion and the
+concentration of two equal doses of POM and DOM after 12 seconds in the same current.
+In the seed 101 check, POM moved away from the release point, kept its mass within
+0.1% and reached a peak density over 1.5 times that of DOM. The relative frequency of
+encounters in ordinary gameplay still needs playtesting.
+
 A Forward+ render compared a single lobe and loose fragment at 100%, 50% and 0% remaining.
 The surrounding lobes stayed visible. Separate Godot 4.8 .NET previews after `d5e7c1e3d`
 show all three snow forms in daylight, darkness, mesopelagic light and at field scale under

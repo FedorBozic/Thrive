@@ -50,7 +50,8 @@ internal sealed class ParticleDigestion
         largestRadius = 0;
     }
 
-    public void AddTile(ParticulateOrganics field, Vector2I tile, ParticulateOrganics.Portion portion, VentWalls? walls)
+    public void AddTile(ParticulateOrganics field, Vector2I tile, ParticulateOrganics.Portion portion, VentWalls? walls,
+        double fraction = 1)
     {
         if (portion.Site is { IsSnow: false } site)
         {
@@ -65,7 +66,7 @@ internal sealed class ParticleDigestion
                 var lobe = lobes[i];
                 var position = site.Position + lobe.Offset;
                 position.Y = 0;
-                double mass = site.Biomass * (lobe.Radius * lobe.Radius) / area;
+                double mass = site.Biomass * fraction * (lobe.Radius * lobe.Radius) / area;
                 if (Cloud != null)
                 {
                     Cloud.Seed(position, lobe.Radius, mass, walls, site.Position);
@@ -89,7 +90,7 @@ internal sealed class ParticleDigestion
             if (walls?.IsSolid(position) == true)
                 continue;
 
-            double mass = portion.FragmentBiomass / portion.Fragments;
+            double mass = portion.FragmentBiomass * fraction / portion.Fragments;
             if (Cloud != null)
             {
                 Cloud.Seed(position, fragment.Radius, mass, walls, position);
@@ -209,6 +210,8 @@ internal sealed class ParticleDigestion
 
         var snow = TouchingSnow(cell);
         Particle particle = default;
+        DissolvedOrganics.Sample? water = null;
+        double diffuse = 0;
         int pixel = -1;
         float after = 0;
         Vector3 position;
@@ -221,6 +224,21 @@ internal sealed class ParticleDigestion
         else if (Cloud != null)
         {
             available = Cloud.Contact(cell, limit / Private, out position, out pixel, out after);
+            var center = cell.Get<WorldPosition>().Position;
+            water = clouds.Organics.WaterAt(center);
+            if (water is { Particulate: > 0 })
+            {
+                // Suspended fines still need hydrolases. Give actual contacts priority and
+                // use only the remaining capacity for the dilute material around this cell.
+                double concentration = water.Particulate / DissolvedOrganics.SampleVolume;
+                diffuse = Math.Min(water.Particulate, Math.Max(0, limit / Private - available) *
+                    DissolvedOrganics.Saturation(concentration));
+                if (pixel < 0)
+                    position = center;
+
+                available += diffuse;
+            }
+
             if (available <= 0)
                 return 0;
         }
@@ -251,7 +269,11 @@ internal sealed class ParticleDigestion
         }
         else if (Cloud != null)
         {
-            Cloud.Commit(pixel, after);
+            if (pixel >= 0)
+                Cloud.Commit(pixel, after);
+
+            if (water != null)
+                water.Particulate -= diffuse;
         }
         else
         {

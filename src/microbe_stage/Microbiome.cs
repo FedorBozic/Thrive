@@ -35,6 +35,12 @@ internal sealed class Microbiome
     [JsonIgnore]
     public float Spacing => (float)Math.Sqrt(MicrobeSpawner.ReferenceArea / SourcesPerScreen);
 
+    public static double MixingCoverage(double mixing)
+    {
+        double reference = SimulationParameters.Instance.MarineChemistry.ReferenceMixingPerDay;
+        return 0.5 + mixing / (mixing + reference);
+    }
+
     public static void CheckConditions(string biome, string name, float? temperature, float? ph)
     {
         if ((temperature is { } degrees && (!float.IsFinite(degrees) || degrees <= -273.15f)) ||
@@ -100,7 +106,6 @@ internal sealed class Microbiome
 
     public double Coverage(double mixing)
     {
-        var chemistry = SimulationParameters.Instance.MarineChemistry;
-        return Math.Sqrt(Focus * RenewalPerDay) * (0.5 + mixing / (mixing + chemistry.ReferenceMixingPerDay));
+        return Math.Sqrt(Focus * RenewalPerDay) * MixingCoverage(mixing);
     }
 }

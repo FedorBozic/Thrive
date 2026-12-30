@@ -12,7 +12,7 @@ using Xoshiro.PRNG32;
 /// <summary>
 ///   Projects the accessible DOM and POM inventories into representative water samples.
 ///   The live stage and Auto-Evo describe the same food at different scales. Local uptake draws
-///   from the cloud grid and sampled particles. The patch ledger belongs exclusively to Auto-Evo.
+///   from the background, cloud grid and snow. The patch ledger belongs exclusively to Auto-Evo.
 /// </summary>
 internal sealed class DissolvedOrganics
 {
@@ -25,22 +25,34 @@ internal sealed class DissolvedOrganics
 
     private const float DensityAreaPerConcentration = 1600;
     private const int Spacing = ParticulateOrganics.Spacing;
+    private const double ParticleMixing = 0.01;
+    private const int FollowUpCount = 2;
+    private const double FollowUpFraction = 0.2;
 
     // Five points of expression at half saturation supply the reference glycolytic rate
     // of 1.2 amol hexose/s. Half saturation is measured in accessible units per microlitre.
     private const double MaximumCarbon = 4 * 6 * 1.2;
     private const double HalfSaturation = 60;
 
-    private readonly HashSet<Vector2I> released = new();
+    // A tile's entry doubles as its one-time opening marker. Only the serial streaming
+    // pass changes the dictionary. Parallel importers lock the water they actually share.
+    private readonly Dictionary<Vector2I, Sample> samples = new();
+    private readonly Sample empty = new(0, 0);
+    private readonly List<Outlet> outlets = new();
     private readonly List<Pulse> pending = new();
 
     private CompoundCloudPlane? plane;
     private ParticulateCloud? particulate;
     private bool legacyParticles;
+    private bool legacySources;
     private int channel;
     private ParticulateOrganics particles;
     private long sampleSeed;
     private OrganicReservoir.Stock stock;
+    private OrganicReservoir.Stock excess;
+    private float dissolvedRadiusScale;
+    private float dissolvedInterval;
+    private float particulateInterval;
     private bool vents;
     private Vector2I? center;
 
@@ -49,6 +61,8 @@ internal sealed class DissolvedOrganics
         .FromAttomoles(CarbonPerUnit / 6);
 
     public ParticleDigestion Digestion { get; } = new();
+
+    internal OrganicReservoir.Stock Background { get; private set; }
 
     private static double CarbonPerUnit => SimulationParameters.GetCompound(Compound.DissolvedOrganicMatter)
         .Physical.ToAttomoles(1);
@@ -102,12 +116,25 @@ internal sealed class DissolvedOrganics
         Digestion.Cloud = legacyParticles ? null : particulate;
     }
 
-    public void SetPatch(Patch patch, int generation)
+    public void SetPatch(Patch patch, int generation, double secondsPerDay = 60)
     {
         particles = ParticulateOrganics.For(patch);
         stock = patch.CurrentSnapshot.OrganicMatter;
         vents = patch.BiomeType == BiomeType.Vents;
         var next = WorldSeed.Derive(particles.Seed, WorldSeed.Domain.DissolvedOrganics, generation);
+        if (next != sampleSeed)
+            legacySources = false;
+
+        double dissolved = stock.Dissolved * DissolvedOrganicPressure.AccessibleFraction;
+        double mixing = patch.BiomeTemplate.MixingPerDay /
+            SimulationParameters.Instance.MarineChemistry.ReferenceMixingPerDay;
+        excess = legacySources ? new OrganicReservoir.Stock(dissolved, stock.Particulate) :
+            FocusedStock(dissolved, stock.Particulate, mixing);
+        Background = new OrganicReservoir.Stock(dissolved - excess.Dissolved, stock.Particulate - excess.Particulate);
+        dissolvedRadiusScale = (float)Math.Sqrt(Microbiome.MixingCoverage(patch.BiomeTemplate.MixingPerDay));
+        dissolvedInterval = (float)(secondsPerDay * (1 + mixing) * 0.25);
+        particulateInterval = (float)(secondsPerDay * (1 + ParticleMixing * mixing) * 0.5);
+
         if (next == sampleSeed)
             return;
 
@@ -116,8 +143,8 @@ internal sealed class DissolvedOrganics
         legacyParticles = false;
         Digestion.Cloud = particulate;
         Digestion.Clear();
-        released.Clear();
-        pending.Clear();
+        samples.Clear();
+        CancelPulses();
 
         // A new generation in the same patch retains ordinary clouds. Replacing the organic
         // sample must not stack the old generation's leftovers on top of its new inventory.
@@ -128,6 +155,7 @@ internal sealed class DissolvedOrganics
     public void CancelPulses()
     {
         pending.Clear();
+        outlets.Clear();
     }
 
     public void Update(CompoundCloudSystem clouds, Vector3 player, VentWalls walls, float delta, SpawnSystem? spawns)
@@ -136,53 +164,69 @@ internal sealed class DissolvedOrganics
         if (!soluble && particles.Concentration <= 0)
             return;
 
-        for (int i = pending.Count - 1; i >= 0; --i)
-        {
-            var pulse = pending[i];
-            pulse.Delay -= delta;
-            if (pulse.Delay > 0)
-            {
-                pending[i] = pulse;
-                continue;
-            }
+        var terrain = vents || walls.Pool.HasValue ? walls : null;
+        bool legacy = legacySources || Digestion.Cloud == null;
+        var field = legacy ? particles : particles with { Concentration = excess.Particulate };
+        AdvancePulses(clouds, player, walls, delta, field, terrain);
 
-            pending.RemoveAt(i);
-
-            // Cloud coordinates wrap internally. Don't release an abandoned pulse across the map.
-            var offset = pulse.Position - player;
-            if (Math.Abs(offset.X) < 190 && Math.Abs(offset.Z) < 190)
-                Spread(clouds, pulse.Position, pulse.Concentration, 4, pulse.Angle, walls);
-        }
-
-        var next = (Vector2I)(new Vector2(player.X, player.Z) / Spacing).Floor();
+        var next = TileAt(player);
         if (next == center)
             return;
 
         center = next;
         Digestion.BeginSample();
-        var terrain = vents || walls.Pool.HasValue ? walls : null;
         for (int z = -3; z <= 3; ++z)
         {
             for (int x = -3; x <= 3; ++x)
             {
                 var tile = next + new Vector2I(x, z);
-                var portion = particles.Sample(tile, terrain);
+                bool visited = samples.ContainsKey(tile);
+                if (visited && Digestion.Cloud != null)
+                    continue;
 
-                // Rebuild the contact index only for older, stationary deposits. The moving
-                // POM inventory lives in the saved density grid and is released exactly once.
-                bool fresh = released.Add(tile);
-                if (fresh || Digestion.Cloud == null)
-                    Digestion.AddTile(particles, tile, portion, terrain);
+                var portion = field.Sample(tile, terrain);
 
-                if (!fresh)
+                // Rebuild the contact index only for older, stationary deposits. Moving POM
+                // already lives in the saved density grid or in outstanding releases.
+                if (Digestion.Cloud == null)
+                    Digestion.AddTile(field, tile, portion, terrain);
+
+                if (visited)
                     continue;
 
                 var site = portion.Site;
                 if (site is { IsSnow: true } parcel && spawns != null)
                     spawns.QueueMarineSnow(particles.CreateSnow(parcel.Biomass), parcel.Position, parcel.Key);
 
-                if (soluble)
-                    Release(clouds, tile, walls, site);
+                if (legacy)
+                {
+                    samples.Add(tile, new Sample(0, 0));
+                    if (Digestion.Cloud != null)
+                        Digestion.AddTile(field, tile, portion, terrain);
+
+                    if (soluble)
+                        Release(clouds, tile, walls, site);
+
+                    continue;
+                }
+
+                double dose = ParticulateOrganics.DissolvedExcess(sampleSeed, tile, excess.Dissolved, out var diffuse);
+                samples.Add(tile, new Sample((Background.Dissolved + diffuse) * SampleVolume,
+                    Background.Particulate * SampleVolume + portion.Dispersed));
+
+                // Snow owns its entire parcel. Only the suspended excess funds timed discharges.
+                const double opening = 1 - FollowUpCount * FollowUpFraction;
+                if (portion.Fragments > 0 || site is { IsSnow: false })
+                {
+                    Digestion.AddTile(field, tile, portion, terrain, opening);
+                    Schedule(tile, true, particulateInterval);
+                }
+
+                if (dose > 0)
+                {
+                    Discharge(clouds, tile, walls, site, dose * opening);
+                    Schedule(tile, false, dissolvedInterval);
+                }
             }
         }
     }
@@ -212,24 +256,34 @@ internal sealed class DissolvedOrganics
         if (remaining <= 0)
             return 0;
 
-        while (true)
+        var sample = WaterAt(position) ?? empty;
+        lock (sample)
         {
-            float density = cloud.Density[x + y * cloud.PlaneSize][channel];
-            if (density <= 0)
-                return 0;
-
-            double concentration = density * ConcentrationPerDensity;
-            double available = concentration * volume;
-            double demand = Math.Min(remaining, maximum * Saturation(concentration * affinity) * delta);
-            float fraction = (float)Math.Min(1, Math.Min(space / conversion, demand) / available);
-            float glucose = (float)(available * fraction * conversion);
-            float stored = bag.GetCompoundAmount(Compound.Glucose);
-            if (stored + glucose == stored || density - density * fraction == density)
-                return 0;
-
-            if (cloud.TakeCompoundInterlocked(channel, x, y, fraction, density, out float taken))
+            while (true)
             {
-                double imported = taken * ConcentrationPerDensity * volume;
+                float density = cloud.Density[x + y * cloud.PlaneSize][channel];
+                double local = density * ConcentrationPerDensity;
+                double background = sample.Dissolved / SampleVolume;
+                double concentration = local + background;
+                if (concentration <= 0)
+                    return 0;
+
+                // Saturate once on the sum, then split demand by concentration. A pixel and
+                // the background sample represent different volumes of the same water.
+                double demand = Math.Min(Math.Min(remaining, space / conversion),
+                    maximum * Saturation(concentration * affinity) * delta);
+                double diffuse = Math.Min(sample.Dissolved, demand * background / concentration);
+                float fraction = (float)Math.Min(1, demand / (concentration * volume));
+                float stored = bag.GetCompoundAmount(Compound.Glucose);
+                float change = density - (density - density * fraction);
+                double imported = diffuse + change * ConcentrationPerDensity * volume;
+                if (stored + (float)(imported * conversion) == stored)
+                    return 0;
+
+                if (change > 0 && !cloud.TakeCompoundInterlocked(channel, x, y, fraction, density, out _))
+                    continue;
+
+                sample.Dissolved -= diffuse;
                 bag.AddCompound(Compound.Glucose, (float)(imported * conversion), false, "DISSOLVED_ORGANIC_MATTER");
                 return (float)imported;
             }
@@ -239,9 +293,13 @@ internal sealed class DissolvedOrganics
     public void Write(ISArchiveWriter writer)
     {
         writer.Write(sampleSeed);
-        writer.Write(released.Count);
-        foreach (var tile in released)
+        writer.Write(samples.Count);
+        foreach (var (tile, sample) in samples)
+        {
             writer.Write(tile);
+            writer.Write(sample.Dissolved);
+            writer.Write(sample.Particulate);
+        }
 
         writer.Write(pending.Count);
         foreach (var pulse in pending)
@@ -254,17 +312,29 @@ internal sealed class DissolvedOrganics
 
         Digestion.Write(writer);
         writer.Write(Digestion.Cloud != null);
+        writer.Write(legacySources || Digestion.Cloud == null);
+        writer.Write(outlets.Count);
+        foreach (var outlet in outlets)
+        {
+            writer.Write(outlet.Tile);
+            writer.Write(outlet.Particulate);
+            writer.Write(outlet.Delay);
+            writer.Write(outlet.Remaining);
+        }
     }
 
     public void Read(ISArchiveReader reader, ushort version)
     {
         sampleSeed = reader.ReadInt64();
         center = null;
-        released.Clear();
-        pending.Clear();
+        samples.Clear();
+        CancelPulses();
         int count = reader.ReadInt32();
         for (int i = 0; i < count; ++i)
-            released.Add(reader.ReadVector2I());
+        {
+            var tile = reader.ReadVector2I();
+            samples.Add(tile, version < 8 ? new Sample(0, 0) : new Sample(reader.ReadDouble(), reader.ReadDouble()));
+        }
 
         count = reader.ReadInt32();
         for (int i = 0; i < count; ++i)
@@ -276,8 +346,142 @@ internal sealed class DissolvedOrganics
 
         // Keep a partially eaten particle sample intact until the next patch or generation.
         legacyParticles = version < 7 || !reader.ReadBool();
+        legacySources = version < 8 || reader.ReadBool();
+        if (version < 8)
+            return;
+
+        count = reader.ReadInt32();
+        for (int i = 0; i < count; ++i)
+            outlets.Add(new Outlet(reader.ReadVector2I(), reader.ReadBool(), reader.ReadFloat(), reader.ReadInt32()));
     }
 
+    // Like MarineChemistry.Source.Split, E = pJ / (loss + mixing). Organics have
+    // an inventory but no independent daily source. Use the reference turnover for
+    // J / C and loss, and keep all subsequent discharges inside this finite excess.
+    internal static OrganicReservoir.Stock FocusedStock(double dissolved, double particulate, double mixing)
+    {
+        const double focus = 0.9;
+        return new OrganicReservoir.Stock(focus * dissolved / (1 + mixing),
+            focus * particulate / (1 + ParticleMixing * mixing));
+    }
+
+    internal double BackgroundAt(Vector3 position, Compound compound)
+    {
+        if (!samples.TryGetValue(TileAt(position), out var sample))
+            return 0;
+
+        lock (sample)
+        {
+            return (compound == Compound.DissolvedOrganicMatter ? sample.Dissolved : sample.Particulate) / SampleVolume;
+        }
+    }
+
+    internal Sample? WaterAt(Vector3 position)
+    {
+        return samples.GetValueOrDefault(TileAt(position));
+    }
+
+    private static Vector2I TileAt(Vector3 point)
+    {
+        return (Vector2I)(new Vector2(point.X, point.Z) / Spacing).Floor();
+    }
+
+    private static Vector3 TileCenter(Vector2I tile)
+    {
+        return new Vector3(tile.X + 0.5f, 0, tile.Y + 0.5f) * Spacing;
+    }
+
+    private void AdvancePulses(CompoundCloudSystem clouds, Vector3 player, VentWalls walls, float delta,
+        ParticulateOrganics field, VentWalls? terrain)
+    {
+        for (int i = outlets.Count - 1; i >= 0; --i)
+        {
+            var outlet = outlets[i];
+            outlet.Delay -= delta;
+            while (outlet.Delay <= 0 && outlet.Remaining > 0)
+            {
+                // Retire out-of-range pulses rather than wrapping them onto unrelated water.
+                var offset = TileCenter(outlet.Tile) - player;
+                if (Math.Abs(offset.X) < 170 && Math.Abs(offset.Z) < 170)
+                {
+                    var portion = field.Sample(outlet.Tile, terrain);
+                    if (outlet.Particulate)
+                    {
+                        Digestion.AddTile(field, outlet.Tile, portion, terrain, FollowUpFraction);
+                    }
+                    else
+                    {
+                        double dose = ParticulateOrganics.DissolvedExcess(sampleSeed, outlet.Tile,
+                            excess.Dissolved, out _);
+                        Discharge(clouds, outlet.Tile, walls, portion.Site, dose * FollowUpFraction);
+                    }
+                }
+
+                --outlet.Remaining;
+                outlet.Delay += outlet.Particulate ? particulateInterval : dissolvedInterval;
+            }
+
+            if (outlet.Remaining == 0)
+            {
+                outlets.RemoveAt(i);
+            }
+            else
+            {
+                outlets[i] = outlet;
+            }
+        }
+
+        // Existing saves retain their original DOM pulse locations and doses.
+        for (int i = pending.Count - 1; i >= 0; --i)
+        {
+            var pulse = pending[i];
+            pulse.Delay -= delta;
+            if (pulse.Delay > 0)
+            {
+                pending[i] = pulse;
+                continue;
+            }
+
+            pending.RemoveAt(i);
+
+            // Cloud coordinates wrap internally. Don't release an abandoned pulse across the map.
+            var offset = pulse.Position - player;
+            if (Math.Abs(offset.X) < 190 && Math.Abs(offset.Z) < 190)
+                Spread(clouds, pulse.Position, pulse.Concentration, 4, pulse.Angle, walls);
+        }
+    }
+
+    private void Schedule(Vector2I tile, bool particulate, float interval)
+    {
+        long hash = WorldSeed.Derive(sampleSeed, particulate ? WorldSeed.Domain.OrganicFragments :
+            WorldSeed.Domain.OrganicGraveyards, ((long)tile.X << 32) | (uint)tile.Y);
+        float phase = (hash & 65535) / 65536.0f;
+        outlets.Add(new Outlet(tile, particulate, (0.5f + phase) * interval, FollowUpCount));
+    }
+
+    private void Discharge(CompoundCloudSystem clouds, Vector2I tile, VentWalls walls,
+        ParticulateOrganics.Deposit? site, double concentration)
+    {
+        var random = new XoShiRo128starstar(WorldSeed.Derive(sampleSeed, WorldSeed.Domain.DissolvedOrganics,
+            ((long)tile.X << 32) | (uint)tile.Y));
+        var focus = site?.Position ?? TileCenter(tile) +
+            new Vector3(random.NextSingle() - 0.5f, 0, random.NextSingle() - 0.5f) * Spacing;
+        if ((vents || walls.Pool.HasValue) && walls.IsSolid(focus))
+        {
+            if (!walls.TryFindSurface(focus, 64, out var edge, out var normal))
+                return;
+
+            focus = edge + normal * 2;
+        }
+
+        if (clouds.ContainsPoint(focus))
+        {
+            Spread(clouds, focus, (float)concentration, (site.HasValue ? 4 : 7) * dissolvedRadiusScale,
+                random.NextSingle() * MathF.Tau, walls);
+        }
+    }
+
+    // Older samples had no separate background and paid for the entire tile in grid doses.
     private void Release(CompoundCloudSystem clouds, Vector2I tile, VentWalls walls, ParticulateOrganics.Deposit? site)
     {
         var random = new XoShiRo128starstar(WorldSeed.Derive(sampleSeed, WorldSeed.Domain.DissolvedOrganics,
@@ -320,11 +524,11 @@ internal sealed class DissolvedOrganics
             float distance = radius * i / samples;
             var (sin, cos) = MathF.SinCos(i * 2.3999632f);
             var point = position + (axis * cos + lateral * (0.58f * sin)) * distance;
-            if ((!vents && !pool) || !walls.IsSolid(point))
+            if ((legacySources || clouds.ContainsPoint(point)) && ((!vents && !pool) || !walls.IsSolid(point)))
             {
                 clouds.AddCloud(Compound.DissolvedOrganicMatter, density, point);
             }
-            else if (pool)
+            else if (pool || !legacySources)
             {
                 clouds.AddCloud(Compound.DissolvedOrganicMatter, density, position);
             }
@@ -332,4 +536,12 @@ internal sealed class DissolvedOrganics
     }
 
     private record struct Pulse(Vector3 Position, float Concentration, float Angle, float Delay);
+
+    private record struct Outlet(Vector2I Tile, bool Particulate, float Delay, int Remaining);
+
+    internal sealed class Sample(double dissolved, double particulate)
+    {
+        public double Dissolved = dissolved;
+        public double Particulate = particulate;
+    }
 }

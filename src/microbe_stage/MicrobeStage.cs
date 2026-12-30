@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Arch.Core;
 using Arch.Core.Extensions;
+using AutoEvo;
 using Components;
 using Godot;
 using SharedBase.Archive;
@@ -2002,7 +2003,8 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         UpdatePatchLightLevelSettings();
         Clouds.SetPatchLight(maxLightLevel);
         Camera.UpdateWireframeMode(Clouds.ChemicalView, Clouds.WireframeModeLocked);
-        Clouds.Organics.SetPatch(currentPatch, GameWorld.PlayerSpecies.Generation);
+        Clouds.Organics.SetPatch(currentPatch, GameWorld.PlayerSpecies.Generation,
+            CladeRules.For(GameWorld)?.SecondsPerDay ?? 60);
         graveyards.SetPatch(currentPatch, Clouds.WireframeModeLocked, Clouds.Organics.Digestion);
         Clouds.Sulfide.SetPatch(Clouds, currentPatch, GameWorld);
 

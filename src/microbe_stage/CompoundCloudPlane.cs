@@ -1091,6 +1091,20 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         return Vector4.Min(Vector4.SquareRoot(Vector4.SquareRoot(positive)) * scale, new Vector4(255));
     }
 
+    // Integrate a linear profile over the outgoing fraction. Limiting the half-slope
+    // to the smaller one-sided difference keeps both weights positive and leaves
+    // extrema and uniform water alone.
+    private static float ParticleWeight(float fraction, float before, float center, float after)
+    {
+        float incomingSlope = center - before;
+        float outgoingSlope = after - center;
+        if (incomingSlope * outgoingSlope <= 0)
+            return fraction;
+
+        float slope = MathF.CopySign(Math.Min(Math.Abs(incomingSlope), Math.Abs(outgoingSlope)), incomingSlope);
+        return fraction + fraction * (1 - fraction) * (slope / center);
+    }
+
     private Vector4 CalculateCloudToAdd(Compound compound, float density)
     {
         return new Vector4(Compounds[0] == compound ? density : 0.0f,
@@ -1106,7 +1120,7 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         // Keep suspended aggregates together longer than solutes while they travel with
         // the same current. Scale the random walk by pixel area to keep its world width.
         if (particulateChannel >= 0)
-            amount[particulateChannel] *= 0.32f / (CloudResolution * CloudResolution);
+            amount[particulateChannel] *= 0.04f / (CloudResolution * CloudResolution);
 
         return amount;
     }
@@ -1501,6 +1515,33 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
         int floorYRow = floorY * planeSize;
         int ceilYRow = ceilY * planeSize;
         Vector4 decayed = currentDensity * decayRates;
+
+        // Ordinary bilinear transport also mixes a cloud on every fractional move.
+        // Reconstruct the POM gradient inside this pixel so its denser side moves
+        // more mass. Keep the same current, destination pixels and solute weights.
+        int channel = particulateChannel;
+        if (channel >= 0 && currentDensity[channel] >= MINIMUM_DENSITY && (weightRight > 0 || weightBottom > 0))
+        {
+            int index = absoluteX + absoluteY * planeSize;
+            int left = absoluteX == 0 ? index + planeSize - 1 : index - 1;
+            int right = absoluteX == planeSize - 1 ? index - planeSize + 1 : index + 1;
+            int up = absoluteY == 0 ? index + (planeSize - 1) * planeSize : index - planeSize;
+            int down = absoluteY == planeSize - 1 ? absoluteX : index + planeSize;
+            var horizontal = new Vector4(weightRight);
+            var vertical = new Vector4(weightBottom);
+            horizontal[channel] = ParticleWeight(weightRight, OldDensity[left][channel], currentDensity[channel],
+                OldDensity[right][channel]);
+            vertical[channel] = ParticleWeight(weightBottom, OldDensity[up][channel], currentDensity[channel],
+                OldDensity[down][channel]);
+
+            var firstColumn = Vector4.One - horizontal;
+            var firstRow = Vector4.One - vertical;
+            destination[floorX + floorYRow] += decayed * (firstColumn * firstRow);
+            destination[floorX + ceilYRow] += decayed * (firstColumn * vertical);
+            destination[ceilX + floorYRow] += decayed * (horizontal * firstRow);
+            destination[ceilX + ceilYRow] += decayed * (horizontal * vertical);
+            return;
+        }
 
         destination[floorX + floorYRow] += decayed * (weightLeft * weightTop);
         destination[floorX + ceilYRow] += decayed * (weightLeft * weightBottom);
