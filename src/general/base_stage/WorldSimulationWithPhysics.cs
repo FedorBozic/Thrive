@@ -37,7 +37,6 @@ public abstract class WorldSimulationWithPhysics : WorldSimulation, IWorldSimula
     private float physicsEvaluationTime;
     private float physicsEvaluationDuration;
     private float physicsTimeSinceStateChange;
-    private bool physicsPerformanceForCurrentRunConsumed;
 
     public WorldSimulationWithPhysics()
     {
@@ -72,6 +71,7 @@ public abstract class WorldSimulationWithPhysics : WorldSimulation, IWorldSimula
 
     public NativePhysicsBody CreateMovingBody(PhysicsShape shape, Vector3 position, Quaternion rotation)
     {
+        WaitForStartedPhysicsRun();
         var body = Physics.CreateMovingBody(shape, position, rotation);
         CreatedBodies.Add(body);
         return body;
@@ -80,6 +80,7 @@ public abstract class WorldSimulationWithPhysics : WorldSimulation, IWorldSimula
     public NativePhysicsBody CreateMovingBodyWithAxisLock(PhysicsShape shape, Vector3 position, Quaternion rotation,
         Vector3 lockedAxis, bool lockRotation)
     {
+        WaitForStartedPhysicsRun();
         var body = Physics.CreateMovingBodyWithAxisLock(shape, position, rotation, lockedAxis, lockRotation);
         CreatedBodies.Add(body);
         return body;
@@ -87,6 +88,7 @@ public abstract class WorldSimulationWithPhysics : WorldSimulation, IWorldSimula
 
     public NativePhysicsBody CreateStaticBody(PhysicsShape shape, Vector3 position, Quaternion rotation)
     {
+        WaitForStartedPhysicsRun();
         var body = Physics.CreateStaticBody(shape, position, rotation);
         CreatedBodies.Add(body);
         return body;
@@ -95,6 +97,7 @@ public abstract class WorldSimulationWithPhysics : WorldSimulation, IWorldSimula
     public NativePhysicsBody CreateSensor(PhysicsShape sensorShape, Vector3 position, Quaternion rotation,
         bool detectSleepingBodies = false, bool detectStaticBodies = false)
     {
+        WaitForStartedPhysicsRun();
         var body = Physics.CreateSensor(sensorShape, position, rotation, detectSleepingBodies, detectStaticBodies);
         CreatedBodies.Add(body);
         return body;
@@ -102,6 +105,7 @@ public abstract class WorldSimulationWithPhysics : WorldSimulation, IWorldSimula
 
     public void DestroyBody(NativePhysicsBody body)
     {
+        WaitForStartedPhysicsRun();
         if (!CreatedBodies.Remove(body))
         {
             GD.PrintErr("Can't destroy body not in simulation");
@@ -142,17 +146,12 @@ public abstract class WorldSimulationWithPhysics : WorldSimulation, IWorldSimula
         if (usePhysicsOnMainThread)
         {
             if (Physics.ProcessPhysics(physicsDelta))
-            {
-                physicsPerformanceForCurrentRunConsumed = false;
                 RecordPhysicsPerformance();
-                physicsPerformanceForCurrentRunConsumed = true;
-            }
         }
         else
         {
             // A background call is a new run from the point of view of the completion result. It may not actually
             // step physics yet, in which case the following wait returns false and no measurement is recorded.
-            physicsPerformanceForCurrentRunConsumed = false;
             Physics.ProcessPhysicsOnBackgroundThread(physicsDelta);
         }
     }
@@ -180,11 +179,10 @@ public abstract class WorldSimulationWithPhysics : WorldSimulation, IWorldSimula
 
     private void WaitForStartedPhysicsRun(bool recordPerformance)
     {
-        if (Physics.WaitUntilPhysicsRunEnds() && recordPerformance && !physicsPerformanceForCurrentRunConsumed)
-        {
+        // The physical world also tracks runs started or finished through PhysicalWorld directly. Record
+        // each sample once, even if an earlier caller already waited. Sub-step deltas accumulate until a step.
+        if (Physics.WaitUntilPhysicsRunEnds() && recordPerformance && physicsTimeSinceLastRun > 0)
             RecordPhysicsPerformance();
-            physicsPerformanceForCurrentRunConsumed = true;
-        }
     }
 
     private void ReleaseUnmanagedResources()

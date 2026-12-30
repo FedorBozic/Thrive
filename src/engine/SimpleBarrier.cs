@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using System;
+using System.Runtime.InteropServices;
 using System.Threading;
 
 /// <summary>
@@ -18,15 +19,30 @@ public class SimpleBarrier
     [FieldOffset(64)]
     private volatile int currentPhase;
 
-    public SimpleBarrier(int count)
+    [FieldOffset(68)]
+    private volatile bool cancelled;
+
+    /// <summary>
+    ///   The token belongs to the simulation group and lives as long as the barrier. Cancellation permanently
+    ///   ends the run, as a partially completed phase cannot be reused.
+    /// </summary>
+    public SimpleBarrier(int count, CancellationToken cancellationToken = default)
     {
         threadCount = count;
         remainingParticipants = count;
+
+        // Register once per world. Waiting threads only need to poll the phase, including on ARM where they
+        // can sleep until the cancelling thread signals an event.
+        if (cancellationToken.CanBeCanceled)
+            cancellationToken.UnsafeRegister(static state => ((SimpleBarrier)state!).Cancel(), this);
     }
 
     public void SignalAndWait()
     {
+        // Sample the phase first so a cancellation between these reads cannot be missed.
         int phase = currentPhase;
+        if (cancelled)
+            throw new OperationCanceledException();
 
         int remaining = Interlocked.Decrement(ref remainingParticipants);
 
@@ -46,5 +62,15 @@ public class SimpleBarrier
                 CPUHelpers.HyperThreadPause();
             }
         }
+
+        if (cancelled)
+            throw new OperationCanceledException();
+    }
+
+    private void Cancel()
+    {
+        cancelled = true;
+        Interlocked.Increment(ref currentPhase);
+        CPUHelpers.SignalEvent();
     }
 }

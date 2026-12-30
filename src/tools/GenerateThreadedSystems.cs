@@ -43,8 +43,8 @@ public partial class GenerateThreadedSystems : Node
     public static readonly bool PrintThreadWaits = true;
 
     /// <summary>
-    ///   When true, adds try-catch statements around system executions to ensure no exceptions are leaked to a higher
-    ///   level
+    ///   When true, adds diagnostics around system executions. Threaded runs always handle failures to release
+    ///   the other participants.
     /// </summary>
     public static readonly bool AddSimulationExceptionCatches = true;
 
@@ -186,7 +186,9 @@ public partial class GenerateThreadedSystems : Node
         if (MeasureThreadWaits)
             lineReceiver.Add(StringUtils.GetIndent(indent) + GetBeforeBarrierMeasure(currentThread));
 
-        lineReceiver.Add($"{StringUtils.GetIndent(indent)}barrier{barrier}.SignalAndWait();");
+        // SimpleBarrier binds cancellation once at initialization. The framework barrier takes a token per wait.
+        var token = DebugGuardComponentWrites || ForceUseSystemBarrier ? "simulationThreads.Token" : string.Empty;
+        lineReceiver.Add($"{StringUtils.GetIndent(indent)}barrier{barrier}.SignalAndWait({token});");
 
         if (MeasureThreadWaits)
             lineReceiver.Add(StringUtils.GetIndent(indent) + GetAfterBarrierMeasure(currentThread));
@@ -278,6 +280,15 @@ public partial class GenerateThreadedSystems : Node
         textOutput.Add(StringUtils.GetIndent(indent) + "{");
         ++indent;
 
+        AddSystemErrorLogging(indent, textOutput, name);
+        textOutput.Add(StringUtils.GetIndent(indent) + "throw;");
+
+        --indent;
+        textOutput.Add(StringUtils.GetIndent(indent) + "}");
+    }
+
+    private static void AddSystemErrorLogging(int indent, List<string> textOutput, string name)
+    {
         textOutput.Add(StringUtils.GetIndent(indent) + $"GD.PrintErr(\"Simulation system failure ({name}): \" + e);");
 
         textOutput.Add(string.Empty);
@@ -295,10 +306,6 @@ public partial class GenerateThreadedSystems : Node
         }
 
         textOutput.Add(string.Empty);
-        textOutput.Add(StringUtils.GetIndent(indent) + "throw;");
-
-        --indent;
-        textOutput.Add(StringUtils.GetIndent(indent) + "}");
     }
 
     private void RunInternal()
@@ -488,6 +495,10 @@ public partial class GenerateThreadedSystems : Node
 
         int indent = 0;
 
+        variables["simulationThreads"] = new VariableInfo(nameof(SimulationThreadGroup), true) { Dispose = true };
+        lineReceiver.Add("simulationThreads.Token.ThrowIfCancellationRequested();");
+        lineReceiver.Add(string.Empty);
+
         // Tasks for background operations
         for (int i = 1; i < threadCount; ++i)
         {
@@ -498,11 +509,12 @@ public partial class GenerateThreadedSystems : Node
             lineReceiver.Add($"{StringUtils.GetIndent(indent)}{{");
             ++indent;
 
-            if (AddSimulationExceptionCatches)
-            {
-                AddSystemTryBegin(indent, lineReceiver);
-                ++indent;
-            }
+            lineReceiver.Add(StringUtils.GetIndent(indent) + "try");
+            lineReceiver.Add(StringUtils.GetIndent(indent) + "{");
+            ++indent;
+            lineReceiver.Add(StringUtils.GetIndent(indent) +
+                "simulationThreads.Token.ThrowIfCancellationRequested();");
+            lineReceiver.Add(string.Empty);
 
             GenerateCodeForThread(thread, lineReceiver, indent);
 
@@ -510,11 +522,12 @@ public partial class GenerateThreadedSystems : Node
 
             AddBarrierWait(lineReceiver, 1, threadId, indent);
 
-            if (AddSimulationExceptionCatches)
-            {
-                --indent;
-                AddSystemTryEnd(indent, lineReceiver, $"threaded run for thread {threadId}");
-            }
+            --indent;
+            lineReceiver.Add(StringUtils.GetIndent(indent) + "}");
+            lineReceiver.Add(StringUtils.GetIndent(indent) + "catch (Exception e)");
+            lineReceiver.Add(StringUtils.GetIndent(indent) + "{");
+            lineReceiver.Add(StringUtils.GetIndent(indent + 1) + "simulationThreads.Abort(e);");
+            lineReceiver.Add(StringUtils.GetIndent(indent) + "}");
 
             --indent;
 
@@ -523,14 +536,20 @@ public partial class GenerateThreadedSystems : Node
             --indent;
 
             lineReceiver.Add(string.Empty);
-            lineReceiver.Add($"TaskExecutor.Instance.AddTask(background{i});");
         }
 
-        if (AddSimulationExceptionCatches)
+        // Include scheduling in the failure path. Only join the accepted prefix if submission itself fails.
+        lineReceiver.Add("int startedWorkers = 0;");
+        lineReceiver.Add("try");
+        lineReceiver.Add("{");
+        ++indent;
+        for (int i = 1; i < threadCount; ++i)
         {
-            AddSystemTryBegin(indent, lineReceiver);
-            ++indent;
+            lineReceiver.Add(StringUtils.GetIndent(indent) + $"TaskExecutor.Instance.AddTask(background{i});");
+            lineReceiver.Add(StringUtils.GetIndent(indent) + "++startedWorkers;");
         }
+
+        lineReceiver.Add(string.Empty);
 
         // Main thread operations
         var mainThread = threads[0];
@@ -540,9 +559,9 @@ public partial class GenerateThreadedSystems : Node
         lineReceiver.Add(string.Empty);
         AddBarrierWait(lineReceiver, 1, mainThread.First().ThreadId, indent);
 
-        variables["barrier1"] = new VariableInfo(BarrierType, !DebugGuardComponentWrites, $"new({threadCount})")
+        variables["barrier1"] = new VariableInfo(BarrierType, false, "null!")
         {
-            Dispose = DebugGuardComponentWrites,
+            Dispose = DebugGuardComponentWrites || ForceUseSystemBarrier,
             OriginalConstructorParameters = threadCount.ToString(),
         };
 
@@ -558,11 +577,22 @@ public partial class GenerateThreadedSystems : Node
             GenerateTimeMeasurementResultsCode(lineReceiver, variables, threadCount);
         }
 
+        --indent;
+        lineReceiver.Add("}");
+        lineReceiver.Add("catch (Exception error)");
+        lineReceiver.Add("{");
+        var workers = string.Join(", ", Enumerable.Range(1, threadCount - 1).Select(i => $"background{i}"));
+        lineReceiver.Add(StringUtils.GetIndent(1) +
+            $"var failure = simulationThreads.AbortAndWait(error, startedWorkers, {workers});");
+
         if (AddSimulationExceptionCatches)
         {
-            --indent;
-            AddSystemTryEnd(indent, lineReceiver, "threaded run for main thread");
+            lineReceiver.Add(StringUtils.GetIndent(1) + "var e = failure.SourceException;");
+            AddSystemErrorLogging(1, lineReceiver, "threaded run");
         }
+
+        lineReceiver.Add(StringUtils.GetIndent(1) + "failure.Throw();");
+        lineReceiver.Add("}");
     }
 
     private void GenerateCodeForThread(List<SystemToSchedule> systems, List<string> lineReceiver,
@@ -871,10 +901,7 @@ public partial class GenerateThreadedSystems : Node
         writer.WriteLine("// Automatically generated file. DO NOT EDIT!");
         writer.WriteLine("// Run GenerateThreadedSystems to generate this file");
 
-        if (DebugGuardComponentWrites || AddSimulationExceptionCatches)
-        {
-            writer.WriteLine("using System;");
-        }
+        writer.WriteLine("using System;");
 
         if (DebugGuardComponentWrites)
         {
@@ -917,17 +944,15 @@ public partial class GenerateThreadedSystems : Node
         writer.WriteLine(StringUtils.GetIndent(indent) + "{");
         indent += 1;
 
-        if (DebugGuardComponentWrites)
+        foreach (var variable in variables)
         {
-            foreach (var variable in variables)
-            {
-                if (variable.Value.Type != BarrierType)
-                    continue;
+            if (variable.Value.Type != BarrierType)
+                continue;
 
-                writer.WriteLine(StringUtils.GetIndent(indent) +
-                    $"{variable.Key} = new {BarrierType}({variable.Value.OriginalConstructorParameters}, " +
-                    "OnBarrierPhaseCompleted);");
-            }
+            var extraArgument = DebugGuardComponentWrites ? ", OnBarrierPhaseCompleted" :
+                ForceUseSystemBarrier ? string.Empty : ", simulationThreads.Token";
+            writer.WriteLine(StringUtils.GetIndent(indent) +
+                $"{variable.Key} = new {BarrierType}({variable.Value.OriginalConstructorParameters}{extraArgument});");
         }
 
         indent -= 1;
@@ -963,7 +988,9 @@ public partial class GenerateThreadedSystems : Node
         {
             if (pair.Value.Dispose)
             {
-                writer.WriteLine(StringUtils.GetIndent(indent) + $"{pair.Key}.Dispose();");
+                // The simulation can be disposed before InitGenerated has constructed the barriers.
+                var access = pair.Value.Type == BarrierType ? "?." : ".";
+                writer.WriteLine(StringUtils.GetIndent(indent) + $"{pair.Key}{access}Dispose();");
             }
         }
 

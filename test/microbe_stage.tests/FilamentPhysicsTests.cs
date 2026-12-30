@@ -220,6 +220,51 @@ public class FilamentPhysicsTests
         }
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ImmediateChangesFinishPhysicsStartedThroughThePhysicalWorld(bool stopRecording)
+    {
+        using var simulation = new MicrobeWorldSimulation();
+        var world = simulation.PhysicalWorld;
+        var owner = simulation.EntitySystem.Create();
+        using var disc = PhysicsShape.CreateCylinder(0.5f, 0.65f);
+        var body = simulation.CreateMovingBodyWithAxisLock(disc, Vector3.Zero, Quaternion.Identity, Vector3.Up, true);
+        body.SetEntityReference(owner);
+        var chain = world.Articulate(body, owner, CreateOutline(), 10000, 1);
+
+        if (stopRecording)
+            world.BodyStartCollisionRecording(body, 4, out _);
+
+        // The first dispatch accumulates time without stepping. A repeated wait must retain that result.
+        world.SetPhysicsTimestep(1.0f / 30);
+        world.ProcessPhysicsOnBackgroundThread(1.0f / 60);
+        simulation.ProcessDelaySpawnedEntitiesImmediately();
+        AssertThat(world.WaitUntilPhysicsRunEnds()).IsFalse();
+
+        // Only the managed joint solve populates all the offsets. This detects a missing wait even if Jolt
+        // has already finished by the time we get back to the simulation.
+        AssertThat(chain.Offsets[1].Z).IsEqual(0.0f);
+        world.ProcessPhysicsOnBackgroundThread(1.0f / 60);
+        try
+        {
+            if (stopRecording)
+            {
+                world.BodyStopCollisionRecording(body);
+            }
+            else
+            {
+                simulation.CreateEmptyEntity([typeof(WorldPosition)]);
+            }
+
+            AssertThat(chain.Offsets[1].Z).IsEqual(chain.LinkScale);
+            AssertThat(world.WaitUntilPhysicsRunEnds()).IsTrue();
+        }
+        finally
+        {
+            world.WaitUntilPhysicsRunEnds();
+        }
+    }
+
     [TestCase]
     public void ShearMovesThePolesInOppositeDirectionsAndTransfersMomentum()
     {

@@ -59,6 +59,7 @@ public abstract class WorldSimulation : IWorldSimulation, IGodotEarlyNodeResolve
     private string previousConsistencyCheckpoint = "simulation start";
 
     private bool worldInconsistencyDetected;
+    private bool fixedUpdateFailed;
 
     /// <summary>
     ///   Used to trigger warnings about <see cref="WorldTimeScale"/> being so high we can't process the game fast
@@ -153,13 +154,15 @@ public abstract class WorldSimulation : IWorldSimulation, IGodotEarlyNodeResolve
     /// <returns>True, when a game logic update happened. False if it wasn't time yet.</returns>
     public bool ProcessAll(float delta)
     {
-        bool useSpecialPhysicsMode = !disableComponentChecking && GenerateThreadedSystems.UseCheckedComponentAccess;
+        bool processed = ProcessLogic(delta);
+        if (fixedUpdateFailed)
+            return false;
 
-        // See the comment below about this about special physics
-        if (useSpecialPhysicsMode)
+        // Component checking also needs an idle world on frames where no fixed update ran.
+        bool useSpecialPhysicsMode = !disableComponentChecking && GenerateThreadedSystems.UseCheckedComponentAccess;
+        if (useSpecialPhysicsMode && !processed)
             WaitForStartedPhysicsRun();
 
-        bool processed = ProcessLogic(delta);
         ProcessFrameLogic(delta);
 
         if (useSpecialPhysicsMode)
@@ -183,6 +186,11 @@ public abstract class WorldSimulation : IWorldSimulation, IGodotEarlyNodeResolve
     public virtual bool ProcessLogic(float delta)
     {
         ThrowIfNotInitialized();
+
+        // A failed system may have left partial component changes and unfinished command buffers. Never play
+        // those back on a later tick, even if the caller catches the exception or changes threading settings.
+        if (fixedUpdateFailed)
+            return false;
 
         // This is a safety check about the timescale somehow being uninitialised / accidentally set to 0
         if (WorldTimeScale <= 0)
@@ -223,6 +231,10 @@ public abstract class WorldSimulation : IWorldSimulation, IGodotEarlyNodeResolve
             ++successfulUpdates;
         }
 
+        // The previous step can overlap frame logic, but its callbacks read ECS data and queued deletions can
+        // release collision buffers. Finish it before playing back any changes recorded between ticks.
+        WaitForStartedPhysicsRun();
+
         // This detects if something outside the world simulation updates messes with the world data
         CheckWorldConsistency("start of logic update");
 
@@ -239,38 +251,35 @@ public abstract class WorldSimulation : IWorldSimulation, IGodotEarlyNodeResolve
 
         CheckWorldConsistency("processed destroy queue before system update");
 
-        // See the similar check in ProcessAll to see what this is about (this is about special component debug mode)
-        bool useNormalPhysics = disableComponentChecking || !GenerateThreadedSystems.UseCheckedComponentAccess;
-
-        // Make sure physics is not running while the systems are
-        if (useNormalPhysics)
-            WaitForStartedPhysicsRun();
-
         if (!disableComponentChecking)
             ComponentAccessChecks.ReportSimulationActive(true);
 
-#if DEBUG
         try
         {
             OnProcessFixedLogic(accumulatedLogicTime);
         }
         catch (Exception e)
         {
+            fixedUpdateFailed = true;
+            Processing = false;
+
+            GD.PrintErr($"Unhandled exception in world simulation: {e}");
+#if DEBUG
             if (Debugger.IsAttached)
                 Debugger.Break();
 
-            GD.PrintErr($"Unhandled exception in world simulation: {e}");
-
-            // For now this quits so that other threads won't get stuck waiting for the world simulation to complete
+            // All simulation workers have stopped before the error reaches us.
             SceneManager.Instance.QuitDueToError();
             return false;
-        }
 #else
-        OnProcessFixedLogic(accumulatedLogicTime);
+            throw;
 #endif
-
-        if (!disableComponentChecking)
-            ComponentAccessChecks.ReportSimulationActive(false);
+        }
+        finally
+        {
+            if (!disableComponentChecking)
+                ComponentAccessChecks.ReportSimulationActive(false);
+        }
 
         CheckWorldConsistency("system update");
 
@@ -313,7 +322,8 @@ public abstract class WorldSimulation : IWorldSimulation, IGodotEarlyNodeResolve
             CheckWorldConsistency("queued invokes");
         }
 
-        if (useNormalPhysics)
+        // In component checking mode ProcessAll starts physics after the frame systems instead.
+        if (disableComponentChecking || !GenerateThreadedSystems.UseCheckedComponentAccess)
             OnProcessPhysics(accumulatedLogicTime);
 
         accumulatedLogicTime = 0;
@@ -341,6 +351,9 @@ public abstract class WorldSimulation : IWorldSimulation, IGodotEarlyNodeResolve
     {
         ThrowIfNotInitialized();
 
+        if (fixedUpdateFailed)
+            return;
+
         Processing = true;
 
         if (!disableComponentChecking)
@@ -363,6 +376,7 @@ public abstract class WorldSimulation : IWorldSimulation, IGodotEarlyNodeResolve
             throw new InvalidOperationException("Can't use entity create at this time, use deferred create");
         }
 
+        PrepareForImmediateChanges();
         return Entities.Create(types);
     }
 
@@ -391,6 +405,8 @@ public abstract class WorldSimulation : IWorldSimulation, IGodotEarlyNodeResolve
     {
         if (Processing)
             throw new InvalidOperationException("Cannot destroy all entities while processing");
+
+        PrepareForImmediateChanges();
 
         // Apply all commands first to clear these out to prevent these causing something to spawn after the clear
         ApplyRecordedCommands();
@@ -534,12 +550,13 @@ public abstract class WorldSimulation : IWorldSimulation, IGodotEarlyNodeResolve
     ///   Immediately perform any delayed / queued entity spawns. This can only be used outside the normal update cycle
     ///   to get immediate access to a created entity. For example, used when spawning the player.
     /// </summary>
-    /// <exception cref="InvalidOperationException">If an update is currently running</exception>
+    /// <exception cref="InvalidOperationException">If an update is running or a fixed update failed</exception>
     public void ProcessDelaySpawnedEntitiesImmediately()
     {
         if (Processing)
             throw new InvalidOperationException("Do not call this while world is being processed");
 
+        PrepareForImmediateChanges();
         ApplyRecordedCommands();
     }
 
@@ -667,7 +684,6 @@ public abstract class WorldSimulation : IWorldSimulation, IGodotEarlyNodeResolve
 
     protected virtual void OnProcessPhysics(float delta)
     {
-        WaitForStartedPhysicsRun();
         OnStartPhysicsRunIfTime(delta);
     }
 
@@ -817,6 +833,15 @@ public abstract class WorldSimulation : IWorldSimulation, IGodotEarlyNodeResolve
         {
             Entities.Dispose();
         }
+    }
+
+    private void PrepareForImmediateChanges()
+    {
+        // These paths bypass ProcessLogic, including its check for a failed, partially recorded tick.
+        if (fixedUpdateFailed)
+            throw new InvalidOperationException("Cannot change entities after a failed simulation update");
+
+        WaitForStartedPhysicsRun();
     }
 
     private void ProcessDestroyQueue()

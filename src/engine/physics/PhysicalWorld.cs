@@ -17,6 +17,8 @@ public class PhysicalWorld : IDisposable
     private readonly Dictionary<nint, uint[]> colonySubShapes = new();
     private readonly List<NativePhysicsBody> remappedContacts = new();
     private float pendingJointTime;
+    private bool backgroundRunPending;
+    private bool lastRunStepped;
     private bool disposed;
     private bool stackAllocWarned;
     private nint nativeInstance;
@@ -114,56 +116,57 @@ public class PhysicalWorld : IDisposable
     /// <returns>True when at least one physics simulation step was performed</returns>
     public bool ProcessPhysics(float delta)
     {
+        if (backgroundRunPending)
+            WaitUntilPhysicsRunEnds();
+
         pendingJointTime += delta;
         bool processed = NativeMethods.ProcessPhysicalWorld(AccessWorldInternal(), delta);
 #if DEBUG
         CheckIfDisposedAfterNativeCall();
 #endif
 
-        if (processed)
-            SolveJoints();
-
-        if (processed && !DisablePhysicsTimeRecording)
-        {
-            if (DebugOverlays.Instance.PerformanceMetricsVisible)
-                DebugOverlays.Instance.ReportPhysicalWorldStats(this);
-        }
-
+        FinishPhysicsRun(processed);
         return processed;
     }
 
     /// <summary>
-    ///   Runs physics but in the background thread. Must call <see cref="WaitUntilPhysicsRunEnds"/> after before
-    ///   continuing using the world.
+    ///   Starts a background run. The simulation owner must call <see cref="WaitUntilPhysicsRunEnds"/> before
+    ///   using the world again. Only the owner may start or finish a run, never a collision callback.
     /// </summary>
     /// <param name="delta">
     ///   Amount of time elapsed since the last call, used to simulate the right amount of passed time
     /// </param>
     public void ProcessPhysicsOnBackgroundThread(float delta)
     {
+        if (backgroundRunPending)
+            WaitUntilPhysicsRunEnds();
+
         pendingJointTime += delta;
         NativeMethods.ProcessPhysicalWorldInBackground(AccessWorldInternal(), delta);
+        backgroundRunPending = true;
 #if DEBUG
         CheckIfDisposedAfterNativeCall();
 #endif
     }
 
+    /// <summary>
+    ///   Finishes a pending background run. Repeated waits return the last result without repeating native
+    ///   debug drawing, solving joints or reporting statistics.
+    /// </summary>
+    /// <returns>True if the latest run performed at least one step.</returns>
     public bool WaitUntilPhysicsRunEnds()
     {
+        ObjectDisposedException.ThrowIf(disposed, this);
+        if (!backgroundRunPending)
+            return lastRunStepped;
+
         bool processed = NativeMethods.WaitForPhysicsToCompleteInPhysicalWorld(AccessWorldInternal());
+        backgroundRunPending = false;
 #if DEBUG
         CheckIfDisposedAfterNativeCall();
 #endif
 
-        if (processed)
-            SolveJoints();
-
-        if (processed && !DisablePhysicsTimeRecording)
-        {
-            if (DebugOverlays.Instance.PerformanceMetricsVisible)
-                DebugOverlays.Instance.ReportPhysicalWorldStats(this);
-        }
-
+        FinishPhysicsRun(processed);
         return processed;
     }
 
@@ -324,6 +327,9 @@ public class PhysicalWorld : IDisposable
     /// </param>
     public void DestroyBody(NativePhysicsBody body, bool dispose = true)
     {
+        if (backgroundRunPending)
+            WaitUntilPhysicsRunEnds();
+
         RemoveFilament(body);
         NativeMethods.DestroyPhysicalWorldBody(AccessWorldInternal(), body.AccessBodyInternal());
 #if DEBUG
@@ -833,6 +839,10 @@ public class PhysicalWorld : IDisposable
         if (maxRecordedCollisions < 1)
             throw new ArgumentException("Need to record at least one collision", nameof(maxRecordedCollisions));
 
+        // Resizing can release the last managed reference to the previous native write target.
+        if (backgroundRunPending)
+            WaitUntilPhysicsRunEnds();
+
         var (collisionsArray, arrayAddress) = body.SetupCollisionRecording(maxRecordedCollisions);
 
         receiverOfAddressOfCollisionCount = NativeMethods.PhysicsBodyEnableCollisionRecording(AccessWorldInternal(),
@@ -860,6 +870,9 @@ public class PhysicalWorld : IDisposable
 
     public void BodyStopCollisionRecording(NativePhysicsBody body)
     {
+        if (backgroundRunPending)
+            WaitUntilPhysicsRunEnds();
+
         NativeMethods.PhysicsBodyDisableCollisionRecording(AccessWorldInternal(), body.AccessBodyInternal());
 
 #if DEBUG
@@ -1044,6 +1057,7 @@ public class PhysicalWorld : IDisposable
         if (disposing)
         {
             DebugDrawer.Instance.OnPhysicsDebugLevelChangedHandler -= SetUpdatedDebugLevel;
+            DebugDrawer.Instance.OnPhysicsDebugCameraPositionChangedHandler -= UpdateDebugCameraInfo;
 
             disposed = true;
         }
@@ -1100,6 +1114,18 @@ public class PhysicalWorld : IDisposable
         body.Filament = null;
         filaments.Remove(chain);
         chain.Remove();
+    }
+
+    private void FinishPhysicsRun(bool processed)
+    {
+        lastRunStepped = processed;
+        if (!processed)
+            return;
+
+        SolveJoints();
+
+        if (!DisablePhysicsTimeRecording && DebugOverlays.Instance.PerformanceMetricsVisible)
+            DebugOverlays.Instance.ReportPhysicalWorldStats(this);
     }
 
     private void SolveJoints()
@@ -1166,6 +1192,14 @@ public class PhysicalWorld : IDisposable
     {
         if (nativeInstance.ToInt64() != 0)
         {
+            // A standalone world can be released without a WorldSimulation to finish its last step. Only
+            // drain native work here, as the managed bodies and the metrics overlay may already be gone.
+            if (backgroundRunPending)
+            {
+                NativeMethods.WaitForPhysicsToCompleteInPhysicalWorld(nativeInstance);
+                backgroundRunPending = false;
+            }
+
             NativeMethods.DestroyPhysicalWorld(nativeInstance);
             nativeInstance = new nint(0);
         }

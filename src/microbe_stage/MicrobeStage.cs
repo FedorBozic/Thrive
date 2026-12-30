@@ -932,6 +932,7 @@ public sealed partial class MicrobeStage : CreatureStageBase<Entity, MicrobeWorl
         {
             GD.Print("Entering editor after gamete merge, so teleporting the player to the target position");
             playerGrewFromGamete = true;
+            WorldSimulation.PhysicalWorld.WaitUntilPhysicsRunEnds();
             ref var physics = ref Player.Get<Physics>();
             ref var position = ref Player.Get<WorldPosition>();
             physics.TeleportTo(ref position, gameteMergeLocation, WorldSimulation);

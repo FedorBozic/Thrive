@@ -27,6 +27,29 @@ Most stage types live under `src/microbe_stage/`. See the [engine architecture](
    The player account samples accepted amounts over a short window. The inspector can explain the last
    step while paused. The lab can estimate potential at patch conditions. Their timescales differ.
 
+## Physics and threaded updates
+
+The previous Jolt step can overlap frame logic. Before the next fixed update plays commands or removes
+entities, `WorldSimulation` waits for that step. Immediate entity creation, spawn playback and bulk
+destruction use the same wait. Queuing a deletion alone does not block. Collision callbacks can read
+entities until the step finishes, and destroying a body releases its collision buffer.
+
+`PhysicalWorld` tracks background runs, including those started directly. The simulation owner waits
+before changing bodies or collision buffers. A repeated wait returns the last result without drawing or
+solving joints again. Collision callbacks must never wait for their own step. Disposing a world drains
+outstanding native work and disconnects both debug drawing events.
+
+The generated microbe simulation registers a cancellation callback when it creates the barrier. A failure
+advances the phase and wakes the waiting threads. The main thread joins all the workers it queued, even
+if cleanup also fails, and reports the first exception. The failed world stops updating and rejects
+immediate entity changes so partial command buffers cannot be played back.
+
+The regression cases cover [update order](../../test/code_tests/Engine/WorldSimulationTests.cs),
+[worker failures](../../test/code_tests/Engine/SimulationThreadGroupTests.cs),
+[joint updates and collision buffers](../../test/microbe_stage.tests/FilamentPhysicsTests.cs) and
+[world disposal and generated runs](../../test/microbe_stage.tests/ThreadedSimulationTests.cs).
+They check ordering and failure handling. The frequency of overlaps in long live sessions remains unmeasured.
+
 ## Safe places to add evidence
 
 Use code-only tests for pure unit conversions and Godot tests for registered compounds, editor controls,

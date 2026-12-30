@@ -8,19 +8,24 @@ using Godot;
 
 public partial class MicrobeWorldSimulation
 {
-    private readonly SimpleBarrier barrier1 = new(2);
+    private readonly SimulationThreadGroup simulationThreads = new();
+    private SimpleBarrier barrier1 = null!;
 
     private void InitGenerated()
     {
+        barrier1 = new SimpleBarrier(2, simulationThreads.Token);
     }
 
     private void OnProcessFixedWithThreads(float delta)
     {
+        simulationThreads.Token.ThrowIfCancellationRequested();
+
         var background1 = new Task(() =>
             {
-                // Catch for extra system run safety (for debugging why higher level catches don't get errors)
                 try
                 {
+                    simulationThreads.Token.ThrowIfCancellationRequested();
+
                     // Timeslot 1 on thread 2
                     simpleShapeCreatorSystem.BeforeUpdate(delta);
                     simpleShapeCreatorSystem.Update(delta);
@@ -168,22 +173,16 @@ public partial class MicrobeWorldSimulation
                 }
                 catch (Exception e)
                 {
-                    GD.PrintErr("Simulation system failure (threaded run for thread 2): " + e);
-
-#if DEBUG
-                    if (Debugger.IsAttached)
-                        Debugger.Break();
-#endif
-
-                    throw;
+                    simulationThreads.Abort(e);
                 }
             });
 
-        TaskExecutor.Instance.AddTask(background1);
-
-        // Catch for extra system run safety (for debugging why higher level catches don't get errors)
+        int startedWorkers = 0;
         try
         {
+            TaskExecutor.Instance.AddTask(background1);
+            ++startedWorkers;
+
             // Timeslot 1 on thread 1
             endosymbiontOrganelleSystem.BeforeUpdate(delta);
             endosymbiontOrganelleSystem.Update(delta);
@@ -347,16 +346,18 @@ public partial class MicrobeWorldSimulation
 
             barrier1.SignalAndWait();
         }
-        catch (Exception e)
+        catch (Exception error)
         {
-            GD.PrintErr("Simulation system failure (threaded run for main thread): " + e);
+            var failure = simulationThreads.AbortAndWait(error, startedWorkers, background1);
+            var e = failure.SourceException;
+            GD.PrintErr("Simulation system failure (threaded run): " + e);
 
 #if DEBUG
             if (Debugger.IsAttached)
                 Debugger.Break();
 #endif
 
-            throw;
+            failure.Throw();
         }
 
         // Catch for extra system run safety (for debugging why higher level catches don't get errors)
@@ -738,5 +739,6 @@ public partial class MicrobeWorldSimulation
 
     private void DisposeGenerated()
     {
+        simulationThreads.Dispose();
     }
 }
