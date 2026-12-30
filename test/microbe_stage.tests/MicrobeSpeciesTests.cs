@@ -220,13 +220,13 @@ public class MicrobeSpeciesTests
     public void ProteinAllocationChangesAutoEvoThroughput()
     {
         var cell = testSpecies2.Clone(true);
-        cell.Morphology = new MorphologySettings(0, 0, 0, 0, 10, 10);
+        cell.Morphology = new MorphologySettings(0, 0, 0, GrowthChange: 10);
         var cache = CreateCache();
         var biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent").Conditions;
         var normal = cache.GetEnvironmentalTolerances(testSpecies2, biome);
         var altered = cache.GetEnvironmentalTolerances(cell, biome);
         AssertThat(cell.Morphology.GrowthFactor).IsGreater(1.0f);
-        AssertThat(cell.Physiology.UptakeFactor).IsGreater(1.0f);
+        AssertThat(cell.Physiology.UptakeFactor).IsEqual(testSpecies2.Physiology.UptakeFactor);
         AssertThat(cell.Physiology.MetabolismFactor).IsLess(1.0f);
         AssertThat(altered.ProcessSpeedModifier).IsEqualApprox(
             normal.ProcessSpeedModifier * cell.Physiology.MetabolismFactor, 0.0001f);

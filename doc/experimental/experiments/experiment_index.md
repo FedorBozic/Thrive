@@ -11,6 +11,7 @@ seed, completion time and generation count before using a directory as a baselin
 | E5–E7 | How do density, biomass, predation, group size and costs affect survival? | Live changes plus historical controls. Absolute totals from older builds are obsolete. |
 | E8 | Can organic recycling replace continuing free sugar? | DOM and particles are established mechanics. Preserve source identity. |
 | [Shared intracellular carbon](established_findings.md#shared-intracellular-carbon) | How does pricing DOM through each consumer's glucose use affect clade support? | Twelve pairs through generation six. The no-uptake control reproduced all 18 generation outcomes. |
+| [Fixed nutrient transport](established_findings.md#fixed-nutrient-transport) | How often did the general allocation change, and what happens when it stays at 20%? | Twelve pairs through generation ten. 30 of 408 baseline species differed from 20%. PondOrigin showed the largest change in DOM use relative to its baseline. |
 | E9A–J | How do glucose withdrawal, biome chemistry and light pathways separate early ecosystems? | Live changes. The interrupted long extension is unsuitable as a baseline. |
 | E9K–Q | How could stocks, persistence, turnover and throughput constrain sustainable density? | Began as diagnostic work. Selected renewal and fractional population changes were subsequently integrated. |
 | G1, P1–4 and H1–2 | Which founder, dispersal, settling or donor constraints block recovery? | Cytoplasmic glycolysis, migration, establishment, settling and hydrogen underpin U-series worlds. |

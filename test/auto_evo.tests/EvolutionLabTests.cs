@@ -36,7 +36,8 @@ public class EvolutionLabTests
     public void InvasionTracksBothLineagesAndExternalFeed()
     {
         var rows = EvolutionCalibration.RunInvasions(101);
-        AssertThat(rows.Count).IsEqual(648);
+        AssertThat(rows.Count).IsEqual(216);
+        AssertThat(rows.All(r => r.Transport == 20)).IsTrue();
         foreach (var trace in rows.GroupBy(r => (r.Transport, r.Supply, r.Renewal, r.Rare)))
         {
             var first = trace.First();
@@ -131,6 +132,7 @@ public class EvolutionLabTests
             swimmingGrazers ? SimulationCacheTestFixtures.ConfigureSwimmingGrazer : null);
         foreach (var trial in trials)
         {
+            AssertThat(trial.Axis == "Transport").IsFalse();
             AssertThat(trial.Test.Energy + trial.Control.Energy).IsLessEqual(trial.Available + 0.01f);
             AssertThat((double)trial.Test.Energy).IsLessEqual(trial.Test.Limit + 0.01);
             AssertThat((double)trial.Control.Energy).IsLessEqual(trial.Control.Limit + 0.01);

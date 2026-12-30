@@ -90,7 +90,7 @@ public class ThriveArchiveTests
         var shape = MorphologySettings.Read(reader, true);
         Assert.Equal(new MorphologySettings(40, 15, -35, 120), shape);
         Assert.Equal(25, shape.GrowthShare);
-        Assert.Equal(20, shape.TransportShare);
+        Assert.Equal(20, MorphologySettings.NutrientTransportShare);
         Assert.Equal(55, shape.MetabolismShare);
         Assert.Equal(731, reader.ReadInt32());
         manager.OnFinishRead(reader);
@@ -193,7 +193,7 @@ public class ThriveArchiveTests
     [InlineData(BacterialForm.Mobius)]
     public void MorphologyActionPreservesBothShapes(BacterialForm form)
     {
-        var next = new MorphologySettings(95, 0, 60, 120, -5, 15)
+        var next = new MorphologySettings(95, 0, 60, 120, -5, OrganicShare: 15)
         {
             Composition = MembraneComposition.HighlyReinforced,
         };

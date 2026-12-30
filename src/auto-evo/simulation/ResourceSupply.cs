@@ -132,8 +132,8 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
 
     /// <summary>
     ///   Relative capture at a contested cloud. Compare the uptake response to a reference cell
-    ///   at the same supply. Transport investment matters most in dilute water and approaches
-    ///   parity at saturation. Uptake still limits the amount that can actually be processed.
+    ///   at the same supply. The penalty for crowded membrane sites fades at saturation.
+    ///   Uptake still limits the amount that can actually be processed.
     /// </summary>
     public double CaptureFactor(Species species, SimulationCache cache, double pool)
     {
@@ -239,8 +239,7 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
         {
             var area = cell.Morphology.SurfaceArea / default(MorphologySettings).SurfaceArea;
 
-            // Transporters improve capture at low concentration even when enzymes limit peak output.
-            // The same proteins displace metabolic machinery, which lowers that peak.
+            // Membrane crowding limits capture in dilute water as well as maximum throughput.
             float uptake = cache.GetPhysiology(cell).UptakeFactor;
             halfSaturation /= uptake;
             transport = 14 * area * cell.MembraneType.ResourceAbsorptionFactor * uptake;

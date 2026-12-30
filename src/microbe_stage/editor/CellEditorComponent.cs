@@ -118,7 +118,6 @@ public partial class CellEditorComponent :
 
     private BacterialFormSelector formSelector = null!;
     private Slider growthSlider = null!;
-    private Slider transportSlider = null!;
     private TransportControl ammoniaTransport = null!;
     private TransportControl phosphateTransport = null!;
     private TransportControl otherTransport = null!;
@@ -1914,11 +1913,10 @@ public partial class CellEditorComponent :
     private void InitializeMorphologyControls()
     {
         growthSlider = morphologyPanel.GetNode<Slider>("Growth");
-        transportSlider = morphologyPanel.GetNode<Slider>("Transport");
         var tuning = morphologyPanel.GetNode<VBoxContainer>("TransportTuning");
-        ammoniaTransport = TransportControl.Create(tuning, transportSlider, "AMMONIA");
-        phosphateTransport = TransportControl.Create(tuning, transportSlider, "PHOSPHATE");
-        otherTransport = TransportControl.Create(tuning, transportSlider, "OTHER_COMPOUNDS");
+        ammoniaTransport = TransportControl.Create(tuning, growthSlider, "AMMONIA");
+        phosphateTransport = TransportControl.Create(tuning, growthSlider, "PHOSPHATE");
+        otherTransport = TransportControl.Create(tuning, growthSlider, "OTHER_COMPOUNDS");
         organicSlider = morphologyPanel.GetNode<Slider>("Organic");
         organicValue = morphologyPanel.GetNode<Label>("OrganicRow/Value");
         hydrolaseSlider = morphologyPanel.GetNode<Slider>("Hydrolase");
@@ -1935,7 +1933,7 @@ public partial class CellEditorComponent :
 
         var sliders = new[]
         {
-            growthSlider, transportSlider, ammoniaTransport.Slider, phosphateTransport.Slider, otherTransport.Slider,
+            growthSlider, ammoniaTransport.Slider, phosphateTransport.Slider, otherTransport.Slider,
             organicSlider, hydrolaseSlider,
         };
 
@@ -2095,7 +2093,6 @@ public partial class CellEditorComponent :
         var shape = morphology with
         {
             GrowthChange = (int)growthSlider.Value,
-            TransportChange = (int)transportSlider.Value,
             AmmoniaBias = (int)ammoniaTransport.Slider.Value,
             PhosphateBias = (int)phosphateTransport.Slider.Value,
             OtherNutrientBias = (int)otherTransport.Slider.Value,
@@ -2170,7 +2167,6 @@ public partial class CellEditorComponent :
         }
 
         growthSlider.SetValueNoSignal(value.GrowthChange);
-        transportSlider.SetValueNoSignal(value.TransportChange);
         ammoniaTransport.Update(value.AmmoniaBias);
         phosphateTransport.Update(value.PhosphateBias);
         otherTransport.Update(value.OtherNutrientBias);
@@ -2184,7 +2180,7 @@ public partial class CellEditorComponent :
         ShowLoad(surfaceValue, budget.MembraneLoad);
         ShowLoad(enzymeValue, budget.ProteinLoad);
         growthValue.Text = $"{value.GrowthShare}%  ×{value.GrowthFactor:F2}";
-        transportValue.Text = $"{value.TransportShare}%  ×{budget.UptakeFactor:F2}";
+        transportValue.Text = $"{MorphologySettings.NutrientTransportShare}%  ×{budget.UptakeFactor:F2}";
         metabolismValue.Text = $"{value.MetabolismShare}%  ×{budget.MetabolismFactor:F2}";
 
         systemsPanel?.Membrane.SetVolume(value.VolumeChange);

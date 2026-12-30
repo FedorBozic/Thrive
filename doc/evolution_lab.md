@@ -224,7 +224,7 @@ Its equilibrium can differ from the game where neighbouring sites supply hydroge
 .\Simulate.ps1 -Scenario Calibration -Worlds 4 -Workers 4 -Seed 101 -Generations 6 -Output reports/lab/calibration
 ```
 
-Each worker builds a normal seeded vent world, then runs 1,728 independent
+Each worker builds a normal seeded vent world, then runs 1,696 independent
 competitions in the starting patch. Except for Matched, pairs start at 100 or 1,000 cells/µL
 per strain. The number of selection rounds defaults to six. The lab reuses
 the game's full scoring paths for the selected food sources, competition,
@@ -235,7 +235,6 @@ are excluded. Pressure scores are recalculated after every population change.
 | Treatment | What varies | Reference |
 | --- | --- | --- |
 | Supply | Glucose stock of 0.25, 1, 6 or 20 | Identical ancestral strain |
-| Transport | 5%, 15%, 25% or 35% of protein | 20% for transport |
 | Volume | 50%, 75%, 150%, 200% or 400% | Ancestral volume |
 | Chain | 3, 4, 5, 7, 8, 12 or 17 cells | Solitary cells |
 | Rosette | 4, 5 or 7 cells | Solitary cells |
@@ -321,19 +320,20 @@ worlds are sensitivity checks, not independent estimates of evolutionary odds.
 
 ### Reciprocal invasions
 
-Calibration also writes `invasions.csv`. Each world runs 54 cultures for 12
-rounds with both populations free to change. A strain allocating 10%, 20% or
-30% to transport competes against a 20% reference. Each starts at 25 cells/µL
-in one direction and 1,000 in the other. Compare the rare strain with the
-neutral 20% pair at the same seed, starting stock (0.25, 1 or 6) and external
-feed. After each withdrawal, feed restores 0%, 8% or 100% of the deficit to
-that starting stock. This feed applies only in the experiment.
+Calibration also writes `invasions.csv`. Each world runs 18 cultures for 12
+rounds with both populations free to change. Two identical strains each allocate
+20% to nutrient transport. Each starts at 25 cells/µL in one direction and
+1,000 in the other. Initial glucose stock is 0.25, 1 or 6. After each withdrawal,
+feed restores 0%, 8% or 100% of the deficit to that starting stock. This feed
+applies only in the experiment.
 
 The dashboard shows survival and changes in density and share separately.
 Neither twelve rounds of persistence nor simultaneous growth establishes
 long-term coexistence. Density losses and local extinction can eliminate even
 identical rare strains. The report validates both censuses, food allocation,
-the stock transition and all 648 observations per completed world.
+the stock transition and all 216 observations per completed world. Older runs
+with a Transport treatment also include 10% and 30% variants against the 20%
+reference. The report still checks all 648 observations for those runs.
 
 ### Organic matter controls
 

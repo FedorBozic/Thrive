@@ -68,18 +68,21 @@ public class MichePopulationTests
     }
 
     [TestCase]
-    public void TransportAdvantageDeclinesWithSupplyAndDoesNotApplyToChunks()
+    public void MembraneCrowdingPenaltyDeclinesWithSupplyAndDoesNotApplyToChunks()
     {
         var fixture = CreateFixture();
         var cell = fixture.Species[0];
         cell.IsBacteria = true;
-        cell.Morphology = new MorphologySettings(0, 0, 0, 0, TransportChange: 10);
+        var rusticyanin = SimulationParameters.Instance.GetOrganelleType("rusticyanin");
+        for (int i = 1; i <= 3; ++i)
+            cell.Organelles.Add(new OrganelleTemplate(rusticyanin, new Hex(i, 0), 0));
+
         cell.OnEdited();
         var cache = new SimulationCache(fixture.Settings);
         var supply = new ResourceSupply(Compound.Hydrogensulfide, null, 100, 1, 0.18);
         double dilute = supply.CaptureFactor(cell, cache, 100);
         double rich = supply.CaptureFactor(cell, cache, 100000);
-        AssertThat(dilute > rich && rich > 1 && rich < 1.01).IsTrue();
+        AssertThat(dilute < rich && rich < 1 && rich > 0.99).IsTrue();
         AssertThat((supply with { Chunk = "sulfurSmallChunk" }).CaptureFactor(cell, cache, 100)).IsEqual(1.0);
     }
 
@@ -216,9 +219,10 @@ public class MichePopulationTests
         AssertThat(more).IsGreater(uptake).IsLess(2 * uptake);
         AssertThat(2 * glucose.Uptake(cell, patch, cache, 2400)).IsEqual(more);
 
-        // Supply enough enzyme capacity to make transport limiting. For equal cell counts, a compact colony exposes
-        // less surface than a chain, and a chain less than independent cells.
-        cell.Morphology = new MorphologySettings(0, 0, 0, 300, TransportChange: -15);
+        // A large cell with a double membrane is limited by exposed surface when it forms a colony.
+        // At equal cell counts a compact colony exposes less surface than a chain.
+        cell.MembraneType = SimulationParameters.Instance.GetMembrane("double");
+        cell.Morphology = new MorphologySettings(0, 0, 0, 700, GrowthChange: -15);
         cell.OnAttemptedInAutoEvo(true, false);
         cache.Clear();
         double solitary = glucose.Uptake(cell, patch, cache, 1200);

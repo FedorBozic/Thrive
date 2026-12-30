@@ -92,8 +92,8 @@ and treatments of the focal strain, including rounds after extinction. Fixed riv
 <th>Rare at 1</th><th>At 4</th><th>At 8</th><th>At 12</th><th>Resident at 12</th>
 <th>Rare strain share</th><th>Glucose at 12</th></tr></thead>
 <tbody id="invasionRows"></tbody></table></div>
-<p>Both populations compete for the same glucose. The reference allocates 20% to transport.
-The 20% variant gives a neutral comparison, including losses from rounding and the viability threshold.
+<p>Both populations compete for the same glucose. At 20% nutrient transport the strains are identical.
+Older experiments also tested 10% and 30% against the 20% reference.
 The feed is experimental. Ordinary patches have no automatic glucose refill.</p>
 <a class="test" href="invasions.csv">Download every invasion round</a>
 </section>
@@ -253,7 +253,7 @@ function invasionTable(){
   'the resident at 1,000. Their starting shares are 2.44% and 97.56%. Each pair swaps roles.';
  const group=data.invasionData.filter(r=>r.Seed===el('Seed').value&&r.Supply===+el('initialStock').value&&
   r.Renewal===+el('renewal').value);
- for(const allocation of [10,20,30])for(const rare of [true,false]){
+ for(const allocation of new Set(group.map(r=>r.Transport)))for(const rare of [true,false]){
   const rows=group.filter(r=>r.Transport===allocation&&r.Rare===rare);
   const n=i=>rare?rows[i].Selected:rows[i].OtherSelected;
   const resident=rare?rows[11].OtherSelected:rows[11].Selected,total=n(11)+resident;

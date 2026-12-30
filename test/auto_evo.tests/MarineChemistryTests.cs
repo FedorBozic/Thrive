@@ -588,7 +588,7 @@ public class MarineChemistryTests
         EvolutionCalibration.SeedForager(world, "SunlitForager");
         var patch = world.Map.CurrentPatch!;
         var parent = patch.SpeciesInPatch.Keys.OfType<MicrobeSpecies>().Single(s => !s.PlayerSpecies);
-        parent.Morphology = new MorphologySettings(0, 0, 0, 100, -15, 0, organicShare).ChangeForm(original);
+        parent.Morphology = new MorphologySettings(0, 0, 0, 100, -15, organicShare).ChangeForm(original);
         foreach (var name in new[] { "chromatophore", "rhodopsin" })
         {
             var definition = SimulationParameters.Instance.GetOrganelleType(name);

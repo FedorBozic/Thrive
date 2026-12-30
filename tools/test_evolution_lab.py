@@ -754,7 +754,7 @@ class PreyRecoveryTests(unittest.TestCase):
         victim = dict(Patch=1, ID=2, Habitat="edge", BodyNitrogen=20, BodyPhosphorus=2)
         hunter = dict(Patch=1, ID=1, Habitat="edge", Primary=5, Food=5, Capacity=5)
         strike = dict(ID=1, Kills=2, Recovered=1, Energy=1)
-        hunt = dict(Prey=2, Killed=3, EnergyPerKill=2, InjectorKills=2, Injectors=[strike])
+        hunt = dict(Prey=2, Exposed=3, Killed=3, EnergyPerKill=2, InjectorKills=2, Injectors=[strike])
         source = dict(Patch=1, Habitat="edge", Hunt=hunt, Awards=[dict(ID=1, Limit=2), dict(ID=1, Limit=4)])
         ledger = dict(HabitatCompetitionVersion=1, Habitats={"1": [dict(Name="edge", Area=0.5)]},
                       OrganicMatter=dict(Rates=dict(Ingestion=0.7)), CladeFlux=[victim, hunter], Budgets=[source])
@@ -764,6 +764,15 @@ class PreyRecoveryTests(unittest.TestCase):
         self.assertAlmostEqual(diet["InjectedNitrogen"], 28)
         self.assertAlmostEqual(diet["OrdinaryNitrogen"], 56)
         self.assertAlmostEqual(diet["InjectedPhosphorus"], 2.8)
+        # A saturated catch can exceed the stock by rounding in its ordinary share only.
+        source["Awards"][1]["Limit"] = 4 + 1e-7
+        self.assertEqual(prey_diets(ledger)[1], 0)
+        hunt["Exposed"] = 4
+        self.assertGreater(prey_diets(ledger)[1], 0)
+        hunt["Exposed"] = 3
+        source["Awards"][1]["Limit"] = 4 + 1e-6
+        self.assertGreater(prey_diets(ledger)[1], 0)
+        source["Awards"][1]["Limit"] = 4
         strike["Recovered"] = 3
         self.assertGreater(prey_diets(ledger)[1], 0)
         ledger["CorpseClouds"] = True
@@ -2273,14 +2282,21 @@ class CalibrationTests(unittest.TestCase):
             folder = Path(temp)
             path = folder / "invasions.json"
             path.write_text(json.dumps(rows))
-            self.assertEqual(invasion_trials(folder, 3), rows)
+            self.assertEqual(invasion_trials(folder, 3, fixed_transport=False), rows)
+            with self.assertRaises(ValueError):
+                invasion_trials(folder, 3, fixed_transport=True)
+            rows = [r for r in rows if r["Transport"] == 20]
+            path.write_text(json.dumps(rows))
+            self.assertEqual(invasion_trials(folder, 3, fixed_transport=True), rows)
+            with self.assertRaises(ValueError):
+                invasion_trials(folder, 3, fixed_transport=False)
             for field in ("Stock", "Resident", "OtherSelected", "Energy", "Round"):
                 path.write_text(json.dumps([rows[0], dict(rows[1], **{field: 0}), *rows[2:]]))
                 with self.assertRaises(ValueError):
-                    invasion_trials(folder, 3)
+                    invasion_trials(folder, 3, fixed_transport=True)
             path.write_text(json.dumps(rows[:-1]))
             with self.assertRaises(ValueError):
-                invasion_trials(folder, 3)
+                invasion_trials(folder, 3, fixed_transport=True)
 
     def test_density_keeps_empty_patches_separate_and_counts_members_once(self):
         observation = sample(1, [100, 30], [1, 1, 1])

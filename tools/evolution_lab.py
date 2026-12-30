@@ -828,6 +828,10 @@ def prey_diets(ledger):
             diet = diets.setdefault((*site, hunter), Counter())
             for element in ("Nitrogen", "Phosphorus"):
                 diet["Ordinary" + element] += ingestion * count * victim["Body" + element] / area
+        # ResourceCompetition rounds ordinary awards to float. CladeCommunity caps the
+        # combined catch at the exposed stock. Only allow that cap within rounding error.
+        if 0 < killed - hunt["Exposed"] <= (killed - hunt["InjectorKills"]) * 2 ** -24:
+            killed = hunt["Exposed"]
         errors += not math.isclose(killed, hunt["Killed"], abs_tol=1e-12)
     return diets, errors
 
@@ -2408,8 +2412,9 @@ def recovery_trials(folder, seed):
     return rows
 
 
-def invasion_trials(folder, seed):
+def invasion_trials(folder, seed, fixed_transport):
     """Check both evolving populations and the stock carried across rounds of each reciprocal invasion."""
+    allocations = (20,) if fixed_transport else (10, 20, 30)
     continuous = (folder / "density.version").is_file()
     rows = json.loads((folder / "invasions.json").read_text(encoding="utf-8"))
     traces = {}
@@ -2424,7 +2429,7 @@ def invasion_trials(folder, seed):
             opening, resident = last["Selected"], last["OtherSelected"]
             remaining = last["Stock"] - last["Consumed"]
             stock = remaining + (supply - remaining) * renewal / 100
-        if (row["Seed"] != seed or transport not in (10, 20, 30) or supply not in (0.25, 1, 6) or
+        if (row["Seed"] != seed or transport not in allocations or supply not in (0.25, 1, 6) or
                 renewal not in (0, 8, 100) or not isinstance(rare, bool) or row["Round"] != len(history) + 1 or
                 not math.isclose(row["Stock"], stock, rel_tol=1e-5) or not 0 <= row["Consumed"] <= row["Stock"] or
                 row["Opening"] != opening or row["Resident"] != resident or
@@ -2438,7 +2443,7 @@ def invasion_trials(folder, seed):
                     not math.isclose(result, selected_cells(count, capacity, 0, continuous))):
                 raise ValueError(f"Invalid invasion selection in {folder}")
         history.append(row)
-    if len(traces) != 54 or any(len(trace) != 12 for trace in traces.values()):
+    if len(traces) != 18 * len(allocations) or any(len(trace) != 12 for trace in traces.values()):
         raise ValueError(f"Incomplete invasion matrix in {folder}")
     return rows
 
@@ -2596,7 +2601,9 @@ def calibration_report(output, config):
         if has_decomposition:
             decomposition.extend(uptake_trials(folder, config["seed"] + index, True))
         if reciprocal:
-            invasions.extend(invasion_trials(folder, config["seed"] + index))
+            # Older calibrations varied the protein share in both competition and invasion trials.
+            fixed_transport = not any(row["Axis"] == "Transport" for row in rows)
+            invasions.extend(invasion_trials(folder, config["seed"] + index, fixed_transport))
         if not rows:
             raise ValueError(f"No calibration trials in {folder}")
         complete += 1
@@ -2678,7 +2685,7 @@ def calibration_report(output, config):
     if invasions:
         totals["invasions"] = len(invasions) // 12
         text.append(f"{totals['invasions']} reciprocal invasions. Both densities respond over 12 rounds.")
-        for transport in (10, 20, 30):
+        for transport in sorted({r["Transport"] for r in invasions}):
             group = [r for r in invasions if r["Round"] == 12 and r["Rare"] and r["Transport"] == transport]
             live = sum(r["Selected"] > 0 for r in group)
             grew = sum(r["Selected"] > 25 for r in group)

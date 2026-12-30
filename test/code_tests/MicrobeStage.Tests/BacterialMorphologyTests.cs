@@ -19,7 +19,7 @@ public class BacterialMorphologyTests
     [Fact]
     public void SpeculativeFormsUseAdjacentTransitionsAndKeepSharedControls()
     {
-        var original = new MorphologySettings(0, 0, 0, 100, 5, -5, 10, 5);
+        var original = new MorphologySettings(0, 0, 0, 100, 5, OrganicShare: 10, HydrolaseShare: 5);
         var square = original.ChangeForm(BacterialForm.Square) with { Angularity = 95 };
         var cube = square.ChangeForm(BacterialForm.Cube);
         Assert.True(square.CanEvolveTo(cube.Form, Transitions));
@@ -94,7 +94,7 @@ public class BacterialMorphologyTests
     [Fact]
     public void FilamentMotorsCompeteForProteinWithoutChangingTheRestingBody()
     {
-        var rod = new MorphologySettings(90, 0, 0, -65, 10, 5);
+        var rod = new MorphologySettings(90, 0, 0, -65, 10);
         var flexible = rod.ChangeForm(BacterialForm.Filament);
         Assert.True(rod.CanEvolveTo(flexible.Form, Transitions));
         Assert.False(rod.CanEvolveTo(BacterialForm.Helix, Transitions));
@@ -124,17 +124,18 @@ public class BacterialMorphologyTests
     }
 
     [Theory]
-    [InlineData(-15, -15)]
-    [InlineData(15, 15)]
-    [InlineData(-5, 10)]
-    public void ProteinAllocationConservesExpressionWithoutChangingShape(int growth, int transport)
+    [InlineData(-15, 70)]
+    [InlineData(15, 40)]
+    [InlineData(-5, 60)]
+    public void ProteinAllocationConservesExpressionWithoutChangingShape(int growth, int metabolism)
     {
         var shape = new MorphologySettings(60, 10, -30, 50);
-        var altered = shape with { GrowthChange = growth, TransportChange = transport };
-        Assert.Equal(100, altered.GrowthShare + altered.TransportShare + altered.MetabolismShare);
+        var altered = shape with { GrowthChange = growth };
+        Assert.Equal(metabolism, altered.MetabolismShare);
+        Assert.Equal(100, altered.GrowthShare + MorphologySettings.NutrientTransportShare + altered.MetabolismShare);
         Assert.Equal(shape, altered.Geometry);
         Assert.Equal(shape.MutationCostTo(altered), altered.MutationCostTo(shape));
-        Assert.True(shape.MutationCostTo(altered) > 0);
+        Assert.Equal(0.5 * Math.Abs(growth), shape.MutationCostTo(altered));
         Assert.Equal(0, altered.MutationCostTo(altered));
     }
 
@@ -205,15 +206,19 @@ public class BacterialMorphologyTests
     [Fact]
     public void TransportSpecialisationChangesNeitherShapeNorProteinAllocation()
     {
-        var parent = new MorphologySettings(0, 0, 0, TransportChange: 5);
+        var parent = default(MorphologySettings);
         var trace = parent with { AmmoniaBias = -3 };
         var peak = parent with { AmmoniaBias = 3 };
         Assert.Equal(parent.Geometry, trace.Geometry);
-        Assert.Equal(parent.TransportShare, peak.TransportShare);
+        Assert.Equal(55, peak.MetabolismShare);
         Assert.Equal(parent.MetabolismShare, trace.MetabolismShare);
         Assert.Equal(15, parent.MutationCostTo(trace));
         Assert.Equal(30, trace.MutationCostTo(peak));
         var mixed = peak with { PhosphateBias = -3, OtherNutrientBias = 1 };
+        var budget = BacterialPhysiology.Calculate([], mixed);
+        Assert.Equal(1, budget.UptakeFactor);
+        Assert.Equal(0.1f, budget.MembraneLoad);
+        Assert.Equal(1, budget.MetabolismFactor);
         Assert.Equal(parent.Geometry, mixed.Geometry);
         Assert.Equal(35, parent.MutationCostTo(mixed));
         Assert.Equal(20, mixed.MutationCostTo(peak));
@@ -423,7 +428,7 @@ public class BacterialMorphologyTests
     [Fact]
     public void BranchingUsesReversibleStepsAndKeepsSharedDimensions()
     {
-        var sphere = new MorphologySettings(0, 0, 0, 100, 5, -5);
+        var sphere = new MorphologySettings(0, 0, 0, 100, 5);
         Assert.True(sphere.CanEvolveTo(BacterialForm.SingleStalk, Transitions));
         Assert.False(sphere.CanEvolveTo(BacterialForm.TwinStalks, Transitions));
         Assert.False(sphere.CanEvolveTo(BacterialForm.Star, Transitions));
@@ -466,7 +471,7 @@ public class BacterialMorphologyTests
     [Fact]
     public void FormTransitionsUseOneReversibleStepAndPreserveAllocation()
     {
-        var ancestor = new MorphologySettings(0, 0, 0, 150, 5, -5, 10, 5);
+        var ancestor = new MorphologySettings(0, 0, 0, 150, 5, OrganicShare: 10, HydrolaseShare: 5);
         foreach (var form in Enum.GetValues<BacterialForm>())
         {
             var current = ancestor.ChangeForm(form);

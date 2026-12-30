@@ -5,6 +5,43 @@ and 239 additional headless Godot runs. The new runs covered 500 Myr without Hea
 migration and settling, 1× hydrogen. The comparison included seeds 101–112 and 2401–2412 with
 51001–51024 added for open water. There were 2,629 new snapshots and 76,453 checked energy sources.
 
+## Fixed nutrient transport
+
+Compared `ac732d3b1` (lab build `e938e28fc2bf`) with [fixed 20% nutrient transport](../systems/metabolism.md#nutrient-transport)
+on `codex/various-reconciliations` (`2dbc14abe239`). Used Godot 4.8 .NET, .NET SDK 11.0.101,
+combined treatment, clade dynamics and seeds 101–103. The 12 pairs had identical starting
+species. Local histories and per-seed comparisons are under `reports/lab/fixed-nutrient-transport/`.
+
+Each pair gives variable → fixed allocation. Density and richness are means at generation
+ten. The DOM column sums patch withdrawals over ten generations and three seeds.
+The last column counts living bacterial species outside 20% in the original runs at
+generation ten.
+
+| Scenario | Cells/µL | Species | DOM consumed | Outside 20% |
+| --- | ---: | ---: | ---: | ---: |
+| Default | 32.41 → 41.06 | 35.7 → 32.0 | 1,892.84 → 1,698.57 | 5/107 |
+| PondOrigin | 10.07 → 14.89 | 26.0 → 30.7 | 245.14 → 46.95 | 13/78 |
+| SunlitForager | 35.89 → 35.83 | 52.7 → 50.3 | 970.30 → 830.38 | 10/158 |
+| NoUptake | 16.95 → 18.41 | 21.7 → 22.7 | 0 → 0 | 2/65 |
+
+Of 408 baseline species, 378 retained 20%, eight used 15%, twenty used 25% and two
+used 30%. All 407 species in the revised runs had 20%. Across generations 1–10,
+membrane crowding reduced uptake in 485 of 1,577 living bacterial observations in
+the revised runs. Uptake and metabolism matched the protein and space budgets in both
+builds. The organic uptake control recorded no importers or DOM consumption.
+
+PondOrigin had the largest exposure to the old trait. Strains outside 20% accounted
+for 33% of its pooled final density. Its drop in DOM use came from seeds 102 and 103
+(119.28 → 26.24 and 118.21 → 12.13). Seed 101 rose from 7.66 to 8.58. Removing
+mutation choices changes the search even when all surviving strains retain 20%.
+These three seeds per scenario cannot establish a lasting density or diversity effect.
+
+The lab checked 24,127 sources. In Default seed 101 at generation nine, four
+reconstructed catches exceeded exposed prey by at most 1.11 × 10⁻⁸ cells/µL.
+The report now applies the simulation's exposure cap within single-precision rounding
+of ordinary awards. Rechecking the saved observations left no accounting errors.
+Calibration seed 101 completed 1,696 paired trials and 18 reciprocal invasion cultures.
+
 ## Shared intracellular carbon
 
 Compared `f0126a509` (lab build `67546b273e50`) with the [organic import model](../systems/auto_evo.md#organic-import)

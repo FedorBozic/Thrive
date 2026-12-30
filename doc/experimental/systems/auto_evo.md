@@ -63,6 +63,11 @@ The remaining sections describe the earlier experiments and comparison path.
 
 ### Bacterial foraging
 
+The [nutrient transport](metabolism.md#nutrient-transport) share is fixed at 20%.
+Auto-Evo can change growth allocation and specialise transporters. The clade search
+can vary ammonia and phosphate independently. Organic uptake and hydrolases still
+compete with metabolism for protein.
+
 [Mutation plans](../../../simulation_parameters/common/evolutionary_strategies.json) offer the
 policies from the [tide pool trials](metabolism.md#photoferrotrophy-in-tide-pools) across diets.
 `ChangeForaging` can change behaviour alone or set individual transporter biases at their editor

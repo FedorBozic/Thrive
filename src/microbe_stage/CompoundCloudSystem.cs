@@ -280,7 +280,7 @@ public partial class CompoundCloudSystem : Node, IReadonlyCompoundClouds, ISaveL
 
     /// <summary>
     ///   Collect dissolved nutrients across the membrane footprint. Rate already includes the
-    ///   membrane type, transport allocation and crowding. Geometry supplies area and specialisation.
+    ///   membrane type and crowding. Geometry supplies area and specialisation.
     /// </summary>
     /// <returns>Whether the membrane overlaps a fresh corpse spill.</returns>
     public bool AbsorbCompounds(Vector3 position, float radius, CompoundBag storage,

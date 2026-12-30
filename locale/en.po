@@ -505,9 +505,9 @@ msgstr "Protein allocation"
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
-"Growth proteins help you divide sooner. More transporters improve uptake at all concentrations. Both leave fewer proteins for metabolism.\n"
+"Nutrient uptake always uses 20% of your protein. Investing more in growth helps you divide sooner and leaves less for metabolism.\n"
 "\n"
-"Tune ammonia and phosphate separately. Other covers glucose, iron and hydrogen sulfide. Move left to collect traces in dilute water or right to gather more on a short swim through a rich cloud. Each step costs 5 MP. Both rates compare with the middle setting at the same investment."
+"Tune ammonia and phosphate separately. Other covers glucose, iron and hydrogen sulfide. Move left to collect traces in dilute water or right to gather more on a short swim through a rich cloud. Each step costs 5 MP. Both rates compare with the middle setting."
 
 msgid "BACTERIAL_GROWTH"
 msgstr "Cell growth"

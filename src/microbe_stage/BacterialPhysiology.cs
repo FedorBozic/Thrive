@@ -28,7 +28,6 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
             proteins += demand.Enzymes;
         }
 
-        float transport = shape.TransportShare / 20.0f;
         float interiorLoad = cytoplasm / volume;
         float surfaceLoad = CalculateMembraneLoad(shape, membrane, out _);
         float proteinLoad = CalculateProteinLoad(shape, proteins, out float metabolism);
@@ -37,7 +36,7 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         float efficiency = Math.Min(Math.Min(storage, coverage), 1 / Math.Max(1, proteinLoad));
 
         return new BacterialPhysiology(interiorLoad, surfaceLoad, proteinLoad, storage,
-            efficiency * MathF.Sqrt(metabolism), coverage * MathF.Sqrt(transport));
+            efficiency * MathF.Sqrt(metabolism), coverage);
     }
 
     internal static float CalculateMembraneLoad(MorphologySettings shape, float systemArea, out float transportArea)
@@ -58,9 +57,9 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
 
     internal static (float Nutrients, float Organics) TransportSites(MorphologySettings shape)
     {
-        float transport = shape.TransportShare / 20.0f;
+        // The fixed nutrient share occupies 10% of the ancestral surface per unit of volume.
         float organic = shape.OrganicShare / 10.0f;
-        return (0.1f * transport, 0.22f * organic);
+        return (0.1f, 0.22f * organic);
     }
 
     internal static (float Interior, float Surface, float Enzymes) SystemDemand(

@@ -230,6 +230,9 @@ public class MicrobeEditorTests
         {
             card.InitializeDetails((Control)component.FindChild("Morphology", true, false));
             AssertThat(component.FindChild("MembraneTypes", true, false)).IsNull();
+            AssertThat(card.Details.HasNode("Morphology/Transport")).IsFalse();
+            AssertThat(card.Details.HasNode("Morphology/TransportRow/Value")).IsTrue();
+            AssertThat(card.Details.HasNode("Morphology/TransportTuning")).IsTrue();
             AssertThat(card.Details.HasNode("Morphology/OrganicRow/Organic")).IsTrue();
             AssertThat(card.Details.HasNode("Morphology/HydrolaseRow/Hydrolase")).IsTrue();
             AssertThat(card.Details.HasNode("MaintenanceBreakdown")).IsTrue();
@@ -336,7 +339,7 @@ public class MicrobeEditorTests
     public void FormTreeUsesInheritedNeighboursAndCurrentPrices()
     {
         var selector = new BacterialFormSelector();
-        var original = new MorphologySettings(0, 0, 0, 50, 5, -5);
+        var original = new MorphologySettings(0, 0, 0, 50, 5);
         var current = original;
         try
         {

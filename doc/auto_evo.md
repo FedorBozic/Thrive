@@ -360,10 +360,10 @@ shared pressures from overwhelming differences in resource use.
 
 On dissolved glucose and sulfide, multiply bacterial performance by the
 relative capture response `(P + K) / (P + K / U)`. P is the pooled energy
-budget for this compound, K its half-saturation constant, and U the uptake
-factor. This is the same response used for the uptake limit, relative to a
-reference with U = 1. It changes who captures a contested supply even when
-neither strain reaches its processing limit. The advantage fades as P rises.
+budget for this compound, K its half-saturation constant, and U the fraction
+of membrane demand that fits. This is the same response used for the uptake
+limit, relative to an uncrowded reference with U = 1. Crowding reduces capture
+even when neither strain reaches its processing limit. The penalty fades as P rises.
 It gives no special weight to rarity, ancestry or player status.
 
 Normalise per capita performance against the best competitor on that source.
@@ -419,9 +419,9 @@ multicellular organisms use a two-thirds power approximation from their size.
 
 Divide the source budget by the summed budget for the same compound plus a
 half-saturation constant (1,000 for glucose and 800 for other chemicals).
-For bacteria, divide that constant by the physiology uptake factor. This lets
-a higher transporter investment improve capture in dilute patches, while
-reducing the protein share available to metabolism. Enzyme quality and affinity
+For bacteria, divide that constant by the physiology uptake factor. Nutrient
+transport uses a fixed 20% of protein. Crowding the membrane lowers both
+maximum uptake and capture in dilute patches. Enzyme quality and affinity
 affect process throughput even when two competitors express the same quantity
 of the same enzyme. The process speed cache includes this environmental response.
 Multiply the resulting supply fraction by the per-cell limit and opening abundance. Multiple
@@ -1013,7 +1013,7 @@ withdrawals never debit the patch a second time.
 Bacteria with organic transporters can allocate 5 or 10 percentage points of
 protein to extracellular hydrolases. Acquisition costs 20 MP plus 1 MP per
 point. Expression reduces metabolic protein and costs 0.015 energy per point
-per unit of biomass even without particles. At least five percentage points
+per unit of biomass even without particles. At least 15 percentage points
 remain for metabolism. Losing all organic transport removes enzyme allocation
 as well. Older genomes begin without hydrolases.
 

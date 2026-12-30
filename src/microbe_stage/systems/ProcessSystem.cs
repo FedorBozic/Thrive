@@ -1461,11 +1461,10 @@ public partial class ProcessSystem : BaseSystem<World, float>
             size = leader.Get<MicrobeColony>().ColonyMembers.Length;
         }
 
-        // The absorber already includes membrane permeability and crowding. Remove the general
-        // transport allocation multiplier, since organic import has its own protein budget.
+        // The absorber already includes membrane permeability and crowding. Organic import
+        // has its own protein budget and shares the exposed surface with nutrient transport.
         double exposure = shape.SurfaceArea / default(MorphologySettings).SurfaceArea *
-            absorber.AbsorptionRate / MathF.Sqrt(shape.TransportShare / 20.0f) *
-            (1 - (1 - 1.0 / size) * (species.CompactColony ? 0.22 : 0.10));
+            absorber.AbsorptionRate * (1 - (1 - 1.0 / size) * (species.CompactColony ? 0.22 : 0.10));
         float imported = organics!.Import(position, shape.OrganicShare, exposure, bag, delta,
             Photosynthesis.PumpTransport(pumping * speed));
         if (imported > 0 && absorber.TotalAbsorbedCompounds is { } totals)

@@ -157,7 +157,6 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
             foreach (int step in new[] { -5, 5 })
             {
                 Offer(shape with { GrowthChange = Math.Clamp(shape.GrowthChange + step, -15, 15) });
-                Offer(shape with { TransportChange = Math.Clamp(shape.TransportChange + step, -15, 15) });
 
                 // Only clade flux scores transport at the habitat's dissolved concentrations.
                 if (allowTransportBias)

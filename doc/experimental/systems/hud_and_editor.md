@@ -73,12 +73,13 @@ the respective costs and MP. The health and process speed penalties each remaine
 then 70% left 95 and 90 MP. Undo restored 85% and 1.255 ATP/s. Redo restored 70%
 and 1.265 ATP/s. Selecting 100% again restored 100 MP and 1.25 ATP/s.
 
-**Protein allocation** groups growth, nutrient transport, organic uptake and extracellular
-enzymes with the remaining metabolic share. The [cell maintenance](metabolism.md#cellular-maintenance)
+**Protein allocation** shows the fixed 20% nutrient share and its membrane crowding
+multiplier. Growth, organic uptake and extracellular enzymes draw from the remaining
+80%, leaving the balance for metabolism. The [cell maintenance](metabolism.md#cellular-maintenance)
 breakdown and health gauge follow the allocation controls. The
 [transport sliders](metabolism.md#nutrient-transport) tune ammonia and phosphate
 separately. Other covers glucose, iron and hydrogen sulfide. Each pair of readouts compares
-the rate in very dilute water and at saturation with the middle setting at the same investment.
+the rate in very dilute water and at saturation with the middle setting.
 
 The central icon opens a tree rooted in the inherited form. Choose a neighbour or return
 to the inherited form. The tree stays open for adjusting the selected form's dimensions.

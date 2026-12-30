@@ -167,7 +167,7 @@ public class PhotosynthesisTests
         AssertThat(stretched.RhodopsinCoverage).IsEqualApprox(pumpArea, 0.00001f);
         AssertThat(stretched.MembraneColour).IsEqual(mixed.MembraneColour);
         AssertThat(stretched.Packing).IsEqual(mixed.Packing);
-        var moreSites = rod with { TransportChange = 10, OrganicShare = 5 };
+        var moreSites = rod with { OrganicShare = 5 };
         var uptake = CellAppearance.Calculate(layout, moreSites);
         var budget = BacterialPhysiology.Calculate(layout, moreSites);
         AssertThat(uptake.MembraneCoverage).IsEqualApprox(budget.MembraneLoad, 0.00001f);

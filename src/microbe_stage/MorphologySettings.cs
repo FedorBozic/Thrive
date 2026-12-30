@@ -45,7 +45,7 @@ public enum MembraneComposition : byte
 ///   scaled like an ellipsoid, with an equal-area radius and a separate vertical half-height.
 /// </summary>
 public readonly record struct MorphologySettings(int Elongation, int Taper, int Curvature, int VolumeChange = 0,
-    int GrowthChange = 0, int TransportChange = 0, int OrganicShare = 0, int HydrolaseShare = 0,
+    int GrowthChange = 0, int OrganicShare = 0, int HydrolaseShare = 0,
     BacterialForm Form = BacterialForm.Coccus, int PolarAsymmetry = 0, int Flattening = 0, int Angularity = 0,
     int SweepDegrees = 0, int WaveAmplitude = 0, int QuarterTurns = 0, int CoilSpacing = 0,
     int ArmLength = 0, int ArmWidth = 0, int ArmCount = 0, int ForkAngle = 0,
@@ -54,6 +54,9 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
 {
     public const int FormCost = 15;
     public const int MinimumShaping = 20;
+
+    // Tuning substrate affinity uses the same constitutive set of transporters.
+    public const int NutrientTransportShare = 20;
 
     // Older archives and callers describe a rod entirely by its dimensions.
     public BacterialForm Form { get; init; } = Form == BacterialForm.Coccus &&
@@ -81,7 +84,6 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
 
     // Percentage points relative to ancestral expression. Older genomes have zero changes.
     public int GrowthShare => 25 + Math.Clamp(GrowthChange, -15, 15);
-    public int TransportShare => 20 + Math.Clamp(TransportChange, -15, 15);
 
     // Negative favours trace uptake, positive favours rapid turnover in concentrated clouds.
     public int AmmoniaBias { get; init; }
@@ -99,12 +101,11 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         _ => throw new InvalidOperationException("Unknown membrane composition"),
     };
 
-    public int MetabolismShare => 100 - GrowthShare - TransportShare - OrganicShare - HydrolaseShare;
+    public int MetabolismShare => 100 - GrowthShare - NutrientTransportShare - OrganicShare - HydrolaseShare;
     public float GrowthFactor => MathF.Sqrt(GrowthShare / 25.0f);
     public MorphologySettings Geometry => this with
     {
         GrowthChange = 0,
-        TransportChange = 0,
         AmmoniaBias = 0,
         PhosphateBias = 0,
         OtherNutrientBias = 0,
@@ -115,9 +116,8 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         Undulation = 0,
     };
 
-    // Hydrolysis needs a way to import the products. Keep at least one metabolic increment.
-    public int HydrolaseLimit => OrganicShare > 0 ?
-        Math.Min(10, 95 - GrowthShare - TransportShare - OrganicShare) : 0;
+    // Hydrolysis needs a way to import the products. Even at maximum investment 15% remains for metabolism.
+    public int HydrolaseLimit => OrganicShare > 0 ? 10 : 0;
 
     public bool IsRound => Form == BacterialForm.Coccus && Elongation == 0 && Taper == 0 && Curvature == 0;
     public float RelativeVolume => (100 + Math.Clamp(VolumeChange, -65, 700)) / 100.0f;
@@ -185,10 +185,16 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         var shape = new MorphologySettings(Math.Clamp(reader.ReadInt32(), -100, 100),
             Math.Clamp(reader.ReadInt32(), 0, 100), Math.Clamp(reader.ReadInt32(), -100, 100),
             hasSize ? Math.Clamp(reader.ReadInt32(), -65, 700) : 0,
-            hasAllocation ? Math.Clamp(reader.ReadInt32(), -15, 15) : 0,
-            hasAllocation ? Math.Clamp(reader.ReadInt32(), -15, 15) : 0,
-            hasOrganicTransport ? Math.Clamp(reader.ReadInt32(), 0, 15) : 0,
-            hasHydrolases ? reader.ReadInt32() : 0).LimitHydrolases();
+            hasAllocation ? Math.Clamp(reader.ReadInt32(), -15, 15) : 0);
+
+        if (hasAllocation)
+            reader.ReadInt32(); // Retired nutrient allocation offset.
+
+        if (hasOrganicTransport)
+            shape = shape with { OrganicShare = Math.Clamp(reader.ReadInt32(), 0, 15) };
+
+        if (hasHydrolases)
+            shape = shape with { HydrolaseShare = Math.Clamp(reader.ReadInt32(), 0, shape.HydrolaseLimit) };
 
         if (!hasForm)
             return shape;
@@ -337,7 +343,6 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         {
             VolumeChange = VolumeChange,
             GrowthChange = GrowthChange,
-            TransportChange = TransportChange,
             AmmoniaBias = AmmoniaBias,
             PhosphateBias = PhosphateBias,
             OtherNutrientBias = OtherNutrientBias,
@@ -358,8 +363,7 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     public double MutationCostTo(MorphologySettings target)
     {
         double sizeCost = 15 * Math.Abs(Math.Log2(target.RelativeVolume / (double)RelativeVolume));
-        double allocationCost = 0.5 * (Math.Abs(GrowthShare - target.GrowthShare) +
-            Math.Abs(TransportShare - target.TransportShare));
+        double allocationCost = 0.5 * Math.Abs(GrowthShare - target.GrowthShare);
         allocationCost += 5 * (Math.Abs(AmmoniaBias - target.AmmoniaBias) +
             Math.Abs(PhosphateBias - target.PhosphateBias) + Math.Abs(OtherNutrientBias - target.OtherNutrientBias));
         allocationCost += 5 * Math.Abs((int)Composition - (int)target.Composition);
@@ -405,7 +409,7 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         writer.Write(Curvature);
         writer.Write(VolumeChange);
         writer.Write(GrowthChange);
-        writer.Write(TransportChange);
+        writer.Write(0); // Reserved nutrient allocation offset.
         writer.Write(OrganicShare);
         writer.Write(HydrolaseShare);
         writer.Write(AmmoniaBias);

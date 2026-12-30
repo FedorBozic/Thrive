@@ -27,7 +27,7 @@ public class MicrobeGrowthCompoundsMatchCalculation
 
         var system = species.Organelles[0];
         float baseline = ProcessSystem.GetOrganelleProcesses(system)[0].Rate;
-        species.Morphology = new MorphologySettings(0, 0, 0, -50, 5, 10);
+        species.Morphology = new MorphologySettings(0, 0, 0, -50, 5);
         species.OnEdited();
         var budget = species.Physiology;
         Assertions.AssertThat(budget.StorageFactor).IsLess(1.0f);

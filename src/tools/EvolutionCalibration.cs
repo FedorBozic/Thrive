@@ -144,8 +144,6 @@ internal static class EvolutionCalibration
             {
                 SetCloud(patch, Compound.Glucose, stock);
                 Compare("Supply", "Identical", opening, stock);
-                foreach (int change in new[] { -15, -5, 5, 15 })
-                    Compare("Transport", $"{20 + change}%", opening, stock, new Design(Transport: change));
 
                 foreach (int volume in new[] { 50, 75, 150, 200, 400 })
                     Compare("Volume", $"{volume}%", opening, stock, new Design(Volume: volume));
@@ -635,23 +633,20 @@ internal static class EvolutionCalibration
         var cache = new SimulationCache(world.WorldSettings);
         var strict = world.WorldSettings.AutoEvoConfiguration.StrictNicheCompetition;
         var rows = new List<Invasion>();
-        foreach (int change in new[] { -10, 0, 10 })
+        foreach (float supply in new[] { 0.25f, 1, 6 })
         {
-            foreach (float supply in new[] { 0.25f, 1, 6 })
+            foreach (int renewal in new[] { 0, 8, 100 })
             {
-                foreach (int renewal in new[] { 0, 8, 100 })
-                {
-                    Trace(change, supply, renewal, true);
-                    Trace(change, supply, renewal, false);
-                }
+                Trace(supply, renewal, true);
+                Trace(supply, renewal, false);
             }
         }
 
         return rows;
 
-        void Trace(int change, float supply, int renewal, bool rare)
+        void Trace(float supply, int renewal, bool rare)
         {
-            var test = CreateCell(patch, 1, new Design(Transport: change));
+            var test = CreateCell(patch, 1, new Design());
             var reference = CreateCell(patch, 2, new Design());
             var competition = new ResourceCompetition();
             double opening = rare ? 25 : 1000;
@@ -698,7 +693,8 @@ internal static class EvolutionCalibration
                 double selected = PopulationDynamics.Advance(opening, capacity);
                 double otherSelected = PopulationDynamics.Advance(resident, otherCapacity);
                 double consumed = source.Withdrawal((double)energy + other);
-                rows.Add(new Invasion(seed, change + 20, supply, renewal, rare, round, stock, source.Available,
+                rows.Add(new Invasion(seed, MorphologySettings.NutrientTransportShare, supply, renewal, rare,
+                    round, stock, source.Available,
                     consumed, opening, resident, energy, other, cost, otherCost, capacity, otherCapacity,
                     selected, otherSelected));
                 opening = selected;
@@ -969,7 +965,7 @@ internal static class EvolutionCalibration
         var cell = new MicrobeSpecies(id, "Calibration", $"cell{id}")
         {
             MembraneType = parameters.GetMembrane("single"),
-            Morphology = new MorphologySettings(0, 0, 0, design.Volume - 100, TransportChange: design.Transport,
+            Morphology = new MorphologySettings(0, 0, 0, design.Volume - 100,
                 OrganicShare: design.Organic, HydrolaseShare: design.Hydrolases),
             ColonySize = design.Size,
             CompactColony = design.Compact,
@@ -1052,7 +1048,7 @@ internal static class EvolutionCalibration
         int Round, float Stock, double Opening, float Energy, float Cost, double Capacity, double Killed,
         double Selected);
 
-    private sealed record Design(int Volume = 100, int Transport = 0, int Size = 1,
+    private sealed record Design(int Volume = 100, int Size = 1,
         bool Compact = false, MineralSystems Minerals = MineralSystems.None, int Organic = 0,
         int Hydrolases = 0);
 }

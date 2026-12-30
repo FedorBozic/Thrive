@@ -191,8 +191,13 @@ remains a patch process. See [population accounting](auto_evo.md#organic-import)
 
 ## Nutrient transport
 
-**Implemented on `codex/granular-uptake` from `8dc0f1321`.** In Systems → Protein allocation,
-the nutrient share pays for transport sites. Ammonia and phosphate each have a seven-position
+Bacteria reserve 20% of protein for nutrient transport. The sites occupy 10% of the
+ancestral membrane area per unit of relative volume. Growth starts at 25% and metabolism
+at 55%. With maximum growth (40%), [organic uptake](#dissolved-organic-carbon) (15%) and
+extracellular enzymes (10%), metabolism retains 15%. Organic uptake has its own sites
+and protein cost. Both routes lose efficiency when the membrane is crowded.
+
+In Systems → Protein allocation, ammonia and phosphate each have a seven-position
 slider from Traces to Peak. Other sets glucose, iron and hydrogen sulfide together. All three
 start in the middle. Each step from the inherited position costs 5 MP before modifiers.
 For example, moving ammonia to Peak and phosphate to Traces from the middle costs 30 MP.
@@ -208,8 +213,8 @@ started each generation with full background and could retain AI cells in the sa
 [local concentration](../integration_contracts.md#a-reference-water-sample) C in µM.
 For slider position b from −3 to 3 set t = 2^(b/3). Each solute has its own rate in bag
 units per gameplay second, `area × efficiency × V × t × C / (C + K × t³)`. Area is relative
-to the ancestral sphere. Efficiency includes membrane absorption, transporter expression and
-surface crowding. The `Uptake` entries in
+to the ancestral sphere. Efficiency includes membrane absorption and surface crowding.
+The `Uptake` entries in
 [compounds.json](../../../simulation_parameters/microbe_stage/compounds.json) supply
 `MaximumRate` and `HalfSaturation` for both live and Auto-Evo transport.
 The provisional reference values are shown below.

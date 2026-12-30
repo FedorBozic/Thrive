@@ -152,7 +152,7 @@ internal static class EvolutionTelemetry
                 s.Morphology.Taper,
                 s.Morphology.Curvature,
                 s.Morphology.GrowthShare,
-                s.Morphology.TransportShare,
+                TransportShare = MorphologySettings.NutrientTransportShare,
                 s.Morphology.OrganicShare,
                 s.Morphology.HydrolaseShare,
                 Physical = s.IsBacteria ? BacterialMeasurements(s) : null,
