@@ -795,6 +795,7 @@ separately. Grains get more numerous and brighter with the fourth-root display d
 compound colours set the direction and tint of each bundle, with a warmer gold core for sulfide.
 Glints mark the existing contour levels, including the two extra sulfide bands. Dissolved organic
 matter keeps its adjusted contour levels but uses the same particle intensity scale as other solutes.
+Particulate organic matter uses the standard trails and contour levels in its own amber colour.
 The grid sets the extent and movement of each deposit. Local curls are illustrative and give no
 information about current direction. Use the HUD for numerical readings, especially in mixtures.
 
@@ -853,9 +854,14 @@ geometry. Differences on High were within 0.05 ms of ordinary debris.
 ### Husk fragments and floating hazards
 
 Wireframe Mode draws torn membranes and shreds in [OrganicFloc](../../../shaders/OrganicFloc.gdshader)
-as broken violet triangles. The existing folds, tear boundary, depth attenuation and drift remain.
+as broken violet triangles.
+The existing folds, tear boundary, depth attenuation and drift remain.
 Facets fade independently and short bands slip out of alignment. Fine lines fade at distance to
 leave the torn contour legible. The effect applies to both drifting and deposited remains.
+
+[Ghost membranes](play_area.md#ghost-membranes) instead share the live cell's
+[double contour and pigment colours](../../../shaders/WireframeModeCell.gdshaderinc).
+The thinner film lets the POM trails show through the empty interior and the torn edges.
 
 Each [floating toxin](../../../src/microbe_stage/ToxinCloud.tscn) shows one crimson point.
 [Digital interference](../../../shaders/WireframeModeHazard.gdshader) shifts horizontal strips and

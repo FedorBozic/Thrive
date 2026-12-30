@@ -57,6 +57,9 @@ public static class ComponentDeserializers
             case ThriveArchiveObjectType.ComponentGameteCell:
                 entity.Add(GameteCellHelpers.ReadFromArchive(reader, version));
                 return true;
+            case ThriveArchiveObjectType.ComponentGhostMembraneSource:
+                entity.Add(GhostMembraneSource.ReadFromArchive(reader, version));
+                return true;
             case ThriveArchiveObjectType.ComponentMicrobeSex:
                 entity.Add(MicrobeSexHelpers.ReadFromArchive(reader, version));
                 return true;

@@ -134,6 +134,21 @@ public partial class MicrobePhysicsCreationAndSizeSystem : BaseSystem<World, flo
     }
 
     [Query]
+    private void CreateGhostShape(in GhostMembraneSource source, ref PhysicsShapeHolder holder,
+        ref CurrentAffected current)
+    {
+        if (holder.Shape != null)
+            return;
+
+        // Keep the resting footprint, including concavities, but omit all cellular attachments.
+        var data = source.Shape;
+        float density = GhostMembrane.Density * data.Morphology.CollisionDensityFactor;
+        holder.Shape = PhysicsShape.GetOrCreateMicrobeShape(data.Vertices2D, data.VertexCount, density,
+            data.IsBacteria, data.Morphology);
+        current.EffectStrength = GhostMembrane.CurrentResponse(holder.Shape.GetMass());
+    }
+
+    [Query]
     [None<AttachedToEntity>]
     [All<MicrobePhysicsExtraData, OrganelleContainer>]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

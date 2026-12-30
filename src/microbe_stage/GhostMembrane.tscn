@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://byx2j03j1x22e"]
+
+[ext_resource type="Script" uid="uid://eew8sjy61pm5" path="res://src/microbe_stage/GhostMembrane.cs" id="1_shell"]
+[ext_resource type="Shader" uid="uid://djg0bvy5cqi2k" path="res://shaders/GhostMembrane.gdshader" id="2_shell"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_shell"]
+resource_local_to_scene = true
+shader = ExtResource("2_shell")
+shader_parameter/dissolveValue = 0.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_shell"]
+radius = 1.0
+height = 2.0
+radial_segments = 56
+rings = 28
+
+[node name="GhostMembrane" type="MeshInstance3D"]
+material_override = SubResource("ShaderMaterial_shell")
+cast_shadow = 0
+extra_cull_margin = 0.3
+mesh = SubResource("SphereMesh_shell")
+script = ExtResource("1_shell")

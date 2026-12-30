@@ -40,7 +40,9 @@ internal sealed class DissolvedOrganics
     private readonly Sample empty = new(0, 0);
     private readonly List<Outlet> outlets = new();
     private readonly List<Pulse> pending = new();
+    private readonly List<(uint Species, int Index, ICellDefinition Cell, double Weight)> residents = new();
 
+    private Patch? sourcePatch;
     private CompoundCloudPlane? plane;
     private ParticulateCloud? particulate;
     private bool legacyParticles;
@@ -119,6 +121,8 @@ internal sealed class DissolvedOrganics
     public void SetPatch(Patch patch, int generation, double secondsPerDay = 60)
     {
         particles = ParticulateOrganics.For(patch);
+        sourcePatch = patch;
+        residents.Clear();
         stock = patch.CurrentSnapshot.OrganicMatter;
         vents = patch.BiomeType == BiomeType.Vents;
         var next = WorldSeed.Derive(particles.Seed, WorldSeed.Domain.DissolvedOrganics, generation);
@@ -196,7 +200,7 @@ internal sealed class DissolvedOrganics
 
                 var site = portion.Site;
                 if (site is { IsSnow: true } parcel && spawns != null)
-                    spawns.QueueMarineSnow(particles.CreateSnow(parcel.Biomass), parcel.Position, parcel.Key);
+                    spawns.QueueOrganicChunk(particles.CreateSnow(parcel.Biomass), parcel.Position, parcel.Key);
 
                 if (legacy)
                 {
@@ -213,6 +217,20 @@ internal sealed class DissolvedOrganics
                 double dose = ParticulateOrganics.DissolvedExcess(sampleSeed, tile, excess.Dissolved, out var diffuse);
                 samples.Add(tile, new Sample((Background.Dissolved + diffuse) * SampleVolume,
                     Background.Particulate * SampleVolume + portion.Dispersed));
+
+                // Only the opening of a suspended aggregate can leave a shell. It contains no POM.
+                if (spawns != null && site is { IsSnow: false } floc && GhostMembrane.For(floc) is { } shell)
+                {
+                    GhostMembraneSource? source = null;
+                    if (SelectDonor(floc.Key) is { } donor)
+                    {
+                        source = GhostMembraneSource.From(donor);
+                        shell.ChunkScale = donor.IsBacteria ? Constants.BACTERIA_CELL_SCALE : 1;
+                        shell.Radius = source.Value.Shape.Radius * shell.ChunkScale;
+                    }
+
+                    spawns.QueueOrganicChunk(shell, floc.Position, floc.Key, source);
+                }
 
                 // Snow owns its entire parcel. Only the suspended excess funds timed discharges.
                 const double opening = 1 - FollowUpCount * FollowUpFraction;
@@ -373,6 +391,59 @@ internal sealed class DissolvedOrganics
         lock (sample)
         {
             return (compound == Compound.DissolvedOrganicMatter ? sample.Dissolved : sample.Particulate) / SampleVolume;
+        }
+    }
+
+    // Microbe populations count cells, including every member of a colony. Multicellular
+    // populations count organisms, so each placed cell in the body plan contributes once.
+    internal ICellDefinition? SelectDonor(long key)
+    {
+        if (sourcePatch == null)
+            return null;
+
+        residents.Clear();
+        foreach (var species in sourcePatch.SpeciesInPatch.Keys)
+        {
+            double population = sourcePatch.GetSpeciesGameplayPopulation(species);
+            if (species.Obsolete || population <= 0)
+                continue;
+
+            if (species is MicrobeSpecies microbe)
+            {
+                AddCell(microbe, species.ID, 0, population);
+            }
+            else if (species is MulticellularSpecies multicellular)
+            {
+                var cells = multicellular.ModifiableGameplayCells;
+                for (int i = 0; i < cells.Count; ++i)
+                    AddCell(cells[i], species.ID, i, population);
+            }
+        }
+
+        if (residents.Count == 0)
+            return null;
+
+        // Keep the draw independent of insertion order, shell retention, lysis and cloud geometry.
+        residents.Sort(static (a, b) => (a.Species, a.Index).CompareTo((b.Species, b.Index)));
+        double total = 0;
+        foreach (var resident in residents)
+            total += resident.Weight;
+
+        var random = new XoShiRo128starstar(long.RotateLeft(key, 37));
+        double draw = total * random.NextDouble();
+        foreach (var resident in residents)
+        {
+            draw -= resident.Weight;
+            if (draw < 0)
+                return resident.Cell;
+        }
+
+        return residents[^1].Cell;
+
+        void AddCell(ICellDefinition cell, uint id, int index, double population)
+        {
+            if (cell.MembraneType != null && (cell.IsBacteria || cell.ModifiableOrganelles.Count > 0))
+                residents.Add((id, index, cell, population));
         }
     }
 

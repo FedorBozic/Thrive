@@ -265,29 +265,9 @@ vec4 shadedCloud(vec4 density, vec4 contours, float pixel, float peak, float tim
     }
 }
 
-// Borrow the broken violet facets of cellular remains. Bend the wires more than
-// the grains and fade them out before each triangle spans only a few pixels.
-vec4 particulateWireframe(vec2 point, float pixel, float cover, float pocket, float opacity) {
-    vec2 grid = (point + 1.8 * (point - waterPosition)) * vec2(2.35, 2.7);
-    grid.x += 0.5 * grid.y;
-    vec3 edges = abs(fract(vec3(grid, grid.x - grid.y) + 0.5) - 0.5);
-    float nearest = min(min(edges.x, edges.y), edges.z);
-    float width = max(0.001, 1.96 * pixel);
-    float distant = smoothstep(0.06, 0.20, pixel);
-    float wire = (1.0 - smoothstep(0.10 * width, 0.94 * width, nearest)) * (1.0 - distant);
-    float intact = smoothstep(0.28, 0.65, pocket);
-    float mesh = (0.034 + 0.105 * distant + 0.72 * wire) * (0.11 + 0.89 * intact);
-
-    float grains = suspendedGrains(point * 3.7, pixel * 1.85, cover);
-    grains += suspendedGrains(point * 1.55 + 0.31, pixel * 0.775, cover);
-    float fleck = min(1.0, grains * 2.75);
-    vec3 tint = mix(vec3(0.49, 0.27, 1.02), vec3(1.18, 0.46, 0.23), fleck);
-    return vec4(tint, min(0.78, (mesh + fleck) * opacity * (0.23 + 0.77 * cover)));
-}
-
 // The measured density supplies the silhouette in place of the radius of an individual tuft.
 // Keep the fine texture in world space so it doesn't jump as the grid changes sectors.
-vec4 particulateCloud(float density, float pixel, float time, bool wireframeMode) {
+vec4 particulateCloud(float density, float pixel, float time) {
     vec2 drift = cloudFlow(waterPosition * 0.021, time);
     vec2 point = waterPosition + turbulence * (0.54 * drift + 0.17 * cloudFlow(waterPosition * 0.08, time));
 
@@ -298,8 +278,6 @@ vec4 particulateCloud(float density, float pixel, float time, bool wireframeMode
     float variation = 1.54 * (clump - 0.5) + 0.86 * (pocket - 0.5);
     float cover = smoothstep(0.25, 1.02, density + max(-0.36, variation));
     float opacity = smoothstep(0.16, 0.83, density) * (0.12 + 0.88 * cover);
-    if (wireframeMode)
-        return particulateWireframe(point, pixel, cover, pocket, opacity);
 
     float edge = 1.16 - 0.94 * cover + 0.54 * (pocket - 0.5);
     float night = snowNight();
@@ -323,9 +301,10 @@ void fragment() {
     vec4 density = encoded;
     bool wireframeMode = wireframeModeLocked || (chemicalView && visualBiome == VENTS);
 
-    // Keep the particulate layer separate from the colour weights and contours of solutes.
+    // Wireframe Mode traces POM with the same density bands and trails as every other
+    // compound. In ordinary light and chemical view it has its own clumped gel layer.
     float particles = 0.0;
-    if (particulateChannel >= 0) {
+    if (particulateChannel >= 0 && !wireframeMode) {
         particles = density[particulateChannel];
         density[particulateChannel] = 0.0;
         encoded[particulateChannel] = 0.0;
@@ -378,7 +357,7 @@ void fragment() {
     }
 
     if (particles >= 0.16) {
-        vec4 gel = particulateCloud(particles, pixel, time, wireframeMode);
+        vec4 gel = particulateCloud(particles, pixel, time);
         float behind = gel.a * (1.0 - cloud.a);
         cloud.rgb = (cloud.rgb * cloud.a + gel.rgb * behind) / max(0.00001, cloud.a + behind);
         cloud.a += behind;

@@ -441,15 +441,17 @@ public partial class SpawnSystem : BaseSystem<World, float>, ISpawnSystem, IArch
     ///   Organic water tiles are already sampled, including the initial field. Use the nearby water
     ///   clearance rule and normal queue limits without a second density roll or a distant-sector gate.
     /// </summary>
-    internal void QueueMarineSnow(ChunkConfiguration chunk, Vector3 position, long key)
+    internal void QueueOrganicChunk(ChunkConfiguration chunk, Vector3 position, long key,
+        GhostMembraneSource? source = null)
     {
         if (!IsEnabled || estimateEntityCount + queuedSpawns.Count >= Settings.Instance.MaxSpawnedEntities.Value)
             return;
 
-        // Keep mesh selection independent of the draw that chose snow over a floc.
+        // Keep mesh selection independent of the draws that chose snow or a ghost membrane.
         var spawner = new ChunkSpawner(chunk, new XoShiRo128starstar(long.RotateLeft(key, 17)), Cancel)
         {
             SpawnRadius = Constants.MICROBE_SPAWN_RADIUS,
+            MembraneSource = source,
         };
         queuedSpawns.AddToBack(spawner.Spawn(worldSimulation, position, this));
 

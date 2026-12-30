@@ -184,6 +184,11 @@ Dispersed material joins the finite background. Use the same biomass per density
 volume as DOM below. The two channels are separate inventories. Marine snow keeps its own
 compound bag and never seeds the POM channel.
 
+An opening floc can also leave a [ghost membrane](systems/play_area.md#ghost-membranes).
+Use the patch's gameplay population directly for microbes, counting each colony member
+once. Weight each placed cell in a multicellular body plan by the organism density.
+Shells carry no food and change neither population nor organic inventory.
+
 For live contact, cap private import by the exposed DOM transport rate times
 `HydrolaseShare / (HydrolaseShare + 5)`, elapsed seconds and glucose headroom.
 Divide the allowed private biomass by `ParticulateOrganicPressure.PrivateFraction`

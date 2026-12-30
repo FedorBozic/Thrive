@@ -44,6 +44,11 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
 
     public Compound[] Compounds = null!;
 
+    // At the default resolution each pixel of advection moves a cloud two world units.
+    internal const float ReferenceDrift = 2 * VISCOSITY * ADVECTION_TIME_SCALE;
+
+    private const float ADVECTION_TIME_SCALE = 100.0f;
+
     // TODO: give each cloud (compound type) a viscosity value in the JSON file and use it instead.
     private const float VISCOSITY = 0.0525f;
 
@@ -476,7 +481,7 @@ public partial class CompoundCloudPlane : MeshInstance3D, ISaveLoadedTracked, IA
     /// </summary>
     public void QueueAdvectCloud(float deltaTime, List<Task> queue)
     {
-        deltaTime *= 100.0f;
+        deltaTime *= ADVECTION_TIME_SCALE;
 
         int slices = Constants.CLOUD_PLANE_SQUARES_PER_SIDE * Constants.CLOUD_PLANE_SQUARES_PER_SIDE;
 

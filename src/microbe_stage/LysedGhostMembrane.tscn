@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cuitwqigmjd6y"]
+
+[ext_resource type="PackedScene" uid="uid://byx2j03j1x22e" path="res://src/microbe_stage/GhostMembrane.tscn" id="1_shell"]
+
+[node name="LysedGhostMembrane" instance=ExtResource("1_shell")]
+instance_shader_parameters/lysed = true

@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using Arch.Core;
+using Arch.Core.Extensions;
 using Arch.System;
 using Components;
 using Godot;
@@ -17,6 +19,7 @@ using World = Arch.Core.World;
 ///   </para>
 /// </remarks>
 [RunsOnMainThread]
+[ReadsComponent(typeof(GhostMembraneSource))]
 public partial class PathBasedSceneLoader : BaseSystem<World, float>
 {
     /// <summary>
@@ -41,7 +44,7 @@ public partial class PathBasedSceneLoader : BaseSystem<World, float>
 
     [Query]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void Update(ref PathLoadedSceneVisuals sceneVisuals, ref SpatialInstance spatial)
+    private void Update(ref PathLoadedSceneVisuals sceneVisuals, ref SpatialInstance spatial, in Entity entity)
     {
         // Skip update if nothing to do
         if (sceneVisuals.ScenePath == sceneVisuals.LastLoadedScene)
@@ -87,6 +90,8 @@ public partial class PathBasedSceneLoader : BaseSystem<World, float>
         try
         {
             var instancedScene = scene.Instantiate<Node3D>();
+            if (instancedScene is GhostMembrane membrane && entity.Has<GhostMembraneSource>())
+                membrane.Apply(entity.Get<GhostMembraneSource>());
 
             if (sceneVisuals.AttachDirectlyToScene)
             {

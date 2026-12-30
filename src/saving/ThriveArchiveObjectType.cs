@@ -337,6 +337,7 @@ public enum ThriveArchiveObjectType : uint
     ParticulateOrganicPressure = 4421,
     PilusUpgrades = 4422,
     InjectorUpgrades = 4423,
+    ComponentGhostMembraneSource = 4424,
 
     // Special flag types
     ExtendedOrganelleLayout = OrganelleLayout | ArchiveObjectType.ExtendedTypeFlag,

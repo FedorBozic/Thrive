@@ -157,6 +157,7 @@ public static class SpawnHelpers
         Engulfable = 1 << 7,
         UsesDamageTouch = 1 << 8,
         HasMicrobeShaderParameters = 1 << 9,
+        HasMembraneSource = 1 << 10,
     }
 
     /// <summary>
@@ -329,7 +330,7 @@ public static class SpawnHelpers
     public static Entity SpawnChunkWithoutFinalizing(IWorldSimulation worldSimulation,
         CommandBuffer commandRecorder, ChunkConfiguration chunkType, Vector3 location, Random random,
         bool microbeDrop, Vector3 initialVelocity, (Quaternion Rotation, Vector3 Spin)? organelleMotion = null,
-        Vector3? corpseOrigin = null)
+        Vector3? corpseOrigin = null, GhostMembraneSource? membraneSource = null)
     {
         // Resolve the final chunk settings as the chunk configuration is a group of potential things
         var selectedMesh = chunkType.Meshes.Random(random);
@@ -337,9 +338,10 @@ public static class SpawnHelpers
         if (marineSnow)
             selectedMesh = MarineSnow.FromSource(selectedMesh.ScenePath);
 
-        // Ejected organelles keep their orientation. Other chunks spawn with random rotation
-        // (on the 2D plane if it's an Easter egg).
-        var rotationAxis = chunkType.EasterEgg ? new Vector3(0, 1, 0) : new Vector3(0, 1, 1);
+        // Ejected organelles keep their orientation. Give flattened shells a random bearing
+        // in the swimming plane so the opening is visible when they first appear.
+        bool ghost = selectedMesh.ScenePath is GhostMembrane.IntactPath or GhostMembrane.LysedPath;
+        var rotationAxis = chunkType.EasterEgg || ghost ? Vector3.Up : new Vector3(0, 1, 1);
 
         // Determine which signature to use
         bool siderophoreTarget = chunkType.Name == "BIG_IRON_CHUNK";
@@ -371,8 +373,15 @@ public static class SpawnHelpers
             flags |= ChunkComponentFlag.Vents;
         if (timedLife)
             flags |= ChunkComponentFlag.TimedLife;
-        if (simpleShape)
+        if (membraneSource.HasValue)
+        {
+            flags |= ChunkComponentFlag.HasMembraneSource;
+        }
+        else if (simpleShape)
+        {
             flags |= ChunkComponentFlag.SimpleShape;
+        }
+
         if (engulfable)
             flags |= ChunkComponentFlag.Engulfable;
         if (usesDamageTouch)
@@ -543,14 +552,19 @@ public static class SpawnHelpers
         {
             // Particles lock rotation to make sure they don't rotate on hit
             AxisLock = selectedMesh.IsParticles ? Physics.AxisLockType.YAxisWithRotation : Physics.AxisLockType.YAxis,
-            LinearDamping = organelleMotion.HasValue ? 0.65f : Constants.CHUNK_PHYSICS_DAMPING,
+            LinearDamping = ghost ? GhostMembrane.Damping :
+                organelleMotion.HasValue ? 0.65f : Constants.CHUNK_PHYSICS_DAMPING,
             AngularDamping = organelleMotion.HasValue ? 0.75f : null,
             Velocity = initialVelocity,
             AngularVelocity = organelleMotion?.Spin ?? Vector3.Zero,
             TrackVelocity = organelleMotion.HasValue,
         });
 
-        if (simpleShape)
+        if (membraneSource is { } source)
+        {
+            commandRecorder.Set(entity, source);
+        }
+        else if (simpleShape)
         {
             commandRecorder.Set(entity, new SimpleShapeCreator(SimpleShapeType.Sphere, chunkType.Radius,
                 chunkType.PhysicsDensity));
@@ -609,7 +623,15 @@ public static class SpawnHelpers
             });
         }
 
-        commandRecorder.Set<CurrentAffected>(entity);
+        if (ghost && !membraneSource.HasValue)
+        {
+            commandRecorder.Set(entity, new CurrentAffected(GhostMembrane.CurrentResponse(chunkType)));
+        }
+        else
+        {
+            commandRecorder.Set<CurrentAffected>(entity);
+        }
+
         commandRecorder.Set<ManualPhysicsControl>(entity);
 
         // Despawn chunks when there are too many
@@ -1740,9 +1762,16 @@ public static class SpawnHelpers
                 temp.Add(typeof(FadeOutActions));
             }
 
-            temp.Add((flags & ChunkComponentFlag.SimpleShape) != 0 ?
-                typeof(SimpleShapeCreator) :
-                typeof(CollisionShapeLoader));
+            if ((flags & ChunkComponentFlag.HasMembraneSource) != 0)
+            {
+                temp.Add(typeof(GhostMembraneSource));
+            }
+            else
+            {
+                temp.Add((flags & ChunkComponentFlag.SimpleShape) != 0 ?
+                    typeof(SimpleShapeCreator) :
+                    typeof(CollisionShapeLoader));
+            }
 
             if ((flags & ChunkComponentFlag.Engulfable) != 0)
                 temp.Add(typeof(Engulfable));
@@ -2073,12 +2102,15 @@ public class ChunkSpawner : Spawner
 
     public override float TerrainCollisionRadius => chunkType.Radius;
 
+    internal GhostMembraneSource? MembraneSource { get; init; }
+
     public override SpawnQueue Spawn(IWorldSimulation worldSimulation, Vector3 location, ISpawnSystem spawnSystem)
     {
         return new SingleItemSpawnQueue((out entity) =>
         {
-            var recorder = SpawnHelpers.SpawnChunkWithoutFinalizing(worldSimulation,
-                chunkType, location, random, false, out entity);
+            var recorder = worldSimulation.StartRecordingEntityCommands();
+            entity = SpawnHelpers.SpawnChunkWithoutFinalizing(worldSimulation, recorder, chunkType, location, random,
+                false, Vector3.Zero, membraneSource: MembraneSource);
 
             ModLoader.ModInterface.TriggerOnChunkSpawned(entity, true, recorder);
 

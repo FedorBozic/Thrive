@@ -428,6 +428,282 @@ public class LiveOrganicTests
     }
 
     [TestCase]
+    public void GhostDonorsFollowLocalCellCountsRegardlessOfColonySizeAndInsertionOrder()
+    {
+        var first = CreatePatch(0, 200);
+        var second = CreatePatch(0, 200);
+        var colony = CreateDonor(1);
+        colony.ColonySize = 4;
+        var solitary = CreateDonor(2);
+        var obsolete = CreateDonor(3);
+        obsolete.Obsolete = true;
+        first.AddSpecies(colony, 100);
+        first.AddSpecies(solitary, 300);
+        first.AddSpecies(obsolete, 1000);
+        second.AddSpecies(solitary, 300);
+        second.AddSpecies(colony, 100);
+        var a = new DissolvedOrganics();
+        var b = new DissolvedOrganics();
+        a.SetPatch(first, 1);
+        b.SetPatch(second, 1);
+
+        int colonial = 0;
+        for (int i = 0; i < 512; ++i)
+        {
+            long key = WorldSeed.Derive(101, WorldSeed.Domain.OrganicGraveyards, i);
+            var donor = a.SelectDonor(key);
+            AssertThat(ReferenceEquals(donor, b.SelectDonor(key))).IsTrue();
+            if (donor == colony)
+            {
+                ++colonial;
+            }
+            else
+            {
+                AssertThat(donor == solitary).IsTrue();
+            }
+        }
+
+        AssertThat(colonial).IsBetween(90, 166);
+        first.UpdateSpeciesGameplayPopulation(solitary, 0);
+        AssertThat(a.SelectDonor(8) == colony).IsTrue();
+        first.RemoveSpecies(colony);
+        AssertThat(a.SelectDonor(8)).IsNull();
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void DetachedMembranesKeepTheirOriginalOutlineAndPigmentsAfterLoading(bool bacteria)
+    {
+        var donor = CreateDonor(7);
+        donor.IsBacteria = bacteria;
+        if (bacteria)
+        {
+            donor.Morphology = new MorphologySettings(0, 0, 0, 140).ChangeForm(BacterialForm.Horseshoe);
+        }
+        else
+        {
+            donor.Morphology = default;
+            var cytoplasm = SimulationParameters.Instance.GetOrganelleType("cytoplasm");
+            donor.Organelles.Add(new OrganelleTemplate(cytoplasm, default, 0));
+            donor.Organelles.Add(new OrganelleTemplate(cytoplasm, new Hex(1, 0), 0));
+        }
+
+        var source = GhostMembraneSource.From(donor);
+        donor.Morphology = default;
+        donor.Organelles.Clear();
+        var manager = new ThriveArchiveManager();
+        using var data = new MemoryStream();
+        using var writer = new SArchiveMemoryWriter(data, manager, false);
+        manager.OnStartNewWrite(writer);
+        source.WriteToArchive(writer);
+        manager.OnFinishWrite(writer);
+        data.Position = 0;
+        using var world = ThriveWorld.Create();
+        var entity = world.Create();
+        using var reader = new SArchiveMemoryReader(data, manager);
+        manager.OnStartNewRead(reader);
+        AssertThat(ComponentDeserializers.ReadComponentToEntity(reader, entity, source.ArchiveObjectType,
+            source.CurrentArchiveVersion)).IsTrue();
+        manager.OnFinishRead(reader);
+        var restored = entity.Get<GhostMembraneSource>();
+        AssertThat(restored.Shape.GeneratedMesh == source.Shape.GeneratedMesh).IsTrue();
+        AssertThat(restored.Tint == source.Tint && restored.Surface == source.Surface).IsTrue();
+    }
+
+    [TestCase]
+    public void GhostDonorsCountEachPlacedCellOfAMulticellularOrganism()
+    {
+        var patch = CreatePatch(0, 200);
+        var parameters = SimulationParameters.Instance;
+        var type = new CellType(parameters.GetMembrane("single"));
+        type.ModifiableOrganelles.Add(new OrganelleTemplate(parameters.GetOrganelleType("cytoplasm"), default, 0));
+        var organism = new MulticellularSpecies(2, "Sample", "pair");
+        organism.ModifiableCellTypes.Add(type);
+        var left = new CellTemplate(type, default, 0);
+        var right = new CellTemplate(type, new Hex(1, 0), 0);
+        organism.ModifiableGameplayCells.Add(left);
+        organism.ModifiableGameplayCells.Add(right);
+        patch.AddSpecies(organism, 100);
+        patch.AddSpecies(CreateDonor(1), 200);
+        var organics = new DissolvedOrganics();
+        organics.SetPatch(patch, 1);
+        int first = 0;
+        int second = 0;
+        for (int i = 0; i < 512; ++i)
+        {
+            var donor = organics.SelectDonor(WorldSeed.Derive(101, WorldSeed.Domain.OrganicGraveyards, i));
+            if (ReferenceEquals(donor, left))
+            {
+                ++first;
+            }
+            else if (ReferenceEquals(donor, right))
+            {
+                ++second;
+            }
+        }
+
+        AssertThat(first).IsBetween(90, 166);
+        AssertThat(second).IsBetween(90, 166);
+        AssertThat(GhostMembraneSource.From(left).Shape.IsBacteria).IsFalse();
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void GhostMembranesOnlyAccompanyNewAggregatesAndLeaveTheFoodIntact(bool useDonor)
+    {
+        using var world = new TestWorldSimulation();
+        using var spawns = new SpawnSystem(world, world.EntitySystem, (point, _) => point.X < 0);
+        using var sample = new Sample();
+        using var control = new Sample();
+        var patch = CreatePatch(120, 4000);
+        patch.Biome.Chunks.Clear();
+        var donor = CreateDonor(7);
+        if (useDonor)
+            patch.AddSpecies(donor, 100);
+
+        var outline = GhostMembraneSource.From(donor).Shape;
+        float radius = outline.Radius * Constants.BACTERIA_CELL_SCALE;
+        var walls = new VentWalls();
+        var organic = sample.Clouds.Organics;
+        organic.SetPatch(patch, 1);
+        organic.Update(sample.Clouds, Vector3.Zero, walls, 0, spawns);
+        control.Start(patch, 1);
+        AssertThat(sample.Units(POM)).IsEqual(control.Units(POM));
+        AssertThat(sample.Units()).IsEqual(control.Units());
+
+        var field = ParticulateOrganics.For(patch) with
+        {
+            Concentration = patch.CurrentSnapshot.OrganicMatter.Particulate - organic.Background.Particulate,
+        };
+        var expected = new HashSet<Vector3>();
+        for (int z = -3; z <= 3; ++z)
+        {
+            for (int x = -3; x <= 3; ++x)
+            {
+                if (field.Sample(new Vector2I(x, z), null).Site is { } site &&
+                    GhostMembrane.For(site) is { } chunk &&
+                    spawns.IsSpawnAreaClear(site.Position, useDonor ? radius : chunk.Radius))
+                {
+                    expected.Add(site.Position);
+                }
+            }
+        }
+
+        var query = new Arch.Core.QueryDescription().WithAll<Spawned, PathLoadedSceneVisuals>();
+        var shells = new List<Arch.Core.Entity>();
+        Collect();
+        using var loader = new PathBasedSceneLoader(world.EntitySystem);
+        loader.Update(0);
+        var paths = new HashSet<string>();
+        foreach (var shell in shells)
+        {
+            AssertThat(expected.Remove(shell.Get<WorldPosition>().Position)).IsTrue();
+            paths.Add(shell.Get<PathLoadedSceneVisuals>().ScenePath!);
+            AssertThat(shell.Has<CompoundStorage>() || shell.Has<CompoundVenter>() || shell.Has<DamageOnTouch>() ||
+                shell.Has<Engulfable>() || shell.Has<Health>()).IsFalse();
+            AssertThat(shell.Has<TimedLife>() && shell.Has<CurrentAffected>() && shell.Has<CollisionManagement>())
+                .IsTrue();
+            AssertThat(shell.Get<PhysicsShapeHolder>().BodyIsStatic).IsFalse();
+            AssertThat(shell.Get<Physics>().AxisLock == Physics.AxisLockType.YAxis).IsTrue();
+            AssertThat(shell.Has<SpeciesMember>() || shell.Has<OrganelleContainer>()).IsFalse();
+            AssertThat(shell.Has<GhostMembraneSource>()).IsEqual(useDonor);
+            AssertThat(shell.Has<SimpleShapeCreator>()).IsEqual(!useDonor);
+            ref var spatial = ref shell.Get<SpatialInstance>();
+            var membrane = spatial.GraphicalInstance!.GetChild<GhostMembrane>(0);
+            if (useDonor)
+            {
+                AssertThat(membrane.Mesh == outline.GeneratedMesh).IsTrue();
+                AssertThat(spatial.VisualScale.X).IsEqual(Constants.BACTERIA_CELL_SCALE);
+            }
+            else
+            {
+                AssertThat(shell.Get<SimpleShapeCreator>().Size).IsEqual(spatial.VisualScale.X);
+            }
+
+            spatial.GraphicalInstance.Free();
+            spatial.GraphicalInstance = null;
+        }
+
+        AssertThat(expected).IsEmpty();
+        AssertThat(paths.SetEquals([GhostMembrane.IntactPath, GhostMembrane.LysedPath])).IsTrue();
+        using var shapes = new SimpleShapeCreatorSystem(world.EntitySystem);
+        shapes.Update(0);
+        using var donorShapes = new MicrobePhysicsCreationAndSizeSystem(world.EntitySystem);
+        donorShapes.Update(0);
+        foreach (var path in paths)
+        {
+            var shell = shells.First(e => e.Get<PathLoadedSceneVisuals>().ScenePath == path);
+            Push(shell);
+        }
+
+        // Resuming with outstanding pulses must not pay for another set of shells.
+        spawns.DespawnAll();
+        world.ProcessAll(0.1f);
+        using var loaded = new Sample(sample.Clouds);
+        loaded.Clouds.Organics.SetPatch(patch, 1);
+        loaded.Clouds.Organics.Update(loaded.Clouds, Vector3.Zero, walls, 120, spawns);
+        control.Advance(120);
+        Collect();
+        AssertThat(shells).IsEmpty();
+        AssertThat(loaded.Units(POM)).IsEqual(control.Units(POM));
+
+        void Collect()
+        {
+            for (int i = 0; i < 55; ++i)
+            {
+                spawns.Update(0.05f);
+                world.ProcessAll(0.05f);
+            }
+
+            shells.Clear();
+            world.EntitySystem.Query(query, shells.Add);
+        }
+
+        void Push(Arch.Core.Entity shell)
+        {
+            using var physics = PhysicalWorld.Create();
+            using var cell = PhysicsShape.CreateCylinder(0.5f, 0.65f);
+            var shape = shell.Get<PhysicsShapeHolder>().Shape!;
+            var target = physics.CreateMovingBodyWithAxisLock(shape, Vector3.Zero, Quaternion.Identity,
+                Vector3.Up, false);
+            var pusher = physics.CreateMovingBodyWithAxisLock(cell, Vector3.Left * 2, Quaternion.Identity,
+                Vector3.Up, true);
+            try
+            {
+                target.SetEntityReference(shell);
+                pusher.SetEntityReference(world.EntitySystem.Create());
+                physics.SetDamping(target, shell.Get<Physics>().LinearDamping!.Value);
+
+                // Once drag balances the current, both variants should travel at about
+                // 2.625 world units per second in a steady 0.25 current at default cloud resolution.
+                var impulse = Vector3.Right * (0.25f * Constants.MAX_FORCE_APPLIED_BY_CURRENTS / 60) *
+                    shell.Get<CurrentAffected>().EffectStrength;
+                for (int i = 0; i < 480; ++i)
+                {
+                    physics.GiveImpulse(target, impulse);
+                    physics.ProcessPhysics(1.0f / 60);
+                }
+
+                AssertThat(physics.ReadBodyVelocity(target).Velocity.X).IsEqualApprox(2.625f, 0.12f);
+                physics.SetBodyPosition(target, Vector3.Zero);
+                physics.SetOnlyBodyVelocity(target, Vector3.Zero);
+                for (int i = 0; i < 35; ++i)
+                {
+                    physics.SetOnlyBodyVelocity(pusher, Vector3.Right * 3);
+                    physics.ProcessPhysics(1.0f / 60);
+                }
+
+                AssertThat(physics.ReadBodyPosition(target).Position.X).IsGreater(0.5f);
+            }
+            finally
+            {
+                physics.DestroyBody(pusher);
+                physics.DestroyBody(target);
+            }
+        }
+    }
+
+    [TestCase]
     public void SuspendedOrganicsMoveAndPersistWithoutStationaryDuplicates()
     {
         using var sample = new Sample();
@@ -952,6 +1228,16 @@ public class LiveOrganicTests
         AssertThat(loaded.Clouds.AddCloud(POM, 80, Vector3.Zero)).IsTrue();
         AssertThat(loaded.Clouds.AmountAvailable(POM, Vector3.Zero, 1)).IsEqual(80.0f);
         AssertThat(loaded.Clouds.AmountAvailable(DOM, Vector3.Zero, 1)).IsEqual(100.0f);
+    }
+
+    private static MicrobeSpecies CreateDonor(uint id)
+    {
+        return new MicrobeSpecies(id, "Sample", "rod")
+        {
+            IsBacteria = true,
+            MembraneType = SimulationParameters.Instance.GetMembrane("single"),
+            Morphology = new MorphologySettings(52, 12, 0, 50),
+        };
     }
 
     private static Patch CreatePatch(double dissolved, double particles, string biome = "mesopelagic",

@@ -168,7 +168,13 @@ public static class MembraneComputationHelpers
         MembraneType membraneType, bool isBacteria = false, MorphologySettings morphology = default)
     {
         var hexes = PrepareHexPositionsForMembraneCalculations(organelles, out var length, isBacteria);
+        return GetOrComputeMembraneShape(hexes, length, membraneType, isBacteria, morphology);
+    }
 
+    // Takes ownership of the sorted, pooled positions, including when restoring a detached membrane.
+    public static MembranePointData GetOrComputeMembraneShape(Vector2[] hexes, int length,
+        MembraneType membraneType, bool isBacteria, MorphologySettings morphology)
+    {
         var cache = ProceduralDataCache.Instance;
 
         var parameters = new MembraneGenerationParameters(hexes, length, membraneType, isBacteria, morphology);

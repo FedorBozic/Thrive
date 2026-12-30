@@ -476,21 +476,15 @@ void fragment(){
     ALBEDO = final.rgb;
     METALLIC = 0.0f;
     if (wireframeMode) {
-        // Two contours follow the flexing membrane. Keep the outer one legible on a tiny swimmer.
-        float aa = max(0.004, fwidth(radius));
         float grazing = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-        float edge = smoothstep(0.946 - aa, 0.984, radius);
-        edge = max(edge, smoothstep(0.55, 0.91, grazing));
-        float inner = (1.0 - smoothstep(0.0, 0.019 + aa, abs(radius - 0.79)))
-            * (1.0 - smoothstep(0.035, 0.13, aa));
-        float halo = smoothstep(0.47, 1.0, radius);
+        float halo;
         vec3 colour = wireframeTint(bodyTint);
         float packing = compactCytoplasm * (0.56 + 0.44 * healthFraction);
         vec3 membrane = wireframeMembraneTint(membranePigment.rgb);
         colour = mix(colour, membrane, filmWeight);
         colour = mix(colour, bodyTint, flash);
         float grain = 0.81 + 0.19 * scaledNormal2.x;
-        float signal = (0.012 + 0.19 * halo * halo + 0.45 * inner + 1.82 * edge) * grain;
+        float signal = wireframeMembraneSignal(radius, grazing, grain, halo);
         signal += coverage * filmWeight * (0.34 + 0.18 * scaledNormal2.y);
         float pixel = length(fwidth(cellPosition));
         float detail = (1.0 - smoothstep(0.14, 0.34, pixel)) * (1.0 - smoothstep(0.66, 0.89, radius));

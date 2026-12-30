@@ -157,16 +157,51 @@ shape a translucent layer of marine snow's [gel and silt](../../../shaders/SnowM
 Broad folds and smaller pockets group the gel and grains into irregular clumps.
 These gaps are visual only. Contact and uptake still use the underlying density grid.
 In lit open water, chemical view highlights POM in amber.
-[Wireframe Mode](environmental_graphics.md#wireframe-mode) traces the same clumps with
-a broken violet mesh and warm grains. At a distance the fine lines fade to keep the
-clumps legible. Overlapping solute trails retain their own colours.
+[Wireframe Mode](environmental_graphics.md#wireframe-mode) draws POM density in amber
+with the same trails, grains and concentration bands as other compound clouds.
 
-New samples have no individual membrane or organelle meshes. A version 6 or older
+The cloud itself has no individual membrane or organelle meshes. A version 6 or older
 organic sample keeps its [stationary debris](../../../src/microbe_stage/OrganicFloc.cs)
 and saved depletion fractions until the next generation or patch change. Version 7 records
 which representation is active, including when an older sample is saved again.
 Version 8 saves the two background balances and outstanding doses. Earlier samples keep
 their existing release schedule until the next patch or generation, including on resave.
+
+### Ghost membranes
+
+When a suspended aggregate first appears, it can leave one empty
+[ghost membrane](../../../src/microbe_stage/GhostMembrane.cs) at its centre.
+The chance is 50% for one or more ancestral biomass units and scales down linearly
+for smaller parcels. Intact and lysed forms are equally likely. Loose groups, physical
+snow and subsequent cloud pulses produce no shells. A visited tile stays visited after
+the shell disappears or the game is reloaded.
+
+At that first release, [DissolvedOrganics](../../../src/microbe_stage/DissolvedOrganics.cs)
+samples a cell in proportion to its current local abundance. Microbe populations already
+include every colony member. Each multicellular organism contributes one instance of
+each cell in its body plan. The shell copies one cell's resting shape, scale and
+pigments. A [saved shell](../../../src/microbe_stage/components/GhostMembraneSource.cs)
+retains its original bacterial morphology or eukaryotic hex layout even if the species
+changes. Water with no eligible residents can still contain imported POM. In that case
+the shell uses the generic rounded shape.
+
+The [membrane shader](../../../shaders/GhostMembrane.gdshader) draws a translucent
+film with a continuous rim or a collapsed shell with a ragged opening. Wireframe Mode
+uses the live membrane's double contour at lower opacity and leaves the centre empty.
+Each shell is a timed chunk with a collider based on the resting outline, subject to
+ordinary spawn clearance and limits.
+Current force scales with shell mass to approach the cloud's drift speed at the
+reference resolution. A collision can push it away. The opening is visual only.
+Shells have no stored contents, damage, venting or engulfment. All food remains in
+the original POM allocation.
+
+Forward+ previews in `reports/lab/ghost-donors/` compare live membranes (top), intact
+shells (middle) and lysed shells (bottom) in daylight and Wireframe Mode. Columns show
+a coccus, a tapered rod and a horseshoe over one-unit aggregates from seeds 129, 371
+and 612. In [LiveOrganicTests](../../../test/microbe_stage.tests/LiveOrganicTests.cs)
+both variants reached 2.625 ± 0.12 world units/s after eight seconds of steady 0.25
+flow. A cell-sized collider pushed each shell more than half a unit from rest.
+The frequency of visible shells in sparse water still needs playtesting.
 
 ### Contact digestion
 
@@ -202,7 +237,7 @@ the same two one-unit parcels (seeds 129 and 371) with a physical snow chunk bet
 them. The flow preview follows five seconds of diffusion and five seconds with currents.
 The revised clump outlines in `reports/lab/pom-clumps/` use the same seeds in daylight,
 at night, in chemical view and after five seconds of diffusion in still water.
-Godot 4.8 Forward+ captures in `reports/lab/pom-wireframe/` show those two parcels in
+Earlier Forward+ captures in `reports/lab/pom-wireframe/` show the former violet mesh in
 dark open water and at vents, with DOM added on the left and sulfide on the right
 for the mixed views.
 
