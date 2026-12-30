@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: tyttgdnz <noreply+286@revolutionarygamesstudio.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hans/>\n"
@@ -5885,12 +5885,12 @@ msgstr "允许进化一些更加复杂的膜细胞器，减少50%的所受伤害
 msgid "NUMLOCK"
 msgstr "数字锁定"
 
-msgid "NUTRIENT_COST_TOOLTIP"
+#, fuzzy
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "这显示了细胞分裂所需的化合物数量。数值越高意味着繁殖过程需要耗费更多时间和努力。"
 
-#, fuzzy
-msgid "NUTRIENT_PEAK_RATE"
-msgstr "斧头"
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "这显示了细胞分裂所需的化合物数量。数值越高意味着繁殖过程需要耗费更多时间和努力。"
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -8410,6 +8410,14 @@ msgstr "翻译者"
 
 msgid "TRANSPARENCY"
 msgstr "透明度"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN"
+msgstr "透明度"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "切换冲刺模式。冲刺时细胞移动得更快，但会消耗更多 ATP，且随着疲劳度累积会消耗越发多的 ATP。"
 
 msgid "TRILLION_ABBREVIATION"
 msgstr "{0} ×10¹²"
@@ -12020,6 +12028,10 @@ msgstr "放大"
 
 msgid "ZOOM_OUT"
 msgstr "缩小"
+
+#, fuzzy
+#~ msgid "NUTRIENT_PEAK_RATE"
+#~ msgstr "斧头"
 
 #, fuzzy
 #~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"

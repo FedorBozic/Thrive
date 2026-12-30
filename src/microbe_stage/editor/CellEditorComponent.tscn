@@ -880,9 +880,6 @@ text = "PROTEINS"
 layout_mode = 2
 horizontal_alignment = 2
 
-[node name="TransportTuning" type="VBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
-layout_mode = 2
-
 [node name="OrganicRow" type="HBoxContainer" parent="LeftPanel/MainPanel/VBoxContainer/MarginContainer/EditingPanel/Membrane/ScrollContainer/MarginContainer/VBoxContainer/Morphology"]
 layout_mode = 2
 theme_override_constants/separation = 5

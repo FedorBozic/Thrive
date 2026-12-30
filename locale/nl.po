@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Pascal Smit <smitpascal@gmail.com>\n"
 "Language-Team: Dutch <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/nl/>\n"
@@ -6163,12 +6163,12 @@ msgid "NUMLOCK"
 msgstr "Numlock"
 
 #, fuzzy
-msgid "NUTRIENT_COST_TOOLTIP"
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "Bezoek onze Patreonpagina"
 
 #, fuzzy
-msgid "NUTRIENT_PEAK_RATE"
-msgstr "Bijl"
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "Bezoek onze Patreonpagina"
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -8882,6 +8882,14 @@ msgstr "Vertalers"
 
 msgid "TRANSPARENCY"
 msgstr "Transparantie"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN"
+msgstr "Transparantie"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "Bezoek onze Patreonpagina"
 
 #, fuzzy
 msgid "TRILLION_ABBREVIATION"
@@ -11749,6 +11757,10 @@ msgstr "Inzoomen"
 
 msgid "ZOOM_OUT"
 msgstr "Uitzoomen"
+
+#, fuzzy
+#~ msgid "NUTRIENT_PEAK_RATE"
+#~ msgstr "Bijl"
 
 #, fuzzy
 #~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"

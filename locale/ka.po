@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: NorwayFun <temuri.doghonadze@gmail.com>\n"
 "Language-Team: Georgian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ka/>\n"
@@ -5725,12 +5725,12 @@ msgstr ""
 msgid "NUMLOCK"
 msgstr "Num Lock"
 
-msgid "NUTRIENT_COST_TOOLTIP"
+#, fuzzy
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "ეს აჩვენებს, რამდენი ნაერთი სჭირდება თქვენს უჯრედს გასაყოფად. რაც მაღალია მნისვნელობა, მით მეტი დრო და შრომა სჭირდება გაყოფას."
 
-#, fuzzy
-msgid "NUTRIENT_PEAK_RATE"
-msgstr "ცული"
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "ეს აჩვენებს, რამდენი ნაერთი სჭირდება თქვენს უჯრედს გასაყოფად. რაც მაღალია მნისვნელობა, მით მეტი დრო და შრომა სჭირდება გაყოფას."
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -8225,6 +8225,14 @@ msgstr "მთარგმნელები"
 msgid "TRANSPARENCY"
 msgstr "გამჭვირვალობა"
 
+#, fuzzy
+msgid "TRANSPORT_PROTEIN"
+msgstr "გამჭვირვალობა"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "სირბილის რეჟიმის გადართვა. სირბილის რეჟიმისას უჯრედები უფრო სწრაფად მოძრაობენ, მაგრამ უფრო მეტ ატფ-ს ხარჯავენ და სახეობის აგება კიდევ უფრო მეტ ატფ-ს."
+
 msgid "TRILLION_ABBREVIATION"
 msgstr "{0} ტრილიონი"
 
@@ -10494,6 +10502,10 @@ msgstr "გადიდება"
 
 msgid "ZOOM_OUT"
 msgstr "დაპატარავება"
+
+#, fuzzy
+#~ msgid "NUTRIENT_PEAK_RATE"
+#~ msgstr "ცული"
 
 #~ msgid "DEATH"
 #~ msgstr "სიკვდილი"

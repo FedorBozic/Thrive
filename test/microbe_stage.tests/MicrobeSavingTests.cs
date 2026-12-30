@@ -236,8 +236,8 @@ public class MicrobeSavingTests
         species.OnEdited();
         species.Morphology = new MorphologySettings(80, 50, -65, 45, OrganicShare: 5)
         {
-            AmmoniaBias = 3,
-            PhosphateBias = -2,
+            AmmoniaCapture = 3,
+            PhosphateCapture = 2,
             Composition = MembraneComposition.HighlyReinforced,
         };
         species.ModifiableTolerances.PreferredPh = 9.5f;

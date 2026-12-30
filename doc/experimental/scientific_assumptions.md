@@ -71,10 +71,14 @@ The historical calculation used `SulfideSources.UnitsPerPmol × Constants.ABSORP
 hydrogensulfide.Physical.AttomolesPerUnit`. The [dissolved source model](integration_contracts.md#a-reference-water-sample)
 now converts the excess from pmol using the bag calibration and inverts the grid conversion.
 The ideal conversion test measures recoverable inventory. [Membrane transport](systems/metabolism.md#nutrient-transport)
-limits collection over time. The half-saturation concentrations, maximum rates and tradeoff
-between affinity and turnover are game parameters. The model treats growth machinery
-and ordinary solute transport as intrinsic cell functions. We assume transporter kinetics
-can vary independently for ammonia and phosphate without changing protein or membrane use.
+limits collection over time. Half-saturation concentrations and maximum rates are game
+parameters. Growth machinery and basal solute uptake are intrinsic cell functions.
+For ammonia and phosphate we use the [Berg–Purcell capture fraction](experiments/established_findings.md#diminishing-returns-on-nutrient-capture)
+to model diminishing returns from additional binding sites. We assume half capture
+at baseline and fixed downstream processing capacity for each nutrient. At most 1/15
+of that capacity uses tenfold affinity. Extra sites occupy membrane and leave protein
+shares unchanged. The scale and affinity are gameplay choices. A physical ceiling
+would need a calibrated time conversion and a diffusion model for different cell shapes.
 Glucose, iron and sulfide each have fixed kinetics per unit of accessible membrane. The
 [live trials](systems/metabolism.md#independent-specialisation) measure the cost of reaching
 fresh water in opening patches. [Auto-Evo](systems/auto_evo.md#bacterial-foraging) approximates

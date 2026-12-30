@@ -19,15 +19,7 @@ public partial class OrganelleCard : PanelContainer
 
 #pragma warning disable CA2213 // Owned by this card
     private readonly VBoxContainer body = new();
-    private readonly TextureRect icon = new()
-    {
-        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-        SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
-        SizeFlagsVertical = SizeFlags.ShrinkCenter,
-        CustomMinimumSize = new Vector2(66, 66),
-        MouseFilter = MouseFilterEnum.Ignore,
-    };
+    private readonly TextureRect icon = CreateIcon();
 
     private readonly Button inspectProcess = new() { Name = "InspectSystem", Flat = true };
     private readonly HFlowContainer equation = new()
@@ -98,20 +90,7 @@ public partial class OrganelleCard : PanelContainer
                 face.MouseExited += () => SetIconHover(false);
             }
 
-            icon.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
-            var projection = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/OrganelleIcon.gdshader") };
-            var lighting = Settings.Instance.GUILightEffectsEnabled;
-            icon.TreeEntered += () =>
-            {
-                SetLighting(lighting);
-                lighting.OnChanged += SetLighting;
-            };
-            icon.TreeExiting += () => lighting.OnChanged -= SetLighting;
-
-            void SetLighting(bool enabled)
-            {
-                icon.Material = enabled ? projection : null;
-            }
+            EnableProjection(icon);
         }
 
         bool canUpgrade = OrganelleUpgradeGUI.IsAvailable(definition, bacterial);
@@ -250,6 +229,42 @@ public partial class OrganelleCard : PanelContainer
             range.QueueRedraw();
             ShowSetting(slider, range, label);
         }
+    }
+
+    internal static TextureRect CreateIcon()
+    {
+        return new TextureRect
+        {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            SizeFlagsHorizontal = SizeFlags.ShrinkCenter,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+            CustomMinimumSize = new Vector2(66, 66),
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+    }
+
+    internal static void EnableProjection(TextureRect icon)
+    {
+        icon.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        var projection = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/OrganelleIcon.gdshader") };
+        var lighting = Settings.Instance.GUILightEffectsEnabled;
+        icon.TreeEntered += () =>
+        {
+            SetLighting(lighting);
+            lighting.OnChanged += SetLighting;
+        };
+        icon.TreeExiting += () => lighting.OnChanged -= SetLighting;
+
+        void SetLighting(bool enabled)
+        {
+            icon.Material = enabled ? projection : null;
+        }
+    }
+
+    internal static void SetDialHighlights(TextureRect icon, float left, float right)
+    {
+        icon.SetInstanceShaderParameter(Activity, new Vector2(left, right));
     }
 
     internal static HBoxContainer CreateRing()
@@ -647,7 +662,7 @@ public partial class OrganelleCard : PanelContainer
     {
         float left = ((OrganelleDial)controls[0].Range).Highlight;
         float right = controls.Count == 1 ? left : ((OrganelleDial)controls[1].Range).Highlight;
-        icon.SetInstanceShaderParameter(Activity, new Vector2(left, right));
+        SetDialHighlights(icon, left, right);
         if (controls.Count == 3)
             icon.SetInstanceShaderParameter(TopActivity, ((OrganelleDial)controls[2].Range).Highlight);
     }

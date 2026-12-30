@@ -202,9 +202,15 @@ internal sealed class CladeMutations
         var strategy = plan.Strategy ?? cell.Foraging;
         var shape = cell.Morphology with
         {
-            AmmoniaBias = plan.AmmoniaBias ?? cell.Morphology.AmmoniaBias,
-            PhosphateBias = plan.PhosphateBias ?? cell.Morphology.PhosphateBias,
+            AmmoniaCapture = cell.Morphology.AmmoniaCapture + plan.AmmoniaCaptureStep,
+            PhosphateCapture = cell.Morphology.PhosphateCapture + plan.PhosphateCaptureStep,
         };
+
+        if (shape.AmmoniaCapture is < 0 or > NutrientUptake.MaximumCapture ||
+            shape.PhosphateCapture is < 0 or > NutrientUptake.MaximumCapture)
+        {
+            return null;
+        }
 
         // Propose the minimum activity needed for the requested swimming behaviour in the same
         // step. Tuning transport alone must leave a dormant inherited strategy dormant.
@@ -256,7 +262,7 @@ internal sealed class CladeMutations
             Operation.IncreaseHydrolases => global.DisableOrganicUptake || global.DisableHydrolysis ? null :
                 Pick(new ParticulateOrganicPressure.IncreaseHydrolases()),
             Operation.ChangeMorphology =>
-                Pick(new GeneralAvoidPredationSelectionPressure.ChangeBacterialDimensions(allowTransportBias: true)),
+                Pick(new GeneralAvoidPredationSelectionPressure.ChangeBacterialDimensions(allowCapture: true)),
             Operation.ChangeMembrane => Pick(new ChangeMembraneType(SimulationParameters.Instance.GetAllMembranes()
                 .Where(m => m != cell.MembraneType).ToList().Random(random).InternalName)),
             Operation.AdjustPermeability => Pick(new MetabolicStabilityPressure.AdjustPermeability()),

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Anelle Lisetter Viktoria Rodin <lisete.rodin@gmail.com>\n"
 "Language-Team: Estonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/et/>\n"
@@ -6395,11 +6395,12 @@ msgid "NUMLOCK"
 msgstr "Numeratsioonilukk"
 
 #, fuzzy
-msgid "NUTRIENT_COST_TOOLTIP"
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "Peata mäng"
 
-msgid "NUTRIENT_PEAK_RATE"
-msgstr ""
+#, fuzzy
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "Peata mäng"
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -9206,6 +9207,14 @@ msgstr "Tõlkijad"
 #, fuzzy
 msgid "TRANSPARENCY"
 msgstr "Tõlkijad"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN"
+msgstr "Tõlkijad"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "Peata mäng"
 
 #, fuzzy
 msgid "TRILLION_ABBREVIATION"

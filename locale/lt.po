@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Eimantas <mazeika.eimantas@gmail.com>\n"
 "Language-Team: Lithuanian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lt/>\n"
@@ -5870,11 +5870,12 @@ msgid "NUMLOCK"
 msgstr ""
 
 #, fuzzy
-msgid "NUTRIENT_COST_TOOLTIP"
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "Baigti žaidimą"
 
-msgid "NUTRIENT_PEAK_RATE"
-msgstr ""
+#, fuzzy
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "Baigti žaidimą"
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -8437,6 +8438,14 @@ msgstr ""
 
 msgid "TRANSPARENCY"
 msgstr ""
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN"
+msgstr "ATP GAMYBA PER MAŽA!"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "Baigti žaidimą"
 
 #, fuzzy
 msgid "TRILLION_ABBREVIATION"

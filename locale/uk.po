@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -5896,12 +5896,12 @@ msgstr "Дозволяє еволюцію складніших, мембрано
 msgid "NUMLOCK"
 msgstr "Перемикання числового регістрату(Num Lock)"
 
-msgid "NUTRIENT_COST_TOOLTIP"
+#, fuzzy
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "Це показує, як багато сполук ваша клітина потребує для поділу. Чим вищими є ці значення, тим більше часу й праці буде потрібно для розмноження."
 
-#, fuzzy
-msgid "NUTRIENT_PEAK_RATE"
-msgstr "Сокира"
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "Це показує, як багато сполук ваша клітина потребує для поділу. Чим вищими є ці значення, тим більше часу й праці буде потрібно для розмноження."
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -8497,6 +8497,14 @@ msgstr "Перекладачі"
 
 msgid "TRANSPARENCY"
 msgstr "Прозорість"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN"
+msgstr "Прозорість"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "Відвідайте"
 
 #, fuzzy
 msgid "TRILLION_ABBREVIATION"
@@ -11787,6 +11795,10 @@ msgstr "Приблизитись"
 
 msgid "ZOOM_OUT"
 msgstr "Віддалитись"
+
+#, fuzzy
+#~ msgid "NUTRIENT_PEAK_RATE"
+#~ msgstr "Сокира"
 
 #, fuzzy
 #~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"

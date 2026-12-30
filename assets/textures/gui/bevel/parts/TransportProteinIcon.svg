@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <g transform="rotate(15 128 128)" fill="white">
+    <!-- Lipid heads and paired tails on both sides of the channel. -->
+    <g id="leaflet">
+      <g id="lipid">
+        <circle cx="0" cy="0" r="9"/>
+        <path d="M-4 7V24M4 7V24" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <use href="#lipid" x="30" y="100"/>
+      <use href="#lipid" x="52" y="97"/>
+      <use href="#lipid" x="74" y="94"/>
+    </g>
+    <use href="#leaflet" transform="translate(0 260) scale(1 -1)"/>
+    <use href="#leaflet" transform="translate(256 0) scale(-1 1)"/>
+    <use href="#leaflet" transform="translate(256 260) scale(-1 -1)"/>
+    <!-- The open mouth, tapered walls and flared exit of the pore. -->
+    <path fill-rule="evenodd" d="M76 64a52 30 0 1 0 104 0 52 30 0 1 0-104 0M97 64a31 15 0 1 0 62 0 31 15 0 1 0-62 0"/>
+    <path id="wall" d="M84 91Q94 99 108 101C113 135 111 157 103 194Q89 190 82 180C93 147 95 124 84 91Z"/>
+    <use href="#wall" transform="translate(256 0) scale(-1 1)"/>
+    <path d="M117 103Q128 105 139 103Q134 148 143 196Q128 200 113 196Q122 148 117 103Z"/>
+    <path d="M79 190C100 211 156 211 177 190C189 228 67 228 79 190Z"/>
+  </g>
+</svg>

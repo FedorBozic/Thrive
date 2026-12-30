@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2025-05-25 15:00+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -5400,11 +5400,12 @@ msgid "NUMLOCK"
 msgstr ""
 
 #, fuzzy
-msgid "NUTRIENT_COST_TOOLTIP"
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
 
-msgid "NUTRIENT_PEAK_RATE"
-msgstr ""
+#, fuzzy
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -7829,6 +7830,13 @@ msgstr ""
 
 msgid "TRANSPARENCY"
 msgstr ""
+
+msgid "TRANSPORT_PROTEIN"
+msgstr ""
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "Beweeg na die wakker stadium. Besikbaar na jy genoeg brain krag het (tiepe selle met \"axons\")."
 
 msgid "TRILLION_ABBREVIATION"
 msgstr ""

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Maksymilian Adamski <gyhat.yt@gmail.com>\n"
 "Language-Team: Polish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pl/>\n"
@@ -5920,12 +5920,12 @@ msgstr "Umożliwia ewolucję bardziej skomplikowanych organelli obłonionych, zm
 msgid "NUMLOCK"
 msgstr "Num Lock"
 
-msgid "NUTRIENT_COST_TOOLTIP"
+#, fuzzy
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "To pokazuje, ile związków twoja komórka potrzebuje, aby się podzielić. Wyższe wartości oznaczają, że rozmnażanie wymaga więcej czasu i wysiłku."
 
-#, fuzzy
-msgid "NUTRIENT_PEAK_RATE"
-msgstr "Siekiera"
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "To pokazuje, ile związków twoja komórka potrzebuje, aby się podzielić. Wyższe wartości oznaczają, że rozmnażanie wymaga więcej czasu i wysiłku."
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -8493,6 +8493,14 @@ msgstr "Tłumacze"
 
 msgid "TRANSPARENCY"
 msgstr "Przejrzystość"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN"
+msgstr "Przejrzystość"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "Odwiedź naszego Patreona"
 
 msgid "TRILLION_ABBREVIATION"
 msgstr "{0} BLN"
@@ -11669,6 +11677,10 @@ msgstr "Przybliż"
 
 msgid "ZOOM_OUT"
 msgstr "Oddal"
+
+#, fuzzy
+#~ msgid "NUTRIENT_PEAK_RATE"
+#~ msgstr "Siekiera"
 
 #, fuzzy
 #~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"

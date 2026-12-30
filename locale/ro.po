@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-10-25 08:27+0000\n"
 "Last-Translator: Berghieva Cosmin <cosmin.berghieva@gmail.com>\n"
 "Language-Team: Romanian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ro/>\n"
@@ -5829,11 +5829,12 @@ msgid "NUMLOCK"
 msgstr ""
 
 #, fuzzy
-msgid "NUTRIENT_COST_TOOLTIP"
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "Treceți la etapa de trezire. Disponibil odată ce aveți creierul suficient de dezvoltat (tip de țesut cu axoni)."
 
-msgid "NUTRIENT_PEAK_RATE"
-msgstr ""
+#, fuzzy
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "Treceți la etapa de trezire. Disponibil odată ce aveți creierul suficient de dezvoltat (tip de țesut cu axoni)."
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -8358,6 +8359,14 @@ msgstr ""
 
 msgid "TRANSPARENCY"
 msgstr ""
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN"
+msgstr "PRODUCȚIA DE ATP ESTE PREA MICĂ!"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "Treceți la etapa de trezire. Disponibil odată ce aveți creierul suficient de dezvoltat (tip de țesut cu axoni)."
 
 #, fuzzy
 msgid "TRILLION_ABBREVIATION"

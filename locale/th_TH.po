@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: monkey <monkeygorun@gmail.com>\n"
 "Language-Team: Thai <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/th/>\n"
@@ -6216,11 +6216,12 @@ msgid "NUMLOCK"
 msgstr "ล็อคหมายเลข"
 
 #, fuzzy
-msgid "NUTRIENT_COST_TOOLTIP"
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "ดำเนินการต่อ"
 
-msgid "NUTRIENT_PEAK_RATE"
-msgstr ""
+#, fuzzy
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "ดำเนินการต่อ"
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -8965,6 +8966,14 @@ msgstr "ช่วยแปลเกม"
 #, fuzzy
 msgid "TRANSPARENCY"
 msgstr "ช่วยแปลเกม"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN"
+msgstr "ช่วยแปลเกม"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "ดำเนินการต่อ"
 
 #, fuzzy
 msgid "TRILLION_ABBREVIATION"

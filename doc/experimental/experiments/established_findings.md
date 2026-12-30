@@ -56,8 +56,8 @@ leave long-term evolution and live play open.
 
 The following trials ran in a private build (`8eab71af362f`) after
 [removing the shared setting](#removing-the-shared-transporter-setting).
-They leave the [game's Traces and Peak sliders](../systems/metabolism.md#nutrient-transport)
-unchanged. See `reports/lab/berg-purcell/Results.md` for the methods and histories.
+The control used the former Traces and Peak sliders. The [subsequent implementation](#nutrient-capture-in-dilute-worlds)
+adopted the dilute model. See `reports/lab/berg-purcell/Results.md` for the methods and histories.
 
 [Berg and Purcell (1977)](https://www.sciencedirect.com/science/article/pii/S0006349577855446)
 give a capture fraction near `Ns / (Ns + πR)` for N small absorbing sites of radius s
@@ -100,6 +100,47 @@ and 34.5% for uniform 0.008 µM phosphate. Putting the same amount in 1% of the 
 gave gains below 0.6%. Starting with a full membrane turned those gains into losses
 of about 8.2%. These are single-cell forecasts with the other nutrient abundant.
 They leave evolutionary success in genuinely dilute habitats and live play open.
+
+## Nutrient capture in dilute worlds
+
+After `dac025abd` on `codex/various-reconciliations` the [implemented capture levels](../systems/metabolism.md#nutrient-transport)
+replace the signed Traces and Peak controls. The comparison used clade dynamics,
+combined treatment and ten generations with Godot 4.8 .NET and .NET SDK 11.0.101.
+Compare six seeds (101–106) in Default and SunlitForager under each source profile.
+In private copies, scale the biome ammonia inputs to 0.5% of normal, phosphate inputs
+to 1%, or both. Let connected water equilibrate and evolve normally. The game retains
+its usual environmental inputs. Each pair matched in initial species, player and patches.
+Local histories and scripts are in `reports/lab/dilute-capture/`.
+
+Each row covers the same 12 seed and start combinations. Shares refer to final cell
+density carrying one or more upgrades of the named nutrient. A cell can carry both.
+The density change compares the two models at the same nutrient supply.
+
+| Inputs | Ammonia capture | Phosphate capture | Old mean density | New mean density | Change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Normal | 15.0% | 18.8% | 33.537 | 28.340 | −15.5% |
+| Low ammonia | 81.3% | 8.4% | 2.052 | 2.308 | +12.5% |
+| Low phosphate | 25.0% | 87.4% | 3.261 | 2.474 | −24.1% |
+| Both low | 73.0% | 65.8% | 0.462 | 0.401 | −13.3% |
+
+Across generations 1–10, 96.9% of opening resident density in low-ammonia worlds
+experienced habitat means at or below 0.8 µM ammonia. For low phosphate, 91.2%
+experienced means at or below 0.008 µM phosphate. With both inputs reduced the
+respective shares were 99.4% and 97.6%. Weight residents by habitat area and
+exclude new founders. Local plumes and prior uptake can change actual exposure.
+
+Adding PondOrigin and SunlitRedox to the normal panel brings it to 24 pairs,
+with mean final density −3.65%, mean richness +1.89% and median absolute paired
+density change 29.7%. Only 0.08% of final cell density reached either maximum.
+The aggregate conceals shifts between starts. Across all four input profiles the
+60 pairs passed the accounting checks on 115,321 sources.
+
+Eight of 12 low-phosphate pairs lost density. In 12 extra diagnostic worlds, removing
+only the membrane cost lowered the over-capacity share from 68.2% to 63.0% and
+changed mean final density from 2.474 to 2.434. The 9,534 additional sources passed
+the same checks. This gives little evidence that reducing the membrane cost alone
+would recover the former density. The relative effects of weaker dilute uptake,
+the changed mutation offers and later community turnover remain open.
 
 ## Protein allocation without growth and nutrient shares
 

@@ -234,7 +234,7 @@ public class MicrobeEditorTests
             AssertThat(card.Details.HasNode("Morphology/GrowthRow")).IsFalse();
             AssertThat(card.Details.HasNode("Morphology/Transport")).IsFalse();
             AssertThat(card.Details.HasNode("Morphology/TransportRow")).IsFalse();
-            AssertThat(card.Details.HasNode("Morphology/TransportTuning")).IsTrue();
+            AssertThat(card.Details.HasNode("Morphology/TransportTuning")).IsFalse();
             AssertThat(card.Details.HasNode("Morphology/OrganicRow/Organic")).IsTrue();
             AssertThat(card.Details.HasNode("Morphology/HydrolaseRow/Hydrolase")).IsTrue();
             AssertThat(card.Details.HasNode("MaintenanceBreakdown")).IsTrue();
@@ -324,16 +324,59 @@ public class MicrobeEditorTests
     }
 
     [TestCase]
-    public void TransportSlidersRestoreIndependentSettingsWithoutCommittingAnEdit()
+    public void TransportProteinCardKeepsIndependentDialsAtBasalUptake()
     {
-        using var fixture = new MicrobeEditorTestFixture(false);
-        fixture.Invoke("InitializeMorphologyControls");
-        var mixed = new MorphologySettings { AmmoniaBias = 3, PhosphateBias = -3 };
-        foreach (var shape in new[] { mixed, mixed with { PhosphateBias = 2 }, default })
+        var card = new TransportProteinCard();
+        var edits = new List<(int Ammonia, int Phosphate, bool Preview)>();
+        try
         {
-            fixture.Invoke("UpdateMorphologyControls", shape);
-            var readBack = (MorphologySettings)fixture.Invoke("GetSliderMorphology")!;
-            AssertThat(readBack == shape).IsTrue();
+            card.Initialize((ammonia, phosphate, preview) => edits.Add((ammonia, phosphate, preview)));
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
+            AssertThat(card.FindChildren("*", "BaseButton", true, false).Count).IsEqual(0);
+            var icon = card.FindChildren("*", "TextureRect", true, false).OfType<TextureRect>().Single();
+            AssertThat(icon.Texture.ResourcePath.GetFile()).IsEqual("TransportProteinIcon.svg");
+
+            var mixed = new MorphologySettings { AmmoniaCapture = 3, PhosphateCapture = 1 };
+            foreach (var shape in new[] { mixed, mixed with { PhosphateCapture = 2 }, default })
+            {
+                card.SetCapture(shape);
+                AssertThat(card.Ammonia.Value).IsEqual((double)shape.AmmoniaCapture);
+                AssertThat(card.Phosphate.Value).IsEqual((double)shape.PhosphateCapture);
+            }
+
+            AssertThat(edits).IsEmpty();
+            foreach (var dial in new[] { card.Ammonia, card.Phosphate })
+            {
+                AssertThat(dial.IsVisibleInTree()).IsTrue();
+                AssertThat(dial.CustomMinimumSize.X).IsEqual(OrganelleDial.Diameter / 2);
+                AssertThat(dial.MaxValue).IsEqual((double)NutrientUptake.MaximumCapture);
+                dial.Size = dial.CustomMinimumSize;
+            }
+
+            using var key = new InputEventAction { Action = "ui_right", Pressed = true };
+            card.Phosphate._GuiInput(key);
+            AssertThat(edits.Single() == (0, 1, false)).IsTrue();
+
+            using var press = new InputEventMouseButton
+            {
+                ButtonIndex = MouseButton.Left,
+                Position = new Vector2(card.Ammonia.Size.X - 8, 9),
+                Pressed = true,
+            };
+            card.Ammonia._GuiInput(press);
+            AssertThat(edits.Last() == (3, 1, true)).IsTrue();
+            press.Pressed = false;
+            card.Ammonia._GuiInput(press);
+            AssertThat(edits.Last() == (3, 1, false)).IsTrue();
+            card.SetCapture(mixed);
+            AssertThat(card.Ammonia.ThriveTooltip).Contains(Localization.Translate("NUTRIENT_TRACE_RATE")
+                .FormatSafe(1.6));
+            AssertThat(card.Phosphate.ThriveTooltip).Contains(Localization.Translate("NUTRIENT_CAPTURE_MEMBRANE")
+                .FormatSafe(NutrientUptake.MembraneFraction(1)));
+        }
+        finally
+        {
+            card.Free();
         }
     }
 

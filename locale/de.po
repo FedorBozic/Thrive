@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: KaeTuuN <KaeTuuN@mailbox.org>\n"
 "Language-Team: German <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/de/>\n"
@@ -5933,12 +5933,12 @@ msgstr "Ermöglicht die Entwicklung von komplexeren, membrangebundene Organellen
 msgid "NUMLOCK"
 msgstr "Num Lock"
 
-msgid "NUTRIENT_COST_TOOLTIP"
+#, fuzzy
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "Hier wird angezeigt, wie viele Substanzen deine Zelle zur Teilung benötigt. Höhere Werte bedeuten, dass die Reproduktion mehr Zeit und Aufwand erfordert."
 
-#, fuzzy
-msgid "NUTRIENT_PEAK_RATE"
-msgstr "Axt"
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "Hier wird angezeigt, wie viele Substanzen deine Zelle zur Teilung benötigt. Höhere Werte bedeuten, dass die Reproduktion mehr Zeit und Aufwand erfordert."
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -8628,6 +8628,14 @@ msgstr "Übersetzer"
 
 msgid "TRANSPARENCY"
 msgstr "Transparenz"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN"
+msgstr "Transparenz"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "Sprint-Modus aktivieren. Im Sprint-Modus bewegen sich Zellen schneller, aber verbrauchen mehr ATP. Je länger die Belastung durch den Sprint dauert, desto mehr ATP wird verbraucht."
 
 #, fuzzy
 msgid "TRILLION_ABBREVIATION"
@@ -11654,6 +11662,10 @@ msgstr "Hereinzoomen"
 
 msgid "ZOOM_OUT"
 msgstr "Herauszoomen"
+
+#, fuzzy
+#~ msgid "NUTRIENT_PEAK_RATE"
+#~ msgstr "Axt"
 
 #, fuzzy
 #~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"

@@ -46,6 +46,13 @@ changes both envelope upkeep and ion homeostasis. Cytoplasm stays in the cell wi
 occupying a card. Hover the ATP consumption segment for the per-cell demand.
 The clade prediction includes colony membership and estimated attachment in its patch figures.
 
+**Transport Systems** is the permanent bacterial card beside Membrane. The left half
+of the dial adjusts ammonia capture and the right half adjusts phosphate capture.
+Both start at basal uptake and offer [three extra levels](metabolism.md#nutrient-transport).
+The multipliers show uptake in very dilute water before crowding. Hover a dial for
+its MP cost and share of membrane. The membrane chart links each nutrient to its own
+dial. The card stays in place at zero and has no entry in Add New or the hex layout.
+
 **Preferred pH** appears below Temperature in Tolerance. The slider changes the inherited
 preference at 1 MP per tenth. The marker shows the selected patch's pH. The band spans
 one pH unit on either side of the preference. The range highlights the exceeded limit,
@@ -75,10 +82,7 @@ and 1.265 ATP/s. Selecting 100% again restored 100 MP and 1.25 ATP/s.
 
 **Protein allocation** shows how much of the 100% metabolic budget remains after
 organic uptake and extracellular enzymes. The [cell maintenance](metabolism.md#cellular-maintenance)
-breakdown and health gauge follow the allocation controls. The
-[transport sliders](metabolism.md#nutrient-transport) tune ammonia and phosphate
-separately. Each pair of readouts compares
-the rate in very dilute water and at saturation with the middle setting.
+breakdown and health gauge follow the allocation controls.
 
 The central icon opens a tree rooted in the inherited form. Choose a neighbour or return
 to the inherited form. The tree stays open for adjusting the selected form's dimensions.
@@ -238,7 +242,7 @@ scan passes across each card icon. Hovering brightens the whole icon on cards wi
 dials and the corresponding part of the icon on split dials. Acetogenesis has a dedicated molecule
 icon. The flame remains the hydrogen compound icon.
 
-Cards use only the [sliders in the definition](../../process_modifiers.md#organelle-sliders).
+Organelle cards use only the [sliders in the definition](../../process_modifiers.md#organelle-sliders).
 Zero leaves the icon alone. One uses a single ring starting at the bottom. Two use separate
 halves rising from the bottom, in definition order from left to right. The injector uses
 three sectors. Other cards with three or more settings use labelled horizontal sliders.

@@ -55,20 +55,23 @@
     },
     {
       "Type": "ChangeForaging",
-      "Strategy": "Drift",
-      "AmmoniaBias": -3,
-      "PhosphateBias": -3
+      "Weight": 0.75,
+      "AmmoniaCaptureStep": 1
     },
     {
       "Type": "ChangeForaging",
-      "AmmoniaBias": 3,
-      "PhosphateBias": -3
+      "Weight": 0.75,
+      "AmmoniaCaptureStep": -1
     },
     {
       "Type": "ChangeForaging",
-      "Strategy": "Drift",
-      "AmmoniaBias": 3,
-      "PhosphateBias": -3
+      "Weight": 0.75,
+      "PhosphateCaptureStep": 1
+    },
+    {
+      "Type": "ChangeForaging",
+      "Weight": 0.75,
+      "PhosphateCaptureStep": -1
     },
     {
       "Type": "Sequence",

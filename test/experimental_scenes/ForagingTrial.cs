@@ -5,21 +5,22 @@ using System.Linq;
 ///   Shared starting designs for live tide pool trials and their Auto-Evo counterparts.
 ///   The controller, AI relatives and census must all use the same inherited behaviour.
 /// </summary>
-internal readonly record struct ForagingTrial(ForagingStrategy Strategy, bool Equipped, int Bias)
+internal readonly record struct ForagingTrial(ForagingStrategy Strategy, bool Equipped, int AmmoniaCapture)
 {
     public static ForagingTrial FromName(string name)
     {
         return name switch
         {
-            "trace" => new(ForagingStrategy.Drift, false, -3),
-            "mixed" => new(ForagingStrategy.Drift, false, 3),
-            "signal" => new(ForagingStrategy.FollowSignal, true, 3),
-            "wait" => new(ForagingStrategy.Depletion, true, 3),
-            "hybrid" => new(ForagingStrategy.Hybrid, true, 3),
+            // The trace reference specialises in both solutes. The other designs target scarce phosphate.
+            "trace" => new(ForagingStrategy.Drift, false, NutrientUptake.MaximumCapture),
+            "mixed" => new(ForagingStrategy.Drift, false, 0),
+            "signal" => new(ForagingStrategy.FollowSignal, true, 0),
+            "wait" => new(ForagingStrategy.Depletion, true, 0),
+            "hybrid" => new(ForagingStrategy.Hybrid, true, 0),
 
             // The two equipment controls start with ordinary roaming and evolve freely.
-            "PhotoBare" => new(ForagingStrategy.Generalist, false, 3),
-            "PhotoEquipped" => new(ForagingStrategy.Generalist, true, 3),
+            "PhotoBare" => new(ForagingStrategy.Generalist, false, 0),
+            "PhotoEquipped" => new(ForagingStrategy.Generalist, true, 0),
             _ => throw new ArgumentOutOfRangeException(nameof(name)),
         };
     }
@@ -34,7 +35,11 @@ internal readonly record struct ForagingTrial(ForagingStrategy Strategy, bool Eq
             Add("chemoreceptor");
         }
 
-        cell.Morphology = cell.Morphology with { AmmoniaBias = Bias, PhosphateBias = -3 };
+        cell.Morphology = cell.Morphology with
+        {
+            AmmoniaCapture = AmmoniaCapture,
+            PhosphateCapture = NutrientUptake.MaximumCapture,
+        };
         cell.Foraging = Strategy;
         cell.OnEdited();
         Verify(cell);
@@ -53,7 +58,8 @@ internal readonly record struct ForagingTrial(ForagingStrategy Strategy, bool Eq
     public void Verify(MicrobeSpecies cell)
     {
         if (cell.Foraging != Strategy || ForagingRules.Effective(cell, cell.Foraging) != Strategy ||
-            cell.Morphology.AmmoniaBias != Bias || cell.Morphology.PhosphateBias != -3)
+            cell.Morphology.AmmoniaCapture != AmmoniaCapture ||
+            cell.Morphology.PhosphateCapture != NutrientUptake.MaximumCapture)
         {
             throw new InvalidOperationException($"Trial cell no longer matches the {Strategy} design");
         }

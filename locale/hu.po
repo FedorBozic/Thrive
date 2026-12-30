@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: zynskeywolf <istvanszabo314@protonmail.com>\n"
 "Language-Team: Hungarian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/hu/>\n"
@@ -6313,12 +6313,12 @@ msgid "NUMLOCK"
 msgstr "Num Lock"
 
 #, fuzzy
-msgid "NUTRIENT_COST_TOOLTIP"
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "Játék szüneteltetése"
 
 #, fuzzy
-msgid "NUTRIENT_PEAK_RATE"
-msgstr "Fejsze"
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "Játék szüneteltetése"
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -9071,6 +9071,14 @@ msgstr "Fordítók"
 
 msgid "TRANSPARENCY"
 msgstr "Átlátszóság"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN"
+msgstr "Átlátszóság"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "Játék szüneteltetése"
 
 #, fuzzy
 msgid "TRILLION_ABBREVIATION"
@@ -11979,6 +11987,10 @@ msgstr "Közelítés"
 
 msgid "ZOOM_OUT"
 msgstr "Távolodás"
+
+#, fuzzy
+#~ msgid "NUTRIENT_PEAK_RATE"
+#~ msgstr "Fejsze"
 
 #, fuzzy
 #~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"

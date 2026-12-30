@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Thrive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Kristijan Miracevski <mircevskihristijan30@gmail.com>\n"
 "Language-Team: Macedonian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/mk/>\n"
@@ -5745,11 +5745,12 @@ msgid "NUMLOCK"
 msgstr ""
 
 #, fuzzy
-msgid "NUTRIENT_COST_TOOLTIP"
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "Додадете ново врзување на клучот"
 
-msgid "NUTRIENT_PEAK_RATE"
-msgstr ""
+#, fuzzy
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "Додадете ново врзување на клучот"
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -8312,6 +8313,13 @@ msgstr ""
 
 msgid "TRANSPARENCY"
 msgstr ""
+
+msgid "TRANSPORT_PROTEIN"
+msgstr ""
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "Додадете ново врзување на клучот"
 
 msgid "TRILLION_ABBREVIATION"
 msgstr ""

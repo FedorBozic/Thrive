@@ -47,6 +47,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
 #pragma warning disable CA2213 // Owned by the list
     public MembraneCard Membrane { get; } = new();
+    public TransportProteinCard Transport { get; } = new();
 #pragma warning restore CA2213
 
     public CapacityRings Capacity { get; } = new();
@@ -127,6 +128,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
         systemsGrid.ThriveTooltip = Localization.Translate("BACTERIAL_SYSTEMS_HELP");
         systemsGrid.AddChild(Membrane);
+        systemsGrid.AddChild(Transport);
         list.AddChild(systemsGrid);
         var choices = AddPage(catalogue);
         catalogue.UseParentMaterial = true;
@@ -154,7 +156,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
         };
 
         // These scene controls already have the morphology action bindings for undo and save compatibility.
-        morphologyPanel.GetNode<Control>("TransportTuning").Reparent(shares, false);
         morphologyPanel.GetNode<Control>("MetabolismRow").Reparent(shares, false);
 
         Membrane.InitializeDetails(morphologyPanel);
@@ -299,6 +300,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
         {
             HexMode = false;
             ClearPlacedCards();
+            Transport.Show();
             management.Show();
             ShowPage(scroll);
         }
@@ -361,6 +363,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             HexMode = true;
             CurrentSystems = null;
             Capacity.Hide();
+            Transport.Hide();
             management.Hide();
             Installed.Clear();
             foreach (var row in rows)
@@ -538,6 +541,11 @@ public partial class BacterialSystemsPanel : VBoxContainer
                 new Vector3(demand.Interior, demand.Surface, demand.Enzymes));
         }
 
+        float area = morphology.SurfaceArea / default(MorphologySettings).SurfaceArea;
+        Capacity.AddSource("ammonia", Transport.Ammonia.AccessibilityName, Transport.Ammonia.Colour,
+            Transport.Ammonia, Vector3.Up * area * NutrientUptake.MembraneFraction(morphology.AmmoniaCapture));
+        Capacity.AddSource("phosphate", Transport.Phosphate.AccessibilityName, Transport.Phosphate.Colour,
+            Transport.Phosphate, Vector3.Up * area * NutrientUptake.MembraneFraction(morphology.PhosphateCapture));
         Capacity.AddSource("organic", Localization.Translate("ORGANIC_TRANSPORTERS"), OrganicTransportColour,
             organic, Vector3.Up * BacterialPhysiology.OrganicTransportArea(morphology), allocation);
         if (morphology.StrokeProteins > 0)

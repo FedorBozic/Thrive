@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Søren Hansen <pjuske4life@gmail.com>\n"
 "Language-Team: Danish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/da/>\n"
@@ -5962,12 +5962,12 @@ msgstr "Tillader evolutionen af mere komplekse, membranbundne organeller, og red
 msgid "NUMLOCK"
 msgstr "Num Lock"
 
-msgid "NUTRIENT_COST_TOOLTIP"
+#, fuzzy
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "Viser hvor manger stoffer din celle skal bruge for at skille sig. Højere værdier betyder at reproduktion tage mere tid og kræfter."
 
-#, fuzzy
-msgid "NUTRIENT_PEAK_RATE"
-msgstr "Økse"
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "Viser hvor manger stoffer din celle skal bruge for at skille sig. Højere værdier betyder at reproduktion tage mere tid og kræfter."
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -8556,6 +8556,14 @@ msgstr "Oversættere"
 msgid "TRANSPARENCY"
 msgstr "Gennemsigtighed"
 
+#, fuzzy
+msgid "TRANSPORT_PROTEIN"
+msgstr "Gennemsigtighed"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "Slå sprinttilstand til/fra. Sprintende celler bevæger sig hurtigere, men forbruger mere ATP, og efterhånden som belastningen opbygges, forbruger den endnu mere ATP."
+
 msgid "TRILLION_ABBREVIATION"
 msgstr "{0} Bil."
 
@@ -11078,6 +11086,10 @@ msgstr "Zoom ind"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom ud"
+
+#, fuzzy
+#~ msgid "NUTRIENT_PEAK_RATE"
+#~ msgstr "Økse"
 
 #, fuzzy
 #~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"

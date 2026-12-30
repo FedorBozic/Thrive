@@ -70,12 +70,14 @@ growth nor general uptake has a separate allocation or mutation.
 
 [Mutation plans](../../../simulation_parameters/common/evolutionary_strategies.json) offer the
 policies from the [tide pool trials](metabolism.md#photoferrotrophy-in-tide-pools) across diets.
-`ChangeForaging` can change behaviour alone or set individual transporter biases at their editor
-MP costs. The presets pair Traces phosphate with either Traces or Peak ammonia.
-Both cost 30 MP from neutral. The [comparison with the former shared setting](../experiments/established_findings.md#removing-the-shared-transporter-setting)
-also covers iron, sulfide and glucose consumption.
+`ChangeForaging` changes behaviour or adjusts a single nutrient by one level.
+`AmmoniaCaptureStep` and `PhosphateCaptureStep` each have a +1 and a −1 proposal at
+weight 0.75. Each costs 5 MP and leaves the inherited behaviour and activity unchanged.
+Reject steps outside 0–3. The morphology search can also offer these steps in clade
+dynamics. Both use the same membrane cost and concentration response as the editor
+and live cells. Apply the rate to each background or plume encounter before averaging.
 The [photoferrotroph niche](../../../simulation_parameters/common/ecological_niches.json)
-also offers the mixed preset and drifting together with acquisition of the pathway.
+can propose drifting together with acquisition of the pathway, retaining the parent's capture levels.
 Swimming proposals can acquire a flagellum and, for directed swimming, a chemoreceptor under
 the normal discovery and MP rules. An existing stroke can also propel a cell.
 An explicit `FollowSignal`, `Depletion` or `Hybrid` proposal raises activity to the

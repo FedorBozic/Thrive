@@ -53,6 +53,7 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     int RingRadius = 0, int BandThickness = 0)
 {
     public const int FormCost = 15;
+    public const int CaptureCost = 5;
     public const int MinimumShaping = 20;
 
     // Older archives and callers describe a rod entirely by its dimensions.
@@ -79,9 +80,9 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     public float StrokeCost => 0.75f * StrokeStrength;
     public float StrokeThrust => 0.8f * StrokeStrength * Compliance;
 
-    // Negative favours trace uptake, positive favours rapid turnover in concentrated clouds.
-    public int AmmoniaBias { get; init; }
-    public int PhosphateBias { get; init; }
+    // Zero retains basal uptake. Extra sites use membrane space independently for each nutrient.
+    public int AmmoniaCapture { get; init; }
+    public int PhosphateCapture { get; init; }
 
     public MembraneComposition Composition { get; init; }
 
@@ -97,8 +98,8 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     public int MetabolismShare => 100 - OrganicShare - HydrolaseShare;
     public MorphologySettings Geometry => this with
     {
-        AmmoniaBias = 0,
-        PhosphateBias = 0,
+        AmmoniaCapture = 0,
+        PhosphateCapture = 0,
         Composition = MembraneComposition.Standard,
         OrganicShare = 0,
         HydrolaseShare = 0,
@@ -192,15 +193,15 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         if (!hasForm)
             return shape;
 
-        int ReadBias()
+        int ReadCapture()
         {
-            return Math.Clamp(reader.ReadInt32(), -NutrientUptake.MaximumBias, NutrientUptake.MaximumBias);
+            return Math.Clamp(reader.ReadInt32(), 0, NutrientUptake.MaximumCapture);
         }
 
         shape = shape with
         {
-            AmmoniaBias = ReadBias(),
-            PhosphateBias = ReadBias(),
+            AmmoniaCapture = ReadCapture(),
+            PhosphateCapture = ReadCapture(),
         };
 
         // The old allocation layout included a third bias before the membrane and form data.
@@ -338,8 +339,8 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         return original with
         {
             VolumeChange = VolumeChange,
-            AmmoniaBias = AmmoniaBias,
-            PhosphateBias = PhosphateBias,
+            AmmoniaCapture = AmmoniaCapture,
+            PhosphateCapture = PhosphateCapture,
             Composition = Composition,
             OrganicShare = OrganicShare,
             HydrolaseShare = HydrolaseShare,
@@ -357,8 +358,8 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     public double MutationCostTo(MorphologySettings target)
     {
         double sizeCost = 15 * Math.Abs(Math.Log2(target.RelativeVolume / (double)RelativeVolume));
-        double allocationCost = 5 * (Math.Abs(AmmoniaBias - target.AmmoniaBias) +
-            Math.Abs(PhosphateBias - target.PhosphateBias));
+        double allocationCost = CaptureCost * (Math.Abs(AmmoniaCapture - target.AmmoniaCapture) +
+            Math.Abs(PhosphateCapture - target.PhosphateCapture));
         allocationCost += 5 * Math.Abs((int)Composition - (int)target.Composition);
         double organicCost = Math.Abs(OrganicShare - target.OrganicShare);
         if (OrganicShare == 0 && target.OrganicShare > 0)
@@ -403,8 +404,8 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         writer.Write(VolumeChange);
         writer.Write(OrganicShare);
         writer.Write(HydrolaseShare);
-        writer.Write(AmmoniaBias);
-        writer.Write(PhosphateBias);
+        writer.Write(AmmoniaCapture);
+        writer.Write(PhosphateCapture);
         writer.Write((byte)Composition);
         writer.Write((byte)Form);
         writer.Write((byte)PolarAsymmetry);

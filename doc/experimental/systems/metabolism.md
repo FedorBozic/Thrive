@@ -197,19 +197,19 @@ The metabolic protein share starts at 100%. Subtract [organic uptake](#dissolved
 the tightest cytoplasm, membrane or enzyme capacity limit. Organic transporters use
 22% of the ancestral surface per unit of relative volume at 10% expression.
 
-Ordinary solutes use the accessible membrane without a separate protein or surface
-reservation. Crowding still limits both solute and organic uptake. In live play, cells
+Basal solute uptake uses the accessible membrane without a separate reservation.
+Crowding limits both solute and organic uptake. In live play, cells
 use their stored compounds to grow. The growth rate limit, when enabled, depends on
 body size. The protein budget adds no multiplier to that limit.
 
-In Systems → Protein allocation, ammonia and phosphate each have a seven-position
-slider from Traces to Peak. Both start in the middle. Each step from the inherited
-position costs 5 MP before modifiers. Glucose, iron and hydrogen sulfide retain their
+On the [Transport Systems card](hud_and_editor.md#system-cards) in Systems, ammonia
+and phosphate each have four capture levels.
+Level zero retains basal uptake. Each step from the inherited level costs 5 MP before
+modifiers. Each level above zero occupies 1/30 of the cell's own membrane, up to 10%
+for each nutrient. Both together at maximum cost 30 MP from zero and occupy 20%.
+Extra capture sites leave the metabolic protein share unchanged. A crowded membrane
+can still slow metabolism. Glucose, iron and hydrogen sulfide retain their
 [individual neutral curves](../experiments/established_findings.md#removing-the-shared-transporter-setting).
-For example, moving ammonia to Peak and phosphate to Traces from the middle costs 30 MP.
-Tuning leaves the protein shares and membrane occupancy unchanged. A trace specialist benefits from long
-exposure to dilute water. A peak specialist can collect a larger dose before leaving a rich
-plume. Both can swim or feed while stationary. Movement still costs energy.
 
 The [fresh area trials](../experiments/established_findings.md#fresh-areas-and-prior-nutrient-use)
 introduce prior use of local background water. Earlier live experiments on this page
@@ -217,9 +217,8 @@ started each generation with full background and could retain AI cells in the sa
 
 [NutrientUptake](../../../src/microbe_stage/NutrientUptake.cs) uses the
 [local concentration](../integration_contracts.md#a-reference-water-sample) C in µM.
-For ammonia and phosphate set t = 2^(b/3) at slider position b from −3 to 3.
-For glucose, iron and hydrogen sulfide use t = 1. Each solute has its own rate in bag
-units per gameplay second, `area × efficiency × V × t × C / (C + K × t³)`. Area is relative
+Each solute has a basal rate in bag units per gameplay second,
+`area × efficiency × V × C / (C + K)`. Area is relative
 to the ancestral sphere. Efficiency includes membrane absorption and surface crowding.
 The `Uptake` entries in
 [compounds.json](../../../simulation_parameters/microbe_stage/compounds.json) supply
@@ -234,24 +233,33 @@ The provisional reference values are shown below.
 | Hydrogen sulfide | 0.125 | 1 |
 | Glucose | 0.25 | 2 |
 
-Relative to the middle position, the slope near zero scales as 1/t² and the saturated
-rate scales as t. The editor displays both ratios. Storage and local supply can further
+For ammonia and phosphate independently, multiply the basal rate by
+`1 + (n / (n + 2)) / (1 + 10C/K)` at capture level n. The dilute limits are
+1×, 1.33×, 1.50× and 1.60× before crowding. The editor displays this limit and
+the membrane fraction. At level three, uptake increases by 30% at 0.1K, 5.45% at K
+and 0.59% at 10K. The saturated rate stays fixed before crowding. This keeps
+direct injector collection independent of the capture bonus. A cell can still
+use extra sites to collect the diffuse remains of a cloud.
+
+Storage and local supply can further
 limit collection. Uptake preserves dilute remainders. Advection skips grid squares below
 a combined density of 0.001. Unused sulfide still enters from clouds only. Hydrogen and
 the organic matter pools retain their separate models.
 
-A [laboratory comparison of capture sites](../experiments/established_findings.md#diminishing-returns-on-nutrient-capture)
-tested diminishing returns with fixed saturated throughput and a membrane cost.
-Both alternatives remain experimental.
+The [capture model comparison](../experiments/established_findings.md#diminishing-returns-on-nutrient-capture)
+motivated the narrow high-affinity pool. See the
+[implementation trials](../experiments/established_findings.md#nutrient-capture-in-dilute-worlds)
+for sustained scarcity of one or both nutrients.
 
 ### Collection and growth trials
 
 The [Godot tests](../../../test/microbe_stage.tests/SulfideSourceTests.cs) run absorption
-and reproduction on the seed 101 vent founder with empty stores, equal investment and
+and reproduction on the seed 101 vent founder with empty stores and
 0.05 s steps. The dilute case uses 3.2 µM ammonia and 0.07 µM phosphate. For the routes,
 place paired deposits every 16 world units in otherwise empty water at grid resolution 2.
 Traverse the line at 8 units/s and turn back at the ends. Each deposit contains the listed
-dose of each nutrient. Times in seconds measure readiness to divide.
+dose of each nutrient. The current test compares basal uptake with maximum capture.
+The following historical times in seconds used the former signed sliders.
 
 | Water | Traces (−3) | Middle | Peak (+3) |
 | --- | ---: | ---: | ---: |
@@ -272,9 +280,10 @@ competition and advection. The following trials put those effects back in.
 
 These archived trials predate removal of the Other setting for glucose, iron and
 hydrogen sulfide. The first experiment used one shared slider. The
-[independent specialisation](#independent-specialisation) trials used three. Current
-trial designs retain the recorded ammonia and phosphate settings and use neutral
-kinetics for the other solutes.
+[independent specialisation](#independent-specialisation) trials used three. In the current
+[foraging fixtures](../../../test/experimental_scenes/ForagingTrial.cs), `trace` invests fully
+in both nutrients. The mixed, swimming and equipment controls invest fully in phosphate
+alone. All use neutral kinetics for glucose, iron and hydrogen sulfide.
 
 **Diagnostic on `codex/granular-uptake` from `8dc0f1321`.** The headless Godot 4.8 Microbe Stage
 initialised the seed 101–103 vent and pond founders on normal difficulty with their starting

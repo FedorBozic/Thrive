@@ -779,6 +779,10 @@ patch records, and `BiomassPerCell`, `AmmoniaCost` and `PhosphateCost` per speci
 The report recomputes species and patch estimates from cell counts and checks
 their totals against one another. Older snapshots omit these metrics.
 
+New histories include `AmmoniaCapture`, `PhosphateCapture` (levels 0–3) and the
+inherited foraging `Strategy`. Compare them with `Physiology.MembraneLoad` and
+habitat concentrations. A missing field in an older history gives no measurement.
+
 ## Clade flux accounting
 
 `Accounting.CladeFluxVersion == 1` selects the [clade model](experimental/systems/auto_evo.md#clade-flux).

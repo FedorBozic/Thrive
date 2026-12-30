@@ -290,21 +290,19 @@ public class SulfideSourceTests
     public void AmmoniaAndPhosphateTuningLeaveSulfideUptakeUnchangedAtTheVent()
     {
         var game = NewWorld();
-        var trace = SampleVent(-3);
         var neutral = SampleVent(0);
-        var peak = SampleVent(3);
+        var extra = SampleVent(3);
         AssertThat(neutral.Open).IsGreater(0.0f);
         AssertThat(neutral.Outlet).IsGreater(neutral.Open);
-        AssertThat(trace.Open).IsEqual(neutral.Open);
-        AssertThat(peak.Open).IsEqual(neutral.Open);
-        AssertThat(trace.Outlet).IsEqual(neutral.Outlet);
-        AssertThat(peak.Outlet).IsEqual(neutral.Outlet);
+        AssertThat(extra.Open).IsEqual(neutral.Open);
+        AssertThat(extra.Outlet).IsEqual(neutral.Outlet);
 
-        (float Open, float Outlet) SampleVent(int bias)
+        (float Open, float Outlet) SampleVent(int level)
         {
             using var water = new Water();
             water.Start(game.Map.CurrentPatch!, game);
-            var geometry = new BacterialGeometry(new MorphologySettings { AmmoniaBias = bias, PhosphateBias = bias });
+            var shape = new MorphologySettings { AmmoniaCapture = level, PhosphateCapture = level };
+            var geometry = new BacterialGeometry(shape);
             var outlet = water.Sources.Nearby.Single(s => s.Tile == Vector2I.Zero).Outlet;
 
             // At the origin the edge of the cell already overlaps the seeded plume.
@@ -450,16 +448,18 @@ public class SulfideSourceTests
     }
 
     [TestCase]
-    public void ACellCanCollectPeakAmmoniaAndTracePhosphateTogether()
+    public void ACellCanImproveDilutePhosphateCaptureWithoutChangingAmmonia()
     {
         var patch = Sample("default", BiomeType.Epipelagic);
         MarineChemistry.SetStock(patch, Compound.Ammonia, 100 / MarineChemistry.MicromolarPerUnit);
         MarineChemistry.SetStock(patch, Compound.Phosphates, 0.004 / MarineChemistry.MicromolarPerUnit);
-        var peak = Collect(3, 3);
-        var trace = Collect(-3, -3);
-        var mixed = Collect(3, -3);
-        AssertThat(mixed.Ammonia).IsEqual(peak.Ammonia).IsGreater(trace.Ammonia);
-        AssertThat(mixed.Phosphate).IsEqual(trace.Phosphate).IsGreater(peak.Phosphate);
+        var neutral = Collect(0, 0);
+        var phosphateOnly = Collect(0, 3);
+        var both = Collect(3, 3);
+        AssertThat(phosphateOnly.Ammonia).IsEqual(neutral.Ammonia);
+        AssertThat(phosphateOnly.Phosphate).IsEqual(both.Phosphate).IsGreater(neutral.Phosphate);
+        AssertThat(both.Phosphate / neutral.Phosphate).IsEqualApprox(1.4f, 0.001f);
+        AssertThat(both.Ammonia / neutral.Ammonia).IsBetween(1.0f, 1.005f);
 
         (float Ammonia, float Phosphate) Collect(int ammonia, int phosphate)
         {
@@ -468,7 +468,7 @@ public class SulfideSourceTests
             var bag = new CompoundBag(1);
             bag.SetUseful(Compound.Ammonia);
             bag.SetUseful(Compound.Phosphates);
-            var shape = new MorphologySettings { AmmoniaBias = ammonia, PhosphateBias = phosphate };
+            var shape = new MorphologySettings { AmmoniaCapture = ammonia, PhosphateCapture = phosphate };
             water.Clouds.AbsorbCompounds(Vector3.Zero, 2, bag, null, 0.05f, 1, geometry: new BacterialGeometry(shape));
             return (bag.GetCompoundAmount(Compound.Ammonia), bag.GetCompoundAmount(Compound.Phosphates));
         }
@@ -493,7 +493,7 @@ public class SulfideSourceTests
     }
 
     [TestCase]
-    public void DiluteWaterAndRepeatedCloudCrossingsFavourDifferentTransporters()
+    public void ExtraCaptureShortensDivisionMoreInDiluteWaterThanInRichClouds()
     {
         // Run the actual absorption and growth systems. Prescribe the route to isolate collection
         // from steering, energy supply and advection. All comparisons start with empty stores.
@@ -502,35 +502,32 @@ public class SulfideSourceTests
         {
             Settings.Instance.CloudResolution.Value = 2;
             var dilute = Compare(0, 0);
-            AssertThat(dilute.Trace).IsLess(dilute.Neutral);
-            AssertThat(dilute.Neutral).IsLess(dilute.Peak);
+            AssertThat(dilute.Upgraded).IsLess(dilute.Neutral);
 
             var rich = Compare(31, 6);
-            AssertThat(rich.Peak).IsLess(rich.Neutral);
-            AssertThat(rich.Neutral).IsLess(rich.Trace);
+            AssertThat(rich.Upgraded / rich.Neutral).IsGreater(dilute.Upgraded / dilute.Neutral);
 
             // Repeated visits to depleted clouds reward collecting dilute tails even while swimming.
             var depleted = Compare(11, 2);
-            AssertThat(depleted.Neutral).IsLess(depleted.Trace);
-            AssertThat(depleted.Trace).IsLess(depleted.Peak);
+            AssertThat(depleted.Upgraded).IsLessEqual(depleted.Neutral);
         }
         finally
         {
             Settings.Instance.CloudResolution.Value = resolution;
         }
 
-        static (float Trace, float Neutral, float Peak) Compare(int sites, float dose)
+        static (float Neutral, float Upgraded) Compare(int sites, float dose)
         {
-            return (TimeToDivide(-3, sites, dose), TimeToDivide(0, sites, dose), TimeToDivide(3, sites, dose));
+            return (TimeToDivide(0, sites, dose), TimeToDivide(3, sites, dose));
         }
 
-        static float TimeToDivide(int bias, int sites, float dose)
+        static float TimeToDivide(int level, int sites, float dose)
         {
             const float delta = 0.05f;
             bool swim = sites > 0;
             var game = NewWorld();
             var species = (MicrobeSpecies)game.PlayerSpecies;
-            species.Morphology = species.Morphology with { AmmoniaBias = bias, PhosphateBias = bias };
+            species.Morphology = species.Morphology with { AmmoniaCapture = level, PhosphateCapture = level };
             species.OnEdited();
             using var water = new Water();
             if (swim)
@@ -583,7 +580,7 @@ public class SulfideSourceTests
                     return step * delta;
             }
 
-            throw new InvalidOperationException($"No division within 600 seconds at bias {bias} with {sites} sites");
+            throw new InvalidOperationException($"No division within 600 seconds at level {level} with {sites} sites");
         }
     }
 

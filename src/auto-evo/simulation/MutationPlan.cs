@@ -46,8 +46,8 @@ internal sealed class MutationPlan
     public string? System { get; init; }
     public ForagingStrategy? Strategy { get; init; }
     public string? ReceptorUpgrade { get; init; }
-    public int? AmmoniaBias { get; init; }
-    public int? PhosphateBias { get; init; }
+    public int AmmoniaCaptureStep { get; init; }
+    public int PhosphateCaptureStep { get; init; }
     public double Weight { get; init; } = 1;
     public bool Optional { get; init; }
     public MutationPlan[] Steps { get; init; } = [];
@@ -55,11 +55,6 @@ internal sealed class MutationPlan
     public static bool Valid(MutationPlan[] plans)
     {
         return plans is { Length: > 0 } && plans.All(p => p != null && p.Validate(false));
-    }
-
-    private static bool ValidBias(int? bias)
-    {
-        return bias is null or (>= -NutrientUptake.MaximumBias and <= NutrientUptake.MaximumBias);
     }
 
     private bool Validate(bool step)
@@ -70,7 +65,7 @@ internal sealed class MutationPlan
             return false;
         }
 
-        bool tunesTransport = AmmoniaBias != null || PhosphateBias != null;
+        bool tunesTransport = AmmoniaCaptureStep != 0 || PhosphateCaptureStep != 0;
         if (Type == Operation.TuneReceptor)
         {
             return System == null && Steps.Length == 0 && Strategy == null && !tunesTransport &&
@@ -84,9 +79,14 @@ internal sealed class MutationPlan
 
         if (Type == Operation.ChangeForaging)
         {
-            return System == null && Steps.Length == 0 && (Strategy != null || tunesTransport) &&
-                (Strategy is not { } strategy || Enum.IsDefined(strategy)) &&
-                ValidBias(AmmoniaBias) && ValidBias(PhosphateBias);
+            if (System != null || Steps.Length != 0)
+                return false;
+
+            // Change one nutrient by one level without also changing the inherited swimming policy.
+            if (Strategy is { } strategy)
+                return !tunesTransport && Enum.IsDefined(strategy);
+
+            return (AmmoniaCaptureStep, PhosphateCaptureStep) is (-1 or 1, 0) or (0, -1 or 1);
         }
 
         if (Strategy != null || tunesTransport)

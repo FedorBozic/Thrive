@@ -41,9 +41,11 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
 
     internal static float CalculateMembraneLoad(MorphologySettings shape, float systemArea, out float transportArea)
     {
-        // Broad organic import also requires membrane binding sites and processing proteins.
-        transportArea = OrganicTransportArea(shape);
         float area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
+
+        // Organic processing scales with volume. Extra capture sites cover a fraction of this cell's surface.
+        transportArea = OrganicTransportArea(shape) +
+            area * NutrientUptake.MembraneFraction(shape.AmmoniaCapture + shape.PhosphateCapture);
         return (systemArea + transportArea) / area;
     }
 
@@ -141,8 +143,8 @@ public sealed class BacterialGeometry
         Volume = shape.RelativeVolume;
         Area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
         IonLeakage = 0.30 * shape.MembraneProperties.IonPermeability;
-        AmmoniaTurnover = NutrientUptake.Turnover(shape.AmmoniaBias);
-        PhosphateTurnover = NutrientUptake.Turnover(shape.PhosphateBias);
+        AmmoniaCaptureBonus = NutrientUptake.CaptureBonus(shape.AmmoniaCapture);
+        PhosphateCaptureBonus = NutrientUptake.CaptureBonus(shape.PhosphateCapture);
 
         // Projected area approximates the work of propelling the body. The movement system still
         // accounts for actual thrust, direction, sprinting and individual propulsive structures.
@@ -154,8 +156,8 @@ public sealed class BacterialGeometry
     public float Area { get; }
     public double IonLeakage { get; }
     public float Swimming { get; }
-    public double AmmoniaTurnover { get; }
-    public double PhosphateTurnover { get; }
+    public double AmmoniaCaptureBonus { get; }
+    public double PhosphateCaptureBonus { get; }
     public double VolumeFemtoliters => Volume * AncestralVolumeFemtoliters;
     public double SurfaceAreaSquareMicrometers => Area * (Math.PI * AncestralDiameterMicrometers *
         AncestralDiameterMicrometers);

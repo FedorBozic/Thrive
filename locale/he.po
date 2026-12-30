@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 02:05+0100\n"
+"POT-Creation-Date: 2026-12-30 04:29+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: doomlightning <tamirt500@gmail.com>\n"
 "Language-Team: Hebrew <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/he/>\n"
@@ -6228,11 +6228,12 @@ msgid "NUMLOCK"
 msgstr "מקש Num Lock"
 
 #, fuzzy
-msgid "NUTRIENT_COST_TOOLTIP"
+msgid "NUTRIENT_CAPTURE_MEMBRANE"
 msgstr "ראו את דף הפטריון שלנו"
 
-msgid "NUTRIENT_PEAK_RATE"
-msgstr ""
+#, fuzzy
+msgid "NUTRIENT_COST_TOOLTIP"
+msgstr "ראו את דף הפטריון שלנו"
 
 #, fuzzy
 msgid "NUTRIENT_TRACE_RATE"
@@ -8998,6 +8999,14 @@ msgstr "מתרגמים"
 
 msgid "TRANSPARENCY"
 msgstr "שקיפות"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN"
+msgstr "שקיפות"
+
+#, fuzzy
+msgid "TRANSPORT_PROTEIN_TOOLTIP"
+msgstr "ראו את דף הפטריון שלנו"
 
 #, fuzzy
 msgid "TRILLION_ABBREVIATION"

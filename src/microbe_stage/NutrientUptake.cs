@@ -1,12 +1,12 @@
 ﻿using System;
 
 /// <summary>
-///   Ammonia and phosphate transport trade the slope at trace concentrations for the maximum
-///   rate in a plume. All solutes use the same kinetics for background and cloud material.
+///   Additional ammonia and phosphate capture sites improve uptake from dilute water.
+///   Background and clouds share the same downstream processing capacity.
 /// </summary>
 public readonly struct NutrientUptake
 {
-    public const int MaximumBias = 3;
+    public const int MaximumCapture = 3;
 
     private readonly BacterialGeometry? geometry;
     private readonly double capacity;
@@ -17,9 +17,18 @@ public readonly struct NutrientUptake
         capacity = efficiency * (geometry?.Area ?? 1);
     }
 
-    public static double Turnover(int bias)
+    /// <summary>
+    ///   Fractional gain in the dilute limit. Start at half the diffusion ceiling and add
+    ///   one basal set of capture sites per level, using the Berg-Purcell capture fraction.
+    /// </summary>
+    public static double CaptureBonus(int level)
     {
-        return Math.Pow(2, Math.Clamp(bias, -MaximumBias, MaximumBias) / (double)MaximumBias);
+        return level / (level + 2.0);
+    }
+
+    public static float MembraneFraction(int level)
+    {
+        return 0.10f * level / MaximumCapture;
     }
 
     /// <summary>
@@ -34,22 +43,32 @@ public readonly struct NutrientUptake
     public Kinetics For(CompoundDefinition definition)
     {
         var curve = definition.Uptake ?? throw new ArgumentException("Missing uptake kinetics", nameof(definition));
-        double turnover = definition.ID switch
+        double bonus = definition.ID switch
         {
-            Compound.Ammonia => geometry?.AmmoniaTurnover ?? 1,
-            Compound.Phosphates => geometry?.PhosphateTurnover ?? 1,
-            _ => 1,
+            Compound.Ammonia => geometry?.AmmoniaCaptureBonus ?? 0,
+            Compound.Phosphates => geometry?.PhosphateCaptureBonus ?? 0,
+            _ => 0,
         };
 
-        return new Kinetics(capacity * turnover * curve.MaximumRate,
-            curve.HalfSaturation * turnover * turnover * turnover);
+        return new Kinetics(capacity * curve.MaximumRate, curve.HalfSaturation) { DiluteBonus = bonus };
     }
 
     public readonly record struct Kinetics(double MaximumRate, double HalfSaturation)
     {
+        internal double DiluteBonus { get; init; }
+
         public double Rate(double micromolar)
         {
-            return micromolar > 0 ? MaximumRate * micromolar / (micromolar + HalfSaturation) : 0;
+            if (!(micromolar > 0))
+                return 0;
+
+            double rate = MaximumRate * micromolar / (micromolar + HalfSaturation);
+            if (DiluteBonus == 0)
+                return rate;
+
+            // Divert DiluteBonus / 9 of the existing capacity to sites with tenfold affinity.
+            // Combining the two saturation curves keeps the same maximum for rapid feeding.
+            return rate * (1 + DiluteBonus / (1 + 10 * micromolar / HalfSaturation));
         }
     }
 }

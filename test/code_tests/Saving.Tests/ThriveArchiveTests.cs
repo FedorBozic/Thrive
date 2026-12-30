@@ -193,8 +193,8 @@ public class ThriveArchiveTests
     {
         var next = new MorphologySettings(95, 0, 60, 120, OrganicShare: 15, HydrolaseShare: 5)
         {
-            AmmoniaBias = 3,
-            PhosphateBias = -2,
+            AmmoniaCapture = 3,
+            PhosphateCapture = 2,
             Composition = MembraneComposition.HighlyReinforced,
         };
         var previous = new MorphologySettings(-15, 20, -45, -20) { Composition = MembraneComposition.Reinforced };

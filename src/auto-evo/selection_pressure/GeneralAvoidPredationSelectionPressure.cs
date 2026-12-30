@@ -140,7 +140,7 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
     /// <summary>
     ///   Offer physical alternatives to adhesion without changing the metabolic layout.
     /// </summary>
-    internal sealed class ChangeBacterialDimensions(bool allowTransportBias = false) : IMutationStrategy<Species>
+    internal sealed class ChangeBacterialDimensions(bool allowCapture = false) : IMutationStrategy<Species>
     {
         private static readonly BacterialForm[] Forms = Enum.GetValues<BacterialForm>();
 
@@ -156,17 +156,17 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
             var variants = new List<Mutant>();
 
             // Only clade flux scores transport at the habitat's dissolved concentrations.
-            if (allowTransportBias)
+            if (allowCapture)
             {
                 foreach (int step in new[] { -1, 1 })
                 {
-                    int ammonia = shape.AmmoniaBias + step;
-                    if (Math.Abs(ammonia) <= NutrientUptake.MaximumBias)
-                        Offer(shape with { AmmoniaBias = ammonia });
+                    int ammonia = shape.AmmoniaCapture + step;
+                    if (ammonia is >= 0 and <= NutrientUptake.MaximumCapture)
+                        Offer(shape with { AmmoniaCapture = ammonia });
 
-                    int phosphate = shape.PhosphateBias + step;
-                    if (Math.Abs(phosphate) <= NutrientUptake.MaximumBias)
-                        Offer(shape with { PhosphateBias = phosphate });
+                    int phosphate = shape.PhosphateCapture + step;
+                    if (phosphate is >= 0 and <= NutrientUptake.MaximumCapture)
+                        Offer(shape with { PhosphateCapture = phosphate });
                 }
             }
 
