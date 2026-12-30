@@ -20,7 +20,6 @@ public partial class CapacityRings : Control
     private EditorHoverLinks overlay = null!;
     private Control right = null!;
     private ScrollContainer stack = null!;
-    private ScrollContainer allocation = null!;
 #pragma warning restore CA2213
 
     // One signed fade per slice, from dimmed (-1) through normal (0) to highlighted (1).
@@ -59,8 +58,7 @@ public partial class CapacityRings : Control
         names[2] = Localization.Translate("PROTEINS");
     }
 
-    public void AddSource(string key, string title, Color colour, Control? target, Vector3 weight,
-        Control? fallback = null)
+    public void AddSource(string key, string title, Color colour, Control? target, Vector3 weight)
     {
         demand += weight;
         for (int i = 0; i < sources.Count; ++i)
@@ -73,13 +71,12 @@ public partial class CapacityRings : Control
             return;
         }
 
-        sources.Add(new Source(key, title.Replace('\n', ' '), colour, target, fallback, weight));
+        sources.Add(new Source(key, title.Replace('\n', ' '), colour, target, weight));
     }
 
-    public void FinishUpdate(ScrollContainer scroll, ScrollContainer budget)
+    public void FinishUpdate(ScrollContainer scroll)
     {
         stack = scroll;
-        allocation = budget;
         for (int ring = 0; ring < 3; ++ring)
         {
             float load = loads[ring];
@@ -99,7 +96,7 @@ public partial class CapacityRings : Control
             if (load < 1)
             {
                 var free = new Source(string.Empty, Localization.Translate("STRUCTURE_UNUSED"),
-                    EditorReadoutStyle.UnusedCapacity, null, null, Vector3.Zero);
+                    EditorReadoutStyle.UnusedCapacity, null, Vector3.Zero);
                 slices.Add(new Slice(ring, start, 1, free, $"{1 - load:P1}"));
             }
         }
@@ -279,15 +276,11 @@ public partial class CapacityRings : Control
         var centre = overlay.ReadingPosition(this) + Centre(arc.Ring);
         var start = CockpitPanel.ProjectPoint(centre + Vector2.FromAngle(angle) * 29, size);
         var target = source.Target;
-        if (target?.IsVisibleInTree() != true)
-            target = source.Fallback;
-
-        var scroll = stack.IsVisibleInTree() ? stack : allocation;
-        if (target?.IsVisibleInTree() == true && scroll.IsVisibleInTree())
+        if (target?.IsVisibleInTree() == true && stack.IsVisibleInTree())
         {
             // Using space increases the displayed load. Arc length includes the ring's overload scaling.
             var flow = new EditorHoverLinks.Flow(arc.End - arc.Start, LowerIsBetter: true);
-            overlay.DrawConnection(start, target, scroll, flow, fromCard, elapsed);
+            overlay.DrawConnection(start, target, stack, flow, fromCard, elapsed);
         }
 
         if (fromCard)
@@ -303,8 +296,7 @@ public partial class CapacityRings : Control
             HorizontalAlignment.Right, 66, 14, new Color("cbecff"));
     }
 
-    private readonly record struct Source(string Key, string Title, Color Colour, Control? Target,
-        Control? Fallback, Vector3 Weight);
+    private readonly record struct Source(string Key, string Title, Color Colour, Control? Target, Vector3 Weight);
 
     private readonly record struct Slice(int Ring, float Start, float End, Source Source, string Value);
 }

@@ -45,9 +45,18 @@ internal sealed class DissolvedOrganics
     private static double CarbonPerUnit => SimulationParameters.GetCompound(Compound.DissolvedOrganicMatter)
         .Physical.ToAttomoles(1);
 
+    /// <summary>
+    ///   Both soluble uptake and extracellular digestion reach half their respective rates
+    ///   at five protein points. Apply surface exposure or particle contact only once.
+    /// </summary>
+    public static double ExpressionFactor(int share, double exposure = 1)
+    {
+        return exposure * share / (share + 5.0);
+    }
+
     public static double MaximumRate(int expression, double exposure)
     {
-        return exposure * expression / (expression + 5.0) * MaximumCarbon / CarbonPerUnit;
+        return ExpressionFactor(expression, exposure) * MaximumCarbon / CarbonPerUnit;
     }
 
     public static double Saturation(double concentration)

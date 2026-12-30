@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 04:29+0100\n"
+"POT-Creation-Date: 2026-12-30 05:43+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: \"Georgi Georgiev (RacerBG)\" <g.georgiev.shumen@gmail.com>\n"
 "Language-Team: Swedish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sv/>\n"
@@ -522,16 +522,6 @@ msgid "BACKSPACE"
 msgstr "Backa"
 
 msgid "BACK_TO_SETTINGS"
-msgstr ""
-
-#, fuzzy
-msgid "BACTERIAL_ALLOCATION"
-msgstr "Fortsätt"
-
-msgid "BACTERIAL_ALLOCATION_HELP"
-msgstr ""
-
-msgid "BACTERIAL_METABOLISM"
 msgstr ""
 
 msgid "BACTERIAL_MORPHOLOGY"
@@ -2978,6 +2968,14 @@ msgstr "Lämna cellredigeraren"
 
 msgid "EXIT_TO_LAUNCHER"
 msgstr "Lämna till startprogrammet"
+
+#, fuzzy
+msgid "EXOENZYMES"
+msgstr "Välj Ett Alternativ"
+
+#, fuzzy
+msgid "EXOENZYMES_TOOLTIP"
+msgstr "Fortsätt"
 
 msgid "EXPERIMENTAL_FEATURES"
 msgstr ""
@@ -11873,6 +11871,10 @@ msgstr "Zooma in"
 
 msgid "ZOOM_OUT"
 msgstr "Zooma ut"
+
+#, fuzzy
+#~ msgid "BACTERIAL_ALLOCATION"
+#~ msgstr "Fortsätt"
 
 #, fuzzy
 #~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"

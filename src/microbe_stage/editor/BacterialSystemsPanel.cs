@@ -14,14 +14,11 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private const int PanelGap = 12;
     private const string CytoplasmName = "cytoplasm";
 
-    private static readonly Color OrganicTransportColour = new("c69aff");
-
     private readonly List<SystemRow> rows = new();
 
 #pragma warning disable CA2213 // Children are owned and freed by the panel.
     private readonly ScrollContainer scroll = new() { Name = "Scroll" };
     private readonly ScrollContainer catalogue = new() { Name = "Catalogue" };
-    private readonly ScrollContainer budget = new() { Name = "Budget" };
     private readonly GridContainer systemsGrid = new() { Name = "Systems", Columns = 2, UseParentMaterial = true };
     private readonly GridContainer discoveryGrid = new()
     {
@@ -29,11 +26,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
         Columns = 2,
         UseParentMaterial = true,
     };
-    private readonly Button allocation = new() { Name = "ProteinAllocation" };
     private readonly Button addNew = new() { Name = "AddNew" };
     private readonly VBoxContainer gatedSystems = new();
-    private Control organic = null!;
-    private PanelContainer management = null!;
     private UndiscoveredOrganellesButton undiscovered = null!;
     private UndiscoveredOrganellesTooltip requirements = null!;
 #pragma warning restore CA2213
@@ -48,6 +42,9 @@ public partial class BacterialSystemsPanel : VBoxContainer
 #pragma warning disable CA2213 // Owned by the list
     public MembraneCard Membrane { get; } = new();
     public TransportProteinCard Transport { get; } = new();
+    public ExoenzymesCard Exoenzymes { get; } = new();
+    public Button AddExoenzymes { get; } = CreateAddButton("Exoenzymes",
+        GD.Load<Texture2D>(ExoenzymesCard.IconPath), ExoenzymesCard.Tint);
 #pragma warning restore CA2213
 
     public CapacityRings Capacity { get; } = new();
@@ -55,6 +52,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
     public bool HexMode { get; private set; }
 
     public float EnergyCostMultiplier { get; init; } = 1;
+
+    internal EditorMaintenanceReadout Maintenance { get; } = new();
 
     internal OrganelleTemplate? Cytoplasm =>
         CurrentSystems?.FirstOrDefault(system => system.Definition.InternalName == CytoplasmName);
@@ -98,7 +97,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
     public void Initialize(Dictionary<OrganelleDefinition, MicrobePartSelection> selections,
         Action<OrganelleDefinition> add, Action<OrganelleTemplate> remove, Action<OrganelleTemplate, Control> modify,
         Action<OrganelleTemplate, OrganelleSlider, int, bool> change,
-        Action<OrganelleTemplate> inspect, Control morphologyPanel, Action openPalette, Action? endosymbiosis,
+        Action<OrganelleTemplate> inspect, Action openPalette, Action? endosymbiosis,
         PackedScene lockedButton, PackedScene lockedTooltip)
     {
         Name = "BacterialSystems";
@@ -129,20 +128,14 @@ public partial class BacterialSystemsPanel : VBoxContainer
         systemsGrid.ThriveTooltip = Localization.Translate("BACTERIAL_SYSTEMS_HELP");
         systemsGrid.AddChild(Membrane);
         systemsGrid.AddChild(Transport);
+        systemsGrid.AddChild(Exoenzymes);
         list.AddChild(systemsGrid);
         var choices = AddPage(catalogue);
         catalogue.UseParentMaterial = true;
         choices.UseParentMaterial = true;
         choices.AddChild(gatedSystems);
-        var shares = AddPage(budget);
-        organic = morphologyPanel.GetNode<Control>("OrganicRow");
-        budget.FollowFocus = true;
-        shares.AddChild(new Label
-        {
-            Text = "BACTERIAL_ALLOCATION",
-            HorizontalAlignment = HorizontalAlignment.Center,
-        });
-        allocation.Pressed += () => ShowPage(budget);
+        AddExoenzymes.ThriveTooltip = Localization.Translate("EXOENZYMES_TOOLTIP");
+        choices.AddChild(AddExoenzymes);
         addNew.Pressed += () =>
         {
             if (HexMode)
@@ -155,20 +148,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
             }
         };
 
-        // These scene controls already have the morphology action bindings for undo and save compatibility.
-        morphologyPanel.GetNode<Control>("MetabolismRow").Reparent(shares, false);
-
-        Membrane.InitializeDetails(morphologyPanel);
-        shares.AddChild(Membrane.Details);
-
-        var explanation = new Label
-        {
-            Text = Localization.Translate("BACTERIAL_ALLOCATION_HELP"),
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
-        };
-        explanation.AddThemeFontSizeOverride("font_size", 14);
-        shares.AddChild(explanation);
-
         var definitions = selections.Keys.Where(d => d.InternalName != CytoplasmName && !d.RequiresNucleus &&
                 d.EditorButtonGroup is not (OrganelleDefinition.OrganelleGroup.Multicellular or
                     OrganelleDefinition.OrganelleGroup.Macroscopic))
@@ -177,23 +156,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
         // Keep the ordering stable when expression changes.
         foreach (var definition in definitions)
         {
-            var plus = new Button
-            {
-                Name = definition.InternalName,
-                Icon = definition.LoadedIcon,
-                ExpandIcon = true,
-                Alignment = HorizontalAlignment.Left,
-                CustomMinimumSize = new Vector2(0, 44),
-                AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            };
-            if (definition.IconColour != null)
-            {
-                foreach (var state in new[] { "normal", "hover", "pressed", "focus" })
-                    plus.AddThemeColorOverride($"icon_{state}_color", definition.IconTint);
-            }
-
-            plus.AddThemeConstantOverride("icon_max_width", 29);
-            plus.AddThemeFontSizeOverride("font_size", 14);
+            var plus = CreateAddButton(definition.InternalName, definition.LoadedIcon,
+                definition.IconColour != null ? definition.IconTint : null);
             (definition.RequiresDevelopment ? gatedSystems : choices).AddChild(plus);
             plus.RegisterToolTipForControl(definition.InternalName, "organelleSelection");
             plus.Pressed += () => add(definition);
@@ -243,8 +207,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
         addNew.CustomMinimumSize = new Vector2(0, 40);
         addNew.Text = "+   " + Localization.Translate("STRUCTURE_ADD_NEW");
         addNew.Alignment = HorizontalAlignment.Left;
-        management = AddPanel(list, "Management", allocation);
-        allocation.AddThemeFontSizeOverride("font_size", 14);
 
         choices.AddChild(discoveryGrid);
         ShowPage(scroll);
@@ -301,16 +263,18 @@ public partial class BacterialSystemsPanel : VBoxContainer
             HexMode = false;
             ClearPlacedCards();
             Transport.Show();
-            management.Show();
             ShowPage(scroll);
         }
 
         int offers = rows.Count(r => r.Selection.DiscoveryOffered && !r.Selection.Undiscovered);
         addNew.Text = offers > 0 ? Localization.Translate("DISCOVERY_ADD_NEW").FormatSafe(offers) :
             "+   " + Localization.Translate("STRUCTURE_ADD_NEW");
-        allocation.Text = Localization.Translate("BACTERIAL_ALLOCATION");
         CurrentSystems = systems;
         shape = morphology;
+        Maintenance.SetReadingsVisible(true);
+        ShowInstalledCard(Exoenzymes, shape.OrganicShare > 0);
+        AddExoenzymes.Visible = !Exoenzymes.Visible;
+        Exoenzymes.SetShares(shape);
         UpdateBudget();
         Installed.Clear();
 
@@ -327,13 +291,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             }
 
             bool active = items.Count > 0;
-            if (active && !row.Container.Visible && catalogue.Visible)
-            {
-                ShowPage(scroll);
-                scroll.CallDeferred(ScrollContainer.MethodName.EnsureControlVisible, row.Container);
-            }
-
-            row.Container.Visible = active;
+            ShowInstalledCard(row.Container, active);
             UpdateAcquisition(row.Plus, definition, selection, active, unlimited, lawk);
             row.Container.Remove.Visible = systems.Count > 1;
             row.Container.Copies.Visible = items.Count > 1;
@@ -364,7 +322,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
             CurrentSystems = null;
             Capacity.Hide();
             Transport.Hide();
-            management.Hide();
+            Exoenzymes.Hide();
+            Maintenance.SetReadingsVisible(false);
             Installed.Clear();
             foreach (var row in rows)
                 row.Container.Hide();
@@ -404,10 +363,13 @@ public partial class BacterialSystemsPanel : VBoxContainer
         }
     }
 
-    public void PreviewAllocation(MorphologySettings requested)
+    public void PreviewMorphology(MorphologySettings requested)
     {
         if (CurrentSystems != null)
+        {
+            Exoenzymes.SetShares(requested);
             UpdateBudget(requested: requested);
+        }
     }
 
     internal static void UpdateAcquisition(Button button, OrganelleDefinition definition,
@@ -429,7 +391,29 @@ public partial class BacterialSystemsPanel : VBoxContainer
         }
     }
 
-    private static PanelContainer AddPanel(Container parent, string name, Control content)
+    private static Button CreateAddButton(string name, Texture2D? icon, Color? tint)
+    {
+        var plus = new Button
+        {
+            Name = name,
+            Icon = icon,
+            ExpandIcon = true,
+            Alignment = HorizontalAlignment.Left,
+            CustomMinimumSize = new Vector2(0, 44),
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+        };
+        if (tint != null)
+        {
+            foreach (var state in new[] { "normal", "hover", "pressed", "focus" })
+                plus.AddThemeColorOverride($"icon_{state}_color", tint.Value);
+        }
+
+        plus.AddThemeConstantOverride("icon_max_width", 29);
+        plus.AddThemeFontSizeOverride("font_size", 14);
+        return plus;
+    }
+
+    private static void AddPanel(Container parent, string name, Control content)
     {
         var panel = new PanelContainer { Name = name, UseParentMaterial = true };
         panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat
@@ -442,7 +426,17 @@ public partial class BacterialSystemsPanel : VBoxContainer
         });
         parent.AddChild(panel);
         panel.AddChild(content);
-        return panel;
+    }
+
+    private void ShowInstalledCard(Control card, bool active)
+    {
+        if (active && !card.Visible && catalogue.Visible)
+        {
+            ShowPage(scroll);
+            scroll.CallDeferred(ScrollContainer.MethodName.EnsureControlVisible, card);
+        }
+
+        card.Visible = active;
     }
 
     private void ClearPlacedCards()
@@ -518,11 +512,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             return;
 
         var morphology = requested ?? shape;
-        var totals = BacterialPhysiology.Calculate(CurrentSystems, morphology, preview, level, slider);
-        bool overloaded = totals.CytoplasmLoad > 1 || totals.MembraneLoad > 1 || totals.ProteinLoad > 1;
-        allocation.Modulate = overloaded ? Colors.Orange : Colors.White;
-
-        Capacity.BeginUpdate(totals);
+        Capacity.BeginUpdate(BacterialPhysiology.Calculate(CurrentSystems, morphology, preview, level, slider));
         foreach (var system in CurrentSystems)
         {
             var definition = system.Definition;
@@ -546,15 +536,18 @@ public partial class BacterialSystemsPanel : VBoxContainer
             Transport.Ammonia, Vector3.Up * area * NutrientUptake.MembraneFraction(morphology.AmmoniaCapture));
         Capacity.AddSource("phosphate", Transport.Phosphate.AccessibilityName, Transport.Phosphate.Colour,
             Transport.Phosphate, Vector3.Up * area * NutrientUptake.MembraneFraction(morphology.PhosphateCapture));
-        Capacity.AddSource("organic", Localization.Translate("ORGANIC_TRANSPORTERS"), OrganicTransportColour,
-            organic, Vector3.Up * BacterialPhysiology.OrganicTransportArea(morphology), allocation);
+        var (transport, digestion) = BacterialPhysiology.OrganicProteinDemand(morphology);
+        Capacity.AddSource("organic", Exoenzymes.Dissolved.AccessibilityName, Exoenzymes.Dissolved.Colour,
+            Exoenzymes.Dissolved, new Vector3(0, BacterialPhysiology.OrganicTransportArea(morphology), transport));
+        Capacity.AddSource("hydrolases", Exoenzymes.Particulate.AccessibilityName, Exoenzymes.Particulate.Colour,
+            Exoenzymes.Particulate, Vector3.Back * digestion);
         if (morphology.StrokeProteins > 0)
         {
             Capacity.AddSource("undulation", Localization.Translate("MORPHOLOGY_UNDULATION"), new Color("64d8bc"),
                 Membrane, Vector3.Back * morphology.StrokeProteins);
         }
 
-        Capacity.FinishUpdate(scroll, budget);
+        Capacity.FinishUpdate(scroll);
     }
 
     private sealed record SystemRow(OrganelleDefinition Definition, MicrobePartSelection Selection,

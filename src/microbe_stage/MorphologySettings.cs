@@ -54,6 +54,10 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
 {
     public const int FormCost = 15;
     public const int CaptureCost = 5;
+    public const int OrganicStep = 5;
+    public const int MaximumOrganicShare = 15;
+    public const int MaximumHydrolaseShare = 10;
+    public const int OrganicActivationCost = 20;
     public const int MinimumShaping = 20;
 
     // Older archives and callers describe a rod entirely by its dimensions.
@@ -95,7 +99,6 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         _ => throw new InvalidOperationException("Unknown membrane composition"),
     };
 
-    public int MetabolismShare => 100 - OrganicShare - HydrolaseShare;
     public MorphologySettings Geometry => this with
     {
         AmmoniaCapture = 0,
@@ -108,7 +111,7 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     };
 
     // Hydrolysis needs a way to import the products.
-    public int HydrolaseLimit => OrganicShare > 0 ? 10 : 0;
+    public int HydrolaseLimit => OrganicShare > 0 ? MaximumHydrolaseShare : 0;
 
     public bool IsRound => Form == BacterialForm.Coccus && Elongation == 0 && Taper == 0 && Curvature == 0;
     public float RelativeVolume => (100 + Math.Clamp(VolumeChange, -65, 700)) / 100.0f;
@@ -185,7 +188,7 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         }
 
         if (hasOrganicTransport)
-            shape = shape with { OrganicShare = Math.Clamp(reader.ReadInt32(), 0, 15) };
+            shape = shape with { OrganicShare = Math.Clamp(reader.ReadInt32(), 0, MaximumOrganicShare) };
 
         if (hasHydrolases)
             shape = shape with { HydrolaseShare = Math.Clamp(reader.ReadInt32(), 0, shape.HydrolaseLimit) };
@@ -347,6 +350,19 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         };
     }
 
+    /// <summary>
+    ///   A new system starts with soluble uptake alone. Reinstalling restores both inherited settings
+    ///   without resetting unrelated edits to this cell.
+    /// </summary>
+    public MorphologySettings InstallExoenzymes(MorphologySettings inherited)
+    {
+        return this with
+        {
+            OrganicShare = inherited.OrganicShare > 0 ? inherited.OrganicShare : OrganicStep,
+            HydrolaseShare = inherited.HydrolaseShare,
+        };
+    }
+
     public MorphologySettings LimitHydrolases()
     {
         return this with { HydrolaseShare = Math.Clamp(HydrolaseShare, 0, HydrolaseLimit) };
@@ -363,11 +379,11 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
         allocationCost += 5 * Math.Abs((int)Composition - (int)target.Composition);
         double organicCost = Math.Abs(OrganicShare - target.OrganicShare);
         if (OrganicShare == 0 && target.OrganicShare > 0)
-            organicCost += 20;
+            organicCost += OrganicActivationCost;
 
         organicCost += Math.Abs(HydrolaseShare - target.HydrolaseShare);
         if (HydrolaseShare == 0 && target.HydrolaseShare > 0)
-            organicCost += 20;
+            organicCost += OrganicActivationCost;
 
         var baseline = Form == target.Form ? this : ChangeForm(target.Form);
         double formCost = Form == target.Form ? 0 : FormCost;

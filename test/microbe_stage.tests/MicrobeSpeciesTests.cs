@@ -217,7 +217,7 @@ public class MicrobeSpeciesTests
     }
 
     [TestCase]
-    public void ProteinAllocationChangesAutoEvoThroughput()
+    public void ExoenzymesAffectAutoEvoThroughputOnlyWhenCrowded()
     {
         var cell = testSpecies2.Clone(true);
         cell.Morphology = new MorphologySettings(0, 0, 0, OrganicShare: 10);
@@ -225,11 +225,24 @@ public class MicrobeSpeciesTests
         var biome = SimulationParameters.Instance.GetBiome("aavolcanic_vent").Conditions;
         var normal = cache.GetEnvironmentalTolerances(testSpecies2, biome);
         var altered = cache.GetEnvironmentalTolerances(cell, biome);
-        AssertThat(cell.Morphology.MetabolismShare).IsEqual(90);
+        AssertThat(cell.Physiology.ProteinLoad).IsEqualApprox(testSpecies2.Physiology.ProteinLoad + 0.10f, 0.00001f);
         AssertThat(cell.Physiology.UptakeFactor).IsEqual(testSpecies2.Physiology.UptakeFactor);
-        AssertThat(cell.Physiology.MetabolismFactor).IsLess(1.0f);
-        AssertThat(altered.ProcessSpeedModifier).IsEqualApprox(
-            normal.ProcessSpeedModifier * cell.Physiology.MetabolismFactor, 0.0001f);
+        AssertThat(cell.Physiology.MetabolismFactor).IsEqual(1.0f);
+        AssertThat(altered.ProcessSpeedModifier).IsEqual(normal.ProcessSpeedModifier);
+
+        // A small cell with rusticyanin has just enough room for importers, but not all the hydrolases.
+        var crowded = cell.Clone(true);
+        crowded.Organelles.Add(CreateOrganelle("rusticyanin", new Hex(1, 0)));
+        crowded.Morphology = cell.Morphology with { VolumeChange = -65 };
+        AssertThat(crowded.Physiology.MetabolismFactor).IsEqual(1.0f);
+        crowded.Morphology = crowded.Morphology with { HydrolaseShare = 10 };
+        var budget = crowded.Physiology;
+        AssertThat(budget.ProteinLoad).IsGreater(1.0f);
+        AssertThat(budget.MembraneLoad).IsLess(1.0f);
+        AssertThat(budget.CytoplasmLoad).IsLess(1.0f);
+        AssertThat(budget.MetabolismFactor).IsEqualApprox(1 / budget.ProteinLoad, 0.00001f);
+        AssertThat(cache.GetEnvironmentalTolerances(crowded, biome).ProcessSpeedModifier)
+            .IsEqualApprox(normal.ProcessSpeedModifier / budget.ProteinLoad, 0.0001f);
     }
 
     /// <summary>

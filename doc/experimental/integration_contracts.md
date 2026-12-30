@@ -220,8 +220,11 @@ Rates are per representative day.
   Charge 1/30 of the cell's own area per level in the membrane budget and 5 MP
   per step. Apply crowding once. Extra sites improve dilute uptake while leaving
   the saturated limit for prey collection intact. Glucose, iron and sulfide
-  keep basal kinetics. Organic uptake and hydrolases draw on the metabolic protein
-  budget. Organic uptake also requires surface area proportional to cell volume.
+  keep basal kinetics. The [Exoenzymes card](systems/hud_and_editor.md#system-cards)
+  reads organic uptake and hydrolase shares directly from the cell. For each dial,
+  add `relative volume × share / 100` to the common protein demand. Organic uptake
+  also requires surface area proportional to cell volume. Apply the tightest of
+  the three capacity limits once to metabolic speed.
   Split demand in proportion to the two concentrations and record actual bag gains.
 - [Chemoreception](systems/metabolism.md#compound-specific-chemoreception) compares the
   same two concentrations at points, using one pixel for grid excess. Include pending

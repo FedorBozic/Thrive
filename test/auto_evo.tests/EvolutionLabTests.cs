@@ -303,7 +303,7 @@ public class EvolutionLabTests
     }
 
     [TestCase]
-    public void ImportCostsMembraneSpaceAndSurvivesCheckpoint()
+    public void ImportCostsMembraneAndProteinSpaceAndSurvivesCheckpoint()
     {
         var world = GameProperties.StartNewMicrobeGame(new WorldGenerationSettings { Seed = 32 }).GameWorld;
         var player = (MicrobeSpecies)world.PlayerSpecies;
@@ -311,7 +311,8 @@ public class EvolutionLabTests
         player.Morphology = player.Morphology with { OrganicShare = 5, HydrolaseShare = 5 };
         player.OnEdited();
         AssertThat(player.Physiology.MembraneLoad).IsGreater(original.MembraneLoad);
-        AssertThat(player.Physiology.MetabolismFactor).IsLess(original.MetabolismFactor);
+        AssertThat(player.Physiology.ProteinLoad).IsEqualApprox(original.ProteinLoad + 0.10f, 0.00001f);
+        AssertThat(player.Physiology.MetabolismFactor).IsEqual(original.MetabolismFactor);
 
         var directory = Directory.CreateTempSubdirectory();
         try
@@ -321,6 +322,8 @@ public class EvolutionLabTests
             var loaded = EvolutionLab.LoadWorld(archive);
             AssertThat(((MicrobeSpecies)loaded.PlayerSpecies).Morphology.OrganicShare).IsEqual(5);
             AssertThat(((MicrobeSpecies)loaded.PlayerSpecies).Morphology.HydrolaseShare).IsEqual(5);
+            AssertThat(((MicrobeSpecies)loaded.PlayerSpecies).Physiology.ProteinLoad)
+                .IsEqualApprox(player.Physiology.ProteinLoad, 0.00001f);
             var run = EvolutionLab.Advance(loaded, 17);
             AssertThat(run.Results!.ResourceUse.OrganicBalances!.Any(b => b.Consumed > 0)).IsTrue();
         }

@@ -142,6 +142,43 @@ the same checks. This gives little evidence that reducing the membrane cost alon
 would recover the former density. The relative effects of weaker dilute uptake,
 the changed mutation offers and later community turnover remain open.
 
+## Shared protein capacity
+
+On `codex/various-reconciliations` after `9c053c0fa`, compare the Exoenzymes card with
+the former metabolic share (`452b1a7be7f4`) against [one protein capacity](../systems/metabolism.md#nutrient-transport)
+(`c559dd0e2a85`). Both dials now add their percentage points to the Proteins ring.
+Crowding alone sets the capacity penalty. The prices, uptake curves, ATP costs and
+mutation proposals stayed the same.
+
+Run ten generations under clade dynamics and combined treatment with Godot 4.8 .NET
+and .NET SDK 11.0.101. Use seeds 101–106 for all starts. Extend PondOrigin and
+SunlitRedox to seed 118 after seeing the two largest shifts in the first six pairs.
+The extension rebuilt the prior code in a private copy (`801fd215443f`). Replaying
+SunlitRedox seed 101 there reproduced all species, patches and accounting records
+after ignoring search times and the order of transfers.
+
+Each entry gives previous → shared capacity at generation ten. Density in cells/µL and
+species counts are means across worlds. The last column gives the share of total
+cell density carrying hydrolases, pooled across worlds.
+
+| Start | Pairs | Density | Species | POM digestion |
+| --- | ---: | ---: | ---: | ---: |
+| Default | 6 | 26.02 → 27.36 | 29.17 → 27.67 | 44.1% → 48.7% |
+| PondOrigin | 18 | 34.64 → 36.67 | 38.17 → 36.67 | 24.7% → 36.7% |
+| SunlitForager | 6 | 30.66 → 29.88 | 40.17 → 42.17 | 88.2% → 98.1% |
+| SunlitRedox | 18 | 45.59 → 38.80 | 56.67 → 55.50 | 73.9% → 86.8% |
+| NoUptake | 6 | 26.58 → 26.58 | 21.17 → 21.17 | 0% → 0% |
+
+SunlitRedox density fell in the first six pairs and in six of the next twelve.
+The mean change was −14.9% across 18 pairs. PondOrigin rose 5.9% overall despite
+declines in eight pairs. Greater prevalence of hydrolases did not imply proportional
+gains in captured POM. Mean cumulative capture rose 4.6% in SunlitRedox and 3.5% in
+PondOrigin. Whether this advantage persists over longer histories is open.
+
+The NoUptake control reproduced species and patch states across all 60 generation
+comparisons. The 54 pairs passed the lab's accounting checks on 127,936 sources.
+Local histories and per-seed comparisons are in `reports/lab/one-protein-ring/`.
+
 ## Protein allocation without growth and nutrient shares
 
 Compared the previous [fixed nutrient transport](#fixed-nutrient-transport) build

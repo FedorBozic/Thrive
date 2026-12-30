@@ -43,10 +43,10 @@ public partial class InjectorUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IOr
             return;
         }
 
-        // Use the edited cell's volume, allocation and both injector dials for the comparison.
+        // Show only the injector's contribution to the whole cell's protein load.
         float protein = BacterialPhysiology.Demand(organelle.Definition, geometry.Volume).Enzymes;
         protein *= BacterialExpression.Investment(organelle.Definition, organelle.Upgrades);
-        singleSiteLoad = BacterialPhysiology.CalculateProteinLoad(geometry.Shape, protein, out _);
+        singleSiteLoad = protein / geometry.Volume;
         installedLoad = singleSiteLoad * InjectorUpgrades.From(organelle.Upgrades).ProteinFactor;
 
         var parent = (MicrobeSpecies)currentGame.GameWorld.PlayerSpecies;

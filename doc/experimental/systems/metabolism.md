@@ -172,14 +172,26 @@ The transporter costs ATP even between plumes and while the store is full.
 The [water sample](../integration_contracts.md#a-reference-water-sample) sets local inventory.
 With five protein points, ancestral exposed area and 60 accessible units/µL, transport supplies
 1.2 amol glucose equivalents/s before local depletion. Exposure includes membrane crowding,
-permeability and colony contact. Light-driven pumps improve affinity. Extracellular digestion
-remains a patch process. See [population accounting](auto_evo.md#organic-import).
+permeability and colony contact. Light-driven pumps improve affinity.
+
+The optional [Exoenzymes system](hud_and_editor.md#system-cards) uses the inherited
+`OrganicShare` and `HydrolaseShare` values. The DOM dial sets uptake speed for
+soluble products. The POM dial sets the speed of extracellular digestion of larger
+organic molecules, including high-molecular-weight DOM. Both use the response
+`share / (share + 5)` with shares in protein percentage points. At 5%, 10% and 15%
+the respective factors relative to the first step are 1, 1.33 and 1.5.
+
+Digestion starts off. It uses [existing particle stocks](auto_evo.md#organic-import)
+between editor visits and increases access to material at an
+[injector wound](../../../src/microbe_stage/InjectorWound.cs). It creates no separate
+live cloud. The two substrates share transport capacity. Raising digestion alone
+does not increase uptake of ordinary dissolved material.
 
 ## Follow a reaction
 
 1. Resolve the recipe once. A concentration used in an environmental response can differ from
    the molecules consumed. For example, the hydrogen response of acetogenesis depends on local H₂.
-2. Apply the phenotype's expression, reaction yield, cell specialisation, protein allocation and environmental
+2. Apply the phenotype's expression, reaction yield, cell specialisation, crowding and environmental
    factors. The same pathway can have multiple contributing systems. Keep their rates distinct from
    repeated explanatory rows.
 3. Check [storage](../../../src/microbe_stage/BacterialStorageProfile.cs) and the live
@@ -191,11 +203,20 @@ remains a patch process. See [population accounting](auto_evo.md#organic-import)
 
 ## Nutrient transport
 
-The metabolic protein share starts at 100%. Subtract [organic uptake](#dissolved-organic-carbon)
-(0–15%) and extracellular enzymes (0–10%), leaving at least 75%. For a remaining fraction
-`m`, enzyme capacity is `relative volume × m`. Multiply process speed by `√m` and apply
-the tightest cytoplasm, membrane or enzyme capacity limit. Organic transporters use
-22% of the ancestral surface per unit of relative volume at 10% expression.
+All bacterial systems share one protein capacity equal to relative volume. Exoenzymes
+use 5–15% of that capacity for [organic uptake](#dissolved-organic-carbon) and 0–10%
+for digestion. Each dial moves in five-point steps. Activating each function costs 20 MP
+plus one MP per protein point changed from the inherited share. Organic transporters
+also use 22% of the ancestral surface per unit of relative volume at 10% expression.
+
+Add both protein demands to those of the installed systems and undulation. Divide the
+sum by relative volume for the **Proteins** ring. A cell at 46% protein load reaches
+61% with 10% uptake and 5% digestion. The process speed multiplier from crowding is
+`1 / max(1, cytoplasm load, membrane load, protein load)`, with loads as fractions.
+The editor, live cells and Auto-Evo all use this calculation. As long as every ring
+stays within capacity, adding Exoenzymes leaves metabolic speed unchanged.
+See the [54 paired lab runs](../experiments/established_findings.md#shared-protein-capacity)
+for the effect on density and digestion.
 
 Basal solute uptake uses the accessible membrane without a separate reservation.
 Crowding limits both solute and organic uptake. In live play, cells
@@ -207,7 +228,7 @@ and phosphate each have four capture levels.
 Level zero retains basal uptake. Each step from the inherited level costs 5 MP before
 modifiers. Each level above zero occupies 1/30 of the cell's own membrane, up to 10%
 for each nutrient. Both together at maximum cost 30 MP from zero and occupy 20%.
-Extra capture sites leave the metabolic protein share unchanged. A crowded membrane
+Extra capture sites leave protein demand unchanged. A crowded membrane
 can still slow metabolism. Glucose, iron and hydrogen sulfide retain their
 [individual neutral curves](../experiments/established_findings.md#removing-the-shared-transporter-setting).
 

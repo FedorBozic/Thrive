@@ -162,7 +162,7 @@ public partial class OrganelleDial : Godot.Range
         {
             // The form selector has its own legend. Card sectors show the level just outside each arc.
             int width = ValueSuffix.Length == 0 ? 22 : 36;
-            var origin = sectorCount == 0 ? new Vector2(Left ? -16 : Size.X - 5, Size.Y - 5) :
+            var origin = sectorCount == 0 ? new Vector2((Left ? -5 : Size.X + 6) - width / 2, Size.Y - 5) :
                 centre + Vector2.FromAngle(start + sweep / 2) * (radius + 17) + new Vector2(-width / 2, 5);
             DrawString(digits, origin, Value.ToString("0", CultureInfo.CurrentCulture) + ValueSuffix,
                 HorizontalAlignment.Center, width, 13,

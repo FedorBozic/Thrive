@@ -171,6 +171,7 @@ public partial class OrganismStatisticsPanel : PanelContainer
     [Export]
     private LightConfigurationPanel lightConfigurationPanel = null!;
 
+    private EditorMaintenanceReadout? maintenanceReadout;
 #pragma warning restore CA2213
 
     private LightLevelOption selectedLightLevelOption = LightLevelOption.Current;
@@ -315,6 +316,7 @@ public partial class OrganismStatisticsPanel : PanelContainer
     public void UpdateEnergyBalance(EnergyBalanceInfoFull energyBalance)
     {
         energyBalanceInfo = energyBalance;
+        maintenanceReadout?.UpdateMaintenance(energyBalance.Maintenance);
 
         UpdateATPBalanceText();
 
@@ -489,6 +491,7 @@ public partial class OrganismStatisticsPanel : PanelContainer
     public void UpdateHitpoints(float hp)
     {
         hpLabel.Value = MathF.Round(hp, 1);
+        maintenanceReadout?.UpdateHealth(hp);
     }
 
     public void UpdateArmorPoints(int points)
@@ -686,6 +689,12 @@ public partial class OrganismStatisticsPanel : PanelContainer
         }
 
         EmitSignal(SignalName.OnLightLevelChanged, (int)selectedLightLevelOption);
+    }
+
+    internal void EnableMaintenanceReadout(EditorMaintenanceReadout readout, LabelSettings body, LabelSettings reading)
+    {
+        maintenanceReadout = readout;
+        readout.Attach(atpBalanceBarContainer, hpLabel, body, reading);
     }
 
     /// <summary>

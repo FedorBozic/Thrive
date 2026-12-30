@@ -839,9 +839,10 @@ departure delivers exactly the supported portion of the offer.
 
 ### Food chain records
 
-For bacteria, `Species[].MetabolismShare` is 100 minus `OrganicShare` and `HydrolaseShare`.
-The three shares are percentages. `Physiology.MetabolismFactor` also accounts for
-crowding. The `GrowthShare` in Calibration is a comparison of final populations.
+For bacteria, `Species[].OrganicShare` and `HydrolaseShare` are percentage points
+already included in `Physiology.ProteinLoad`. All three loads are fractions of
+capacity. `Physiology.MetabolismFactor` is the reciprocal of the highest load,
+capped at one. The `GrowthShare` in Calibration is a comparison of final populations.
 
 `Species[].Energy[]` records the patch in `ID`. Its `Flows` list gives the structured
 inputs to the editor food chain. Each entry contains `Kind`, `Compound`, the supplying

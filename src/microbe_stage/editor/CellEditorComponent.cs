@@ -114,17 +114,7 @@ public partial class CellEditorComponent :
     private Slider rigiditySlider = null!;
 
     [Export]
-    private Control morphologyPanel = null!;
-
-    private BacterialFormSelector formSelector = null!;
-    private Slider organicSlider = null!;
-    private Label organicValue = null!;
-    private Slider hydrolaseSlider = null!;
-    private Label hydrolaseValue = null!;
-    private Label metabolismValue = null!;
-    private Label interiorValue = null!;
-    private Label surfaceValue = null!;
-    private Label enzymeValue = null!;
+    private VBoxContainer membraneControls = null!;
 
     [Export]
     private ColorRect membraneColour = null!;
@@ -217,7 +207,6 @@ public partial class CellEditorComponent :
 
     private float rigidity;
     private MorphologySettings morphology;
-    private bool draggingMorphology;
     private float fittedCameraHeight = Constants.EDITOR_DEFAULT_CAMERA_HEIGHT;
 
     /// <summary>
@@ -457,7 +446,6 @@ public partial class CellEditorComponent :
     public override void _Ready()
     {
         base._Ready();
-        InitializeMorphologyControls();
 
         autoEvoPredictionPanel.ConfigureHost(finishOrNextButton,
             () => (Editor.CurrentPatch, Editor.CurrentGame.GameWorld.WorldSettings));
@@ -532,15 +520,25 @@ public partial class CellEditorComponent :
             };
             structureTab.AddChild(systemsPanel);
             systemsPanel.Initialize(placeablePartSelectionElements, AddSystem, RemoveSystem, ModifyOrganelle,
-                ChangeSlider, InspectSystem,
-                morphologyPanel, () => ShowPartsPalette(true),
+                ChangeSlider, InspectSystem, () => ShowPartsPalette(true),
                 endosymbiosisButton.Visible ? OnEndosymbiosisButtonPressed : null,
                 undiscoveredOrganellesScene, undiscoveredOrganellesTooltipScene);
-            systemsPanel.Membrane.Initialize(rigiditySlider, formSelector,
+            systemsPanel.Membrane.Form.Initialize(CommitMorphology, PreviewMorphology, GetMorphologyPrice,
+                FormConflict);
+            systemsPanel.Membrane.Initialize(rigiditySlider,
                 (change, preview) => ChangeMorphology(morphology with { VolumeChange = change }, preview),
                 level => CommitMorphology(morphology with { Composition = level }));
             systemsPanel.Transport.Initialize((ammonia, phosphate, preview) =>
                 ChangeMorphology(morphology with { AmmoniaCapture = ammonia, PhosphateCapture = phosphate }, preview));
+            systemsPanel.Exoenzymes.Initialize((organic, hydrolases, preview) =>
+                ChangeMorphology(morphology with { OrganicShare = organic, HydrolaseShare = hydrolases }, preview));
+            systemsPanel.AddExoenzymes.VisibilityChanged += UpdateExoenzymesOffer;
+            systemsPanel.AddExoenzymes.Pressed += () =>
+            {
+                if (EditingSystems && !CanCancelAction && morphology.OrganicShare == 0)
+                    CommitMorphology(WithExoenzymes());
+            };
+
             appearanceTabButton.Hide();
             var back = new Button { Name = "BackToStructure", Text = "BACK" };
             var parts = partsSelectionContainer.GetParent<Control>();
@@ -1907,31 +1905,21 @@ public partial class CellEditorComponent :
         base.Dispose(disposing);
     }
 
-    private void InitializeMorphologyControls()
+    private MorphologySettings WithExoenzymes()
     {
-        organicSlider = morphologyPanel.GetNode<Slider>("Organic");
-        organicValue = morphologyPanel.GetNode<Label>("OrganicRow/Value");
-        hydrolaseSlider = morphologyPanel.GetNode<Slider>("Hydrolase");
-        hydrolaseValue = morphologyPanel.GetNode<Label>("HydrolaseRow/Value");
-        metabolismValue = morphologyPanel.GetNode<Label>("MetabolismRow/Value");
-        interiorValue = morphologyPanel.GetNode<Label>("InteriorRow/Value");
-        surfaceValue = morphologyPanel.GetNode<Label>("SurfaceRow/Value");
-        enzymeValue = morphologyPanel.GetNode<Label>("EnzymesRow/Value");
-        formSelector = new BacterialFormSelector();
-        morphologyPanel.AddChild(formSelector);
-        formSelector.Initialize(CommitMorphology, PreviewMorphology, GetMorphologyPrice, FormConflict);
+        return morphology.InstallExoenzymes(((MicrobeSpecies)Editor.EditedBaseSpecies).Morphology);
+    }
 
-        foreach (var slider in new[] { organicSlider, hydrolaseSlider })
-        {
-            slider.DragStarted += () => draggingMorphology = true;
-            slider.DragEnded += _ =>
-            {
-                draggingMorphology = false;
-                CommitMorphology(GetSliderMorphology());
-            };
+    private void UpdateExoenzymesOffer()
+    {
+        var button = systemsPanel!.AddExoenzymes;
+        if (!button.IsVisibleInTree())
+            return;
 
-            slider.ValueChanged += _ => ChangeMorphology(GetSliderMorphology(), draggingMorphology);
-        }
+        // Reinstalling the inherited settings can refund the cost of removing them.
+        var cost = Editor.FreeBuilding ? string.Empty : "   " +
+            Localization.Translate("MP_COST").FormatSafe(GetMorphologyPrice(WithExoenzymes()).Cost);
+        button.Text = "+   " + Localization.Translate("EXOENZYMES") + cost;
     }
 
     private (double Cost, bool Affordable) GetMorphologyPrice(MorphologySettings requested)
@@ -1955,7 +1943,7 @@ public partial class CellEditorComponent :
     private void PreviewMorphology(MorphologySettings requested)
     {
         UpdateMorphologyControls(requested);
-        systemsPanel?.PreviewAllocation(requested);
+        systemsPanel?.PreviewMorphology(requested);
         cellPreview.ApplyMorphology(requested);
     }
 
@@ -2060,16 +2048,6 @@ public partial class CellEditorComponent :
         return editedMicrobeOrganelles.Organelles.Any(o => ReferenceEquals(o.Definition, organelleDefinition));
     }
 
-    private MorphologySettings GetSliderMorphology()
-    {
-        var shape = morphology with
-        {
-            OrganicShare = (int)organicSlider.Value,
-            HydrolaseShare = (int)hydrolaseSlider.Value,
-        };
-        return shape.LimitHydrolases();
-    }
-
     private string? FormConflict(BacterialForm target)
     {
         foreach (var system in editedMicrobeOrganelles.Organelles)
@@ -2121,39 +2099,23 @@ public partial class CellEditorComponent :
     private void UpdateMorphologyVisibility()
     {
         bool visible = !IsMulticellularEditor && !IsMacroscopicEditor && !HasNucleus;
-        morphologyPanel.Visible = visible;
-        formSelector.Visible = visible;
+        if (systemsPanel != null)
+            systemsPanel.Membrane.Form.Visible = visible;
+
         tolerancesEditor.ShowPhControls(visible);
     }
 
     private void UpdateMorphologyControls(MorphologySettings value)
     {
-        static void ShowLoad(Label label, float load)
-        {
-            label.Text = $"{load:P0} / 100%";
-            label.Modulate = load > 1 ? Colors.Orange : Colors.White;
-        }
-
         systemsPanel?.Transport.SetCapture(value);
-        organicSlider.SetValueNoSignal(value.OrganicShare);
-        organicValue.Text = $"{value.OrganicShare}%";
-        hydrolaseSlider.Editable = value.HydrolaseLimit > 0;
-        hydrolaseSlider.SetValueNoSignal(value.HydrolaseShare);
-        hydrolaseValue.Text = $"{value.HydrolaseShare}%";
-        var budget = CalculatePhysiology(value);
-        ShowLoad(interiorValue, budget.CytoplasmLoad);
-        ShowLoad(surfaceValue, budget.MembraneLoad);
-        ShowLoad(enzymeValue, budget.ProteinLoad);
-        metabolismValue.Text = $"{value.MetabolismShare}%  ×{budget.MetabolismFactor:F2}";
-
         systemsPanel?.Membrane.SetVolume(value.VolumeChange);
         systemsPanel?.Membrane.SetComposition(value.Composition);
         if (!HasNucleus)
             organismStatisticsPanel.UpdateSize(MathF.Round(value.RelativeVolume, 2));
 
-        if (!IsMulticellularEditor && !IsMacroscopicEditor && Editor.EditedBaseSpecies is MicrobeSpecies parent)
+        if (systemsPanel != null && Editor.EditedBaseSpecies is MicrobeSpecies parent)
         {
-            formSelector.Refresh(parent.Morphology, value, Editor.FreeBuilding);
+            systemsPanel.Membrane.Form.Refresh(parent.Morphology, value, Editor.FreeBuilding);
             FitMorphologyPreview(value);
         }
     }
@@ -2484,7 +2446,6 @@ public partial class CellEditorComponent :
 
         organismStatisticsPanel.UpdateEnergyBalance(energyBalanceInfo);
         UpdateMaintenanceTooltips(membrane, tolerances, biome.Ph);
-        systemsPanel?.Membrane.UpdateReadings(energyBalanceInfo.Maintenance, CalculateHitpoints());
 
         if (Visible)
         {
@@ -2832,10 +2793,7 @@ public partial class CellEditorComponent :
 
         organismStatisticsPanel.UpdateSpeed(CalculateSpeed());
         organismStatisticsPanel.UpdateRotationSpeed(CalculateRotationSpeed());
-        float hitpoints = CalculateHitpoints();
-        organismStatisticsPanel.UpdateHitpoints(hitpoints);
-        if (energyBalanceInfo != null)
-            systemsPanel?.Membrane.UpdateReadings(energyBalanceInfo.Maintenance, hitpoints);
+        organismStatisticsPanel.UpdateHitpoints(CalculateHitpoints());
 
         // Osmoregulation efficiency may play a role in the suggestion, so queue a new one
         suggestionDirty = true;
@@ -3137,7 +3095,7 @@ public partial class CellEditorComponent :
         if (MicrobePreviewMode)
         {
             UpdateMorphologyVisibility();
-            if (morphologyPanel.Visible)
+            if (systemsPanel?.Membrane.Form.Visible == true)
                 UpdateMorphologyControls(morphology);
         }
 
@@ -3417,8 +3375,8 @@ public partial class CellEditorComponent :
         var membraneTypeSelection = membraneListScene.Instantiate<CollapsibleList>();
         membraneTypeSelection.DisplayName = Localization.Translate("MEMBRANE_TYPES");
         membraneTypeSelection.Columns = 3;
-        morphologyPanel.AddSibling(membraneTypeSelection);
-        morphologyPanel.GetParent().MoveChild(membraneTypeSelection, 0);
+        membraneControls.AddChild(membraneTypeSelection);
+        membraneControls.MoveChild(membraneTypeSelection, 0);
 
         foreach (var membraneType in simulationParameters.GetAllMembranes().OrderBy(m => m.EditorButtonOrder))
         {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 04:29+0100\n"
+"POT-Creation-Date: 2026-12-30 05:43+0100\n"
 "PO-Revision-Date: 2026-05-13 03:55+0000\n"
 "Last-Translator: Deleted User <noreply+56@weblate.org>\n"
 "Language-Team: Serbian (Latin script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/sr_Latn/>\n"
@@ -519,16 +519,6 @@ msgid "BACKSPACE"
 msgstr "Nazad"
 
 msgid "BACK_TO_SETTINGS"
-msgstr ""
-
-#, fuzzy
-msgid "BACTERIAL_ALLOCATION"
-msgstr "Nastaviti"
-
-msgid "BACTERIAL_ALLOCATION_HELP"
-msgstr ""
-
-msgid "BACTERIAL_METABOLISM"
 msgstr ""
 
 msgid "BACTERIAL_MORPHOLOGY"
@@ -2758,6 +2748,14 @@ msgstr "Omogućite uređivač"
 
 msgid "EXIT_TO_LAUNCHER"
 msgstr ""
+
+#, fuzzy
+msgid "EXOENZYMES"
+msgstr "Zatvoriti opcije?"
+
+#, fuzzy
+msgid "EXOENZYMES_TOOLTIP"
+msgstr "Nastaviti"
 
 msgid "EXPERIMENTAL_FEATURES"
 msgstr ""
@@ -11377,6 +11375,10 @@ msgstr "Zumirati"
 
 msgid "ZOOM_OUT"
 msgstr "Odzumirati"
+
+#, fuzzy
+#~ msgid "BACTERIAL_ALLOCATION"
+#~ msgstr "Nastaviti"
 
 #, fuzzy
 #~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"

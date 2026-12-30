@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 04:29+0100\n"
+"POT-Creation-Date: 2026-12-30 05:43+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: syl <syl@gresille.org>\n"
 "Language-Team: French <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fr/>\n"
@@ -515,20 +515,6 @@ msgstr "Retour arrière"
 
 msgid "BACK_TO_SETTINGS"
 msgstr "Revenir aux paramètres"
-
-#, fuzzy
-msgid "BACTERIAL_ALLOCATION"
-msgstr ""
-"Capacité de stockage de la cellule. Une capacité de stockage plus élevée permet de stocker davantage de composés à la fois.\n"
-"Les cellules avec de grandes réserves peuvent utiliser une stratégie où elles ne peuvent ne pas se déplacer indéfiniment, mais doivent remplir leurs réserves d'ATP avant de pouvoir se déplacer.\n"
-"Notez qu'une faible capacité de stockage peut entrainer des pénuries d'ATP même si la balance ATP est positive. Ces problèmes peuvent être aggravés par des pics de latence\n"
-"ou par des performances globalement basses du jeu. L'augmentation de la capacité de stockage supplémentaire permet de remédier à ces problèmes."
-
-msgid "BACTERIAL_ALLOCATION_HELP"
-msgstr ""
-
-msgid "BACTERIAL_METABOLISM"
-msgstr ""
 
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
@@ -2845,6 +2831,14 @@ msgstr "Quitter l'éditeur"
 
 msgid "EXIT_TO_LAUNCHER"
 msgstr "Revenir au lanceur"
+
+#, fuzzy
+msgid "EXOENZYMES"
+msgstr "Enzymes"
+
+#, fuzzy
+msgid "EXOENZYMES_TOOLTIP"
+msgstr "Reprendre la partie"
 
 msgid "EXPERIMENTAL_FEATURES"
 msgstr "Fonctionnalités expérimentales"
@@ -12287,6 +12281,14 @@ msgstr "Zoomer"
 
 msgid "ZOOM_OUT"
 msgstr "Dézoomer"
+
+#, fuzzy
+#~ msgid "BACTERIAL_ALLOCATION"
+#~ msgstr ""
+#~ "Capacité de stockage de la cellule. Une capacité de stockage plus élevée permet de stocker davantage de composés à la fois.\n"
+#~ "Les cellules avec de grandes réserves peuvent utiliser une stratégie où elles ne peuvent ne pas se déplacer indéfiniment, mais doivent remplir leurs réserves d'ATP avant de pouvoir se déplacer.\n"
+#~ "Notez qu'une faible capacité de stockage peut entrainer des pénuries d'ATP même si la balance ATP est positive. Ces problèmes peuvent être aggravés par des pics de latence\n"
+#~ "ou par des performances globalement basses du jeu. L'augmentation de la capacité de stockage supplémentaire permet de remédier à ces problèmes."
 
 #, fuzzy
 #~ msgid "NUTRIENT_PEAK_RATE"

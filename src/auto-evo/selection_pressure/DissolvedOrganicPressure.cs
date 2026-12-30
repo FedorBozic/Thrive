@@ -87,7 +87,7 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
         // The same transporters and catabolic machinery handle both kinds of soluble substrate.
         // Surface digestion saturates with enzyme investment and with local particle abundance.
         double contact = stock.Particulate / (stock.Particulate + 160);
-        double hydrolysis = contact * shape.HydrolaseShare / (shape.HydrolaseShare + 5.0);
+        double hydrolysis = DissolvedOrganics.ExpressionFactor(shape.HydrolaseShare, contact);
         double load = concentration / (concentration + 120) + hydrolysis;
         double capacity = Math.Min(9 * exposed * shape.OrganicShare / (shape.OrganicShare + 5.0) * NetYield,
             ResourceSupply.EnergyPerCatabolicCapacity * catabolism);
@@ -106,8 +106,8 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
         var stock = patch.CurrentSnapshot.OrganicMatter;
         double dissolved = DissolvedOrganics.Saturation(stock.Dissolved * AccessibleFraction *
             Photosynthesis.PumpTransport(pumping));
-        double particles = hydrolysis ? stock.Particulate / (stock.Particulate + 160) *
-            shape.HydrolaseShare / (shape.HydrolaseShare + 5.0) : 0;
+        double particles = hydrolysis ?
+            DissolvedOrganics.ExpressionFactor(shape.HydrolaseShare, stock.Particulate / (stock.Particulate + 160)) : 0;
         double rate = DissolvedOrganics.MaximumRate(shape.OrganicShare, Exposure(cell, cache)) /
             Math.Max(1, dissolved + particles);
         return (rate * dissolved, rate * particles);

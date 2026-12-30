@@ -836,6 +836,32 @@ public class CladeFluxTests
     }
 
     [TestCase]
+    public void ExoenzymesScaleDigestionSeparatelyBeforeTransportSaturates()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        patch.CurrentSnapshot.OrganicMatter = new OrganicReservoir.Stock(60, 160);
+        var cache = new SimulationCache(world.WorldSettings);
+        var soluble = Rates(5, 0);
+        var digesting = Rates(5, 5);
+        var faster = Rates(5, 10);
+        AssertThat(soluble.Dissolved).IsGreater(0.0);
+        AssertThat(soluble.Particles).IsEqual(0.0);
+        AssertThat(digesting.Dissolved).IsEqual(soluble.Dissolved);
+        AssertThat(digesting.Particles).IsGreater(0.0);
+        AssertThat(faster.Particles / digesting.Particles).IsEqualApprox(4.0 / 3, 1e-8);
+        AssertThat(Rates(10, 0).Dissolved / soluble.Dissolved).IsEqualApprox(4.0 / 3, 1e-8);
+
+        (double Dissolved, double Particles) Rates(int uptake, int digestion)
+        {
+            var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+            cell.Morphology = cell.Morphology with { OrganicShare = uptake, HydrolaseShare = digestion };
+            cell.OnEdited();
+            return DissolvedOrganicPressure.ImportRates(cell, patch, cache, 0, true);
+        }
+    }
+
+    [TestCase]
     public void ImportedCarbonSharesOneProcessingLimitAndPreservesSeparateStocks()
     {
         var world = Vent();

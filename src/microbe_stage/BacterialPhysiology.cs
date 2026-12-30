@@ -18,7 +18,8 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         float volume = shape.RelativeVolume;
         float cytoplasm = 0;
         float membrane = 0;
-        float proteins = shape.StrokeProteins;
+        var (transport, digestion) = OrganicProteinDemand(shape);
+        float proteins = shape.StrokeProteins + transport + digestion;
 
         for (int i = 0; i < systems.Count; ++i)
         {
@@ -30,13 +31,12 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
 
         float interiorLoad = cytoplasm / volume;
         float surfaceLoad = CalculateMembraneLoad(shape, membrane, out _);
-        float proteinLoad = CalculateProteinLoad(shape, proteins, out float metabolism);
+        float proteinLoad = proteins / volume;
         float storage = 1 / Math.Max(1, interiorLoad);
         float coverage = 1 / Math.Max(1, surfaceLoad);
         float efficiency = Math.Min(Math.Min(storage, coverage), 1 / Math.Max(1, proteinLoad));
 
-        return new BacterialPhysiology(interiorLoad, surfaceLoad, proteinLoad, storage,
-            efficiency * MathF.Sqrt(metabolism), coverage);
+        return new BacterialPhysiology(interiorLoad, surfaceLoad, proteinLoad, storage, efficiency, coverage);
     }
 
     internal static float CalculateMembraneLoad(MorphologySettings shape, float systemArea, out float transportArea)
@@ -49,11 +49,12 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         return (systemArea + transportArea) / area;
     }
 
-    internal static float CalculateProteinLoad(MorphologySettings shape, float proteins, out float metabolism)
+    // Both dials specify percentages of the whole cell's protein capacity. Convert to the same
+    // volume-scaled demand as installed systems so the capacity ring can attribute each part.
+    internal static (float Transport, float Digestion) OrganicProteinDemand(MorphologySettings shape)
     {
-        // Enzyme supply scales with expressed protein mass.
-        metabolism = shape.MetabolismShare / 100.0f;
-        return proteins / (shape.RelativeVolume * metabolism);
+        float perPoint = shape.RelativeVolume / 100;
+        return (shape.OrganicShare * perPoint, shape.HydrolaseShare * perPoint);
     }
 
     internal static float OrganicTransportArea(MorphologySettings shape)

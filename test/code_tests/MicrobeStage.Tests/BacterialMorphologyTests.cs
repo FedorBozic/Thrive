@@ -42,7 +42,8 @@ public class BacterialMorphologyTests
         Assert.Equal(torus, changed.RestoreForm(torus));
         Assert.Equal(original, changed.ChangeForm(BacterialForm.Coccus));
         Assert.Equal(original.Volume, changed.Volume);
-        Assert.Equal(original.MetabolismShare, changed.MetabolismShare);
+        Assert.Equal(original.OrganicShare, changed.OrganicShare);
+        Assert.Equal(original.HydrolaseShare, changed.HydrolaseShare);
     }
 
     [Fact]
@@ -124,19 +125,42 @@ public class BacterialMorphologyTests
     }
 
     [Theory]
-    [InlineData(0, 0, 100)]
-    [InlineData(5, 0, 95)]
-    [InlineData(15, 10, 75)]
-    public void ProteinAllocationConservesExpressionWithoutChangingShape(int organic, int enzymes, int metabolism)
+    [InlineData(0, 0, 0)]
+    [InlineData(5, 0, -65)]
+    [InlineData(10, 5, 50)]
+    [InlineData(15, 10, 700)]
+    public void ExoenzymesUseTheirDialFractionsOfTotalProteinCapacity(int organic, int enzymes, int volumeChange)
     {
-        var shape = new MorphologySettings(60, 10, -30, 50);
+        var shape = new MorphologySettings(60, 10, -30, volumeChange);
         var altered = shape with { OrganicShare = organic, HydrolaseShare = enzymes };
-        Assert.Equal(metabolism, altered.MetabolismShare);
+        var uptake = BacterialPhysiology.Calculate([], altered with { HydrolaseShare = 0 });
+        Assert.Equal(organic / 100.0f, uptake.ProteinLoad, 6);
         var budget = BacterialPhysiology.Calculate([], altered);
-        Assert.Equal(MathF.Sqrt(metabolism / 100.0f), budget.MetabolismFactor);
+        Assert.Equal((organic + enzymes) / 100.0f, budget.ProteinLoad, 6);
+        Assert.Equal(1.0f, budget.MetabolismFactor);
         Assert.Equal(1.0f, budget.UptakeFactor);
         Assert.Equal(shape, altered.Geometry);
         Assert.Equal(0, altered.MutationCostTo(altered));
+    }
+
+    [Fact]
+    public void ExoenzymesStartWithDissolvedUptakeAndRestoreOnlyTheirInheritedShares()
+    {
+        var original = new MorphologySettings { AmmoniaCapture = 2, VolumeChange = 25 };
+        var installed = original.InstallExoenzymes(original);
+        Assert.Equal(original with { OrganicShare = 5 }, installed);
+        Assert.Equal(25, original.MutationCostTo(installed));
+        Assert.Equal(0.05f, BacterialPhysiology.Calculate([], installed).ProteinLoad, 6);
+
+        var digesting = installed with { HydrolaseShare = 5 };
+        Assert.Equal(50, original.MutationCostTo(digesting));
+        Assert.Equal(0.10f, BacterialPhysiology.Calculate([], digesting).ProteinLoad, 6);
+        Assert.Equal(original, (digesting with { OrganicShare = 0 }).LimitHydrolases());
+
+        var parent = digesting with { OrganicShare = 15, HydrolaseShare = 10, PhosphateCapture = 3 };
+        Assert.Equal(original with { OrganicShare = 15, HydrolaseShare = 10 }, original.InstallExoenzymes(parent));
+        Assert.Equal(0, parent.MutationCostTo((parent with { OrganicShare = 0, HydrolaseShare = 0 })
+            .InstallExoenzymes(parent)));
     }
 
     [Fact]
@@ -212,10 +236,10 @@ public class BacterialMorphologyTests
         var ammonia = parent with { AmmoniaCapture = 3 };
         var mixed = ammonia with { PhosphateCapture = 3 };
         Assert.Equal(parent.Geometry, ammonia.Geometry);
-        Assert.Equal(100, mixed.MetabolismShare);
         Assert.Equal(15, parent.MutationCostTo(ammonia));
         Assert.Equal(0.1f, BacterialPhysiology.Calculate([], ammonia).MembraneLoad, 6);
         var budget = BacterialPhysiology.Calculate([], mixed);
+        Assert.Equal(0, budget.ProteinLoad);
         Assert.Equal(1, budget.UptakeFactor);
         Assert.Equal(0.2f, budget.MembraneLoad, 6);
         Assert.Equal(1, budget.MetabolismFactor);

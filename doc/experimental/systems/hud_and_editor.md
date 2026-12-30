@@ -2,7 +2,7 @@
 
 The live HUD uses curved instrument surfaces, a status cluster, cursor inspection, chemical and
 species reports, compound flows, process factors and a detailed inspector. The editor has a grid of
-system cards, membrane controls, protein allocation and an **Add New** page. The nucleated structure
+system cards, membrane controls, cell statistics and an **Add New** page. The nucleated structure
 palette is reserved for later-stage prototypes.
 
 The HUD, editor and menus share [Thrive's tooltip manager](../../making_guis.md#tooltips).
@@ -53,6 +53,20 @@ The multipliers show uptake in very dilute water before crowding. Hover a dial f
 its MP cost and share of membrane. The membrane chart links each nutrient to its own
 dial. The card stays in place at zero and has no entry in Add New or the hex layout.
 
+**Exoenzymes** is available from Add New in the bacterial editor. Installing it costs
+25 MP and starts [DOM uptake](metabolism.md#dissolved-organic-carbon) at 5% protein
+on the left. POM digestion starts at 0% on the right. The multipliers compare each
+speed with the same process at 5% protein. Both halves share the DOM transporters.
+The Proteins ring links each contribution to its dial. The Membrane ring links
+the cost of transport to DOM uptake.
+Remove the card to stop both processes. Adding it back restores inherited settings.
+
+In a seed 101 Godot 4.8 editor preview, moving from a fresh installation to 10% DOM
+and 5% POM left 45 MP and raised total protein load from 46% before installation to 61%.
+Removing the card restored 46%. Undo restored both slices and 61% total load.
+In a separate cell that inherited both settings, removing and reinstalling restored
+both shares, ammonia level 2 and all 100 MP.
+
 **Preferred pH** appears below Temperature in Tolerance. The slider changes the inherited
 preference at 1 MP per tenth. The marker shows the selected patch's pH. The band spans
 one pH unit on either side of the preference. The range highlights the exceeded limit,
@@ -80,11 +94,11 @@ the respective costs and MP. The health and process speed penalties each remaine
 then 70% left 95 and 90 MP. Undo restored 85% and 1.255 ATP/s. Redo restored 70%
 and 1.265 ATP/s. Selecting 100% again restored 100 MP and 1.25 ATP/s.
 
-**Protein allocation** shows how much of the 100% metabolic budget remains after
-organic uptake and extracellular enzymes. The [cell maintenance](metabolism.md#cellular-maintenance)
-breakdown and health gauge follow the allocation controls.
+In **Cell statistics**, the ATP bars are followed by the [cell maintenance](metabolism.md#cellular-maintenance)
+total and its costs in ATP/s. The white marks on the maintenance gauge and the gauge
+under HP show the values on entering the editor. A capacity ring turns orange beyond 100%.
 
-The central icon opens a tree rooted in the inherited form. Choose a neighbour or return
+The central membrane icon opens a tree rooted in the inherited form. Choose a neighbour or return
 to the inherited form. The tree stays open for adjusting the selected form's dimensions.
 Prices show the net change in MP, including refunds. Later branches remain dimmed.
 Freebuild allows every form. Closing the tree keeps edits in the editor's undo history.

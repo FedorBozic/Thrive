@@ -66,7 +66,7 @@ public class OrganicReservoirTests
     }
 
     [Fact]
-    public void HydrolasesRequireImportersAndLeaveMetabolicCapacity()
+    public void HydrolasesRequireImportersAndAddOnlyProteinDemand()
     {
         var parent = default(MorphologySettings);
         Assert.Equal(parent, (parent with { HydrolaseShare = 5 }).LimitHydrolases());
@@ -74,11 +74,14 @@ public class OrganicReservoirTests
         var child = importer with { HydrolaseShare = 5 };
         Assert.Equal(25, importer.MutationCostTo(child));
         Assert.Equal(5, child.MutationCostTo(child with { HydrolaseShare = 10 }));
-        Assert.Equal(importer.MetabolismShare - 5, child.MetabolismShare);
+        var before = BacterialPhysiology.Calculate([], importer);
+        var after = BacterialPhysiology.Calculate([], child);
+        Assert.Equal(before.ProteinLoad + 0.05f, after.ProteinLoad, 6);
+        Assert.Equal(before.MembraneLoad, after.MembraneLoad);
         Assert.Equal(parent.Geometry, child.Geometry);
         var crowded = new MorphologySettings(0, 0, 0, OrganicShare: 15, HydrolaseShare: 10);
         Assert.Equal(10, crowded.LimitHydrolases().HydrolaseShare);
-        Assert.Equal(75, crowded.MetabolismShare);
+        Assert.Equal(0.25f, BacterialPhysiology.Calculate([], crowded).ProteinLoad, 6);
     }
 
     [Fact]
@@ -99,7 +102,7 @@ public class OrganicReservoirTests
         var child = parent with { OrganicShare = 5 };
         Assert.Equal(25, parent.MutationCostTo(child));
         Assert.Equal(5, child.MutationCostTo(child with { OrganicShare = 10 }));
-        Assert.Equal(parent.MetabolismShare - 5, child.MetabolismShare);
+        Assert.Equal(0.05f, BacterialPhysiology.Calculate([], child).ProteinLoad, 6);
         Assert.Equal(parent.Geometry, child.Geometry);
     }
 

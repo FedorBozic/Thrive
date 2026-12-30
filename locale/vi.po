@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 04:29+0100\n"
+"POT-Creation-Date: 2026-12-30 05:43+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: nam123depchai <amnickw@gmail.com>\n"
 "Language-Team: Vietnamese <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/vi/>\n"
@@ -518,19 +518,6 @@ msgstr "Xóa lùi"
 
 msgid "BACK_TO_SETTINGS"
 msgstr "Quay lại Cài đặt"
-
-#, fuzzy
-msgid "BACTERIAL_ALLOCATION"
-msgstr ""
-"Dung lượng lưu trữ của tế bào. Lưu trữ cao cho phép chứa nhiều hợp chất hơn cùng lúc.\n"
-"Các tế bào lưu trữ cao có thể sử dụng chiến lược không di chuyển liên tục mà phải nạp lại ATP một thời gian rồi mới di chuyển.\n"
-"Lưu ý rằng lượng lưu trữ thấp có thể gây thiếu ATP ngay cả khi cân bằng ATP dương. Những vấn đề này có thể tệ hơn do độ trễ hoặc hiệu suất trò chơi kém. Thêm dung lượng lưu trữ sẽ giúp cải thiện."
-
-msgid "BACTERIAL_ALLOCATION_HELP"
-msgstr ""
-
-msgid "BACTERIAL_METABOLISM"
-msgstr ""
 
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
@@ -2704,6 +2691,13 @@ msgstr "Thoát trình chỉnh sửa"
 
 msgid "EXIT_TO_LAUNCHER"
 msgstr "Thoát về Launcher"
+
+msgid "EXOENZYMES"
+msgstr ""
+
+#, fuzzy
+msgid "EXOENZYMES_TOOLTIP"
+msgstr "Tiếp tục trò chơi"
 
 msgid "EXPERIMENTAL_FEATURES"
 msgstr ""
@@ -10373,6 +10367,13 @@ msgstr ""
 
 msgid "ZOOM_OUT"
 msgstr "Thu nhỏ"
+
+#, fuzzy
+#~ msgid "BACTERIAL_ALLOCATION"
+#~ msgstr ""
+#~ "Dung lượng lưu trữ của tế bào. Lưu trữ cao cho phép chứa nhiều hợp chất hơn cùng lúc.\n"
+#~ "Các tế bào lưu trữ cao có thể sử dụng chiến lược không di chuyển liên tục mà phải nạp lại ATP một thời gian rồi mới di chuyển.\n"
+#~ "Lưu ý rằng lượng lưu trữ thấp có thể gây thiếu ATP ngay cả khi cân bằng ATP dương. Những vấn đề này có thể tệ hơn do độ trễ hoặc hiệu suất trò chơi kém. Thêm dung lượng lưu trữ sẽ giúp cải thiện."
 
 #, fuzzy
 #~ msgid "GAMETE_PRODUCED"

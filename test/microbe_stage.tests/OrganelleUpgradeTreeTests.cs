@@ -125,7 +125,9 @@ public class OrganelleUpgradeTreeTests
         var abundance = controls.GetNode<Slider>("Controls/Abundance");
         var spread = controls.GetNode<Slider>("Controls/Spread");
         var protein = controls.GetNode<Label>("Protein/Load");
-        const float Single = 0.15f / (2 * 0.95f);
+
+        // The injector and the 5% DOM transporters each occupy part of the same two units of protein.
+        const float Single = 0.15f / 2;
         AssertThat(protein.Text).IsEqual($"{Single:P1}");
         AssertThat(spread.Visible).IsFalse();
         session.Select("Lateral");

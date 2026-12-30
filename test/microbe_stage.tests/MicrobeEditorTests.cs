@@ -222,32 +222,23 @@ public class MicrobeEditorTests
     {
         var rigidity = new HSlider { MinValue = -10, MaxValue = 10 };
         var card = new MembraneCard();
-        var form = new BacterialFormSelector();
+        var form = card.Form;
         var component = GD.Load<PackedScene>("res://src/microbe_stage/editor/CellEditorComponent.tscn")
             .Instantiate<CellEditorComponent>();
         int volumeChange = 0;
         try
         {
-            card.InitializeDetails((Control)component.FindChild("Morphology", true, false));
             AssertThat(component.FindChild("MembraneTypes", true, false)).IsNull();
-            AssertThat(card.Details.HasNode("Morphology/Growth")).IsFalse();
-            AssertThat(card.Details.HasNode("Morphology/GrowthRow")).IsFalse();
-            AssertThat(card.Details.HasNode("Morphology/Transport")).IsFalse();
-            AssertThat(card.Details.HasNode("Morphology/TransportRow")).IsFalse();
-            AssertThat(card.Details.HasNode("Morphology/TransportTuning")).IsFalse();
-            AssertThat(card.Details.HasNode("Morphology/OrganicRow/Organic")).IsTrue();
-            AssertThat(card.Details.HasNode("Morphology/HydrolaseRow/Hydrolase")).IsTrue();
-            AssertThat(card.Details.HasNode("MaintenanceBreakdown")).IsTrue();
+            AssertThat(component.FindChild("Morphology", true, false)).IsNull();
             var ph = (Slider)component.FindChild("PhSlider", true, false);
             var tolerances = component.FindChildren("*", "Control", true, false)
                 .OfType<TolerancesEditorSubComponent>().Single();
             AssertThat(tolerances.IsAncestorOf(ph)).IsTrue();
             AssertThat(ph.Step).IsEqualApprox(0.1, 0.00001);
 
-            card.Details.AddChild(form);
             form.Initialize(_ => { }, _ => { }, _ => (0, true));
             var requested = MembraneComposition.Standard;
-            card.Initialize(rigidity, form, (change, _) => volumeChange = change,
+            card.Initialize(rigidity, (change, _) => volumeChange = change,
                 level => requested = level);
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
             var rod = default(MorphologySettings).ChangeForm(BacterialForm.Rod);
@@ -317,7 +308,6 @@ public class MicrobeEditorTests
         finally
         {
             component.Free();
-            card.Details.Free();
             card.Free();
             rigidity.Free();
         }
@@ -373,6 +363,56 @@ public class MicrobeEditorTests
                 .FormatSafe(1.6));
             AssertThat(card.Phosphate.ThriveTooltip).Contains(Localization.Translate("NUTRIENT_CAPTURE_MEMBRANE")
                 .FormatSafe(NutrientUptake.MembraneFraction(1)));
+        }
+        finally
+        {
+            card.Free();
+        }
+    }
+
+    [TestCase]
+    public void ExoenzymesHaveSeparateUptakeAndDigestionDialsAndOneRemoval()
+    {
+        var card = new ExoenzymesCard();
+        var edits = new List<(int Dissolved, int Particulate, bool Preview)>();
+        try
+        {
+            card.Initialize((dissolved, particulate, preview) => edits.Add((dissolved, particulate, preview)));
+            ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
+            var fresh = default(MorphologySettings).InstallExoenzymes(default);
+            card.SetShares(fresh);
+            card.Show();
+            AssertThat(card.Dissolved.Value).IsEqual(5.0);
+            AssertThat(card.Particulate.Value).IsEqual(0.0);
+            AssertThat(card.Dissolved.MinValue).IsEqual(5.0);
+            AssertThat(card.Dissolved.MaxValue).IsEqual(15.0);
+            AssertThat(card.Particulate.MaxValue).IsEqual(10.0);
+            AssertThat(edits).IsEmpty();
+            AssertThat(card.FindChildren("*", "TextureRect", true, false).OfType<TextureRect>().Single()
+                .Texture.ResourcePath.GetFile()).IsEqual("ExoenzymesIcon.svg");
+
+            using var key = new InputEventAction { Action = "ui_right", Pressed = true };
+            card.Dissolved._GuiInput(key);
+            AssertThat(edits.Single() == (10, 0, false)).IsTrue();
+            card.Particulate.Size = card.Particulate.CustomMinimumSize;
+            using var press = new InputEventMouseButton
+            {
+                ButtonIndex = MouseButton.Left,
+                Position = new Vector2(8, 9),
+                Pressed = true,
+            };
+            card.Particulate._GuiInput(press);
+            AssertThat(edits.Last() == (10, 10, true)).IsTrue();
+            press.Pressed = false;
+            card.Particulate._GuiInput(press);
+            AssertThat(edits.Last() == (10, 10, false)).IsTrue();
+
+            card.SetShares(fresh with { OrganicShare = 15, HydrolaseShare = 5 });
+            AssertThat(card.Dissolved.Value).IsEqual(15.0);
+            AssertThat(card.Particulate.Value).IsEqual(5.0);
+            AssertThat(edits.Count).IsEqual(3);
+            card.FindChild("Remove", true, false).EmitSignal(BaseButton.SignalName.Pressed);
+            AssertThat(edits.Last() == (0, 0, false)).IsTrue();
         }
         finally
         {
@@ -915,6 +955,16 @@ public class MicrobeEditorTests
         try
         {
             ((SceneTree)Engine.GetMainLoop()).Root.AddChild(panel);
+            using var style = new LabelSettings();
+            var readings = new EditorMaintenanceReadout();
+            panel.EnableMaintenanceReadout(readings, style, style);
+            var bars = (Control)panel.FindChild("ATPBarContainer", true, false);
+            var upkeep = bars.GetNode<Control>("CellMaintenance");
+            var total = upkeep.GetNode<Label>("Maintenance/Total");
+            var lines = upkeep.GetNode<GridContainer>("MaintenanceBreakdown");
+            AssertThat(upkeep.HasNode("Metabolism")).IsFalse();
+            readings.SetReadingsVisible(true);
+            var gauge = upkeep.GetNode<ProgressBar>("CostGauge");
             var demand = new MaintenanceDemand(0.30f, 0.45f, 0.15f, 0.35f);
             var cost = new CellularMaintenance(demand, OrganicTransport: 0.1f);
             var balance = new EnergyBalanceInfoFull();
@@ -926,10 +976,33 @@ public class MicrobeEditorTests
                 balance.TotalConsumption = current.Total;
                 balance.Consumption[EnergyBalanceInfoFull.OSMOREGULATION_KEY] = current.Total;
                 panel.UpdateEnergyBalance(balance);
+                AssertThat(total.Text).IsEqual($"{current.Total:0.###} ATP/s");
+                AssertThat(gauge.Value).IsEqualApprox(current.Total, 0.00001);
+                AssertThat(gauge.MaxValue).IsEqualApprox(cost.Total * 2, 0.00001);
+                var visible = lines.GetChildren().OfType<Label>().Where(label => label.Visible);
+                var expected = MaintenanceDisplay.Lines(current).SelectMany(line => new[] { line.Name, line.Value });
+                AssertThat(visible.Select(label => label.Text).ToArray()).ContainsExactly(expected.ToArray());
                 AssertThat(tooltip.Description).IsEqual(MaintenanceDisplay.Describe(current));
                 AssertThat(tooltip.Description!.Contains(Localization.Translate("ORGANIC_TRANSPORTERS"),
                     System.StringComparison.Ordinal)).IsEqual(current.OrganicTransport > 0);
             }
+
+            var hp = (Control)panel.FindChild("Hp", true, false);
+            var health = hp.GetNode<ProgressBar>("../HealthGauge");
+            AssertThat(health.GetIndex()).IsEqual(hp.GetIndex() + 1);
+            panel.UpdateHitpoints(50);
+            panel.UpdateHitpoints(60);
+            AssertThat(health.Value).IsEqual(60.0);
+            AssertThat(health.MaxValue).IsEqual(100.0);
+            AssertThat(health.ThriveTooltip)
+                .IsEqual(Localization.Translate("STRUCTURE_OPENING_VALUE").FormatSafe("50"));
+
+            readings.SetReadingsVisible(false);
+            AssertThat(upkeep.Visible).IsFalse();
+            AssertThat(health.Visible).IsFalse();
+            readings.SetReadingsVisible(true);
+            AssertThat(upkeep.Visible).IsTrue();
+            AssertThat(health.Visible).IsTrue();
         }
         finally
         {

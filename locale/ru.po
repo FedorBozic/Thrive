@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 04:29+0100\n"
+"POT-Creation-Date: 2026-12-30 05:43+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: ILIA RIABOV <ilyarya131@gmail.com>\n"
 "Language-Team: Russian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/ru/>\n"
@@ -509,20 +509,6 @@ msgstr "Backspace"
 
 msgid "BACK_TO_SETTINGS"
 msgstr "Назад к Настройкам"
-
-#, fuzzy
-msgid "BACTERIAL_ALLOCATION"
-msgstr ""
-"Емкость хранения клетки. Большая ёмкость позволяет хранить больше соединений одновременно.\n"
-"Клетки с высокой ёмкостью могут использовать стратегию, при которой они не могут двигаться бесконечно, а должны какое-то время подзаряжать свои запасы АТФ, чтобы потом снова двигаться.\n"
-"Обратите внимание, что низкий объём хранилища может привести к нехватке АТФ, даже если баланс АТФ положительный. Эти проблемы могут усугубляться из-за пиков задержки \n"
-"или общего низкого производительности игры. Увеличение объёма хранилища помогает справиться с этими проблемами."
-
-msgid "BACTERIAL_ALLOCATION_HELP"
-msgstr ""
-
-msgid "BACTERIAL_METABOLISM"
-msgstr ""
 
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
@@ -2799,6 +2785,14 @@ msgstr "Покинуть Редактор"
 
 msgid "EXIT_TO_LAUNCHER"
 msgstr "Выйти в лаунчер"
+
+#, fuzzy
+msgid "EXOENZYMES"
+msgstr "Энзимы"
+
+#, fuzzy
+msgid "EXOENZYMES_TOOLTIP"
+msgstr "Продолжить игру"
 
 msgid "EXPERIMENTAL_FEATURES"
 msgstr "Экспериментальные особенности"
@@ -11991,6 +11985,14 @@ msgstr "Увеличить масштаб"
 
 msgid "ZOOM_OUT"
 msgstr "Уменьшить масштаб"
+
+#, fuzzy
+#~ msgid "BACTERIAL_ALLOCATION"
+#~ msgstr ""
+#~ "Емкость хранения клетки. Большая ёмкость позволяет хранить больше соединений одновременно.\n"
+#~ "Клетки с высокой ёмкостью могут использовать стратегию, при которой они не могут двигаться бесконечно, а должны какое-то время подзаряжать свои запасы АТФ, чтобы потом снова двигаться.\n"
+#~ "Обратите внимание, что низкий объём хранилища может привести к нехватке АТФ, даже если баланс АТФ положительный. Эти проблемы могут усугубляться из-за пиков задержки \n"
+#~ "или общего низкого производительности игры. Увеличение объёма хранилища помогает справиться с этими проблемами."
 
 #, fuzzy
 #~ msgid "NUTRIENT_PEAK_RATE"

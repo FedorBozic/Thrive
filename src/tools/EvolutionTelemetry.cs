@@ -151,7 +151,6 @@ internal static class EvolutionTelemetry
                 s.Morphology.Elongation,
                 s.Morphology.Taper,
                 s.Morphology.Curvature,
-                s.Morphology.MetabolismShare,
                 s.Morphology.AmmoniaCapture,
                 s.Morphology.PhosphateCapture,
                 Strategy = s.Foraging.ToString(),

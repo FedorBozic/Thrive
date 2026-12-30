@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 04:29+0100\n"
+"POT-Creation-Date: 2026-12-30 05:43+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: tyttgdnz <noreply+286@revolutionarygamesstudio.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/zh_Hans/>\n"
@@ -508,20 +508,6 @@ msgstr "退格键"
 
 msgid "BACK_TO_SETTINGS"
 msgstr "返回设置"
-
-#, fuzzy
-msgid "BACTERIAL_ALLOCATION"
-msgstr ""
-"细胞的存储容量。更大的存储容量允许一次存储更多化合物。\n"
-"高存储容量的细胞可以采用一种策略，即它们无法无限移动，但需要先补充 ATP 储备一段时间，然后才能继续移动。\n"
-"需要注意的是，即使 ATP 平衡为正值，较低的存储容量也可能导致 ATP 短缺。这些问题可能因游戏卡顿\n"
-"或游戏整体性能欠佳而加重。增加存储容量有助于解决这些问题。"
-
-msgid "BACTERIAL_ALLOCATION_HELP"
-msgstr ""
-
-msgid "BACTERIAL_METABOLISM"
-msgstr ""
 
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
@@ -2790,6 +2776,14 @@ msgstr "退出编辑器"
 
 msgid "EXIT_TO_LAUNCHER"
 msgstr "退出至启动器"
+
+#, fuzzy
+msgid "EXOENZYMES"
+msgstr "酶"
+
+#, fuzzy
+msgid "EXOENZYMES_TOOLTIP"
+msgstr "继续游戏"
 
 msgid "EXPERIMENTAL_FEATURES"
 msgstr "实验性功能"
@@ -12028,6 +12022,14 @@ msgstr "放大"
 
 msgid "ZOOM_OUT"
 msgstr "缩小"
+
+#, fuzzy
+#~ msgid "BACTERIAL_ALLOCATION"
+#~ msgstr ""
+#~ "细胞的存储容量。更大的存储容量允许一次存储更多化合物。\n"
+#~ "高存储容量的细胞可以采用一种策略，即它们无法无限移动，但需要先补充 ATP 储备一段时间，然后才能继续移动。\n"
+#~ "需要注意的是，即使 ATP 平衡为正值，较低的存储容量也可能导致 ATP 短缺。这些问题可能因游戏卡顿\n"
+#~ "或游戏整体性能欠佳而加重。增加存储容量有助于解决这些问题。"
 
 #, fuzzy
 #~ msgid "NUTRIENT_PEAK_RATE"

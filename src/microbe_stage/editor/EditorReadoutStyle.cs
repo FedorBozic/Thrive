@@ -149,7 +149,6 @@ internal sealed class EditorReadoutStyle : IDisposable
         };
         cardStack.VisibilityChanged += left.QueueRedraw;
         cardStack.Resized += left.QueueRedraw;
-        systems.Membrane.ApplyReadingStyle(reading);
         var addNew = cardStack.GetNode<Button>("List/Acquisition/AddNew");
         addNew.AddThemeFontOverride("font", heading.Font);
         addNew.AddThemeFontSizeOverride("font_size", 17);
@@ -170,9 +169,6 @@ internal sealed class EditorReadoutStyle : IDisposable
             slider.AddThemeIconOverride("grabber", handle);
             slider.AddThemeIconOverride("grabber_highlight", handle);
         }
-
-        foreach (ProgressBar gauge in systems.FindChildren("*", "ProgressBar", true, false))
-            gauge.CustomMinimumSize = new Vector2(40, 5);
 
         StyleControls(tabs, track, thumb);
         StyleControls(confirm, track, thumb);
@@ -195,6 +191,7 @@ internal sealed class EditorReadoutStyle : IDisposable
         stats.MoveChild(swim, armor.GetIndex() + 1);
         health.Attach(hp, editor.Theme, true);
         speed.Attach(swim, editor.Theme, false);
+        statistics.EnableMaintenanceReadout(systems.Maintenance, body, reading);
         stats.GetNode<Label>("CompoundStorageStatistics/Label").LabelSettings = section;
         stats.GetNode<Label>("CompoundBalanceDisplay/Label").LabelSettings = section;
         stats.GetNode<Label>("HBoxContainer/SpecializationTitle").LabelSettings = body;

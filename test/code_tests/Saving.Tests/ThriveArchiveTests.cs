@@ -89,7 +89,8 @@ public class ThriveArchiveTests
         manager.OnStartNewRead(reader);
         var shape = MorphologySettings.Read(reader, true);
         Assert.Equal(new MorphologySettings(40, 15, -35, 120), shape);
-        Assert.Equal(100, shape.MetabolismShare);
+        Assert.Equal(0, shape.OrganicShare);
+        Assert.Equal(0, shape.HydrolaseShare);
         Assert.Equal(731, reader.ReadInt32());
         manager.OnFinishRead(reader);
     }

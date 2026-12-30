@@ -4,18 +4,18 @@ Checked items have a destination in the new layout. Open items need a follow-up 
 
 ## Controls moved off the main list
 
-- [x] **Bacterial systems** — the Systems tab now serves as the heading. The introductory
-  help and budget explanation are under **Protein allocation**.
-- [x] **Cytoplasm, membrane and protein loads** — the three rings above Cell Statistics
-  replace the Membrane readings and Protein allocation meters. Hover a segment to see
-  the contributor or unused capacity. Orange totals indicate overload.
+- [x] **Bacterial systems** — the Systems tab serves as the heading. The system grid
+  explains how to adjust dials and what happens when a capacity is exceeded.
+- [x] **Cytoplasm, membrane and protein loads** — the three rings appear above Cell statistics.
+  Hover a segment to see the contributor or unused capacity. Orange totals indicate overload.
 - [x] **Contributor links** — hover an installed card or focus its controls to trace its
   visible readings. Hover a statistic, HP or speed curve, ATP segment, compound balance or
   storage time to trace the contributing cards. Arrows point towards readings that increase
   and away from those that decrease. Blue indicates a benefit and red a drawback.
   Larger shares draw thicker, brighter lines. The two membrane dials narrow the links.
-- [x] **Protein allocation** shows ammonia and phosphate transport, organic uptake,
-  extracellular enzymes and the remaining metabolic share.
+- [x] **Transport Systems** controls ammonia and phosphate uptake. **Exoenzymes** controls
+  DOM uptake and POM digestion. The Proteins ring shows each Exoenzymes dial's contribution.
+  The ATP bars in Cell statistics sit above the maintenance breakdown.
 - [x] **Installed systems** — select the organelle icon to preview available upgrades for
   the selected copy. **Apply** confirms the change. Select the reaction to inspect it. Hover a dial for
   level and cost, or focus it and use the arrow keys. Use the copy selector for repeated systems.

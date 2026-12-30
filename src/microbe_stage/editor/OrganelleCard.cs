@@ -49,7 +49,7 @@ public partial class OrganelleCard : PanelContainer
         VerticalAlignment = VerticalAlignment.Center,
     };
 
-    public Button Remove { get; } = ActionButton("Remove", "×", "DELETE_ORGANELLE");
+    public Button Remove { get; } = CreateRemoveButton();
     public OptionButton Copies { get; } = new() { FitToLongestItem = false, Visible = false };
 #pragma warning restore CA2213
 
@@ -75,7 +75,6 @@ public partial class OrganelleCard : PanelContainer
         Action<OrganelleSlider, int, bool> change, Action? actions = null, bool bacterial = true)
     {
         var (header, face) = CreateLayout(definition);
-        Remove.AddThemeColorOverride("font_color", new Color("ff948d"));
         Remove.Visible = remove != null;
         if (remove != null)
             Remove.Pressed += remove;
@@ -229,6 +228,13 @@ public partial class OrganelleCard : PanelContainer
             range.QueueRedraw();
             ShowSetting(slider, range, label);
         }
+    }
+
+    internal static Button CreateRemoveButton()
+    {
+        var button = ActionButton("Remove", "×", "DELETE_ORGANELLE");
+        button.AddThemeColorOverride("font_color", new Color("ff948d"));
+        return button;
     }
 
     internal static TextureRect CreateIcon()

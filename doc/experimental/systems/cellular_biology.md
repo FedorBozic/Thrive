@@ -17,6 +17,15 @@ system must not enlarge the cell as a side effect.
   Rupture leaves a fading husk, escaping material and physical organelles that can be scavenged.
   Account for this material alongside [organic recycling](population_and_ecology.md).
 
+## Exoenzymes
+
+An organic uptake share above zero means a bacterium has the
+[Exoenzymes system](metabolism.md#dissolved-organic-carbon). This also applies to species
+evolved by Auto-Evo. A single [card](hud_and_editor.md#system-cards) controls both shares.
+Both dials contribute directly to the Proteins ring. DOM uptake also uses membrane
+space. The two shares scale with volume, like the enzymes in Glycogen Granules.
+Installation adds no physical hex, cell volume or separate construction recipe.
+
 ## Glycogen Granules
 
 **Implemented on codex/contractile-injector.** A bacterium can install one

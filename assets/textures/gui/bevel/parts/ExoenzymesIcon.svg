@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Two sides of an organic ring, with broken bonds facing the fracture. -->
+  <g fill="none" stroke="white" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M107 74 67 83 47 146 91 191 112 186M67 83 39 57M47 146 23 154M91 191 81 221"/>
+    <path d="M77 104 65 142" stroke-width="6"/>
+    <path d="M158 68 186 93 184 153 153 169M186 93 222 73M184 153 218 178 231 158"/>
+  </g>
+  <g fill="white">
+    <circle cx="39" cy="57" r="10"/>
+    <circle cx="67" cy="83" r="15"/>
+    <circle cx="47" cy="146" r="16"/>
+    <circle cx="23" cy="154" r="9"/>
+    <circle cx="91" cy="191" r="15"/>
+    <circle cx="81" cy="221" r="10"/>
+    <circle cx="186" cy="93" r="15"/>
+    <circle cx="184" cy="153" r="16"/>
+    <circle cx="222" cy="73" r="11"/>
+    <circle cx="218" cy="178" r="12"/>
+    <circle cx="231" cy="158" r="8"/>
+    <!-- A sharp central break and scattered fragments. -->
+    <path d="M148 37 126 111 161 101 107 180 124 130 90 139Z"/>
+    <path d="M97 36 119 54 109 25ZM122 205 142 187 139 218ZM148 184 176 196 162 180Z"/>
+    <path d="M88 92 101 98 84 114ZM162 126 154 146 169 140Z"/>
+  </g>
+</svg>

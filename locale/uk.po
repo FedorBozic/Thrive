@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 04:29+0100\n"
+"POT-Creation-Date: 2026-12-30 05:43+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Teashrock <kajitsu22@gmail.com>\n"
 "Language-Team: Ukrainian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/uk/>\n"
@@ -511,19 +511,6 @@ msgstr "Backspace"
 
 msgid "BACK_TO_SETTINGS"
 msgstr "До налаштувань"
-
-#, fuzzy
-msgid "BACTERIAL_ALLOCATION"
-msgstr ""
-"Зберігальна здатність клітини. Більша здатність дозволяє зберігати більше сполук одночасно.\n"
-"Клітини з високою зберігальною здатністю можуть обрати стратегію, коли вони не можуть постійно рухати, але мають відновлювати власне АТФ перш ніж рухатись знову.\n"
-"Зверніть увагу, що низька зберігальна здатність може призвести до нестачі АТФ навіть якщо його баланс позитивний. Ці проблеми можуть погіршитися у разі гальмування або низької продуктивності гри. Додання більшої здатності допомагає з цими проблемами."
-
-msgid "BACTERIAL_ALLOCATION_HELP"
-msgstr ""
-
-msgid "BACTERIAL_METABOLISM"
-msgstr ""
 
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
@@ -2783,6 +2770,14 @@ msgstr "Покинути Редактор"
 
 msgid "EXIT_TO_LAUNCHER"
 msgstr "Вийти до лаунчера"
+
+#, fuzzy
+msgid "EXOENZYMES"
+msgstr "Ензими"
+
+#, fuzzy
+msgid "EXOENZYMES_TOOLTIP"
+msgstr "Продовжити"
 
 msgid "EXPERIMENTAL_FEATURES"
 msgstr "Експериментальні функції"
@@ -11795,6 +11790,13 @@ msgstr "Приблизитись"
 
 msgid "ZOOM_OUT"
 msgstr "Віддалитись"
+
+#, fuzzy
+#~ msgid "BACTERIAL_ALLOCATION"
+#~ msgstr ""
+#~ "Зберігальна здатність клітини. Більша здатність дозволяє зберігати більше сполук одночасно.\n"
+#~ "Клітини з високою зберігальною здатністю можуть обрати стратегію, коли вони не можуть постійно рухати, але мають відновлювати власне АТФ перш ніж рухатись знову.\n"
+#~ "Зверніть увагу, що низька зберігальна здатність може призвести до нестачі АТФ навіть якщо його баланс позитивний. Ці проблеми можуть погіршитися у разі гальмування або низької продуктивності гри. Додання більшої здатності допомагає з цими проблемами."
 
 #, fuzzy
 #~ msgid "NUTRIENT_PEAK_RATE"

@@ -962,8 +962,8 @@ are modelling assumptions.
 Bacteria can allocate 0, 5, 10 or 15 percentage points of their protein
 budget to organic transporters. The ancestor and older saves start at zero.
 The first step costs 25 MP including 20 MP to acquire transport. Each
-further step costs 5 MP. Transporters use membrane space and displace
-metabolic protein. A wild lineage can acquire them through the DOM niche
+further step costs 5 MP. Transporters use membrane space and add their share
+to total protein load. A wild lineage can acquire them through the DOM niche
 or reduce expression as part of general mutation. Players can set this
 allocation in the bacterial editor. The clade model and live stage share
 [transporter kinetics and a carbon conversion](experimental/systems/metabolism.md#dissolved-organic-carbon).
@@ -1011,10 +1011,9 @@ withdrawals never debit the patch a second time.
 
 Bacteria with organic transporters can allocate 5 or 10 percentage points of
 protein to extracellular hydrolases. Acquisition costs 20 MP plus 1 MP per
-point. Expression reduces metabolic protein and costs 0.015 energy per point
-per unit of biomass even without particles. At least 75 percentage points
-remain for metabolism. Losing all organic transport removes enzyme allocation
-as well. Older genomes begin without hydrolases.
+point. Hydrolases add their share to total protein load and cost 0.015 energy
+per point per unit of biomass even without particles. Losing all organic transport
+also removes the hydrolases. Older genomes begin without hydrolases.
 
 A particle leaf offers at most 40% of the patch's opening POM to competing
 decomposers. Each unit hydrolysed returns 65% to the secreting cell for

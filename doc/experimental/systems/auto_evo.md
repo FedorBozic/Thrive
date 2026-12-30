@@ -65,8 +65,10 @@ The remaining sections describe the earlier experiments and comparison path.
 
 The clade search can specialise [nutrient transport](metabolism.md#nutrient-transport)
 for ammonia and phosphate independently. Division depends on energy and nutrient
-supply. Organic uptake and hydrolases compete with metabolism for protein. Neither
-growth nor general uptake has a separate allocation or mutation.
+supply. Organic uptake and hydrolases compete with all installed systems for
+[protein capacity](metabolism.md#nutrient-transport). Crowding reduces metabolic
+throughput only above capacity. Neither growth nor general uptake has a separate
+allocation or mutation.
 
 [Mutation plans](../../../simulation_parameters/common/evolutionary_strategies.json) offer the
 policies from the [tide pool trials](metabolism.md#photoferrotrophy-in-tide-pools) across diets.

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 04:29+0100\n"
+"POT-Creation-Date: 2026-12-30 05:43+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Henri Hyyryläinen <henri.hyyrylainen@gmail.com>\n"
 "Language-Team: Finnish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/fi/>\n"
@@ -507,16 +507,6 @@ msgid "BACKSPACE"
 msgstr "Askelpalautin"
 
 msgid "BACK_TO_SETTINGS"
-msgstr ""
-
-#, fuzzy
-msgid "BACTERIAL_ALLOCATION"
-msgstr "Laita peli tauolle"
-
-msgid "BACTERIAL_ALLOCATION_HELP"
-msgstr ""
-
-msgid "BACTERIAL_METABOLISM"
 msgstr ""
 
 msgid "BACTERIAL_MORPHOLOGY"
@@ -2925,6 +2915,14 @@ msgstr "Avaa editorin lukitus"
 
 msgid "EXIT_TO_LAUNCHER"
 msgstr ""
+
+#, fuzzy
+msgid "EXOENZYMES"
+msgstr "Valittu:"
+
+#, fuzzy
+msgid "EXOENZYMES_TOOLTIP"
+msgstr "Jatka"
 
 msgid "EXPERIMENTAL_FEATURES"
 msgstr ""
@@ -12165,6 +12163,10 @@ msgstr "Zoomaa sisään"
 
 msgid "ZOOM_OUT"
 msgstr "Zoomaa ulospäin"
+
+#, fuzzy
+#~ msgid "BACTERIAL_ALLOCATION"
+#~ msgstr "Laita peli tauolle"
 
 #, fuzzy
 #~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"

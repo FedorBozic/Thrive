@@ -22,8 +22,8 @@ internal sealed class InjectorWound(Entity attacker, Vector3 port, Vector3 impac
     public static double OrganicFraction(int transport, int hydrolases)
     {
         double soluble = OrganicMatterFlux.Reference.Soluble;
-        double digestion = hydrolases / (hydrolases + 5.0);
-        return transport / (transport + 5.0) * (soluble + (1 - soluble) * digestion);
+        double digestion = DissolvedOrganics.ExpressionFactor(hydrolases);
+        return DissolvedOrganics.ExpressionFactor(transport) * (soluble + (1 - soluble) * digestion);
     }
 
     public void Feed(in Entity victim, OrganelleRelease release, float previous)

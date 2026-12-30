@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 04:29+0100\n"
+"POT-Creation-Date: 2026-12-30 05:43+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: monkey <monkeygorun@gmail.com>\n"
 "Language-Team: Thai <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/th/>\n"
@@ -521,20 +521,6 @@ msgstr "พื้นที่ด้านหลัง"
 
 msgid "BACK_TO_SETTINGS"
 msgstr "กลับไปที่การตั้งค่า"
-
-#, fuzzy
-msgid "BACTERIAL_ALLOCATION"
-msgstr ""
-"ความจุในการจัดเก็บของเซลล์ ความจุที่สูงขึ้นช่วยให้สามารถจัดเก็บสารประกอบได้มากขึ้นในคราวเดียว\n"
-"เซลล์ที่มีความจุสูงสามารถใช้กลยุทธ์ที่ไม่สามารถเคลื่อนที่ได้ตลอดไป แต่จำเป็นต้องชาร์จพลังงาน ATP สักครู่ก่อนที่จะเคลื่อนที่ได้\n"
-"โปรดทราบว่าความจุในการจัดเก็บที่ต่ำอาจทำให้เกิดปัญหาการขาดแคลน ATP แม้ว่าสมดุล ATP จะเป็นบวกก็ตาม ปัญหาเหล่านี้อาจแย่ลงเนื่องจากอาการกระตุก\n"
-"หรือประสิทธิภาพโดยรวมของเกมต่ำ การเพิ่มความจุจะช่วยแก้ไขปัญหาเหล่านี้ได้"
-
-msgid "BACTERIAL_ALLOCATION_HELP"
-msgstr ""
-
-msgid "BACTERIAL_METABOLISM"
-msgstr ""
 
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
@@ -2891,6 +2877,14 @@ msgstr "เปิดใช้งานตัวแก้ไข"
 #, fuzzy
 msgid "EXIT_TO_LAUNCHER"
 msgstr "เปิด E"
+
+#, fuzzy
+msgid "EXOENZYMES"
+msgstr "ปิดตัวเลือกไหม"
+
+#, fuzzy
+msgid "EXOENZYMES_TOOLTIP"
+msgstr "ดำเนินการต่อ"
 
 msgid "EXPERIMENTAL_FEATURES"
 msgstr ""
@@ -11694,6 +11688,14 @@ msgstr "ซูมเข้า"
 
 msgid "ZOOM_OUT"
 msgstr "ซูมออก"
+
+#, fuzzy
+#~ msgid "BACTERIAL_ALLOCATION"
+#~ msgstr ""
+#~ "ความจุในการจัดเก็บของเซลล์ ความจุที่สูงขึ้นช่วยให้สามารถจัดเก็บสารประกอบได้มากขึ้นในคราวเดียว\n"
+#~ "เซลล์ที่มีความจุสูงสามารถใช้กลยุทธ์ที่ไม่สามารถเคลื่อนที่ได้ตลอดไป แต่จำเป็นต้องชาร์จพลังงาน ATP สักครู่ก่อนที่จะเคลื่อนที่ได้\n"
+#~ "โปรดทราบว่าความจุในการจัดเก็บที่ต่ำอาจทำให้เกิดปัญหาการขาดแคลน ATP แม้ว่าสมดุล ATP จะเป็นบวกก็ตาม ปัญหาเหล่านี้อาจแย่ลงเนื่องจากอาการกระตุก\n"
+#~ "หรือประสิทธิภาพโดยรวมของเกมต่ำ การเพิ่มความจุจะช่วยแก้ไขปัญหาเหล่านี้ได้"
 
 #, fuzzy
 #~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"

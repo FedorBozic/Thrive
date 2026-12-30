@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 04:29+0100\n"
+"POT-Creation-Date: 2026-12-30 05:43+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -499,15 +499,6 @@ msgstr "Backspace"
 
 msgid "BACK_TO_SETTINGS"
 msgstr "Back to Settings"
-
-msgid "BACTERIAL_ALLOCATION"
-msgstr "Protein allocation"
-
-msgid "BACTERIAL_ALLOCATION_HELP"
-msgstr "Organic uptake and extracellular enzymes use part of your protein budget. The rest goes to metabolism."
-
-msgid "BACTERIAL_METABOLISM"
-msgstr "Metabolism"
 
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr "Morphology"
@@ -2726,6 +2717,12 @@ msgstr "Exit Editor"
 
 msgid "EXIT_TO_LAUNCHER"
 msgstr "Exit to Launcher"
+
+msgid "EXOENZYMES"
+msgstr "Exoenzymes"
+
+msgid "EXOENZYMES_TOOLTIP"
+msgstr "The left dial controls uptake of dissolved organic matter (DOM). The right dial controls digestion of larger molecules (POM). Each percentage fills that much of the Proteins ring. DOM transporters also take up membrane space. Each speed is relative to its speed at 5% protein."
 
 msgid "EXPERIMENTAL_FEATURES"
 msgstr "Experimental features"
@@ -5992,10 +5989,10 @@ msgid "ORGANELLE_UPGRADE_INSTALLED"
 msgstr "Installed"
 
 msgid "ORGANIC_TRANSPORTERS"
-msgstr "Organic uptake"
+msgstr "DOM uptake"
 
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
-msgstr "Follow green plumes in chemical view to collect dissolved organic matter (DOM). Your cell stores the carbon as glucose and can use it later for energy. Uptake stops when your glucose stores fill. Transporters use membrane space, leave less protein for metabolism and cost ATP even in poor water. They cannot digest particles."
+msgstr "Increase uptake speed from green plumes of dissolved organic matter (DOM). The carbon enters your glucose stores. Uptake stops when the stores fill. Transporters use membrane space and cost ATP even in poor water. Remove Exoenzymes to stop both uptake and digestion."
 
 msgid "ORGANISM_DENSITY"
 msgstr "{0} organisms/µL"
@@ -6112,10 +6109,10 @@ msgid "PAN_CAMERA_UP"
 msgstr "Pan upwards"
 
 msgid "PARTICLE_HYDROLASES"
-msgstr "Extracellular enzymes"
+msgstr "POM digestion"
 
 msgid "PARTICLE_HYDROLASES_TOOLTIP"
-msgstr "Requires Organic uptake. Secrete enzymes to break down detritus and marine snow between editor visits. You retain some of the dissolved products and share the rest. Making enzymes costs energy and metabolic protein even when particles are scarce."
+msgstr "Secrete enzymes to break down large organic molecules (high-molecular-weight DOM) in detritus and marine snow between editor visits. Your cell captures some products through its DOM transporters and shares the rest. Digestion also releases more food at injector wounds. At 0% you only take up soluble material."
 
 msgid "PARTICULATE_ORGANIC_MATTER"
 msgstr "Particulate organic matter and marine snow"
@@ -6541,7 +6538,7 @@ msgid "PROCESS_CELL_SPEED"
 msgstr "Whole-cell speed"
 
 msgid "PROCESS_CELL_SPEED_HELP"
-msgstr "The combined effect of environmental tolerances, cell specialisation and metabolic allocation."
+msgstr "Environmental tolerances and cell specialisation affect process speed. If the cytoplasm, membrane or proteins exceed capacity, the most crowded one limits speed."
 
 msgid "PROCESS_DEMAND"
 msgstr "ATP demand"
@@ -11853,6 +11850,15 @@ msgstr "Zoom in"
 
 msgid "ZOOM_OUT"
 msgstr "Zoom out"
+
+#~ msgid "BACTERIAL_ALLOCATION_HELP"
+#~ msgstr "Exoenzymes use protein for DOM uptake and POM digestion. The percentage shows the share left for metabolism. The speed multiplier accounts for this share and cell crowding."
+
+#~ msgid "BACTERIAL_METABOLISM"
+#~ msgstr "Metabolism"
+
+#~ msgid "BACTERIAL_ALLOCATION"
+#~ msgstr "Protein allocation"
 
 #~ msgid "TUTORIAL_MICROBE_STAGE_MEMBER_DIED"
 #~ msgstr ""

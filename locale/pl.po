@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-30 04:29+0100\n"
+"POT-Creation-Date: 2026-12-30 05:43+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Maksymilian Adamski <gyhat.yt@gmail.com>\n"
 "Language-Team: Polish <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/pl/>\n"
@@ -510,20 +510,6 @@ msgstr "Backspace"
 
 msgid "BACK_TO_SETTINGS"
 msgstr "Wróć do ustawień"
-
-#, fuzzy
-msgid "BACTERIAL_ALLOCATION"
-msgstr ""
-"Pojemność komórki - im większa, tym więcej związków może w danej chwili przechowywać.\n"
-"Komórki o odpowiednio dużej pojemności mogą przeplatać okresy ruchu z postojami na odbudowę zapasów ATP.\n"
-"Z kolei zbyt mała pojemność może grozić brakiem ATP, nawet przy dodatnim bilansie - a chwilowe przycięcia czy ogólna słaba wydajność gry mogą dodatkowo pogłębiać problem,\n"
-"zaleca się wtedy zwiększenie pojemności."
-
-msgid "BACTERIAL_ALLOCATION_HELP"
-msgstr ""
-
-msgid "BACTERIAL_METABOLISM"
-msgstr ""
 
 msgid "BACTERIAL_MORPHOLOGY"
 msgstr ""
@@ -2781,6 +2767,14 @@ msgstr "Opuść Edytor"
 
 msgid "EXIT_TO_LAUNCHER"
 msgstr "Wyjdź do Launchera"
+
+#, fuzzy
+msgid "EXOENZYMES"
+msgstr "Enzymy"
+
+#, fuzzy
+msgid "EXOENZYMES_TOOLTIP"
+msgstr "Wznów"
 
 msgid "EXPERIMENTAL_FEATURES"
 msgstr "Funkcje eksperymentalne"
@@ -11677,6 +11671,14 @@ msgstr "Przybliż"
 
 msgid "ZOOM_OUT"
 msgstr "Oddal"
+
+#, fuzzy
+#~ msgid "BACTERIAL_ALLOCATION"
+#~ msgstr ""
+#~ "Pojemność komórki - im większa, tym więcej związków może w danej chwili przechowywać.\n"
+#~ "Komórki o odpowiednio dużej pojemności mogą przeplatać okresy ruchu z postojami na odbudowę zapasów ATP.\n"
+#~ "Z kolei zbyt mała pojemność może grozić brakiem ATP, nawet przy dodatnim bilansie - a chwilowe przycięcia czy ogólna słaba wydajność gry mogą dodatkowo pogłębiać problem,\n"
+#~ "zaleca się wtedy zwiększenie pojemności."
 
 #, fuzzy
 #~ msgid "NUTRIENT_PEAK_RATE"
