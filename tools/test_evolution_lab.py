@@ -1064,6 +1064,11 @@ class PhysicalUnitTests(unittest.TestCase):
         registry = list(compound_rows(units))
         self.assertEqual(registry[0]["ReserveAttomoles"], 2)
         self.assertIsNone(registry[-1]["ReserveAttomoles"])
+        limits["glucose"] += 1.5
+        granules = [dict(InternalName="glycogenGranules")]
+        self.assertEqual(storage_limits(cell, units, granules)["glucoseReserveCapacity_amol"], 5)
+        cell["GlycogenCapacityAttomoles"] = 3
+        self.assertEqual(storage_limits(cell, units, granules)["glucoseFreeCapacity_amol"], 1)
         limits["ammonia"] = 2
         with self.assertRaises(ValueError):
             storage_limits(cell, units)
@@ -2072,6 +2077,28 @@ class ReservoirTests(unittest.TestCase):
                 organic_withdrawals(dict(Accounting=dict(Budgets=[{**source, key: value}], Outcomes=[outcome])),
                                     self.opening)
         sample["Accounting"]["Budgets"].append(source)
+        with self.assertRaises(ValueError):
+            organic_withdrawals(sample, self.opening)
+
+    def test_organic_import_charges_carbon_at_the_consumers_glucose_cost(self):
+        award = dict(ID=7, Founder=False, Limit=30, Energy=20, OrganicWithdrawal=5)
+        source = dict(Pressure="DissolvedOrganicPressure", Compound="DOM", Patch=0, Stock=100, MaxWithdrawal=50,
+                      Available=30, Allocated=20, Awards=[award])
+        cell = dict(Patch=0, Habitat=None, ID=7, Founder=False, OrganicShare=5, Opening=10, Eligible=True,
+                    Cost=2, GlucosePerDay=0.5, CarbonThroughput=2, CloudThroughput=5)
+        sample = dict(Accounting=dict(OrganicImportVersion=1, GlucosePerOrganicUnit=1, Budgets=[source],
+                                      Outcomes=[cell], CladeFlux=[cell]))
+        self.assertEqual(({0: 5}, 20, 1), organic_withdrawals(sample, self.opening))
+        cloud = dict(Compound="Glucose", Patch=0, Awards=[dict(ID=7, Limit=30)])
+        sample["Accounting"]["Budgets"].append(cloud)
+        with self.assertRaisesRegex(ValueError, "shared glucose"):
+            organic_withdrawals(sample, self.opening)
+        sample["Accounting"]["Budgets"].pop()
+        award["OrganicWithdrawal"] = 6
+        with self.assertRaises(ValueError):
+            organic_withdrawals(sample, self.opening)
+        cell["GlucosePerDay"] = 6
+        award["OrganicWithdrawal"] = 60
         with self.assertRaises(ValueError):
             organic_withdrawals(sample, self.opening)
 

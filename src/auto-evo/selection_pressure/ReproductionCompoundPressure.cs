@@ -235,7 +235,8 @@ public class ReproductionCompoundPressure : SelectionPressure
         return $"{Name} ({compoundDefinition.Name})";
     }
 
-    internal static float FeasibleAmmonia(Species species, Patch patch, SimulationCache cache)
+    internal static float FeasibleAmmonia(Species species, Patch patch, SimulationCache cache,
+        bool organicUptake = true, bool hydrolysis = true)
     {
         var ammonia = SimulationParameters.GetCompound(Compound.Ammonia);
         float output = 0;
@@ -258,13 +259,16 @@ public class ReproductionCompoundPressure : SelectionPressure
 
         var balance = cache.GetEnergyBalanceForSpecies(species, patch.Biome);
         float production = balance.TotalProduction;
-        if (species is MicrobeSpecies { IsBacteria: true, Morphology.OrganicShare: > 0 })
+        if (organicUptake && species is MicrobeSpecies { IsBacteria: true, Morphology.OrganicShare: > 0 })
         {
-            // Organic uptake and environmental glucose use the same catabolic machinery.
-            // The import scores are already limited by stock, processing and transport.
-            float organic = DissolvedOrganicPressure.ImportScore(species, patch, cache, false) +
-                DissolvedOrganicPressure.ImportScore(species, patch, cache, true);
-            production = Math.Max(production, organic / DissolvedOrganicPressure.EnergyPerCatabolicCapacity);
+            // Imported carbon can feed the same enzymes already credited for environmental glucose.
+            float power = cache.GetCatabolicCapacity(species, patch.Biome, out float pumping, out double burn);
+            if (burn > 0)
+            {
+                var rates = DissolvedOrganicPressure.ImportRates(species, patch, cache, pumping, hydrolysis);
+                double glucose = (rates.Dissolved + rates.Particles) * DissolvedOrganics.GlucosePerUnit;
+                production = Math.Max(production, power * (float)Math.Min(1, glucose / burn));
+            }
         }
 
         // The stationary balance already includes the ATP cost of all fixation reactions.

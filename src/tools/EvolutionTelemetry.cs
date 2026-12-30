@@ -83,6 +83,8 @@ internal static class EvolutionTelemetry
                     Cohorts = results.Accounting.OrganicMatter,
                 },
                 CladeFluxVersion = results.ResourceUse.CladeFlux ? 1 : 0,
+                OrganicImportVersion = results.ResourceUse.CladeFlux ? 1 : 0,
+                GlucosePerOrganicUnit = DissolvedOrganics.GlucosePerUnit,
                 HabitatCompetitionVersion = results.ResourceUse.CladeFlux ? 1 : 0,
                 HabitatSelectionVersion = results.ResourceUse.CladeFlux ? 2 : 0,
                 DemographyVersion = 2,
@@ -283,6 +285,9 @@ internal static class EvolutionTelemetry
             species.Tolerances.PreferredPh,
             geometry.WaterFemtoliters,
             StorageFactor = species.CellTypeSpecializationBonus * species.Physiology.StorageFactor,
+            GlycogenCapacityAttomoles = glucose.ToAttomoles(BacterialStorageProfile.Glycogen(
+                species.Organelles.Organelles, geometry) * species.CellTypeSpecializationBonus *
+                species.Physiology.StorageFactor),
             Capacities = specific.ToDictionary(c => SimulationParameters.GetCompound(c.Key).InternalName,
                 c => nominal + c.Value),
             ATPCapacityAttomoles = atp.ToAttomoles(atpCapacity),

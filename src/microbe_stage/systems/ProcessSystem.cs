@@ -1415,14 +1415,14 @@ public partial class ProcessSystem : BaseSystem<World, float>
             entity.Get<CompoundAbsorber>().OrganicSamplePosition is { } sample &&
             entity.Get<Health>() is { Dead: false, CurrentHealth: > 0 })
         {
-            ProcessOrganics(in entity, sample, ref processes, storage.Compounds, overallSpeedModifier, delta);
+            ImportOrganics(in entity, sample, ref processes, storage.Compounds, overallSpeedModifier, delta);
         }
 
         var hydrogen = entity.Has<CompoundAbsorber>() ? entity.Get<CompoundAbsorber>().LocalHydrogen : null;
         ProcessNode(ref processes, ref storage, overallSpeedModifier, delta, hydrogen);
     }
 
-    private void ProcessOrganics(in Entity entity, Vector3 position, ref BioProcesses processes, CompoundBag bag,
+    private void ImportOrganics(in Entity entity, Vector3 position, ref BioProcesses processes, CompoundBag bag,
         float speed, float delta)
     {
         var species = entity.Get<MicrobeSpeciesMember>().Species;
@@ -1430,33 +1430,23 @@ public partial class ProcessSystem : BaseSystem<World, float>
 
         // Maintaining expressed import proteins costs energy even between plumes.
         CellularMaintenance.ForTransport(shape).Pay(bag, delta);
-        float free = bag.GetFreeSpaceForCompound(Compound.ATP);
-        if (free <= 0 || processes.ActiveProcesses == null || processes.ATPProductionSpeedModifier < 0)
+        if (bag.GetFreeSpaceForCompound(Compound.Glucose) <= 0)
             return;
 
-        // The same catabolic capacity bound as Auto-Evo, using live enzyme expression, environment
-        // and process toggles. Imported carbon supplies its own substrate, never depleting glucose.
-        var glucose = SimulationParameters.GetCompound(Compound.Glucose);
-        var atp = SimulationParameters.GetCompound(Compound.ATP);
-        float catabolism = 0;
+        // Light assists import. ATP demand and catabolic capacity constrain the subsequent
+        // reactions in ProcessNode, so a well-powered cell can still fill its reserves.
         float pumping = 0;
-        foreach (var process in processes.ActiveProcesses)
+        if (processes.ActiveProcesses != null)
         {
-            var data = process.Process;
-            if (data.ModifierLinks.PumpTransport && process.SpeedMultiplier > 0)
+            foreach (var process in processes.ActiveProcesses)
             {
-                pumping += process.Rate * process.SpeedMultiplier *
-                    CalculateEnvironmentalSpeedFactor(data, biome!, CompoundAmountType.Current);
+                var data = process.Process;
+                if (data.ModifierLinks.PumpTransport && process.SpeedMultiplier > 0)
+                {
+                    pumping += process.Rate * process.SpeedMultiplier *
+                        CalculateEnvironmentalSpeedFactor(data, biome!, CompoundAmountType.Current);
+                }
             }
-
-            if (process.SpeedMultiplier <= 0 || process.Rate <= 0 || !data.Inputs.ContainsKey(glucose) ||
-                !data.Outputs.TryGetValue(atp, out float output))
-            {
-                continue;
-            }
-
-            float rate = process.Rate * process.SpeedMultiplier;
-            catabolism += output * rate * CalculateEnvironmentalSpeedFactor(data, biome!, CompoundAmountType.Current);
         }
 
         ref var absorber = ref entity.Get<CompoundAbsorber>();
@@ -1476,17 +1466,12 @@ public partial class ProcessSystem : BaseSystem<World, float>
         double exposure = shape.SurfaceArea / default(MorphologySettings).SurfaceArea *
             absorber.AbsorptionRate / MathF.Sqrt(shape.TransportShare / 20.0f) *
             (1 - (1 - 1.0 / size) * (species.CompactColony ? 0.22 : 0.10));
-        float modifier = processes.ATPProductionSpeedModifier;
-        float produced = organics!.Consume(position, shape.OrganicShare, exposure, 4 * catabolism * speed,
-            free, delta * (modifier > 0 ? modifier : 1), Photosynthesis.PumpTransport(pumping * speed));
-        if (produced <= 0)
-            return;
-
-        bag.AddCompound(Compound.ATP, produced, false, "DISSOLVED_ORGANIC_MATTER");
-        if (absorber.TotalAbsorbedCompounds is { } totals)
+        float imported = organics!.Import(position, shape.OrganicShare, exposure, bag, delta,
+            Photosynthesis.PumpTransport(pumping * speed));
+        if (imported > 0 && absorber.TotalAbsorbedCompounds is { } totals)
         {
             const Compound dom = Compound.DissolvedOrganicMatter;
-            totals[dom] = totals.GetValueOrDefault(dom) + produced / (float)DissolvedOrganicPressure.NetYield;
+            totals[dom] = totals.GetValueOrDefault(dom) + imported;
         }
     }
 

@@ -6004,7 +6004,7 @@ msgid "ORGANIC_TRANSPORTERS"
 msgstr "Organic uptake"
 
 msgid "ORGANIC_TRANSPORTERS_TOOLTIP"
-msgstr "Import dissolved organic matter (DOM) to produce ATP without consuming glucose. Follow the green plumes in chemical view. Uptake needs active glucose-processing enzymes, uses membrane space and leaves less protein for metabolism. Transporters cost ATP even in poor water. They cannot digest particles."
+msgstr "Follow green plumes in chemical view to collect dissolved organic matter (DOM). Your cell stores the carbon as glucose and can use it later for energy. Uptake stops when your glucose stores fill. Transporters use membrane space, leave less protein for metabolism and cost ATP even in poor water. They cannot digest particles."
 
 msgid "ORGANISM_DENSITY"
 msgstr "{0} organisms/µL"

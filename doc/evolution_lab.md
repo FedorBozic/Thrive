@@ -1252,7 +1252,8 @@ mineral withdrawal per full day of awards. The game has no established
 conversion between a mineral withdrawal and cell-days of metabolism.
 
 Feeding draws at most half the DOM and 40% of the POM. Of the POM draw,
-35% becomes DOM after feeding. Captured food yields 0.72 energy per unit.
+35% becomes DOM after feeding. Use the recorded mass and energy for each
+organic source. Historical fixed-price observations give 0.72 energy per captured unit.
 All predators drawing on the same prey cohort share its day's mortality
 allowance. The recorded mass per prey converts catches (`preyTaken`) to
 biomass (`preyMass`). Total catches cannot exceed the biomass lost that
@@ -1656,7 +1657,13 @@ hydrolysed before passive dissolution, mineralisation and sinking. Add
 exuded and shared material to closing DOM after transport. Keep these
 separate from `organicRelease`, which covers only the original cohort
 balance. Total energy from recycled food is `organicEnergy + particleEnergy`.
-Both values already exclude processing costs. `particleConsumers` counts
+For `Accounting.OrganicImportVersion = 1`, each award gives the gross
+`OrganicWithdrawal` in biomass units. Multiply by the captured fraction and
+`GlucosePerOrganicUnit` to recover glucose. The lab checks this against
+the consumer's local `GlucosePerDay` times supported density, then checks
+the combined withdrawals against the opening stocks. `processingLoss` and
+`particleProcessing` are zero. The fixed 25% deduction belongs to earlier
+histories and the legacy miche model. `particleConsumers` counts
 paid local cohorts, while `decomposers` and `decomposerPopulation` count
 enzyme-carrying species and cells in the final census.
 

@@ -393,7 +393,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
                 Cells[i] = cell = updated;
             }
 
-            cell.Primary = cell.Food = cell.ExposedPopulation = 0;
+            cell.Primary = cell.Food = cell.ImportedLoad = cell.ExposedPopulation = 0;
             cell.Killed = cell.InjectorKills = cell.Unrecovered = cell.PreySupport = cell.Meals = 0;
             if (candidate == null || candidate == cell)
             {
@@ -547,6 +547,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
 
         competition.PrepareFood(Resources, patch, cache);
 
+        int firstFood = awards.Count;
         int firstPrey = competition.Supplies.Count;
         for (int i = 0; i < firstPrey; ++i)
         {
@@ -558,8 +559,22 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
                 continue;
             }
 
-            if (supply.Compound != Compound.Radiation && supply.Available > 0)
+            if (supply.Compound != Compound.Radiation && supply.HasSupply)
                 AllocateSource(index, supply);
+        }
+
+        // Share one processing and reserve limit across independent glucose, DOM and
+        // hydrolysate claims before exposing the fed population to hunters.
+        for (int i = firstFood; i < awards.Count; ++i)
+        {
+            var award = awards[i];
+            var cell = award.Cell;
+            if (!award.ImportedCarbon || cell.ImportedLoad <= cell.Opening)
+                continue;
+
+            double density = award.Density * (cell.Opening / cell.ImportedLoad);
+            cell.Food -= award.Density - density;
+            awards[i] = award with { Density = density };
         }
 
         // A catch cannot fund another catch, even when both cells are armed.
@@ -588,7 +603,7 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
                 var hunter = award.Cell;
                 var victim = consumers[award.Supply.Prey!];
                 var meal = hunter.Injector!.Recover(victim, hunter.Meals / hunter.Opening, award.Supply.EnergyPerKill,
-                    hunter.Cost);
+                    hunter.Cost, hunter.ImportedLoad / hunter.Opening);
                 double density = award.Injected * meal.Energy * meal.Potential / hunter.Cost;
                 hunter.Food += density;
                 hunter.PreySupport += density;
@@ -650,12 +665,16 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
                     continue;
 
                 var cell = consumers[claim.Species];
-                double density = claim.Energy / (double)cell.Cost;
+                double need = supply.Organic != null ? cell.OrganicNeed(supply) : 0;
+                double density = claim.Energy / (need > 0 ? need : cell.Cost);
                 cell.Food += density;
                 if (supply.IsPrey)
                     cell.PreySupport += density;
 
-                awards.Add(new Award(index, supply, cell, density, Compound.Invalid, 0, claim.RunoffOnly));
+                var award = new Award(index, supply, cell, density, Compound.Invalid, need, claim.RunoffOnly);
+                cell.ImportedLoad += award.CarbonLoad;
+
+                awards.Add(award);
             }
 
             foreach (var (hunter, kills, recovery) in competition.Injections)
@@ -672,6 +691,14 @@ internal sealed class CladeCommunity(Patch patch, SimulationCache cache, CladeRu
     internal readonly record struct Award(int Index, ResourceSupply Supply, CladeBudget Cell, double Density,
         Compound Donor, double Need, bool Runoff = false, double Injected = 0, InjectorHunt.Meal? Spill = null)
     {
+        public bool ImportedCarbon => Supply.Organic != null ||
+            (Supply.Compound == Compound.Glucose && Cell.CloudThroughput > 0);
+
+        // Free glucose is offered as energy per population step. Organics are priced in
+        // cell-days. Compare fractions of the same enzyme capacity, never those raw amounts.
+        public double CarbonLoad => Supply.Organic != null ? Density / Cell.CarbonThroughput :
+            ImportedCarbon ? Density / Cell.CloudThroughput : 0;
+
         public double Recovered => Density * Cell.Cost / Supply.EnergyPerKill;
         public double Carbon => Spill is { } meal ? Injected * meal.Carbon :
             Recovered * OrganicMatterFlux.Reference.Ingestion;

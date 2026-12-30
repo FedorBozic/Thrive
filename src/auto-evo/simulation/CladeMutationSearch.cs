@@ -288,7 +288,7 @@ internal sealed class CladeMutationSearch(AutoEvoGlobalCache global, bool exhaus
         var sources = new HashSet<Source>();
         foreach (var (_, supply) in site.Resources.Sources)
         {
-            if (supply.Available <= 0)
+            if (!supply.HasSupply)
                 continue;
 
             if (supply.IsPrey && site.Cells.Count < 2)

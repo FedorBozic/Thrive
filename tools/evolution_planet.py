@@ -116,8 +116,9 @@ def feeding_plan(sample, reference, mineral_cost=None):
                             totals.append(0.0)
                         totals[4] += used
             elif compound in ("DOM", "POM"):
-                add_source(plans[i], compound.lower(), energy / (0.72 if compound == "DOM" else 0.468),
-                           energy, conversion)
+                draw = (a["OrganicWithdrawal"] if accounting.get("OrganicImportVersion") else
+                        energy / (0.72 if compound == "DOM" else 0.468))
+                add_source(plans[i], compound.lower(), draw, energy, conversion)
             elif compound in ("Sunlight", "Temperature", "Radiation"):
                 key = "light" if compound == "Sunlight" else ("ambient", compound)
                 add_source(plans[i], key, 0, energy, conversion)
@@ -318,8 +319,10 @@ class Community:
         reconcile(self.initial_carbon + f["debris"] + f["exudate"],
                   self.dom + self.pom + f["domTaken"] + f["pomTaken"] + f["decay"], "organic food")
         reconcile(f["deaths"] * self.mass, f["debris"] + f["ingested"], "prey")
-        reconcile(self.earned["dom"], 0.72 * f["domTaken"], "DOM energy")
-        reconcile(self.earned["pom"], 0.72 * f["pomTaken"], "POM energy")
+        for kind, _, draw, energy, _, _ in self.sources:
+            if kind in ("dom", "pom"):
+                captured = draw * (0.65 if kind == "pom" else 1)
+                reconcile(self.earned[kind], energy / captured * f[kind + "Taken"], kind + " energy")
         if min(self.live, self.dom, self.pom, self.glucose, self.hydrogen, *self.deposits.values()) < -1e-12:
             raise ValueError("Negative food or biomass inventory")
 

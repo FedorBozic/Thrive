@@ -22,6 +22,9 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
     public const double MineralWithdrawal = 0.12;
     public const double LightEnergyPerIron = 1000;
 
+    // Convert glucose-to-ATP flux into a population step's energy budget for free clouds.
+    public const float EnergyPerCatabolicCapacity = 4;
+
     public const double HuntingHalfSaturation = 312.5;
 
     public bool FixesCarbon => Compound is Compound.Hydrogensulfide or Compound.Sunlight or Compound.Temperature
@@ -31,6 +34,9 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
     public double ExposedBiomass => Exposed * (double)PreyBiomass;
 
     public bool IsPrey => Prey != null;
+
+    // The clade model prices organic stock after allocation to individual consumers.
+    public bool HasSupply => Organic == null ? Available > 0 : MaxWithdrawal > 0;
 
     private double HalfSaturation => Compound == Compound.Glucose ? 1000 : 800;
 
@@ -220,8 +226,7 @@ internal readonly record struct ResourceSupply(Compound Compound, string? Chunk,
             output = Math.Min(output, cache.GetCompoundGeneratedFrom(glucose, atp, species, patch.Biome));
         }
 
-        // Four units of metabolic throughput per generation in the population model's energy units.
-        double throughput = 4 * output;
+        double throughput = EnergyPerCatabolicCapacity * output;
         if (Compound is Compound.Sunlight or Compound.Temperature or Compound.Radiation or Compound.Hydrogen)
         {
             // The process speed already includes the local environmental response.

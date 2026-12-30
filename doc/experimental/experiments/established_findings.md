@@ -5,6 +5,39 @@ and 239 additional headless Godot runs. The new runs covered 500 Myr without Hea
 migration and settling, 1× hydrogen. The comparison included seeds 101–112 and 2401–2412 with
 51001–51024 added for open water. There were 2,629 new snapshots and 76,453 checked energy sources.
 
+## Shared intracellular carbon
+
+Compared `f0126a509` (lab build `67546b273e50`) with the [organic import model](../systems/auto_evo.md#organic-import)
+on `codex/organic-carbon` (`f9ccaea9fa0c`). Used Godot 4.8 .NET, .NET SDK 11.0.101,
+clade dynamics, combined treatment and seeds 101–103. Each of the four scenarios ran
+for six generations per seed and build. The local histories are under
+`reports/lab/organic-carbon/{baseline,matched}`. The earlier `candidate` directory
+contains a discarded trial that applied a daily limit to the free glucose award twice
+and omitted unpriced stock from mutation search.
+
+Each pair below gives baseline → shared carbon. Density and richness are arithmetic means
+at generation six. DOM consumption sums patch biomass withdrawals over all six generations
+and three seeds. The last column divides the sum of DOM awards by all awarded population
+energy over the same interval. It excludes particle awards from the numerator.
+
+| Scenario | Cells/µL | Species | DOM consumed | DOM share |
+| --- | ---: | ---: | ---: | ---: |
+| Default | 12.85 → 19.50 | 12.0 → 11.3 | 534.23 → 443.18 | 3.30% → 15.09% |
+| PondOrigin | 1.36 → 1.25 | 10.7 → 9.7 | 337.44 → 52.25 | 7.65% → 7.37% |
+| SunlitForager | 8.52 → 6.93 | 24.7 → 17.3 | 316.92 → 170.84 | 5.13% → 18.67% |
+| NoUptake | 12.91 → 12.91 | 8.0 → 8.0 | 0 → 0 | 0% → 0% |
+
+The no-uptake control reproduced species, patches, outcomes and reservoir balances at
+every generation after excluding a new storage observation. All 647 funded local consumer
+records passed the combined capacity check. Of those, 305 used multiple imported sources.
+The lab reported zero accounting errors in both arms.
+
+DOM supported more population per unit consumed in all three enabled scenarios. The
+Default density increase depended strongly on seed 101 (7.82 → 24.30 cells/µL).
+SunlitForager lost richness despite a larger DOM share. These are short runs with
+three seeds. They do not establish a long-run biodiversity effect or measure how
+often a swimming player encounters a plume.
+
 ## Injector search after separation and bank turns
 
 **Godot 4.8 .NET on codex/predation-motility after bc78bb314.** The

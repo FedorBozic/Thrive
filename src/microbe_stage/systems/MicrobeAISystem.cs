@@ -897,10 +897,11 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
         if (!isSessile)
         {
             // Prefer a sensed gradient when foraging. A full store or flat water leaves the
-            // existing absorption-based run and tumble in control. Organics are consumed directly.
+            // existing absorption-based run and tumble in control. Both carbon sources use glucose space.
             var target = Chemoreception.Target(organelles.Organelles?.Organelles);
             if (target != Compound.Invalid && worldSimulation is MicrobeWorldSimulation simulation &&
-                (target == Compound.DissolvedOrganicMatter || compounds.GetFreeSpaceForCompound(target) > 0) &&
+                compounds.GetFreeSpaceForCompound(target == Compound.DissolvedOrganicMatter ?
+                    Compound.Glucose : target) > 0 &&
                 Chemoreception.Sense(simulation.CloudSystem, position.Position, target) is { } signal)
             {
                 ai.TargetPosition = signal.Position;
@@ -1528,11 +1529,11 @@ public partial class MicrobeAISystem : BaseSystem<World, float>
 
         ComputeCompoundsSearchWeights(ref ai, compounds);
 
-        // Imported DOM is processed immediately, so it never appears in the storage keys.
+        // Imported DOM enters the glucose reserve, so it never appears in the storage keys.
         // Follow the change in actual uptake, including the first step out of a plume.
         const Compound dom = Compound.DissolvedOrganicMatter;
         if (absorber.TotalAbsorbedCompounds!.ContainsKey(dom) || ai.PreviouslyAbsorbedCompounds!.ContainsKey(dom))
-            ai.CompoundsSearchWeights![dom] = 1;
+            ai.CompoundsSearchWeights![dom] = compounds.GetFreeSpaceForCompound(Compound.Glucose) > 0 ? 1 : 0;
 
         float gradientValue = 0.0f;
         foreach (var compoundWeight in ai.CompoundsSearchWeights!)

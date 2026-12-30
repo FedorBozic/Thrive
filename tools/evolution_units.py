@@ -65,7 +65,7 @@ def compound_rows(units):
         yield row
 
 
-def storage_limits(cell, units):
+def storage_limits(cell, units, systems=()):
     """A full bag partitions into freely dissolved and reversibly stored material at the census size."""
     factor = cell["StorageFactor"]
     limits = cell["Capacities"]
@@ -76,6 +76,14 @@ def storage_limits(cell, units):
         free = profile["DissolvedMillimolar"] * cell["WaterFemtoliters"] * factor
         reserve = profile["ReserveAttomoles"] * cell["VolumeFemtoliters"] * factor / (
             math.pi / 6 * units["AncestralDiameterMicrometers"] ** 3)
+        if name == "glucose":
+            # Early granule histories recorded the system but omitted its separate capacity.
+            granules = cell.get("GlycogenCapacityAttomoles")
+            if granules is None:
+                count = sum(s["InternalName"] == "glycogenGranules" for s in systems)
+                granules = count * 1.5 * definition["AttomolesPerUnit"] * factor * cell["VolumeFemtoliters"] / (
+                    math.pi / 6 * units["AncestralDiameterMicrometers"] ** 3)
+            reserve += granules
         capacity = limits[name] * definition["AttomolesPerUnit"]
         if not math.isclose(free + reserve, capacity, rel_tol=1e-5) or not math.isfinite(capacity) or capacity < 0:
             raise ValueError(f"Inconsistent bacterial storage for {name}")
@@ -107,7 +115,7 @@ def cell_rows(sample, minerals, units=None):
                        hydrogen_uM=patch["DissolvedHydrogen"], iron_uM=stock["dissolvedIron"],
                        sulfide_uM=stock["dissolvedSulfide"])
             if "Capacities" in cell:
-                row.update(storage_limits(cell, units))
+                row.update(storage_limits(cell, units, species.get("Systems", ())))
             for element, nutrient, field in (("N", "Ammonia", "Nitrogen"), ("P", "Phosphate", "Phosphorus")):
                 quota = cell["Growth" + field + "Attomoles"]
                 concentration = stock["dissolved" + nutrient]

@@ -24,8 +24,8 @@ internal static class CladeCensus
         }
 
         // Each organic reservoir has a single withdrawal, even if several habitats fed from it.
-        foreach (var (supply, energy) in organic)
-            results.ResourceUse.Record(patch, supply, energy);
+        foreach (var (supply, mass) in organic)
+            results.ResourceUse.RecordOrganic(patch, supply, mass);
 
         for (int i = 0; i < community.Cells.Count; ++i)
             PublishPopulation(community, i, config);
@@ -59,7 +59,8 @@ internal static class CladeCensus
             var (index, supply) = group.Key;
             var pressure = site.Resources.PressureAt(index, supply);
             double allocated = 0;
-            double available = supply.Available;
+            double withdrawn = 0;
+            double available = supply.Organic == null ? supply.Available : group.Sum(a => a.Density * a.Cell.Cost);
             if (supply.IsPrey && site.Resources.MetabolicInjector)
             {
                 // Reserve each struck victim once. The rest retain the ordinary catch price.
@@ -112,10 +113,12 @@ internal static class CladeCensus
                     results.ResourceUse.RecordDonor(patch, award.Donor, area * consumption, photo);
                 }
 
+                double organicMass = supply.Organic == null ? 0 : area * density * award.Need;
+                withdrawn += organicMass;
                 double ironEnergy = photo && award.Donor == Compound.Iron ? energy : 0;
                 source?.Awards.Add((cell.Identity, cell.Identity == founder, energy, cell.Fitness,
                     area * award.Density * cell.Cost, award.Runoff, ironEnergy, award.Donor,
-                    area * density * award.Need));
+                    award.Donor == Compound.Invalid ? 0 : area * density * award.Need, organicMass));
             }
 
             var victim = supply.Prey == null ? null : site.Cells.First(c => c.Design == supply.Prey);
@@ -152,7 +155,7 @@ internal static class CladeCensus
             {
                 if (supply.Organic != null)
                 {
-                    organic[supply] = organic.GetValueOrDefault(supply) + allocated;
+                    organic[supply] = organic.GetValueOrDefault(supply) + withdrawn;
                 }
                 else
                 {

@@ -107,7 +107,7 @@ internal static class LocalMetabolism
 
         double fuel = demand * burn / power;
         double glucose = fuel + MicrobeSpecies.StructuralGlucose(biomass) * turnover;
-        return new FoodBudget(glucose, Math.Min(1, burn * seconds / fuel));
+        return new FoodBudget(glucose, burn * seconds / fuel);
     }
 
     internal static Result Run(Span<Pool> pools, Production free, in Cell cell, ReadOnlySpan<double> daylight,
@@ -185,7 +185,12 @@ internal static class LocalMetabolism
 
     internal readonly record struct Result(double Powered, int Divisions, double Glucose, double ATP);
 
-    internal readonly record struct FoodBudget(double GlucosePerDay, double SupportedDays);
+    internal readonly record struct FoodBudget(double GlucosePerDay, double Throughput)
+    {
+        // An individual can feed for at most one day. Population projections can support
+        // additional cells when both turnover and the opening cohort's enzyme flux permit it.
+        public double SupportedDays => Math.Min(1, Throughput);
+    }
 
     internal readonly record struct Cell(double Catabolism, double Yield, double LightATP, double Maintenance,
         double InitialGlucose, double GlucoseCapacity, double ATPCapacity, double Fitness, double CrossingsPerSecond);

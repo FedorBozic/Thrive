@@ -26,6 +26,8 @@ internal sealed class CladeBudget
     private readonly double ammonia;
     private readonly double phosphate;
     private readonly double secondsPerDay;
+    private readonly double dissolvedLimit;
+    private readonly double particleLimit;
     private CladeBudget? trial;
 
     public CladeBudget(Species identity, Species design, Patch patch, SimulationCache cache, CladeRules rules,
@@ -43,7 +45,8 @@ internal sealed class CladeBudget
         BodyPhosphorus = DailyCost(Compound.Phosphates, phosphorus);
         division = (nitrogen + phosphorus) * rules.ReproductionATPPerUnit;
         secondsPerDay = rules.SecondsPerDay;
-        Fixation = ReproductionCompoundPressure.FeasibleAmmonia(design, patch, cache);
+        Fixation = ReproductionCompoundPressure.FeasibleAmmonia(design, patch, cache, resources.OrganicUptake,
+            resources.Hydrolysis);
         var transport = design is MicrobeSpecies bacterium ?
             new NutrientUptake(bacterium.MembraneType.ResourceAbsorptionFactor *
                 cache.GetPhysiology(bacterium).UptakeFactor, bacterium.Organelles.BacterialGeometry) :
@@ -67,12 +70,16 @@ internal sealed class CladeBudget
         }
 
         double production = balance.TotalProduction;
-        bool canFeed = resources.CanFeed(design, cache);
+        bool canHunt = resources.CanHuntPrey(design, cache);
         var available = resources.Available;
 
         var glucose = SimulationParameters.GetCompound(Compound.Glucose);
         var atp = SimulationParameters.GetCompound(Compound.ATP);
         double catabolism = cache.GetCatabolicCapacity(design, biome, out float pumping, out double burned);
+
+        var rates = resources.OrganicUptake ?
+            DissolvedOrganicPressure.ImportRates(design, patch, cache, pumping, resources.Hydrolysis) : default;
+        bool canFeed = canHunt || (burned > 0 && rates.Dissolved + rates.Particles > 0);
 
         // Imported food can fuel the same catabolic machinery when no glucose cloud exists.
         double fed = catabolism;
@@ -82,8 +89,15 @@ internal sealed class CladeBudget
                 atp, design, biome);
         }
 
-        if (canFeed)
+        if (canHunt)
+        {
             production = Math.Max(production, fed);
+        }
+        else if (canFeed)
+        {
+            double glucoseRate = (rates.Dissolved + rates.Particles) * DissolvedOrganics.GlucosePerUnit;
+            production = Math.Max(production, fed - catabolism + catabolism * Math.Min(1, glucoseRate / burned));
+        }
 
         // A silent weapon still has its full construction and protein costs in a lab replay.
         Injector = disableInjector ? null : InjectorHunt.Plan(design, patch, cache, rules, opponents,
@@ -137,7 +151,7 @@ internal sealed class CladeBudget
         // missing route at replacement demand. It receives no water for that element and
         // must actually catch enough prey to divide or support a single cell.
         if ((ammonia <= 0 || phosphate <= 0) && resources.PreyRecovery != PreyNutrient.Recovery.Energy &&
-            (Injector?.CanCollectNutrients == true || resources.CanFeed(design, cache, true)))
+            (Injector?.CanCollectNutrients == true || canHunt))
         {
             if (ammonia <= 0 && (resources.PreyRecovery & PreyNutrient.Recovery.Nitrogen) != 0)
                 initialN = nitrogen * turnover / secondsPerDay;
@@ -155,6 +169,22 @@ internal sealed class CladeBudget
 
         Nitrogen = DailyCost(Compound.Ammonia, Math.Max(0, nitrogen * turnover - Fixation * rules.SecondsPerDay));
         Phosphorus = DailyCost(Compound.Phosphates, phosphorus * turnover);
+        if (design is MicrobeSpecies { IsBacteria: true } consumer && burned > 0)
+        {
+            var food = LocalMetabolism.Food(burned, catabolism, maintenance, division, Mass, secondsPerDay);
+            if (food.GlucosePerDay > 0)
+            {
+                // Glucose can turn over throughout the day. Only the unprocessed portion
+                // needs to fit in the common reserve, including any glycogen granules.
+                double capacity = cache.GetStorageCapacity(consumer, Compound.Glucose);
+                GlucosePerDay = food.GlucosePerDay;
+                CloudThroughput = ResourceSupply.EnergyPerCatabolicCapacity * catabolism / Cost;
+                CarbonThroughput = Math.Min(food.Throughput, (capacity + burned * secondsPerDay) / GlucosePerDay);
+                dissolvedLimit = rates.Dissolved * secondsPerDay;
+                particleLimit = rates.Particles * secondsPerDay / ParticulateOrganicPressure.PrivateFraction;
+            }
+        }
+
         double dailyATP = DailyCost(Compound.ATP, maintenance * rules.SecondsPerDay + division * turnover);
         double structuralCarbon = Mass * HabitatBalance.CarbonPerBiomass * turnover;
         double dailySugar = catabolism > 0 ?
@@ -251,6 +281,10 @@ internal sealed class CladeBudget
     public double Opening { get; set; }
     public double Primary { get; set; }
     public double Food { get; set; }
+    public double GlucosePerDay { get; }
+    public double CarbonThroughput { get; }
+    public double CloudThroughput { get; }
+    public double ImportedLoad { get; set; }
     public InjectorHunt? Injector { get; }
     public double Meals { get; set; }
     public double PreySupport { get; set; }
@@ -292,6 +326,18 @@ internal sealed class CladeBudget
     // exposure and opponents, so attack strength and handling must still be evaluated each time.
     public bool? CanForage { get; set; }
     public bool? CanHunt { get; set; }
+
+    public double OrganicNeed(ResourceSupply supply)
+    {
+        double captured = supply.Organic is ParticulateOrganicPressure ? ParticulateOrganicPressure.PrivateFraction : 1;
+        return GlucosePerDay / (captured * DissolvedOrganics.GlucosePerUnit);
+    }
+
+    public double OrganicLimit(ResourceSupply supply)
+    {
+        double transport = supply.Organic is ParticulateOrganicPressure ? particleLimit : dissolvedLimit;
+        return Math.Min(transport, CarbonThroughput * OrganicNeed(supply));
+    }
 
     public void BeginDiet(double nitrogenLimit, double phosphorusLimit)
     {

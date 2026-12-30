@@ -55,7 +55,14 @@ public class CladeFluxTests
                     var source = resources.Sources[count];
                     AssertThat(count + resources.ReportOffset).IsEqual(i);
                     AssertThat(source.Pressure.GetType() == pressure.GetType()).IsTrue();
-                    AssertThat(source.Supply == ResourceSupply.Read(pressure, patch, cache)).IsTrue();
+                    var expected = ResourceSupply.Read(pressure, patch, cache);
+                    if (expected.Organic != null)
+                    {
+                        // Clades keep the same stock and accessibility, pricing it only after allocation.
+                        expected = expected with { Available = 0 };
+                    }
+
+                    AssertThat(source.Supply == expected).IsTrue();
                     ++count;
                 }
 
@@ -805,6 +812,43 @@ public class CladeFluxTests
         float cellular = (balance.TotalConsumptionStationary - 0.2f) * (1 + 0.15f * (mass - 1));
         float expected = Math.Max(cellular, 0.96f * mass) + 0.1f * mass + 0.12f * 0.96f * mass;
         AssertThat(PopulationDynamics.CalculateIndividualCost(cell, biome, cache)).IsEqualApprox(expected, 0.00001f);
+    }
+
+    [TestCase]
+    public void ImportedCarbonSharesOneProcessingLimitAndPreservesSeparateStocks()
+    {
+        var world = Vent();
+        var patch = world.Map.CurrentPatch!;
+        patch.Biome.ModifyLongTermCondition(Compound.Glucose,
+            new BiomeCompoundProperties { Amount = 100, Density = 1 });
+        var opening = new OrganicReservoir.Stock(1000, 1000);
+        patch.CurrentSnapshot.OrganicMatter = opening;
+        var cell = ((MicrobeSpecies)world.PlayerSpecies).Clone(true);
+        cell.Morphology = cell.Morphology with { OrganicShare = 10, HydrolaseShare = 5 };
+        cell.OnEdited();
+        var community = Community(world);
+        community.Add(cell, cell, 10);
+        community.Allocate();
+        var budget = community.Cells.Single();
+        var imports = community.Awards.Where(a => a.ImportedCarbon).ToArray();
+        AssertThat(imports.Length).IsEqual(3);
+        AssertThat(imports.All(a => a.Density > 0)).IsTrue();
+        double total = imports.Sum(a => a.Density);
+        AssertThat(budget.ImportedLoad).IsGreater(budget.Opening);
+        AssertThat(imports.Sum(a => a.CarbonLoad)).IsEqualApprox(budget.Opening, 1e-8);
+        foreach (var award in imports.Where(a => a.Supply.Organic != null))
+        {
+            double captured = award.Supply.Organic is ParticulateOrganicPressure ?
+                ParticulateOrganicPressure.PrivateFraction : 1;
+            AssertThat(award.Need * captured * DissolvedOrganics.GlucosePerUnit)
+                .IsEqualApprox(budget.GlucosePerDay, 1e-10);
+            AssertThat(award.Need * award.Density).IsLess(award.Supply.MaxWithdrawal);
+        }
+
+        // A design trial is not a second settlement of either carbon pool.
+        community.Allocate();
+        AssertThat(community.Awards.Where(a => a.ImportedCarbon).Sum(a => a.Density)).IsEqualApprox(total, 1e-8);
+        AssertThat(patch.CurrentSnapshot.OrganicMatter == opening).IsTrue();
     }
 
     [TestCase]

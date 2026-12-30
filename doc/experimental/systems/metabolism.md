@@ -155,6 +155,26 @@ compound bag. There is no separate polymerisation reaction or ATP yield.
 The [feeding forecast](auto_evo.md#feeding-at-a-corpse-cloud) values this
 space when a hunter has time to consume stored food between kills.
 
+### Dissolved organic carbon
+
+Environmental glucose and dissolved organic matter (DOM) have separate sources, signals and
+transporters. DOM represents mixed soluble carbon from the primordial supply, decay, leakage,
+producer exudates and dispersed products of particle digestion. It carries no ATP or growth
+nutrient award. Its physical unit is 12.4 fg C, about 1,033.33 amol C.
+
+[Organic uptake](../../../src/microbe_stage/DissolvedOrganics.cs) deposits one glucose equivalent
+per six carbon atoms. At the current compound scales one DOM unit fills about 1.00463 glucose
+units. Use the registry conversion for both simulations. The ordinary compound bag, including
+glycogen space, limits uptake. A well-powered cell can stockpile carbon with glycolysis idle.
+Later ATP production depends on its actual pathways, expression, process controls and environment.
+The transporter costs ATP even between plumes and while the store is full.
+
+The [water sample](../integration_contracts.md#a-reference-water-sample) sets local inventory.
+With five protein points, ancestral exposed area and 60 accessible units/µL, transport supplies
+1.2 amol glucose equivalents/s before local depletion. Exposure includes membrane crowding,
+permeability and colony contact. Light-driven pumps improve affinity. Extracellular digestion
+remains a patch process. See [population accounting](auto_evo.md#organic-import).
+
 ## Follow a reaction
 
 1. Resolve the recipe once. A concentration used in an environmental response can differ from

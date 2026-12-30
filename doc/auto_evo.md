@@ -270,8 +270,8 @@ the stage and Auto-Evo multiply the effective DOM concentration in the
 uptake response by 1 + A / (A + 0.25), where A is pump activity in local
 light. This can improve affinity in dilute water. The actual stock,
 maximum transport rate and processing ceiling stay fixed.
-The pump has no carbon fixation award. Organic uptake still requires
-food, transport allocation and catabolic capacity.
+The pump has no carbon fixation award. Import requires food, transport
+allocation and glucose space. Earning ATP requires active catabolism.
 
 #### Nitrogen fixation in reproduction scoring
 
@@ -402,8 +402,8 @@ scale. One step represents a long evolutionary interval.
 | Sunlight | 1.20 | Renewed each interval |
 | Thermal work | 1.00 | Limited by discharge and thermal contrast |
 | Radiation | 1.00 | Renewed each interval |
-| Dissolved organics | 0.72 per unit consumed | 0.50 |
-| Particulate organics | 0.468 per unit hydrolysed | 0.40 |
+| Dissolved organics | Local glucose budget (legacy miche 0.72 per unit) | 0.50 |
+| Particulate organics | Local glucose budget on 65% captured (legacy miche 0.468 per unit) | 0.40 |
 | Prey | 0.96 per unit of biomass caught conventionally | Continuous depletion of available opening prey |
 
 For glucose-producing pathways, the gross offer above is measured before
@@ -966,24 +966,26 @@ The first step costs 25 MP including 20 MP to acquire transport. Each
 further step costs 5 MP. Transporters use membrane space and displace
 metabolic protein. A wild lineage can acquire them through the DOM niche
 or reduce expression as part of general mutation. Players can set this
-allocation in the bacterial editor. The population model and the live
-stage use the same transporter kinetics and net energy yield.
+allocation in the bacterial editor. The clade model and live stage share
+[transporter kinetics and a carbon conversion](experimental/systems/metabolism.md#dissolved-organic-carbon).
 
 Each patch offers half its opening DOM once to all eligible competitors.
-Processing consumes 25% of the gross 0.96 energy per biomass unit, leaving
-0.72. With allocation A and opening DOM D, transport per cell is capped at
-9 times exposed area relative to the ancestor times A / (A + 5).
-Membrane crowding, absorption and colony contacts modify that area.
-Cap net energy by four times the existing glucose-to-ATP throughput,
-then multiply by D / (D + 120). Glucose supplies no energy to this route.
-Ordinary viability, effort, competition and population limits still apply.
+For allocation A, transport per second is capped at 28.8 amol C times
+exposed area relative to the ancestor times A / (A + 5). Membrane crowding,
+absorption and colony contacts modify that area. Multiply by C / (C + 60)
+for accessible concentration C in biomass units per µL, adjusted for
+light-assisted transport. Convert each six carbon equivalents to one
+glucose equivalent. [Clade competition](experimental/systems/auto_evo.md#organic-import)
+prices that glucose from local metabolism and shares processing capacity
+with imported glucose and private hydrolysate. Historical miche runs
+retain their fixed price and 25% processing allowance.
 
 All lineages pay for balanced turnover and leakage at the gross yield
 per unit of biomass. For population support, replace the cell's volume-based
 transport expense with 0.01 per allocation point per unit of biomass.
 The pre-surcharge cost of carriers has a floor of 0.96 per
-biomass unit. This limits the biomass a recycled unit can support even
-when maintenance costs are low. Unused substrate stays in the inventory
+biomass unit. These prices apply to population energy accounting. For
+organic mass use the consumer's glucose per day. Unused substrate stays in the inventory
 and is subject to mineralisation and exchange as usual.
 
 In the microbe stage each 42 by 42 water sample represents the patch at
@@ -995,12 +997,13 @@ rest starts dispersed. Solid vent rock excludes sources. The ordinary
 cloud solver moves and dilutes the resulting green chemical signal.
 Particle inventory only affects placement. Off-plane debris has no effect.
 
-One accessible unit contributes 1600 density times area in the cloud grid.
-Half saturation is 240 local density. Live bacteria sample at their centre,
+Each unit/µL contributes 1600 density times area to the cloud grid.
+The [sample volume](experimental/integration_contracts.md#a-reference-water-sample)
+sets the actual available mass. Live bacteria sample at their centre,
 spend 0.01 ATP per second per allocation point per unit of relative volume
-on upkeep and convert imported substrate directly into ATP up to available
-storage. The processing limit uses current enzyme activity, environmental
-conditions and process controls. Cells following gradients use their own
+on upkeep and store imported carbon as glucose. Full stores stop uptake.
+Ordinary reactions use this reserve according to current enzyme activity,
+environment and process controls. Cells following gradients use their own
 uptake history. A depleted sample cannot be refreshed by swimming back or
 reloading. Water that leaves the simulated grid is lost. These local
 withdrawals never debit the patch a second time.
@@ -1016,7 +1019,7 @@ as well. Older genomes begin without hydrolases.
 
 A particle leaf offers at most 40% of the patch's opening POM to competing
 decomposers. Each unit hydrolysed returns 65% to the secreting cell for
-processing at the existing DOM yield. The other 35% becomes public DOM
+conversion on the same carbon basis as DOM. The other 35% becomes public DOM
 next step. Food from particles and dissolved material shares a single
 transport and catabolism limit. For D dissolved units, P particle units
 and H percentage points of enzymes, the respective demand factors are

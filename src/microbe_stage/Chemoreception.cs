@@ -124,7 +124,9 @@ internal static class Chemoreception
             index = water.ChannelIndex(compound);
             double conversion = SimulationParameters.GetCompound(compound).Physical.ToAttomoles(1) / 1e6;
             perSample = conversion / SulfideSources.Volume;
-            PerPixel = conversion * Constants.ABSORPTION_RATIO /
+            PerPixel = compound == Compound.DissolvedOrganicMatter ?
+                conversion * DissolvedOrganics.ConcentrationPerDensity :
+                conversion * Constants.ABSORPTION_RATIO /
                 (clouds.Resolution * clouds.Resolution * MicrobeSpawner.MicrolitresPerArea);
             Baseline = index < 0 ? 0 : water.Channels[index].Background * perSample;
         }

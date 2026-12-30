@@ -27,9 +27,8 @@ internal sealed class IronCycle
         if (oxygen > Constants.MIN_OXYGEN_BEFORE_OXIDATION)
             return 0;
 
-        // Use half of the organic processing allowance as a proxy for respired carbon.
-        double carbon = captured * DissolvedOrganicPressure.ProcessingFraction * 0.5 *
-            HabitatBalance.CarbonPerBiomass;
+        // Independent redox proxy. This neither awards ATP nor removes more organic stock.
+        double carbon = captured * 0.125 * HabitatBalance.CarbonPerBiomass;
         return Math.Min(ferric * 0.1, carbon * 4);
     }
 

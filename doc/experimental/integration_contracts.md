@@ -167,6 +167,14 @@ If those residents form five-member chains, the expectation is one group. One ce
 0.01 expected neighbours. Scarcity is a real gameplay problem even when the arithmetic is correct.
 Never add free residents to satisfy an encounter target without a separate design decision.
 
+For [dissolved organics](systems/metabolism.md#dissolved-organic-carbon), distribute half the
+opening patch concentration over each 42 × 42 sample. Multiply by its water volume
+(about 0.000388 µL) for the available biomass, including delayed releases. At the primordial
+25 units/µL this gives about 0.00485 accessible units per sample. A cloud pixel represents
+density × 42² / 1600 units/µL. Multiply by pixel area and `MicrobeSpawner.MicrolitresPerArea`
+once when removing mass. This preserves the saved concentration scale across resolutions.
+Only Auto-Evo settles the patch reservoir. Local plumes draw from the live sample alone.
+
 [Live spawning](systems/play_area.md#spawning-from-a-local-census) uses each species' saved
 area-weighted habitat shares to divide its gameplay abundance. If a habitat contains a
 fraction f of a species and covers a fraction a of the mapped live water, multiply its

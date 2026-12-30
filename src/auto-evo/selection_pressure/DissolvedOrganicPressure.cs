@@ -13,13 +13,11 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
 {
     public const ushort SERIALIZATION_VERSION = 1;
 
-    // Scenario assumptions, in the same biomass and energy units as prey. Only one half
-    // of the standing pool is accessible per step. Processing consumes a quarter of its yield.
     public const double AccessibleFraction = 0.5;
+
+    // Fixed energy prices are retained for the legacy miche comparison only.
     public const double ProcessingFraction = 0.25;
     public const double NetYield = ResourceSupply.EnergyPerBiomass * (1 - ProcessingFraction);
-
-    internal const float EnergyPerCatabolicCapacity = 4;
 
     public DissolvedOrganicPressure() : base(1, [new IncreaseTransport()])
     {
@@ -71,12 +69,7 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
         }
 
         var shape = cell.Morphology;
-        var budget = cache.GetPhysiology(cell);
-        float area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
-        float coverage = 1 / Math.Max(1, budget.MembraneLoad);
-        double contacts = 1 - 1.0 / cell.ColonySize;
-        double exposed = area * coverage * cell.MembraneType.ResourceAbsorptionFactor *
-            (1 - contacts * (cell.CompactColony ? 0.22 : 0.10));
+        double exposed = Exposure(cell, cache);
 
         // Use glycolytic throughput only as a processing limit. No ambient glucose is required
         // or withdrawn by this path. High expression saturates both transport and catabolism.
@@ -86,7 +79,8 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
         // effective substrate concentration, leaving maximum throughput unchanged.
         var stock = patch.CurrentSnapshot.OrganicMatter;
         double concentration = stock.Dissolved * Photosynthesis.PumpTransport(pumping);
-        double dissolved = Uptake(concentration, shape.OrganicShare, exposed, EnergyPerCatabolicCapacity * catabolism);
+        double dissolved = Uptake(concentration, shape.OrganicShare, exposed,
+            ResourceSupply.EnergyPerCatabolicCapacity * catabolism);
         if (shape.HydrolaseShare <= 0)
             return (float)dissolved;
 
@@ -96,8 +90,38 @@ public sealed class DissolvedOrganicPressure : SelectionPressure
         double hydrolysis = contact * shape.HydrolaseShare / (shape.HydrolaseShare + 5.0);
         double load = concentration / (concentration + 120) + hydrolysis;
         double capacity = Math.Min(9 * exposed * shape.OrganicShare / (shape.OrganicShare + 5.0) * NetYield,
-            EnergyPerCatabolicCapacity * catabolism);
+            ResourceSupply.EnergyPerCatabolicCapacity * catabolism);
         return (float)((particles ? capacity * hydrolysis : dissolved) / Math.Max(1, load));
+    }
+
+    // Captured biomass per second. Count only private hydrolysate against the transporters.
+    // The reservoir is charged for gross hydrolysis when an award is actually used.
+    internal static (double Dissolved, double Particles) ImportRates(Species species, Patch patch,
+        SimulationCache cache, float pumping, bool hydrolysis)
+    {
+        if (species is not MicrobeSpecies { IsBacteria: true, Morphology.OrganicShare: > 0 } cell)
+            return default;
+
+        var shape = cell.Morphology;
+        var stock = patch.CurrentSnapshot.OrganicMatter;
+        double dissolved = DissolvedOrganics.Saturation(stock.Dissolved * AccessibleFraction *
+            Photosynthesis.PumpTransport(pumping));
+        double particles = hydrolysis ? stock.Particulate / (stock.Particulate + 160) *
+            shape.HydrolaseShare / (shape.HydrolaseShare + 5.0) : 0;
+        double rate = DissolvedOrganics.MaximumRate(shape.OrganicShare, Exposure(cell, cache)) /
+            Math.Max(1, dissolved + particles);
+        return (rate * dissolved, rate * particles);
+    }
+
+    private static double Exposure(MicrobeSpecies cell, SimulationCache cache)
+    {
+        var shape = cell.Morphology;
+        var budget = cache.GetPhysiology(cell);
+        float area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
+        float coverage = 1 / Math.Max(1, budget.MembraneLoad);
+        double contacts = 1 - 1.0 / cell.ColonySize;
+        return area * coverage * cell.MembraneType.ResourceAbsorptionFactor *
+            (1 - contacts * (cell.CompactColony ? 0.22 : 0.10));
     }
 
     internal sealed class IncreaseTransport : IMutationStrategy<Species>

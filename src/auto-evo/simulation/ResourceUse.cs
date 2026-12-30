@@ -138,6 +138,20 @@ internal sealed class ResourceUse
         if (requested <= 0)
             return;
 
+        if (supply.Organic != null)
+        {
+            RecordOrganic(patch, supply, requested);
+            return;
+        }
+
+        var key = (patch.ID, supply.Compound, supply.Chunk);
+        requests[key] = requests.GetValueOrDefault(key) + requested;
+    }
+
+    public void RecordOrganic(Patch patch, ResourceSupply supply, double amount)
+    {
+        // Per-claim rounding can slightly exceed the double-precision opening.
+        double requested = Math.Min(amount, supply.MaxWithdrawal);
         if (supply.Organic is ParticulateOrganicPressure)
         {
             var current = processing.GetValueOrDefault(patch.ID);
@@ -148,15 +162,8 @@ internal sealed class ResourceUse
             return;
         }
 
-        if (supply.Organic != null)
-        {
-            // One organic leaf per patch. A second charge would spend the same opening stock twice.
-            organicConsumption.Add(patch.ID, requested);
-            return;
-        }
-
-        var key = (patch.ID, supply.Compound, supply.Chunk);
-        requests[key] = requests.GetValueOrDefault(key) + requested;
+        // One organic leaf per patch. A second charge would spend the same opening stock twice.
+        organicConsumption.Add(patch.ID, requested);
     }
 
     public void Begin(GameWorld world, bool trackChanges)

@@ -14,7 +14,7 @@ internal sealed class PatchResources
 
     private readonly AutoEvoGlobalCache global;
     private readonly Patch patch;
-    private readonly List<SelectionPressure> importedFood = new();
+    private readonly List<PredationEffectivenessPressure> prey = new();
 
     public PatchResources(Patch patch, SimulationCache cache, AutoEvoGlobalCache global, bool migration = false,
         MarineChemistry.Distribution? distribution = null, HabitatResources? sample = null,
@@ -36,11 +36,12 @@ internal sealed class PatchResources
         if (!global.DisableOrganicUptake)
         {
             var organic = patch.CurrentSnapshot.OrganicMatter;
-            if (organic.Dissolved > 0)
-                Add(global.OrganicPressure);
-
-            if (!global.DisableHydrolysis && organic.Particulate > 0)
-                Add(global.ParticlePressure);
+            AddOrganic(global.OrganicPressure, organic.Dissolved, DissolvedOrganicPressure.AccessibleFraction);
+            if (!global.DisableHydrolysis)
+            {
+                AddOrganic(global.ParticlePressure, organic.Particulate,
+                    ParticulateOrganicPressure.HydrolysableFraction);
+            }
         }
 
         // Respiratory iron needs an oxidant. Light-driven iron uptake uses the separate water budget.
@@ -100,13 +101,23 @@ internal sealed class PatchResources
                 Add(chunk);
         }
 
+        // Compete for biomass. There is no energy price until we know which cells process it.
+        void AddOrganic(SelectionPressure pressure, double stock, double fraction)
+        {
+            if (stock > 0)
+            {
+                Sources.Add(new Source(pressure, new ResourceSupply(Compound.Invalid, null, 0, stock,
+                    stock * fraction, Organic: pressure)));
+            }
+        }
+
         void Add(SelectionPressure pressure)
         {
             var supply = ResourceSupply.Read(pressure, patch, cache);
             Sources.Add(new Source(pressure, supply));
-            if (pressure is PredationEffectivenessPressure or DissolvedOrganicPressure or ParticulateOrganicPressure)
+            if (pressure is PredationEffectivenessPressure target)
             {
-                importedFood.Add(pressure);
+                prey.Add(target);
             }
             else if (supply.Available > 0 && supply.Compound != Compound.Invalid && supply.Chunk == null)
             {
@@ -132,16 +143,12 @@ internal sealed class PatchResources
         return index < Sources.Count ? Sources[index].Pressure : new PredationEffectivenessPressure(supply.Prey!);
     }
 
-    public bool CanFeed(Species design, SimulationCache cache, bool preyOnly = false)
+    public bool CanHuntPrey(Species design, SimulationCache cache)
     {
-        foreach (var food in importedFood)
+        foreach (var target in prey)
         {
-            if (food is PredationEffectivenessPressure target ?
-                PredationEffectivenessPressure.ScoreAgainst(design, target.Prey, patch, cache, true) > 0 :
-                !preyOnly && cache.GetPressureScore(food, patch, design) > 0)
-            {
+            if (PredationEffectivenessPressure.ScoreAgainst(design, target.Prey, patch, cache, true) > 0)
                 return true;
-            }
         }
 
         return false;
@@ -179,6 +186,9 @@ internal sealed class PatchResources
 
         if (!Pass(global.PhosphatePressure) || !Pass(global.AmmoniaPressure))
             return false;
+
+        if (supply.Organic != null)
+            return budget.OrganicLimit(supply) > 0;
 
         return supply.Compound switch
         {

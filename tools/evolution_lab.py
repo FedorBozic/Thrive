@@ -1295,12 +1295,38 @@ PARTICLE_YIELD = PRIVATE * DOM_YIELD
 PRODUCERS = {"Sunlight", "Hydrogensulfide", "Temperature", "Hydrogen"}
 
 
+def check_carbon_load(ledger, areas, cells):
+    """Check the gross claims before nutrient limits reduce the actual withdrawals."""
+    loads = Counter()
+    for source in ledger["Budgets"]:
+        if source["Compound"] not in ("Glucose", "DOM", "POM"):
+            continue
+        cloud = source["Compound"] == "Glucose"
+        for award in source["Awards"]:
+            key = source["Patch"], source.get("Habitat"), award["ID"]
+            cell = cells[key]
+            capacity = cell["CloudThroughput" if cloud else "CarbonThroughput"]
+            if cloud and not capacity:
+                # Non-bacterial forecasts keep their original cloud uptake.
+                continue
+            if not capacity > 0 or not cell["Cost"] > 0:
+                raise ValueError("Missing glucose-processing capacity")
+            loads[key] += award["Limit"] / cell["Cost"] / capacity
+    for key, used in loads.items():
+        if not 0 <= used <= cells[key]["Opening"] * areas.get(key[:2], 1) * 1.000001:
+            raise ValueError("Imported carbon exceeds shared glucose-processing capacity")
+
+
 def organic_withdrawals(sample, opening, particles=False):
     """Check that a pool was awarded once, exclusively to existing bacterial importers."""
     ledger = sample["Accounting"]
     outcomes = {(o["Patch"], o["ID"], o["Founder"]): o for o in ledger["Outcomes"]}
     withdrawals = {}
     areas = habitat_areas(ledger)
+    metabolic = ledger.get("OrganicImportVersion") == 1
+    local = {(r["Patch"], r["Habitat"], r["ID"]): r for r in ledger["CladeFlux"]} if metabolic else {}
+    if metabolic and not particles:
+        check_carbon_load(ledger, areas, local)
     seen = set()
     consumers = set()
     energy = 0
@@ -1317,12 +1343,16 @@ def organic_withdrawals(sample, opening, particles=False):
         seen.add(site)
         pool = opening[i][1 if particles else 0] * areas.get(site, 1)
         check_stock((source["Stock"], source["MaxWithdrawal"]), (pool, pool * fraction), name + " stock")
-        available = pool * fraction * conversion
+        # The clade offer can also include consumers that received no nutrients and
+        # consequently have no published award. Check each paid limit against the offer.
+        available = source["Available"] if metabolic else pool * fraction * conversion
         amount = math.fsum(a["Energy"] for a in source["Awards"])
-        if (not 0 < source["Available"] or not 0 <= source["Allocated"] or
+        if (not 0 < source["Available"] or not 0 <= source["Allocated"] or not math.isfinite(available) or
+                (metabolic and math.fsum(a["Limit"] for a in source["Awards"]) > available * 1.000001) or
                 not math.isclose(source["Available"], available, rel_tol=1e-6, abs_tol=1e-9) or
                 not 0 <= amount <= available * 1.000001):
             raise ValueError("Invalid organic energy budget")
+        withdrawn = 0.0
         for award in source["Awards"]:
             key = (i, award["ID"], award["Founder"])
             cohort = outcomes.get(key)
@@ -1330,15 +1360,32 @@ def organic_withdrawals(sample, opening, particles=False):
                     not 0 < cohort["OrganicShare"] <= 15 or (particles and not 0 < cohort["HydrolaseShare"] <= 10) or
                     not 0 < award["Energy"] <= award["Limit"] * 1.000001):
                 raise ValueError("Ineligible or overpaid organic consumer")
+            if metabolic:
+                cell = local[(*site, award["ID"])]
+                draw = award.get("OrganicWithdrawal", 0)
+                glucose = draw * ledger["GlucosePerOrganicUnit"] * (PRIVATE if particles else 1)
+                expected = award["Energy"] / cell["Cost"] * cell["GlucosePerDay"]
+                if not 0 < draw or not math.isclose(glucose, expected, rel_tol=1e-6):
+                    raise ValueError("Organic import does not fund the reported glucose use")
+                withdrawn += draw
             consumers.add((site, key))
         energy += amount
         # Allocated retains the double sum of single-precision awards before JSON rounding.
         if not math.isclose(amount, source["Allocated"], rel_tol=1e-6, abs_tol=1e-9):
             raise ValueError("Organic awards do not match the withdrawal")
-        if areas:
+        if metabolic:
+            if withdrawn > pool * fraction * 1.000001:
+                raise ValueError("Organic import exceeds accessible inventory")
+            withdrawals[i] = withdrawals.get(i, 0) + withdrawn
+        elif areas:
             withdrawals[i] = withdrawals.get(i, 0) + source["Allocated"]
         else:
             withdrawals[i] = pool * fraction * min(1, source["Allocated"] / source["Available"]) if amount else 0
+
+    if metabolic:
+        for i, draw in withdrawals.items():
+            withdrawals[i] = min(draw, opening[i][1 if particles else 0] * fraction)
+        return withdrawals, energy, len({key for _, key in consumers})
 
     if not areas:
         return withdrawals, energy, len(consumers)
@@ -1526,7 +1573,7 @@ def renewal_metrics(sample, entries):
             raise ValueError("Invalid ferric inventory")
         food = organic[i]
         captured = food["Consumed"] + food["Activity"]["Hydrolysed"] * PRIVATE
-        donor_limit = captured * DOM_PROCESSING * 0.5 * 12.4 / 12000 * 4
+        donor_limit = captured * 0.125 * 12.4 / 12000 * 4
         if (b["Reduced"] > min(0.1 * b["Opening"], donor_limit) + 1e-10 or
                 not math.isclose(b["Oxidised"], consumed.get(i, 0) * patch["MicromolarPerUnit"], abs_tol=1e-10) or
                 not math.isclose(b["Opening"] + b["Oxidised"] + b["Imported"],
@@ -1752,6 +1799,8 @@ def reservoir_metrics(sample, previous, patches, routes=None):
         return {}, None, []
     if not ledger or ledger["Version"] not in (1, 2, 3, 4) or ledger["Rates"] != RESERVOIR_RATES:
         raise ValueError("Missing or unsupported organic inventory")
+    fixed_cost = (0 if (sample.get("Accounting") or {}).get("OrganicImportVersion") else
+                  DOM_PROCESSING / (1 - DOM_PROCESSING))
     withdrawals, organic_energy, consumers = {}, 0, 0
     hydrolysis, particle_energy, decomposers, exudates = {}, 0, 0, {}
     if ledger["Version"] >= 3:
@@ -1806,7 +1855,7 @@ def reservoir_metrics(sample, previous, patches, routes=None):
     if ledger["Version"] >= 2:
         importers = [s for s in sample["Species"] if s["IsBacteria"] and s["OrganicShare"] > 0]
         metrics.update(consumedDOM=math.fsum(withdrawals.values()), organicEnergy=organic_energy,
-                       processingLoss=organic_energy * DOM_PROCESSING / (1 - DOM_PROCESSING),
+                       processingLoss=organic_energy * fixed_cost,
                        organicConsumers=consumers, importers=len(importers),
                        importerPopulation=sum(s["Population"] for s in importers))
     if ledger["Version"] >= 3:
@@ -1816,7 +1865,7 @@ def reservoir_metrics(sample, previous, patches, routes=None):
         processed = math.fsum(hydrolysis.values())
         metrics.update(exuded=math.fsum(exudates.values()), hydrolysed=processed, sharedDOM=processed * (1 - PRIVATE),
                        capturedPOM=processed * PRIVATE, particleEnergy=particle_energy, particleConsumers=decomposers,
-                       particleProcessing=particle_energy * DOM_PROCESSING / (1 - DOM_PROCESSING),
+                       particleProcessing=particle_energy * fixed_cost,
                        decomposers=len(carriers), decomposerPopulation=sum(s["Population"] for s in carriers))
     return metrics, (sites, stocks), entries
 

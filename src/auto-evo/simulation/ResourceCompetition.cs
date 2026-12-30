@@ -197,6 +197,7 @@ internal sealed class ResourceCompetition
         Injections.Clear();
         double pool = pools.GetValueOrDefault(supply.Compound);
         var pressure = resources.PressureAt(index, supply);
+        double organicWeight = 0;
         foreach (var (species, count) in Opening)
         {
             var consumer = clades[species];
@@ -220,12 +221,30 @@ internal sealed class ResourceCompetition
                 continue;
             }
 
+            if (supply.Organic != null)
+            {
+                double limit = count * consumer.OrganicLimit(supply) *
+                    (1 - 0.65 * PredationEffectivenessPressure.HuntingEffort(species));
+                Claims.Add(new Claim(species, 1, consumer.Fitness, limit));
+                organicWeight += consumer.Fitness;
+                continue;
+            }
+
             double capture = supply.CaptureFactor(species, cache, pool);
             if (capture > 0 && double.IsFinite(capture))
                 scores.Add((species, count, 0, attackScore));
         }
 
-        AllocateClaims(supply, patch, cache, pool, 0, false, clades);
+        // For organics the distributed amount is gross stock. Only the receiving clade
+        // knows how many cells this amount supports at its local glucose yield.
+        if (supply.Organic != null)
+        {
+            Distribute(Claims, supply.MaxWithdrawal, organicWeight);
+        }
+        else
+        {
+            AllocateClaims(supply, patch, cache, pool, 0, false, clades);
+        }
     }
 
     /// <summary>

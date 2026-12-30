@@ -73,6 +73,9 @@ internal sealed class PopulationAccounting
         PhosphorusLimit = double.IsFinite(row.Budget.PhosphorusLimit) ? (double?)row.Budget.PhosphorusLimit : null,
         row.Budget.Primary,
         row.Budget.Food,
+        row.Budget.GlucosePerDay,
+        row.Budget.CarbonThroughput,
+        row.Budget.CloudThroughput,
         Niches = row.Budget.Niches.Order(StringComparer.Ordinal).ToArray(),
         Routes = row.Budget.Routes.Select(r => new
         {
@@ -186,6 +189,7 @@ internal sealed class PopulationAccounting
             a.IronEnergy,
             Donor = a.Donor.ToString(),
             a.DonorPicomoles,
+            a.OrganicWithdrawal,
         }),
     });
 
@@ -379,7 +383,8 @@ internal sealed class PopulationAccounting
     internal sealed class Source(int patch, int leaf, string pressure, ResourceSupply supply)
     {
         public readonly List<(Species Recipient, bool Founder, float Energy, double Performance, double Limit,
-            bool RunoffOnly, double IronEnergy, Compound Donor, double DonorPicomoles)> Awards = new();
+            bool RunoffOnly, double IronEnergy, Compound Donor, double DonorPicomoles,
+            double OrganicWithdrawal)> Awards = new();
 
         public bool PreyFounder { get; set; }
         public string? Habitat { get; init; }

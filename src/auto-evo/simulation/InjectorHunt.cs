@@ -81,7 +81,8 @@ internal sealed class InjectorHunt
 
     // Each real kill gets at most a day of collection. All prey share that day's transport,
     // storage and processing. Granules can also supply the interval until the next meal.
-    public Meal Recover(CladeBudget victim, double killsPerHunter, double energyPerKill, double hunterCost)
+    public Meal Recover(CladeBudget victim, double killsPerHunter, double energyPerKill, double hunterCost,
+        double importedLoad = 0)
     {
         var attack = Against(victim.Design);
         double meals = Math.Max(1, killsPerHunter);
@@ -94,7 +95,11 @@ internal sealed class InjectorHunt
             double collected = Fraction(body, jet.Glucose, throughput.Glucose);
             double release = Constants.COMPOUND_MAKEUP_RELEASE_FRACTION;
             double potential = budget.GlucosePerDay > 0 ? body * release / budget.GlucosePerDay * hunterCost : 0;
-            double daily = budget.SupportedDays * budget.GlucosePerDay;
+
+            // Ambient food already occupies part of the same catabolic machinery.
+            // The strike and its nitrogen and phosphorus recovery remain independent.
+            double remaining = budget.Throughput * Math.Max(0, 1 - importedLoad);
+            double daily = Math.Min(budget.SupportedDays, remaining) * budget.GlucosePerDay;
             double use = daily;
             if (glycogenCapacity > 0 && killsPerHunter is > 0 and < 1)
             {
@@ -378,7 +383,7 @@ internal sealed class InjectorHunt
             }
         }
 
-        double processing = catabolism * DissolvedOrganicPressure.EnergyPerCatabolicCapacity;
+        double processing = catabolism * ResourceSupply.EnergyPerCatabolicCapacity;
         if (!resources.LegacyInjectorRecovery)
         {
             if (!CanCollectNutrients)

@@ -411,7 +411,7 @@ public static class MichePopulation
             ironEnergy += claim.IronEnergy;
             workMemory.Awards.Add(new HabitatBalance.Award(species, supply, energy, claim.IronEnergy));
             source?.Awards.Add((species, workMemory.Founders.Contains(species), energy, claim.Performance,
-                claim.Limit, claim.RunoffOnly, claim.IronEnergy, Compound.Invalid, 0));
+                claim.Limit, claim.RunoffOnly, claim.IronEnergy, Compound.Invalid, 0, 0));
             if (trackEnergy)
             {
                 populations.AddTrackedEnergyForSpecies(species, patch, node.Pressure, (float)claim.Weight,

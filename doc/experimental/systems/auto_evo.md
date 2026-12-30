@@ -228,6 +228,27 @@ or debits a patch. It approximates swimming and competition without individual p
 advection or lethal damage. The [earlier division controls](../experiments/established_findings.md#persistent-iron-and-energy-reserves)
 explain why neighbour density stays fixed during the forecast.
 
+### Organic import
+
+The clade model divides accessible biomass among eligible consumers by local reproductive
+rate, capped by opening density and [transporter flux](metabolism.md#dissolved-organic-carbon).
+Hydrolases and dissolved food share transporter capacity. At most half of opening DOM and
+40% of opening particles can be used. Only 65% of a hydrolysis award enters the cell.
+The remainder joins public DOM next step.
+
+Use the [same daily glucose requirement as injector feeding](#feeding-at-a-corpse-cloud).
+For each consumer calculate glucose for maintenance, movement, reassembly and replacement
+plus replacement structural carbon. Divide captured glucose by this cost to get support.
+The projection can support more than one cell per opening cell if catabolic throughput and
+storage permit it. Limit the day's total to glucose burn plus storage, including glycogen.
+
+Free glucose retains its existing cloud energy and depletion scale. For mixed diets,
+divide cloud support by its maximum support per population step and organic support by
+its maximum per day. If their combined demand exceeds the opening cohort's catabolic
+capacity, scale all three claims proportionally before exposing prey. Metabolic injector
+meals use the remaining capacity. Only the nutrient-funded fraction of each organic
+claim reaches the patch ledger. Sum gross mass across habitats and charge each stock once.
+
 ### Editor forecast
 
 On `codex/clade-flux`, predictions retain the edited lineage's final energy, ammonia and

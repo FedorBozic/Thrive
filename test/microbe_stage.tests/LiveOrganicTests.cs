@@ -127,8 +127,9 @@ public class LiveOrganicTests
             double released = sample.Units();
             AssertThat(initial).IsLess(released);
 
-            // Seven samples per axis, half the opening stock per sample.
-            AssertThat(Math.Abs(released - 49 * 60)).IsLess(0.05);
+            // Seven samples per axis, half the opening concentration in the actual tile volume.
+            double volume = 42 * 42 * MicrobeSpawner.MicrolitresPerArea;
+            AssertThat(Math.Abs(released - 49 * 60 * volume)).IsLess(0.00001);
             AssertThat(clouds.AmountAvailable(Compound.Glucose, Vector3.Zero, 1)).IsEqual(100.0f);
             AssertThat(patch.CurrentSnapshot.OrganicMatter.Dissolved).IsEqual(120.0);
             sample.Advance(100);
@@ -143,34 +144,50 @@ public class LiveOrganicTests
     }
 
     [TestCase]
-    public void CompetitorsCannotOverdrawOrFeedBeyondAtpHeadroom()
+    public void AccessibleConcentrationSetsTheImportRateInCarbonUnits()
+    {
+        double maximum = DissolvedOrganics.MaximumRate(5, 1);
+        double units = maximum * DissolvedOrganics.Saturation(60) * DissolvedOrganics.GlucosePerUnit;
+        var glucose = SimulationParameters.GetCompound(Compound.Glucose).Physical;
+        AssertThat(glucose.ToAttomoles(units)).IsEqualApprox(1.2, 1e-8);
+        AssertThat(DissolvedOrganics.Saturation(0)).IsEqual(0.0);
+        AssertThat(DissolvedOrganics.MaximumRate(10, 1)).IsGreater(maximum).IsLess(2 * maximum);
+        AssertThat(DissolvedOrganics.MaximumRate(5, 0.5)).IsEqualApprox(maximum / 2, 1e-10);
+    }
+
+    [TestCase]
+    public void CompetitorsCannotOverdrawOrFeedBeyondGlucoseSpace()
     {
         using var sample = new Sample();
-        var clouds = sample.Clouds;
         var position = Vector3.Zero;
-        clouds.AddCloud(DOM, 400, position);
-        var water = clouds.Organics;
-        AssertThat(water.Consume(position, 5, 1, 10, 0, 1)).IsEqual(0.0f);
-        AssertThat(water.Consume(position, 0, 1, 10, 1, 1)).IsEqual(0.0f);
-        AssertThat(water.Consume(position, 5, 1, 0, 1, 1)).IsEqual(0.0f);
-        AssertThat(water.Consume(position, 5, 0, 10, 1, 1)).IsEqual(0.0f);
-        var expected = sample.Units() * DissolvedOrganicPressure.NetYield;
-        var yields = new float[64];
-        Parallel.For(0, yields.Length, i => yields[i] = water.Consume(position, 5, 1, 10, 0.1f, 300));
-        AssertThat(yields.Max()).IsLessEqual(0.10001f);
-        AssertThat(Math.Abs(yields.Sum() - expected)).IsLess(0.0005);
+        sample.Clouds.AddCloud(DOM, 400, position);
+        var water = sample.Clouds.Organics;
+        double opening = sample.Units();
+        float capacity = (float)(opening / 8);
+        var bags = Enumerable.Range(0, 64).Select(_ => new CompoundBag(capacity)).ToArray();
+        foreach (var bag in bags)
+            bag.SetUseful(Compound.Glucose);
+
+        AssertThat(water.Import(position, 0, 1, bags[0], 1)).IsEqual(0.0f);
+        AssertThat(water.Import(position, 5, 0, bags[0], 1)).IsEqual(0.0f);
+        var withdrawals = new float[bags.Length];
+        Parallel.For(0, bags.Length, i => withdrawals[i] = water.Import(position, 5, 1, bags[i], 300));
+        AssertThat(bags.Max(b => b.GetCompoundAmount(Compound.Glucose))).IsEqual(capacity);
+        AssertThat(Math.Abs(withdrawals.Sum() / opening - 1)).IsLess(0.00001);
+        double total = bags.Sum(b => b.GetCompoundAmount(Compound.Glucose));
+        AssertThat(Math.Abs(total / opening - MicrobeSpecies.StructuralGlucose(1))).IsLess(0.00001);
         AssertThat(sample.Units()).IsEqual(0.0);
     }
 
     [TestCase]
-    public void OnlyLiveCarriersWithEnabledCatabolismConvertDomIntoAtp()
+    public void OnlyLiveCarriersStoreDomAndOrdinaryGlycolysisPaysOutLater()
     {
         using var sample = new Sample();
         var cell = sample.AddCell(0);
         var bag = cell.Get<CompoundStorage>().Compounds;
         var species = cell.Get<MicrobeSpeciesMember>().Species;
         var clouds = sample.Clouds;
-        clouds.AddCloud(DOM, 1000, Vector3.Zero);
+        clouds.AddCloud(DOM, 100000, Vector3.Zero);
         sample.Tick();
         AssertThat(bag.GetCompoundAmount(Compound.ATP)).IsEqual(0.0f);
         species.Morphology = species.Morphology with { OrganicShare = 10 };
@@ -180,22 +197,53 @@ public class LiveOrganicTests
         cell.Get<Health>().Dead = true;
         sample.Tick();
         cell.Get<Health>().Dead = false;
+        AssertThat(clouds.AmountAvailable(DOM, Vector3.Zero, 1)).IsEqual(100000.0f);
         cell.Get<BioProcesses>().ATPProductionSpeedModifier = -1;
+        double before = sample.Units();
         sample.Tick();
-        cell.Get<BioProcesses>().ATPProductionSpeedModifier = 0;
-        AssertThat(clouds.AmountAvailable(DOM, Vector3.Zero, 1)).IsEqual(1000.0f);
-
-        sample.Tick();
-        AssertThat(bag.GetCompoundAmount(Compound.ATP)).IsGreater(0.0f);
-        AssertThat(bag.GetCompoundAmount(Compound.Glucose)).IsEqual(0.0f);
+        float stored = bag.GetCompoundAmount(Compound.Glucose);
+        AssertThat(stored).IsGreater(0.0f);
+        AssertThat(bag.GetCompoundAmount(Compound.ATP)).IsEqual(0.0f);
         AssertThat(bag.GetCompoundAmount(DOM)).IsEqual(0.0f);
-        AssertThat(clouds.AmountAvailable(DOM, Vector3.Zero, 1)).IsLess(1000.0f);
-        AssertThat(cell.Get<CompoundAbsorber>().TotalAbsorbedCompounds![DOM]).IsGreater(0.0f);
+        double taken = before - sample.Units();
+        AssertThat(cell.Get<CompoundAbsorber>().TotalAbsorbedCompounds![DOM]).IsEqualApprox((float)taken, 1e-7f);
+        AssertThat((double)stored).IsEqualApprox(MicrobeSpecies.StructuralGlucose(taken), 1e-7);
 
         clouds.EmptyAllClouds();
-        float previous = bag.GetCompoundAmount(Compound.ATP);
+        cell.Get<BioProcesses>().ATPProductionSpeedModifier = 0;
         sample.Tick();
-        AssertThat(bag.GetCompoundAmount(Compound.ATP)).IsLess(previous);
+        double burned = stored - bag.GetCompoundAmount(Compound.Glucose);
+        AssertThat(burned).IsGreater(0.0);
+        double expected = 2 * SimulationParameters.GetCompound(Compound.Glucose).Physical.ToAttomoles(burned);
+        AssertThat((double)bag.GetCompoundAmount(Compound.ATP)).IsEqualApprox(expected, 1e-5);
+    }
+
+    [TestCase]
+    public void BothCloudsFillTheSameReserveWithoutBypassingCatabolism()
+    {
+        using var sample = new Sample();
+        var cell = sample.AddCell(5);
+        var bag = cell.Get<CompoundStorage>().Compounds;
+        cell.Get<BioProcesses>().ATPProductionSpeedModifier = -1;
+        bag.AddCompound(Compound.ATP, 10);
+        sample.Clouds.AddCloud(Compound.Glucose, 10000, Vector3.Zero);
+        sample.Clouds.AddCloud(DOM, 10000, Vector3.Zero);
+        sample.Tick();
+        var totals = cell.Get<CompoundAbsorber>().TotalAbsorbedCompounds!;
+        AssertThat(totals[Compound.Glucose]).IsGreater(0.0f);
+        AssertThat(totals[DOM]).IsGreater(0.0f);
+        double expected = totals[Compound.Glucose] + MicrobeSpecies.StructuralGlucose(totals[DOM]);
+        AssertThat((double)bag.GetCompoundAmount(Compound.Glucose)).IsEqualApprox(expected, 1e-6);
+        AssertThat(bag.GetCompoundAmount(Compound.ATP)).IsEqualApprox(9.995f, 1e-5f);
+
+        bag.AddCompound(Compound.Glucose, 10);
+        double before = sample.Units();
+        sample.Tick();
+        AssertThat(sample.Units()).IsEqual(before);
+        cell.Get<BioProcesses>().ATPProductionSpeedModifier = 0;
+        bag.TakeCompound(Compound.ATP, 10);
+        sample.Tick();
+        AssertThat(bag.GetCompoundAmount(Compound.ATP)).IsEqualApprox(0.24f, 1e-5f);
     }
 
     [TestCase]
@@ -206,7 +254,9 @@ public class LiveOrganicTests
         sample.Start(patch, 3);
         sample.Advance(5);
         var position = sample.Clouds.FindCompoundNearPoint(Vector3.Zero, DOM, 100, 20)!.Value;
-        AssertThat(sample.Clouds.Organics.Consume(position, 15, 1, 10, 10, 1)).IsGreater(0.0f);
+        var bag = new CompoundBag(1);
+        bag.SetUseful(Compound.Glucose);
+        AssertThat(sample.Clouds.Organics.Import(position, 15, 1, bag, 1)).IsGreater(0.0f);
         double before = sample.Units();
         using var loaded = new Sample(sample.Clouds);
         loaded.Start(patch, 3);
@@ -274,6 +324,7 @@ public class LiveOrganicTests
         {
             var bag = new CompoundBag(10);
             bag.SetUseful(Compound.ATP);
+            bag.SetUseful(Compound.Glucose);
             var species = new MicrobeSpecies(1, "Test", "carrier")
             {
                 IsBacteria = true,
@@ -307,7 +358,8 @@ public class LiveOrganicTests
         {
             var plane = Clouds.GetChildren().Cast<CompoundCloudPlane>().Single(c => c.HandlesCompound(DOM));
             int channel = Array.IndexOf(plane.Compounds, DOM);
-            return plane.Density.Sum(d => (double)d[channel]) * Clouds.Resolution * Clouds.Resolution / 1600;
+            return plane.Density.Sum(d => (double)d[channel]) * Clouds.Resolution * Clouds.Resolution *
+                DissolvedOrganics.SampleVolume / 1600;
         }
 
         public void Tick()
