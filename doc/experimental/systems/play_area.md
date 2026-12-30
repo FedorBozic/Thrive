@@ -73,6 +73,12 @@ DOM and all the POM between a shared background and local sources. Each 42 × 42
 its remaining background mass. Chemical receptors read it alongside the cloud pixel.
 Cells can exhaust this water, including in a group. The background has no visible cloud.
 
+Each cell reports its successful DOM imports from both sources in biomass units per
+second. The [teal glow](cellular_biology.md#exoenzymes-on-the-membrane) fades when
+the water runs out or storage fills. Ordinary glucose uptake and the private share
+of particle digestion contribute nothing to this signal. The shared fraction can
+light the pores when a cell later takes it up as DOM.
+
 The [opening concentration](../integration_contracts.md#a-reference-water-sample) already includes
 local production, losses and imports. A patch with no POM has no deposits, scraps or snow,
 even with a large population. An empty community can still have sinking or retained debris.
@@ -219,6 +225,13 @@ update shows its lower density. Legacy deposits still erode by lobe or loose fra
 Reloading or moving the camera cannot restore the consumed supply. Snow
 uses its remaining compound bag and its own dissolve material. Older saves lack a
 reliable snow tag, so existing unmarked chunks retain ordinary venting and engulfment.
+
+Successful uptake from a touched pixel, snow chunk or legacy fragment records a
+transient contact for the feeding cell. A nearby [hydrolase](cellular_biology.md#exoenzymes-on-the-membrane)
+and surrounding membrane brighten for 0.55 seconds. Selection favours sites facing
+the camera so the rim does not hide the glow. Sustained digestion can repeat
+the pulse. Diffuse background uptake and failed imports produce no contact signal.
+The pulse stays on that cell as it moves and has no effect on the food budget.
 
 [OrganicGraveyardTests](../../../test/microbe_stage.tests/OrganicGraveyardTests.cs) and
 [LiveOrganicTests](../../../test/microbe_stage.tests/LiveOrganicTests.cs) cover allocation,

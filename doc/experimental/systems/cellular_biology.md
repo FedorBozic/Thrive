@@ -398,8 +398,9 @@ investments. The cytoplasmic colour still represents the species in single-colou
 The membrane uses its own mixture, with the same individual hue shift. Neither depends on current
 turnover. Nucleated cells retain their area-based mixture.
 
-The basal membrane and organic transport sites count towards surface occupancy. They contribute
-a weak blue background at the same quarter strength as the cytoplasm anchor. The membrane's coverage
+The basal membrane and nutrient capture sites count towards surface occupancy. They contribute
+a weak blue background at the same quarter strength as the cytoplasm anchor. Organic transport
+sites contribute [teal and amber pigment](#exoenzymes-on-the-membrane). The membrane's coverage
 sets the width and intensity of the tinted edge. Both coverage and interior packing saturate at full
 capacity. Each mixture uses all the demand even above capacity so a late addition still has a share.
 
@@ -471,6 +472,42 @@ with and without 2× rhodopsin.
 `WaterOpticsTests` checks the editor preview and restoration in both views. All 44 biological
 snapshots matched the thylakoid build in the same four seeded worlds. How well do the two
 purple structures remain distinguishable at the normal swimming distance?
+
+### Exoenzymes on the membrane
+
+**After `1c4c54e6e`.** Teal pores mark dissolved organic uptake. Amber heads with a
+central cleft mark extracellular digestion. [CellAppearance](../../../src/microbe_stage/CellAppearance.cs)
+splits the organic transporters' existing pigment weight in proportion to the two
+protein shares. The hydrolases add no extra membrane cost. Cytoplasm colour, molecular
+rates and the surface area occupied by rhodopsin are unchanged.
+
+[ExoenzymeSurface](../../../src/microbe_stage/ExoenzymeSurface.cs) samples the resting
+mesh by triangle area and spaces the sites apart. Each percentage point on either
+dial adds 20 sites of that type on the ancestral sphere. Other shapes scale that
+count by relative membrane area, rounded to the nearest whole site per point.
+At 15% DOM and 10% POM the sphere carries 300 pores and 200 hydrolases over its
+entire surface. The [shader](../../../shaders/Exoenzymes.gdshader) reveals each
+type independently on one shared mesh per shape. Existing sites stay in place
+when either dial changes. They follow membrane motion and filament bending.
+
+In both views the sites look like translucent teal and amber dots up to four pixels across.
+During [DOM uptake](play_area.md#organic-background-and-cloud-sources) a soft teal halo
+surrounds each pore. Brightness follows the square root of soluble import per unit
+surface area, reaching its limit at the fully exposed 15% transport rate. Smoothing
+over about 80 ms keeps the fixed simulation ticks from showing through.
+The [digestion pulse](play_area.md#contact-digestion) briefly restores opacity near
+the active hydrolase and dims nearby teal halos. At higher magnification, Wireframe
+Mode resolves the dots into rings and forks. At field scale the dots fade into the membrane pigment.
+Site counts and colours are illustrative. The models have no collisions and do
+not restrict where the cell can feed.
+
+[WaterOpticsTests](../../../test/microbe_stage.tests/WaterOpticsTests.cs) counts
+the sites at each threshold on a small rod and two sizes of sphere. Godot 4.8
+comparisons in `reports/lab/enzyme-translucency/` use the editor preview at 5/0, 10/5
+and 15/10 percent DOM/POM expression. Separate views hold each dial steady in turn
+and show curved cells and contact feedback. The `reports/lab/dom-uptake/` previews
+hold expression at 10/5 and compare 0%, 16% and 100% of that cell's maximum DOM rate
+in daylight and Wireframe Mode. The combined view adds a POM contact on the right.
 
 ### Sulfur granules
 

@@ -20,6 +20,7 @@ using World = Arch.Core.World;
 [ReadsComponent(typeof(EntityMaterial))]
 [ReadsComponent(typeof(CellProperties))]
 [ReadsComponent(typeof(CompoundStorage))]
+[ReadsComponent(typeof(CompoundAbsorber))]
 [ReadsComponent(typeof(OrganelleContainer))]
 [RuntimeCost(8)]
 [RunsOnFrame]
@@ -69,6 +70,14 @@ public partial class MicrobeShaderSystem : BaseSystem<World, float>
                 var bag = entity.Get<CompoundStorage>().Compounds;
                 membrane.SetIronDeposit(cell.IsBacteria ? bag.FerricIronAttomoles : 0);
                 membrane.SetSulfurDeposit(cell.IsBacteria ? bag.ElementalSulfurAttomoles : 0, cell.Morphology);
+
+                if (membrane.EnzymeMaterial != null && entity.Has<CompoundAbsorber>())
+                {
+                    ref readonly var absorber = ref entity.Get<CompoundAbsorber>();
+                    membrane.UpdateDissolvedUptake(shaderParameters.PlayAnimations ? 0 : absorber.DissolvedUptakeRate,
+                        delta);
+                    membrane.UpdateDigestion(shaderParameters.PlayAnimations ? null : absorber.ParticleContact, delta);
+                }
 
                 if (cell.IsBacteria && !shaderParameters.PlayAnimations && shaderParameters.DissolveValue == 0 &&
                     shaderParameters.RuptureLocation == 0)

@@ -285,6 +285,7 @@ public class LiveOrganicTests
         sample.Feed(0.1f);
         double left = organics.BackgroundAt(Vector3.Zero, POM) * DissolvedOrganics.SampleVolume;
         AssertThat(left).IsGreater(0.0).IsLess(opening);
+        AssertThat(cell.Get<CompoundAbsorber>().ParticleContact.HasValue).IsFalse();
         using var loaded = new Sample(sample.Clouds);
         loaded.Start(patch, 1);
         AssertThat(loaded.Clouds.Organics.BackgroundAt(Vector3.Zero, POM) * DissolvedOrganics.SampleVolume)
@@ -908,6 +909,8 @@ public class LiveOrganicTests
         sample.Feed(0.1f);
         double taken = second.GetCompoundAmount(Compound.Glucose) / conversion;
         AssertThat(taken).IsGreater(0.0);
+        AssertThat(member.Get<CompoundAbsorber>().ParticleContact.HasValue).IsTrue();
+        AssertThat(leader.Get<CompoundAbsorber>().ParticleContact.HasValue).IsFalse();
         AssertThat(first.GetCompoundAmount(Compound.Glucose)).IsEqual(0.0f);
 
         leader.Get<WorldPosition>().Position = position;
@@ -960,6 +963,12 @@ public class LiveOrganicTests
             AssertThat(sample.Units()).IsEqual(0.0);
             pose.Rotation = new Quaternion(Vector3.Up, MathF.PI * 0.5f);
             sample.Feed(1);
+            var contact = cell.Get<CompoundAbsorber>().ParticleContact;
+            AssertThat(contact.HasValue).IsTrue();
+            AssertThat(contact!.Value.X).IsEqualApprox(0.0f, 0.0001f);
+            AssertThat(contact.Value.Y).IsEqualApprox(-3 - fragment.Radius / Constants.BACTERIA_CELL_SCALE, 0.0001f);
+            sample.Feed(1);
+            AssertThat(cell.Get<CompoundAbsorber>().ParticleContact.HasValue).IsFalse();
             AssertThat(bag.GetCompoundAmount(Compound.Glucose)).IsEqual(10.0f);
             double gross = space / (DissolvedOrganics.GlucosePerUnit * 0.65);
             AssertThat(sample.Units()).IsEqualApprox(gross * 0.35, 1e-8);
@@ -1016,6 +1025,9 @@ public class LiveOrganicTests
             AssertThat(bag.GetCompoundAmount(Compound.Glucose) / DissolvedOrganics.GlucosePerUnit)
                 .IsEqualApprox(limit, 1e-8);
             AssertThat(cell.Get<CompoundAbsorber>().ParticleImport).IsEqualApprox(limit * 0.5, 1e-8);
+            AssertThat(cell.Get<CompoundAbsorber>().ParticleContact.HasValue).IsTrue();
+            AssertThat(cell.Get<CompoundAbsorber>().DissolvedUptakeRate)
+                .IsEqualApprox((float)(limit * 0.5 / 0.1), 1e-7f);
 
             sample.Clouds.EmptyAllClouds();
             bag.ClearCompounds();
@@ -1070,6 +1082,35 @@ public class LiveOrganicTests
     }
 
     [TestCase]
+    public void DissolvedUptakeRateTracksActualImportWithoutAbsorptionStatistics()
+    {
+        using var sample = new Sample();
+        sample.Start(CreatePatch(120, 0), 1);
+        sample.Clouds.EmptyAllClouds();
+        var cell = sample.AddCell(5);
+        cell.Get<BioProcesses>().ATPProductionSpeedModifier = -1;
+        ref var absorber = ref cell.Get<CompoundAbsorber>();
+        absorber.TotalAbsorbedCompounds = null;
+        var bag = cell.Get<CompoundStorage>().Compounds;
+
+        sample.Tick(0.025f);
+        float background = absorber.DissolvedUptakeRate;
+        AssertThat(background).IsGreater(0.0f);
+        double stored = bag.GetCompoundAmount(Compound.Glucose);
+        AssertThat(stored / DissolvedOrganics.GlucosePerUnit).IsEqualApprox(background * 0.025, 1e-8);
+
+        sample.Clouds.AddCloud(DOM, 100000, Vector3.Zero);
+        sample.Tick();
+        AssertThat(absorber.DissolvedUptakeRate).IsGreater(background);
+        double gain = bag.GetCompoundAmount(Compound.Glucose) - stored;
+        AssertThat(gain / DissolvedOrganics.GlucosePerUnit).IsEqualApprox(absorber.DissolvedUptakeRate * 0.1, 1e-8);
+
+        cell.Get<Health>().Dead = true;
+        sample.Tick();
+        AssertThat(absorber.DissolvedUptakeRate).IsEqual(0.0f);
+    }
+
+    [TestCase]
     public void OnlyLiveCarriersStoreDomAndOrdinaryGlycolysisPaysOutLater()
     {
         using var sample = new Sample();
@@ -1102,6 +1143,7 @@ public class LiveOrganicTests
         clouds.EmptyAllClouds();
         cell.Get<BioProcesses>().ATPProductionSpeedModifier = 0;
         sample.Tick();
+        AssertThat(cell.Get<CompoundAbsorber>().DissolvedUptakeRate).IsEqual(0.0f);
         double burned = stored - bag.GetCompoundAmount(Compound.Glucose);
         AssertThat(burned).IsGreater(0.0);
         double expected = 2 * SimulationParameters.GetCompound(Compound.Glucose).Physical.ToAttomoles(burned);
@@ -1122,6 +1164,7 @@ public class LiveOrganicTests
         var totals = cell.Get<CompoundAbsorber>().TotalAbsorbedCompounds!;
         AssertThat(totals[Compound.Glucose]).IsGreater(0.0f);
         AssertThat(totals[DOM]).IsGreater(0.0f);
+        AssertThat(cell.Get<CompoundAbsorber>().DissolvedUptakeRate).IsEqualApprox(totals[DOM] / 0.1f, 1e-7f);
         double expected = totals[Compound.Glucose] + MicrobeSpecies.StructuralGlucose(totals[DOM]);
         AssertThat((double)bag.GetCompoundAmount(Compound.Glucose)).IsEqualApprox(expected, 1e-6);
         AssertThat(bag.GetCompoundAmount(Compound.ATP)).IsEqualApprox(9.995f, 1e-5f);
@@ -1130,6 +1173,7 @@ public class LiveOrganicTests
         double before = sample.Units();
         sample.Tick();
         AssertThat(sample.Units()).IsEqual(before);
+        AssertThat(cell.Get<CompoundAbsorber>().DissolvedUptakeRate).IsEqual(0.0f);
         cell.Get<BioProcesses>().ATPProductionSpeedModifier = 0;
         bag.TakeCompound(Compound.ATP, 10);
         sample.Tick();
@@ -1331,13 +1375,13 @@ public class LiveOrganicTests
             Clouds.Organics.Digestion.Release(Clouds);
         }
 
-        public void Tick()
+        public void Tick(float delta = 0.1f)
         {
-            Clouds.Organics.Digestion.Feed(world, Clouds, 0.1f);
-            absorption.Update(0.1f);
-            processes.BeforeUpdate(0.1f);
-            processes.Update(0.1f);
-            processes.AfterUpdate(0.1f);
+            Clouds.Organics.Digestion.Feed(world, Clouds, delta);
+            absorption.Update(delta);
+            processes.BeforeUpdate(delta);
+            processes.Update(delta);
+            processes.AfterUpdate(delta);
             Clouds.Organics.Digestion.Release(Clouds);
         }
 

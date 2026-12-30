@@ -32,8 +32,14 @@ public struct CompoundAbsorber : IArchivableComponent
     // can have their world position updated concurrently with metabolism.
     public Vector3? OrganicSamplePosition;
 
+    // Transient soluble import from the last tick, in biomass units per second. Excludes private hydrolysate.
+    public float DissolvedUptakeRate;
+
     // Private hydrolysate already imported this tick, in biomass units. Shares the DOM transport limit.
     public double ParticleImport;
+
+    // Transient contact in the cell's moving frame. Diffuse background uptake has no contact point.
+    public Vector2? ParticleContact;
 
     // Local dissolved H₂ is an ambient substrate, never a second pickup in the bag.
     public float? LocalHydrogen;

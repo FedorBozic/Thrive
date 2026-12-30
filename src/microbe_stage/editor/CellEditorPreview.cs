@@ -24,6 +24,7 @@ public sealed class CellEditorPreview : IDisposable
     private double injectorPreviewDelay;
     private PlacedOrganelle? firingInjector;
     private int previewSite = -1;
+    private double organicPreviewDelay;
 
     // The Godot parent owns and frees this node.
 #pragma warning disable CA2213
@@ -141,6 +142,12 @@ public sealed class CellEditorPreview : IDisposable
         if (previewMicrobeSpecies == null || !previewMicrobeSpecies.IsBacteria)
             return;
 
+        if (previewMicrobeSpecies.Morphology.HydrolaseShare != morphology.HydrolaseShare ||
+            previewMicrobeSpecies.Morphology.OrganicShare == 0)
+        {
+            organicPreviewDelay = 0;
+        }
+
         previewMicrobeSpecies.Morphology = morphology;
         if (previewMicrobe.IsAliveAndNotNull())
             previewSimulation!.ApplyMicrobeMorphology(previewMicrobe, morphology);
@@ -198,6 +205,37 @@ public sealed class CellEditorPreview : IDisposable
     {
         if (cellPreviewVisualsRoot!.Visible)
         {
+            // Demonstrate contact and dissolved uptake separately, without creating food or changing reserves.
+            if (previewMicrobe.IsAliveAndNotNull() && previewMicrobe.Has<CompoundAbsorber>())
+            {
+                ref var previewCell = ref previewMicrobe.Get<CellProperties>();
+                ref var absorber = ref previewMicrobe.Get<CompoundAbsorber>();
+                absorber.ParticleContact = null;
+                absorber.DissolvedUptakeRate = 0;
+                if (previewCell.Morphology.OrganicShare > 0 &&
+                    previewCell.CreatedMembrane is { EnzymeMaterial: not null } membrane)
+                {
+                    organicPreviewDelay -= delta;
+                    if (organicPreviewDelay <= 0)
+                    {
+                        if (previewCell.Morphology.HydrolaseShare > 0)
+                            absorber.ParticleContact = Vector2.Right * membrane.EncompassingCircleRadius;
+
+                        organicPreviewDelay = 4;
+                    }
+
+                    // Pass through a soluble plume halfway between the amber pulses, even with POM disabled.
+                    double saturation = 1 - Math.Abs(organicPreviewDelay - 2);
+                    if (saturation > 0)
+                    {
+                        var shape = previewCell.Morphology;
+                        float area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
+                        absorber.DissolvedUptakeRate = (float)(DissolvedOrganics.MaximumRate(shape.OrganicShare, area) *
+                            saturation);
+                    }
+                }
+            }
+
             previewSimulation!.WireframeMode = wireframeMode;
             previewSimulation.ProcessAll((float)delta);
 

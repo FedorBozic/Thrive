@@ -1004,6 +1004,139 @@ public class WaterOpticsTests
         }
     }
 
+    [TestCase(0, 0)]
+    [TestCase(-65, 65)]
+    [TestCase(700, 0)]
+    public void ExoenzymeDensityScalesWithEachDialAndMembraneArea(int volume, int elongation)
+    {
+        var type = SimulationParameters.Instance.GetMembrane("single");
+        var shape = new MorphologySettings(elongation, 0, 0, volume);
+        var data = MembraneComputationHelpers.GetOrComputeMembraneShape([], type, true, shape);
+        using var arrays = data.Enzymes.Geometry.SurfaceGetArrays(0);
+        var uv = arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+        var expression = arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+
+        // Both models have one centre vertex. Count the actual signed thresholds sent to the shader.
+        var counts = new Dictionary<int, int>();
+        for (int i = 0; i < uv.Length; ++i)
+        {
+            if (uv[i] != Vector2.Zero)
+                continue;
+
+            int threshold = (int)expression[i].X;
+            counts[threshold] = counts.GetValueOrDefault(threshold) + 1;
+        }
+
+        int expected = (int)MathF.Round(20 * shape.SurfaceArea / default(MorphologySettings).SurfaceArea);
+        AssertThat(counts.ContainsKey(0)).IsFalse();
+        for (int level = 1; level <= MorphologySettings.MaximumOrganicShare; ++level)
+            AssertThat(counts.GetValueOrDefault(level)).IsEqual(expected);
+
+        for (int level = 1; level <= MorphologySettings.MaximumHydrolaseShare; ++level)
+            AssertThat(counts.GetValueOrDefault(-level)).IsEqual(expected);
+    }
+
+    [TestCase]
+    public async Task EditorExoenzymesShareGeometryAndShowTheTwoDialsAndDigestionInBothViews()
+    {
+        var tree = (SceneTree)Engine.GetMainLoop();
+        var root = new Node3D();
+        tree.Root.AddChild(root);
+        try
+        {
+            var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "Test", "single", "cytoplasm");
+            using var preview = new CellEditorPreview();
+            preview.Initialize(root, () => cell, _ => { });
+            preview.EnsureCreated(true);
+            preview.UpdateLayoutIfNeeded(true);
+            Membrane? membrane = null;
+            for (int i = 0; i < 60 && membrane == null; ++i)
+            {
+                preview.ProcessIfVisible(0.05, false);
+                await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                membrane = root.FindChild("Membrane", true, false) as Membrane;
+            }
+
+            AssertThat(membrane).IsNotNull();
+            AssertThat(membrane!.EnzymeMaterial).IsNull();
+            var material = membrane.MembraneShaderMaterial!;
+            var original = material.GetShaderParameter("membranePigment").AsColor();
+            var body = material.GetShaderParameter("restingTint").AsColor();
+            var installed = cell.Morphology.InstallExoenzymes(default);
+            preview.ApplyMorphology(installed);
+            preview.ProcessIfVisible(0.05, false);
+            var enzymes = membrane.EnzymeMaterial!;
+            var models = membrane.GetNode<MeshInstance3D>("Exoenzymes");
+            AssertThat(models.Mesh == membrane.MembraneData.Enzymes.Geometry).IsTrue();
+            var expression = enzymes.GetShaderParameter("expression").AsVector3();
+            AssertThat(expression.X).IsEqual(5.0f);
+            AssertThat(expression.Y).IsEqual(0.0f);
+            AssertThat(expression.Z).IsGreater(0.0f);
+            AssertThat(expression.Z).IsLess(membrane.EncompassingCircleRadius * 0.02f);
+            AssertThat(material.GetShaderParameter("digestionPulse").AsVector4()).IsEqual(Vector4.Zero);
+            var teal = material.GetShaderParameter("membranePigment").AsColor();
+            AssertThat(teal.R).IsLess(original.R);
+
+            // A DOM-only preview shows a rise and fall without firing the amber contact pulse.
+            AssertThat(enzymes.GetShaderParameter("uptakeGlow").AsSingle()).IsEqual(0.0f);
+            for (int i = 0; i < 40; ++i)
+                preview.ProcessIfVisible(0.05, false);
+
+            AssertThat(enzymes.GetShaderParameter("uptakeGlow").AsSingle()).IsGreater(0.0f);
+            AssertThat(material.GetShaderParameter("digestionPulse").AsVector4()).IsEqual(Vector4.Zero);
+            for (int i = 0; i < 38; ++i)
+                preview.ProcessIfVisible(0.05, false);
+
+            AssertThat(enzymes.GetShaderParameter("uptakeGlow").AsSingle()).IsEqual(0.0f);
+            foreach (bool wireframe in new[] { true, false })
+            {
+                preview.ApplyMorphology(installed with { OrganicShare = 15, HydrolaseShare = 10 });
+                for (int i = 0; i < 3; ++i)
+                    preview.ProcessIfVisible(0.05, wireframe);
+
+                AssertThat(membrane.EnzymeMaterial == enzymes).IsTrue();
+                AssertThat(enzymes.GetShaderParameter("wireframeMode").AsBool()).IsEqual(wireframe);
+                expression = enzymes.GetShaderParameter("expression").AsVector3();
+                AssertThat(expression.X).IsEqual(15.0f);
+                AssertThat(expression.Y).IsEqual(10.0f);
+                AssertThat(material.GetShaderParameter("restingTint").AsColor()).IsEqual(body);
+                AssertThat(material.GetShaderParameter("membranePigment").AsColor().R).IsGreater(teal.R);
+                var pulse = material.GetShaderParameter("digestionPulse").AsVector4();
+                AssertThat(pulse.W).IsGreater(0.0f);
+                AssertThat(enzymes.GetShaderParameter("digestionPulse").AsVector4()).IsEqual(pulse);
+                AssertThat(enzymes.GetShaderParameter("uptakeGlow").AsSingle()).IsEqual(0.0f);
+
+                float maximum = (float)DissolvedOrganics.MaximumRate(15, 1);
+                membrane.UpdateDissolvedUptake(maximum / 4, 1);
+                float dim = enzymes.GetShaderParameter("uptakeGlow").AsSingle();
+                AssertThat(dim).IsGreater(0.0f);
+                membrane.UpdateDissolvedUptake(maximum, 1);
+                float bright = enzymes.GetShaderParameter("uptakeGlow").AsSingle();
+                AssertThat(bright).IsGreater(dim).IsLessEqual(1.0f);
+                AssertThat(enzymes.GetShaderParameter("digestionPulse").AsVector4()).IsEqual(pulse);
+                membrane.UpdateDissolvedUptake(0, 0.05f);
+                AssertThat(enzymes.GetShaderParameter("uptakeGlow").AsSingle()).IsGreater(0.0f).IsLess(bright);
+                for (int i = 0; i < 12; ++i)
+                    preview.ProcessIfVisible(0.05, wireframe);
+
+                AssertThat(enzymes.GetShaderParameter("uptakeGlow").AsSingle()).IsEqual(0.0f);
+                AssertThat(material.GetShaderParameter("digestionPulse").AsVector4().W).IsEqual(0.0f);
+                preview.ApplyMorphology(installed);
+                preview.ProcessIfVisible(0.05, wireframe);
+            }
+
+            preview.ApplyMorphology(default);
+            preview.ProcessIfVisible(0.05, false);
+            AssertThat(membrane.EnzymeMaterial).IsNull();
+            AssertThat(material.GetShaderParameter("organicCoat").AsVector2()).IsEqual(Vector2.Zero);
+            AssertThat(material.GetShaderParameter("membranePigment").AsColor()).IsEqual(original);
+        }
+        finally
+        {
+            root.Free();
+        }
+    }
+
     [TestCase("acetogenesis", 0.375f, 0.06f, 0.0f, 0.0f)]
     [TestCase("chromatophore", 0.20f, 0.35f, 0.20f, 0.0f)]
     [TestCase("rhodopsin", 0.15f, 0.28f, 0.0f, 0.28f)]

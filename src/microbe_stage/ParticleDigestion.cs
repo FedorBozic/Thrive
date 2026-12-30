@@ -201,8 +201,10 @@ internal sealed class ParticleDigestion
         largestRadius = Math.Max(largestRadius, radius);
     }
 
-    private double Digest(Entity cell, CompoundCloudSystem clouds, CompoundBag bag, double capacity)
+    private double Digest(Entity cell, CompoundCloudSystem clouds, CompoundBag bag, double capacity,
+        out Vector2? contact)
     {
+        contact = null;
         double conversion = DissolvedOrganics.GlucosePerUnit;
         double limit = Math.Min(capacity, bag.GetFreeSpaceForCompound(Compound.Glucose) / conversion);
         if (limit <= 0)
@@ -282,6 +284,15 @@ internal sealed class ParticleDigestion
         }
 
         releases.Add((position, gross * (1 - Private)));
+        if (available > diffuse)
+        {
+            ref readonly var pose = ref cell.Get<WorldPosition>();
+            var scale = cell.Has<CellProperties>() ? cell.Get<CellProperties>().GetVisualScale() :
+                Vector3.One * Constants.BACTERIA_CELL_SCALE;
+            var local = (pose.Rotation.Inverse() * (position - pose.Position)) / scale;
+            contact = new Vector2(local.X, local.Z);
+        }
+
         return gross * Private;
     }
 
@@ -340,6 +351,7 @@ internal sealed class ParticleDigestion
         public void Update(Entity entity, ref CompoundAbsorber absorber, ref CompoundStorage storage)
         {
             absorber.ParticleImport = 0;
+            absorber.ParticleContact = null;
             var species = entity.Get<MicrobeSpeciesMember>().Species;
             var shape = species.Morphology;
             if (!species.IsBacteria || shape.HydrolaseShare <= 0 || shape.OrganicShare <= 0 ||
@@ -352,7 +364,8 @@ internal sealed class ParticleDigestion
             double exposure = DissolvedOrganics.Exposure(in entity, species, absorber.AbsorptionRate);
             double capacity = DissolvedOrganics.MaximumRate(shape.OrganicShare, exposure) *
                 DissolvedOrganics.ExpressionFactor(shape.HydrolaseShare) * delta;
-            absorber.ParticleImport = digestion.Digest(entity, clouds, storage.Compounds, capacity);
+            absorber.ParticleImport = digestion.Digest(entity, clouds, storage.Compounds, capacity,
+                out absorber.ParticleContact);
         }
     }
 }

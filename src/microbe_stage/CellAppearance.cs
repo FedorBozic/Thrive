@@ -9,8 +9,12 @@ using Godot;
 /// </summary>
 internal readonly record struct CellAppearance(Color Colour, float Packing, Color MembraneColour,
     float MembraneCoverage, Color ThylakoidColour = default, float ThylakoidPacking = 0,
-    Color RhodopsinColour = default, float RhodopsinCoverage = 0, float WallThickness = 0)
+    Color RhodopsinColour = default, float RhodopsinCoverage = 0, float WallThickness = 0,
+    int OrganicShare = 0, int HydrolaseShare = 0)
 {
+    internal static readonly Color TransportPigment = new(0.45f, 0.71f, 0.68f);
+    internal static readonly Color HydrolasePigment = new(0.81f, 0.66f, 0.46f);
+
     private static readonly Color ClearCytoplasm = new(0.68f, 0.86f, 1.0f);
 
     public static CellAppearance Calculate(IReadOnlyList<IReadOnlyPositionedOrganelle> organelles,
@@ -89,16 +93,26 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
         if (morphology is not { } shape)
             return new CellAppearance(body, packing, body, 0, WallThickness: wallThickness);
 
-        // Organic transport sites occupy the film but have no assigned pigment. Their contribution is pale
-        // like the basal membrane. Overbooking caps coverage without changing relative pigment shares.
+        // The transporter footprint is already in the load. Split its visual weight between pores
+        // and enzyme heads without charging hydrolases a second time or changing pump coverage.
         float load = BacterialPhysiology.CalculateMembraneLoad(shape, (float)(basalSurface + surface.Amount),
             out float transportArea);
         float sheets = thylakoids.Amount <= 0 ? 0 : (float)(thylakoids.Amount / capacity);
         double clearSurface = basalSurface + transportArea;
         float coverage = Math.Min(1, load);
         float patches = pumps.Amount <= 0 ? 0 : (float)(coverage * pumps.Amount / (surface.Amount + clearSurface));
+        int hydrolases = Math.Clamp(shape.HydrolaseShare, 0, shape.HydrolaseLimit);
+        if (shape.OrganicShare > 0)
+        {
+            float organic = BacterialPhysiology.OrganicTransportArea(shape);
+            clearSurface -= organic;
+            float amber = organic * hydrolases / (shape.OrganicShare + hydrolases);
+            surface.Add(TransportPigment, organic - amber);
+            surface.Add(HydrolasePigment, amber);
+        }
+
         return new CellAppearance(body, packing, surface.Colour(clearSurface), coverage,
-            thylakoids.Colour(0), sheets, pumps.Colour(0), patches, wallThickness);
+            thylakoids.Colour(0), sheets, pumps.Colour(0), patches, wallThickness, shape.OrganicShare, hydrolases);
     }
 
     public CellAppearance WithHueVariation(uint sample)

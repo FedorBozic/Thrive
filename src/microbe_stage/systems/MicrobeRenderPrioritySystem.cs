@@ -21,6 +21,7 @@ using World = Arch.Core.World;
 ///   </para>
 /// </remarks>
 [ReadsComponent(typeof(EntityMaterial))]
+[ReadsComponent(typeof(CellProperties))]
 [ReadsComponent(typeof(OrganelleContainer))]
 [RunsAfter(typeof(MicrobeVisualsSystem))]
 [RunsAfter(typeof(EntityMaterialFetchSystem))]
@@ -66,6 +67,8 @@ public partial class MicrobeRenderPrioritySystem : BaseSystem<World, float>
             if (materialList.Length > 0)
             {
                 materialList[0].RenderPriority = renderOrder.RenderPriority + Constants.MEMBRANE_RENDER_PRIORITY;
+                if (entity.TryGet<CellProperties>(out var cell) && cell.CreatedMembrane?.EnzymeMaterial is { } enzymes)
+                    enzymes.RenderPriority = materialList[0].RenderPriority + 1;
             }
             else
             {

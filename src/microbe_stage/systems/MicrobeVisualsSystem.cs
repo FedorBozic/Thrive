@@ -474,6 +474,8 @@ public partial class MicrobeVisualsSystem : BaseSystem<World, float>
 
         cellProperties.Colour = appearance.Colour;
         cellProperties.CreatedMembrane.SetAppearance(appearance, ref entity.Get<ColourAnimation>());
+        if (cellProperties.CreatedMembrane.EnzymeMaterial is { } enzymes)
+            tempMaterialsList.Add(enzymes);
 
         // Keep the original models available during death so the rupture can release them into the water.
 

@@ -29,6 +29,8 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
 
     private readonly Lazy<(ArrayMesh Mesh, int SurfaceIndex)> finalEngulfMesh;
 
+    private ExoenzymeSurface? enzymes;
+
     private Dictionary<(FlagellarDistribution Layout, bool Front, bool Motor, FlagellarDistribution? Neighbours),
         Transform3D[]>? appendageLayouts;
 
@@ -164,6 +166,9 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
     /// </summary>
     public bool IsPreMulticellularStretch { get; }
 
+    // Main thread only. The expression levels belong to the instance material, outside the shape cache.
+    internal ExoenzymeSurface Enzymes => enzymes ??= new ExoenzymeSurface(this);
+
     public static Vector2 GetAverageVertex(IReadOnlyList<Vector2> vertices2D, int vertexCount)
     {
         if (vertexCount == 0)
@@ -290,6 +295,8 @@ public sealed class MembranePointData : IMembraneDataSource, ICacheableData
 
     private void ReleaseSharedData()
     {
+        enzymes?.Geometry.Dispose();
+
         if (finalMesh.IsValueCreated)
             finalMesh.Value.Mesh.Dispose();
 

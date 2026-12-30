@@ -1411,19 +1411,25 @@ public partial class ProcessSystem : BaseSystem<World, float>
         }
 #endif
 
-        if (organics != null && entity.Has<CompoundAbsorber>() &&
-            entity.Get<CompoundAbsorber>().OrganicSamplePosition is { } sample &&
-            entity.Get<Health>() is { Dead: false, CurrentHealth: > 0 })
+        float? hydrogen = null;
+        if (entity.Has<CompoundAbsorber>())
         {
-            ImportOrganics(in entity, sample, ref processes, storage.Compounds, overallSpeedModifier, delta);
+            ref var absorber = ref entity.Get<CompoundAbsorber>();
+            hydrogen = absorber.LocalHydrogen;
+            absorber.DissolvedUptakeRate = 0;
+            if (organics != null && absorber.OrganicSamplePosition is { } sample &&
+                entity.Get<Health>() is { Dead: false, CurrentHealth: > 0 })
+            {
+                ImportOrganics(in entity, sample, ref absorber, ref processes, storage.Compounds,
+                    overallSpeedModifier, delta);
+            }
         }
 
-        var hydrogen = entity.Has<CompoundAbsorber>() ? entity.Get<CompoundAbsorber>().LocalHydrogen : null;
         ProcessNode(ref processes, ref storage, overallSpeedModifier, delta, hydrogen);
     }
 
-    private void ImportOrganics(in Entity entity, Vector3 position, ref BioProcesses processes, CompoundBag bag,
-        float speed, float delta)
+    private void ImportOrganics(in Entity entity, Vector3 position, ref CompoundAbsorber absorber,
+        ref BioProcesses processes, CompoundBag bag, float speed, float delta)
     {
         var species = entity.Get<MicrobeSpeciesMember>().Species;
         var shape = species.Morphology;
@@ -1449,11 +1455,15 @@ public partial class ProcessSystem : BaseSystem<World, float>
             }
         }
 
-        ref var absorber = ref entity.Get<CompoundAbsorber>();
         double exposure = DissolvedOrganics.Exposure(in entity, species, absorber.AbsorptionRate);
         float imported = organics!.Import(position, shape.OrganicShare, exposure, bag, delta,
             Photosynthesis.PumpTransport(pumping * speed), absorber.ParticleImport);
-        if (imported > 0 && absorber.TotalAbsorbedCompounds is { } totals)
+        if (imported <= 0)
+            return;
+
+        // Import returns zero for a non-positive tick. Count only what reached this cell's reserve.
+        absorber.DissolvedUptakeRate = imported / delta;
+        if (absorber.TotalAbsorbedCompounds is { } totals)
         {
             const Compound dom = Compound.DissolvedOrganicMatter;
             totals[dom] = totals.GetValueOrDefault(dom) + imported;

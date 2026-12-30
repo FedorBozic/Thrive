@@ -8,7 +8,7 @@ using Godot;
 public partial class ExoenzymesCard : UptakeCard
 {
     internal const string IconPath = "res://assets/textures/gui/bevel/parts/ExoenzymesIcon.svg";
-    internal static readonly Color Tint = new("c69aff");
+    internal static readonly Color Tint = CellAppearance.TransportPigment;
 
 #pragma warning disable CA2213 // Child controls
     internal OrganelleDial Dissolved { get; } = new()
@@ -24,7 +24,7 @@ public partial class ExoenzymesCard : UptakeCard
     internal OrganelleDial Particulate { get; } = new()
     {
         Name = "Particulate",
-        Colour = new Color("f5b580"),
+        Colour = CellAppearance.HydrolasePigment,
         MaxValue = MorphologySettings.MaximumHydrolaseShare,
         Step = MorphologySettings.OrganicStep,
         ValueSuffix = "%",

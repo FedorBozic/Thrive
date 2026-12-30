@@ -35,6 +35,10 @@ uniform vec4 rhodopsin : source_color = vec4(0.0);
 // Arrangement, phase, spacing and skew from the pump's inherited origin.
 uniform vec4 rhodopsinPattern = vec4(0.0);
 
+// Local hydrolase site and the current feeding pulse. Still visible below the model detail cutoff.
+uniform vec4 digestionPulse = vec4(0.0);
+uniform vec2 organicCoat = vec2(0.0);
+
 // Retained ferric iron per unit of envelope area, scaled for display.
 uniform float ironDeposit : hint_range(0.0, 1.0) = 0.0;
 // Arrangement, angle of the first growth site, spread and skew from the iron pathways.
@@ -55,6 +59,7 @@ global uniform float microbeFluorescence;
 // UV2 carries the other two coordinates of the resting surface.
 varying float restHeight;
 varying vec2 physicalRest;
+varying float physicalHeight;
 
 // Projected section coordinates on rings and helices, or the view ray in the cube's own frame.
 varying vec3 wallProjection;
@@ -99,6 +104,7 @@ vec3 projectWall(vec3 point, vec3 normal, vec3 eye, vec3 tangent, float cap) {
 void vertex(){
     vec2 restPosition = VERTEX.xz;
     physicalRest = restPosition;
+    physicalHeight = VERTEX.y;
     restHeight = VERTEX.y;
     // On a helix the entire cross-section rises and falls. Sample pigments in the uncoiled tube.
     bool helix = bacterialOutline.x == -1.0 && bacterialOutline.y > 0.0;
@@ -664,6 +670,30 @@ void fragment(){
         }
         EMISSION += mix(pigment, vec3(1.0), 0.27) * (0.16 * patches.y + 0.94 * patches.z);
         ALPHA += (1.0 - ALPHA) * min(1.0, 0.78 * patches.x + 0.45 * patches.y + 0.84 * patches.z);
+    }
+
+    // Softly separate the two pigments on the rim, including when individual pores fade out.
+    if (organicCoat.x > 0.0) {
+        vec3 p = vec3(physicalRest.x, physicalHeight, physicalRest.y) / max(0.3, abs(bacterialFrame.x));
+        float mottling = sin(dot(p, vec3(4.4, -2.7, 3.9)) + 1.3 * sin(3.4 * p.z + 2.7 * p.y));
+        float amber = smoothstep(1.0 - 1.6 * organicCoat.y, 1.4 - 1.1 * organicCoat.y, mottling);
+        vec3 pigment = mix(vec3(0.17, 0.46, 0.42), vec3(0.62, 0.39, 0.18), amber);
+        float amount = mix(organicCoat.x, organicCoat.y, amber) * (1.0 - flash);
+        amount *= smoothstep(0.44, 0.97, radius) * (0.32 + 0.24 * abs(mottling));
+        if (wireframeMode) {
+            EMISSION = mix(EMISSION, pigment * (0.38 + 1.25 * length(EMISSION)), amount * 0.76);
+        } else {
+            ALBEDO = mix(ALBEDO, pigment * 0.56, amount * 0.34);
+            EMISSION += pigment * amount * 0.41;
+        }
+        ALPHA += (1.0 - ALPHA) * 0.36 * amount;
+    }
+
+    if (digestionPulse.w > 0.0) {
+        vec3 fromSite = vec3(physicalRest.x, physicalHeight, physicalRest.y) - digestionPulse.xyz;
+        float glow = exp(-7.0 * dot(fromSite, fromSite)) * digestionPulse.w * (1.0 - flash);
+        EMISSION += vec3(0.86, 0.51, 0.20) * glow * (wireframeMode ? 0.92 : 0.58);
+        ALPHA += (1.0 - ALPHA) * 0.42 * glow;
     }
 
     // Follow the silhouette without increasing cell size. Keep surface deposits above the wall.

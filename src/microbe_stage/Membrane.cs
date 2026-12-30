@@ -25,6 +25,8 @@ public partial class Membrane : MeshInstance3D
     private static readonly StringName CellX = new("cellX");
     private static readonly StringName CellY = new("cellY");
     private static readonly StringName CellZ = new("cellZ");
+    private static readonly StringName DigestionPulse = new("digestionPulse");
+    private static readonly StringName UptakeGlow = new("uptakeGlow");
 
     private readonly StringName healthParameterName = new("healthFraction");
     private readonly StringName wigglynessParameterName = new("wigglyNess");
@@ -55,6 +57,8 @@ public partial class Membrane : MeshInstance3D
     private Texture2D? albedoTexture;
 
     private List<ShaderMaterial>? appendageMaterials;
+    private MeshInstance3D? enzymeMesh;
+    private ShaderMaterial? enzymeMaterial;
 
     /// <summary>
     ///   Shared cache data about the calculated points for this membrane. This is not disposed as the cache manager
@@ -74,6 +78,10 @@ public partial class Membrane : MeshInstance3D
     private float sulfurDeposit;
     private float ironDeposit;
     private float relativeSurfaceArea = 1;
+    private float uptakeGlow;
+    private int hydrolaseShare;
+    private Vector3 digestionSite;
+    private float digestionTime;
     private float healthFraction = 1.0f;
     private float wigglyNess = 1.0f;
     private float sizeWigglyNessDampeningFactor = 0.22f;
@@ -215,6 +223,8 @@ public partial class Membrane : MeshInstance3D
     ///   Quick radius value for the membrane size
     /// </summary>
     public float EncompassingCircleRadius => membraneData.Radius;
+
+    internal ShaderMaterial? EnzymeMaterial => enzymeMaterial;
 
     internal (float Compliance, float Strength) PreviewStroke { get; set; }
 
@@ -613,6 +623,49 @@ public partial class Membrane : MeshInstance3D
             new Color(appearance.ThylakoidColour, appearance.ThylakoidPacking));
         MembraneShaderMaterial.SetShaderParameter(wallThicknessParameter, appearance.WallThickness);
         MembraneShaderMaterial.SetShaderParameter(restingTintParameter, tint);
+        SetExoenzymes(appearance.OrganicShare, appearance.HydrolaseShare);
+    }
+
+    internal void UpdateDissolvedUptake(float rate, float delta)
+    {
+        if (rate <= 0 && uptakeGlow == 0)
+            return;
+
+        // More surface already carries more pores. Scale their brightness by the flux per area,
+        // with a square root to keep slow background feeding visible beside a saturated plume.
+        double maximum = DissolvedOrganics.MaximumRate(MorphologySettings.MaximumOrganicShare, relativeSurfaceArea);
+        float target = MathF.Sqrt((float)Math.Clamp(rate / maximum, 0, 1));
+        if (target == uptakeGlow)
+            return;
+
+        // Smooth over fixed simulation ticks and fade back to the resting pigment after leaving a cloud.
+        uptakeGlow = Mathf.Lerp(uptakeGlow, target, 1 - MathF.Exp(-12 * delta));
+        if (Math.Abs(uptakeGlow - target) < 0.001f)
+            uptakeGlow = target;
+
+        enzymeMaterial!.SetShaderParameter(UptakeGlow, uptakeGlow);
+    }
+
+    internal void UpdateDigestion(Vector2? contact, float delta)
+    {
+        if (hydrolaseShare == 0 || (contact == null && digestionTime <= 0))
+            return;
+
+        // A contact gives a short amber pulse. Sustained feeding can retrigger it, but drawing
+        // several frames of the same simulation tick does not keep restarting the animation.
+        const float duration = 0.55f;
+        if (contact is { } point && digestionTime <= 0)
+        {
+            digestionSite = membraneData.Enzymes.ContactSite(this, point, hydrolaseShare);
+            digestionTime = duration;
+        }
+
+        digestionTime = Math.Max(0, digestionTime - delta);
+        float phase = digestionTime / duration;
+        float strength = MathUtils.SmoothStep(phase) * MathUtils.SmoothStep((1 - phase) * 6);
+        var pulse = new Vector4(digestionSite.X, digestionSite.Y, digestionSite.Z, strength);
+        MembraneShaderMaterial!.SetShaderParameter(DigestionPulse, pulse);
+        enzymeMaterial!.SetShaderParameter(DigestionPulse, pulse);
     }
 
     internal void UpdateCytoplasmSpill(float progress, Dictionary<PlacedOrganelle, Node3D>? visuals,
@@ -804,6 +857,7 @@ public partial class Membrane : MeshInstance3D
         using var links = Variant.From(offsets);
         MembraneShaderMaterial!.SetShaderParameter(filamentLinksParameter, links);
         EngulfShaderMaterial!.SetShaderParameter(filamentLinksParameter, links);
+        enzymeMaterial?.SetShaderParameter(filamentLinksParameter, links);
     }
 
     private void ApplyBend(FilamentMotion motion)
@@ -820,6 +874,61 @@ public partial class Membrane : MeshInstance3D
     {
         MembraneShaderMaterial!.SetShaderParameter(parameter, value);
         EngulfShaderMaterial!.SetShaderParameter(parameter, value);
+        enzymeMaterial?.SetShaderParameter(parameter, value);
+    }
+
+    private void SetExoenzymes(int transport, int hydrolases)
+    {
+        if (transport <= 0 && enzymeMesh == null)
+            return;
+
+        MembraneShaderMaterial!.SetShaderParameter("organicCoat", new Vector2(
+            (float)transport / MorphologySettings.MaximumOrganicShare,
+            (float)hydrolases / MorphologySettings.MaximumHydrolaseShare));
+
+        if (hydrolaseShare != hydrolases || (digestionTime > 0 && enzymeMesh?.Mesh != membraneData.Enzymes.Geometry))
+        {
+            digestionTime = 0;
+            MembraneShaderMaterial!.SetShaderParameter(DigestionPulse, Vector4.Zero);
+            enzymeMaterial?.SetShaderParameter(DigestionPulse, Vector4.Zero);
+        }
+
+        hydrolaseShare = hydrolases;
+        if (transport <= 0)
+        {
+            uptakeGlow = 0;
+            enzymeMesh?.QueueFree();
+            enzymeMesh = null;
+            enzymeMaterial = null;
+            return;
+        }
+
+        if (enzymeMesh == null)
+        {
+            enzymeMaterial = new ShaderMaterial
+            {
+                Shader = GD.Load<Shader>("res://shaders/Exoenzymes.gdshader"),
+                RenderPriority = MembraneShaderMaterial!.RenderPriority + 1,
+            };
+            enzymeMesh = new MeshInstance3D
+            {
+                Name = "Exoenzymes",
+                MaterialOverride = enzymeMaterial,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            };
+            AddChild(enzymeMesh);
+            enzymeMaterial.SetShaderParameter(wigglynessParameterName,
+                MembraneShaderMaterial.GetShaderParameter(wigglynessParameterName));
+            enzymeMaterial.SetShaderParameter(movementWigglynessParameterName,
+                MembraneShaderMaterial.GetShaderParameter(movementWigglynessParameterName));
+            enzymeMaterial.SetShaderParameter("filamentFrame",
+                MembraneShaderMaterial.GetShaderParameter("filamentFrame"));
+        }
+
+        var surface = membraneData.Enzymes;
+        enzymeMesh.Mesh = surface.Geometry;
+        enzymeMesh.ExtraCullMargin = ExtraCullMargin + 0.5f;
+        enzymeMaterial!.SetShaderParameter("expression", new Vector3(transport, hydrolases, surface.Radius));
     }
 
     private void ResetCytoplasmMotion()
@@ -981,6 +1090,7 @@ public partial class Membrane : MeshInstance3D
     {
         MembraneShaderMaterial!.SetShaderParameter(parameter, value);
         EngulfShaderMaterial!.SetShaderParameter(parameter, value);
+        enzymeMaterial?.SetShaderParameter(parameter, value);
         if (appendageMaterials == null)
             return;
 

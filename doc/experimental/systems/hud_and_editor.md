@@ -61,6 +61,11 @@ The Proteins ring links each contribution to its dial. The Membrane ring links
 the cost of transport to DOM uptake.
 Remove the card to stop both processes. Adding it back restores inherited settings.
 
+The teal and amber dials control the [surface proteins](cellular_biology.md#exoenzymes-on-the-membrane)
+in both editor views. During each four-second preview the teal pores brighten and
+fade as if crossing a DOM plume. With POM digestion enabled, a separate amber flash
+shows contact with a particle. Neither demonstration changes food or storage.
+
 In a seed 101 Godot 4.8 editor preview, moving from a fresh installation to 10% DOM
 and 5% POM left 45 MP and raised total protein load from 46% before installation to 61%.
 Removing the card restored 46%. Undo restored both slices and 61% total load.
