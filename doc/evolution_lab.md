@@ -321,8 +321,8 @@ worlds are sensitivity checks, not independent estimates of evolutionary odds.
 ### Reciprocal invasions
 
 Calibration also writes `invasions.csv`. Each world runs 18 cultures for 12
-rounds with both populations free to change. Two identical strains each allocate
-20% to nutrient transport. Each starts at 25 cells/µL in one direction and
+rounds with both populations free to change. Two identical strains compete for
+the same glucose. Each starts at 25 cells/µL in one direction and
 1,000 in the other. Initial glucose stock is 0.25, 1 or 6. After each withdrawal,
 feed restores 0%, 8% or 100% of the deficit to that starting stock. This feed
 applies only in the experiment.
@@ -834,6 +834,10 @@ Version 1 required support for the entire arrival. Version 2 also checks that th
 departure delivers exactly the supported portion of the offer.
 
 ### Food chain records
+
+For bacteria, `Species[].MetabolismShare` is 100 minus `OrganicShare` and `HydrolaseShare`.
+The three shares are percentages. `Physiology.MetabolismFactor` also accounts for
+crowding. The `GrowthShare` in Calibration is a comparison of final populations.
 
 `Species[].Energy[]` records the patch in `ID`. Its `Flows` list gives the structured
 inputs to the editor food chain. Each entry contains `Kind`, `Compound`, the supplying

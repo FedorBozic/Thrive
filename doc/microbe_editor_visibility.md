@@ -14,8 +14,8 @@ Checked items have a destination in the new layout. Open items need a follow-up 
   storage time to trace the contributing cards. Arrows point towards readings that increase
   and away from those that decrease. Blue indicates a benefit and red a drawback.
   Larger shares draw thicker, brighter lines. The two membrane dials narrow the links.
-- [x] **Protein allocation** shows growth, the fixed 20% nutrient share, three
-  transporter settings, organic uptake, extracellular enzymes and the remaining metabolic share.
+- [x] **Protein allocation** shows ammonia and phosphate transport, organic uptake,
+  extracellular enzymes and the remaining metabolic share.
 - [x] **Installed systems** — select the organelle icon to preview available upgrades for
   the selected copy. **Apply** confirms the change. Select the reaction to inspect it. Hover a dial for
   level and cost, or focus it and use the arrow keys. Use the copy selector for repeated systems.

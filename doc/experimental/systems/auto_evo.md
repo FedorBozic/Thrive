@@ -23,7 +23,7 @@ The remaining sections describe the earlier experiments and comparison path.
    combined ammonia and phosphate growth cost. Divide each nutrient cost by its
    [transport rate](metabolism.md#nutrient-transport) at the habitat concentration, adding feasible
    fixation to the ammonia rate. Clade mutations can tune ammonia or phosphate independently
-   or try a transporter combination. The other nutrient slider does not enter these two waits.
+   or try a transporter combination. Glucose, iron and sulfide retain their own uptake curves.
    This estimates sustained exposure within the habitat. Individual
    trips between clouds are a live-stage effect. No access to a required compound gives zero
    fitness. The reciprocal of the mean sets the potential growth rate. For bacterial
@@ -63,15 +63,17 @@ The remaining sections describe the earlier experiments and comparison path.
 
 ### Bacterial foraging
 
-The [nutrient transport](metabolism.md#nutrient-transport) share is fixed at 20%.
-Auto-Evo can change growth allocation and specialise transporters. The clade search
-can vary ammonia and phosphate independently. Organic uptake and hydrolases still
-compete with metabolism for protein.
+The clade search can specialise [nutrient transport](metabolism.md#nutrient-transport)
+for ammonia and phosphate independently. Division depends on energy and nutrient
+supply. Organic uptake and hydrolases compete with metabolism for protein. Neither
+growth nor general uptake has a separate allocation or mutation.
 
 [Mutation plans](../../../simulation_parameters/common/evolutionary_strategies.json) offer the
 policies from the [tide pool trials](metabolism.md#photoferrotrophy-in-tide-pools) across diets.
 `ChangeForaging` can change behaviour alone or set individual transporter biases at their editor
-MP costs. The presets include all Traces and Peak ammonia, Traces phosphate, Peak Other.
+MP costs. The presets pair Traces phosphate with either Traces or Peak ammonia.
+Both cost 30 MP from neutral. The [comparison with the former shared setting](../experiments/established_findings.md#removing-the-shared-transporter-setting)
+also covers iron, sulfide and glucose consumption.
 The [photoferrotroph niche](../../../simulation_parameters/common/ecological_niches.json)
 also offers the mixed preset and drifting together with acquisition of the pathway.
 Swimming proposals can acquire a flagellum and, for directed swimming, a chemoreceptor under

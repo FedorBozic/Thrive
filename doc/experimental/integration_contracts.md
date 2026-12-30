@@ -216,8 +216,9 @@ Rates are per representative day.
 - For [membrane uptake](systems/metabolism.md#nutrient-transport), convert the remaining
   background in a 95 × 95 sample and the footprint-weighted grid excess back to µM using
   their respective water volumes. Sum the concentrations before applying the per-solute rate
-  limit. Ammonia, phosphate and the remaining solutes use three independent turnover
-  factors within a fixed 20% protein allocation. Organic uptake has a separate budget.
+  limit. Ammonia and phosphate have independent turnover factors. For glucose, iron
+  and sulfide the factor is one. Tuning costs MP only. Organic uptake and hydrolases draw on the
+  metabolic protein budget and only organic uptake adds transporter area.
   Split demand in proportion to the two concentrations and record actual bag gains.
 - [Chemoreception](systems/metabolism.md#compound-specific-chemoreception) compares the
   same two concentrations at points, using one pixel for grid excess. Include pending

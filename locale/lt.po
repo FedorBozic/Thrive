@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 03:41+0100\n"
+"POT-Creation-Date: 2026-12-30 02:05+0100\n"
 "PO-Revision-Date: 2026-12-18 15:18+0000\n"
 "Last-Translator: Eimantas <mazeika.eimantas@gmail.com>\n"
 "Language-Team: Lithuanian <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/lt/>\n"
@@ -522,9 +522,6 @@ msgstr "Reikšmė, naudojama generuojant pasaulį, kuri turi būti teigiamas sve
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
 
-msgid "BACTERIAL_GROWTH"
-msgstr ""
-
 msgid "BACTERIAL_METABOLISM"
 msgstr ""
 
@@ -548,9 +545,6 @@ msgstr ""
 #, fuzzy
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Chemosintezė"
-
-msgid "BACTERIAL_UPTAKE"
-msgstr ""
 
 msgid "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 msgstr ""

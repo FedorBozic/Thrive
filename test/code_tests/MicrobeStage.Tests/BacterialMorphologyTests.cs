@@ -19,7 +19,7 @@ public class BacterialMorphologyTests
     [Fact]
     public void SpeculativeFormsUseAdjacentTransitionsAndKeepSharedControls()
     {
-        var original = new MorphologySettings(0, 0, 0, 100, 5, OrganicShare: 10, HydrolaseShare: 5);
+        var original = new MorphologySettings(0, 0, 0, 100, OrganicShare: 10, HydrolaseShare: 5);
         var square = original.ChangeForm(BacterialForm.Square) with { Angularity = 95 };
         var cube = square.ChangeForm(BacterialForm.Cube);
         Assert.True(square.CanEvolveTo(cube.Form, Transitions));
@@ -94,7 +94,7 @@ public class BacterialMorphologyTests
     [Fact]
     public void FilamentMotorsCompeteForProteinWithoutChangingTheRestingBody()
     {
-        var rod = new MorphologySettings(90, 0, 0, -65, 10);
+        var rod = new MorphologySettings(90, 0, 0, -65);
         var flexible = rod.ChangeForm(BacterialForm.Filament);
         Assert.True(rod.CanEvolveTo(flexible.Form, Transitions));
         Assert.False(rod.CanEvolveTo(BacterialForm.Helix, Transitions));
@@ -124,18 +124,18 @@ public class BacterialMorphologyTests
     }
 
     [Theory]
-    [InlineData(-15, 70)]
-    [InlineData(15, 40)]
-    [InlineData(-5, 60)]
-    public void ProteinAllocationConservesExpressionWithoutChangingShape(int growth, int metabolism)
+    [InlineData(0, 0, 100)]
+    [InlineData(5, 0, 95)]
+    [InlineData(15, 10, 75)]
+    public void ProteinAllocationConservesExpressionWithoutChangingShape(int organic, int enzymes, int metabolism)
     {
         var shape = new MorphologySettings(60, 10, -30, 50);
-        var altered = shape with { GrowthChange = growth };
+        var altered = shape with { OrganicShare = organic, HydrolaseShare = enzymes };
         Assert.Equal(metabolism, altered.MetabolismShare);
-        Assert.Equal(100, altered.GrowthShare + MorphologySettings.NutrientTransportShare + altered.MetabolismShare);
+        var budget = BacterialPhysiology.Calculate([], altered);
+        Assert.Equal(MathF.Sqrt(metabolism / 100.0f), budget.MetabolismFactor);
+        Assert.Equal(1.0f, budget.UptakeFactor);
         Assert.Equal(shape, altered.Geometry);
-        Assert.Equal(shape.MutationCostTo(altered), altered.MutationCostTo(shape));
-        Assert.Equal(0.5 * Math.Abs(growth), shape.MutationCostTo(altered));
         Assert.Equal(0, altered.MutationCostTo(altered));
     }
 
@@ -189,7 +189,7 @@ public class BacterialMorphologyTests
     [Fact]
     public void MembraneCompositionIsIndependentOfBodyPlanAndPaidPerStep()
     {
-        var parent = new MorphologySettings { GrowthChange = 5, AmmoniaBias = -1 };
+        var parent = new MorphologySettings { OrganicShare = 5, AmmoniaBias = -1 };
         var reinforced = parent with { Composition = MembraneComposition.Reinforced };
         var tight = parent with { Composition = MembraneComposition.HighlyReinforced };
         Assert.Equal((1.0, 0.0), parent.MembraneProperties);
@@ -210,18 +210,18 @@ public class BacterialMorphologyTests
         var trace = parent with { AmmoniaBias = -3 };
         var peak = parent with { AmmoniaBias = 3 };
         Assert.Equal(parent.Geometry, trace.Geometry);
-        Assert.Equal(55, peak.MetabolismShare);
+        Assert.Equal(100, peak.MetabolismShare);
         Assert.Equal(parent.MetabolismShare, trace.MetabolismShare);
         Assert.Equal(15, parent.MutationCostTo(trace));
         Assert.Equal(30, trace.MutationCostTo(peak));
-        var mixed = peak with { PhosphateBias = -3, OtherNutrientBias = 1 };
+        var mixed = peak with { PhosphateBias = -3 };
         var budget = BacterialPhysiology.Calculate([], mixed);
         Assert.Equal(1, budget.UptakeFactor);
-        Assert.Equal(0.1f, budget.MembraneLoad);
+        Assert.Equal(0, budget.MembraneLoad);
         Assert.Equal(1, budget.MetabolismFactor);
         Assert.Equal(parent.Geometry, mixed.Geometry);
-        Assert.Equal(35, parent.MutationCostTo(mixed));
-        Assert.Equal(20, mixed.MutationCostTo(peak));
+        Assert.Equal(30, parent.MutationCostTo(mixed));
+        Assert.Equal(15, mixed.MutationCostTo(peak));
         Assert.Equal(mixed, mixed.ChangeForm(BacterialForm.Rod).RestoreForm(parent));
     }
 
@@ -263,27 +263,37 @@ public class BacterialMorphologyTests
     [Theory]
     [InlineData(Compound.Ammonia)]
     [InlineData(Compound.Phosphates)]
-    [InlineData(Compound.Iron)]
-    [InlineData(Compound.Hydrogensulfide)]
-    [InlineData(Compound.Glucose)]
-    public void TransportCurvesCrossAndScaleWithAreaAndEfficiency(Compound compound)
+    public void SpecialisedTransportCurvesCross(Compound compound)
     {
-        var shape = new MorphologySettings { AmmoniaBias = -3, PhosphateBias = -3, OtherNutrientBias = -3 };
+        var shape = new MorphologySettings { AmmoniaBias = -3, PhosphateBias = -3 };
         var trace = new NutrientUptake(1, new BacterialGeometry(shape));
         var peak = new NutrientUptake(1, new BacterialGeometry(shape with
         {
             AmmoniaBias = 3,
             PhosphateBias = 3,
-            OtherNutrientBias = 3,
         }));
         var normal = new NutrientUptake(1, null);
-        var large = new NutrientUptake(0.5f, new BacterialGeometry(new MorphologySettings { VolumeChange = 700 }));
         var solute = Solute(compound);
         Assert.Equal(0, trace.For(solute).Rate(0));
         Assert.True(trace.For(solute).Rate(1e-5) > normal.For(solute).Rate(1e-5));
         Assert.True(normal.For(solute).Rate(1e-5) > peak.For(solute).Rate(1e-5));
         Assert.True(trace.For(solute).Rate(1000) < normal.For(solute).Rate(1000));
         Assert.True(normal.For(solute).Rate(1000) < peak.For(solute).Rate(1000));
+    }
+
+    [Theory]
+    [InlineData(Compound.Ammonia)]
+    [InlineData(Compound.Phosphates)]
+    [InlineData(Compound.Iron)]
+    [InlineData(Compound.Hydrogensulfide)]
+    [InlineData(Compound.Glucose)]
+    public void NeutralTransportUsesCompoundKineticsAndScalesWithAreaAndEfficiency(Compound compound)
+    {
+        var normal = new NutrientUptake(1, null);
+        var large = new NutrientUptake(0.5f, new BacterialGeometry(new MorphologySettings { VolumeChange = 700 }));
+        var solute = Solute(compound);
+        Assert.Equal(solute.Uptake!.Value, normal.For(solute));
+        Assert.Equal(0, large.For(solute).Rate(0));
         Assert.Equal(2 * normal.For(solute).Rate(1),
             large.For(solute).Rate(1), 6);
     }
@@ -428,7 +438,7 @@ public class BacterialMorphologyTests
     [Fact]
     public void BranchingUsesReversibleStepsAndKeepsSharedDimensions()
     {
-        var sphere = new MorphologySettings(0, 0, 0, 100, 5);
+        var sphere = new MorphologySettings(0, 0, 0, 100);
         Assert.True(sphere.CanEvolveTo(BacterialForm.SingleStalk, Transitions));
         Assert.False(sphere.CanEvolveTo(BacterialForm.TwinStalks, Transitions));
         Assert.False(sphere.CanEvolveTo(BacterialForm.Star, Transitions));
@@ -471,7 +481,7 @@ public class BacterialMorphologyTests
     [Fact]
     public void FormTransitionsUseOneReversibleStepAndPreserveAllocation()
     {
-        var ancestor = new MorphologySettings(0, 0, 0, 150, 5, OrganicShare: 10, HydrolaseShare: 5);
+        var ancestor = new MorphologySettings(0, 0, 0, 150, OrganicShare: 10, HydrolaseShare: 5);
         foreach (var form in Enum.GetValues<BacterialForm>())
         {
             var current = ancestor.ChangeForm(form);

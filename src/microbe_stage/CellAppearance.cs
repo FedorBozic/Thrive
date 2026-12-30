@@ -89,7 +89,7 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
         if (morphology is not { } shape)
             return new CellAppearance(body, packing, body, 0, WallThickness: wallThickness);
 
-        // Transport sites occupy the film but have no assigned pigment. Their contribution is pale
+        // Organic transport sites occupy the film but have no assigned pigment. Their contribution is pale
         // like the basal membrane. Overbooking caps coverage without changing relative pigment shares.
         float load = BacterialPhysiology.CalculateMembraneLoad(shape, (float)(basalSurface + surface.Amount),
             out float transportArea);

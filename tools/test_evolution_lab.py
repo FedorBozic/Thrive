@@ -2290,6 +2290,12 @@ class CalibrationTests(unittest.TestCase):
             self.assertEqual(invasion_trials(folder, 3, fixed_transport=True), rows)
             with self.assertRaises(ValueError):
                 invasion_trials(folder, 3, fixed_transport=False)
+            for row in rows:
+                del row["Transport"]
+            path.write_text(json.dumps(rows))
+            self.assertEqual(invasion_trials(folder, 3, fixed_transport=True), rows)
+            with self.assertRaises(ValueError):
+                invasion_trials(folder, 3, fixed_transport=False)
             for field in ("Stock", "Resident", "OtherSelected", "Energy", "Round"):
                 path.write_text(json.dumps([rows[0], dict(rows[1], **{field: 0}), *rows[2:]]))
                 with self.assertRaises(ValueError):

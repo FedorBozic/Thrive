@@ -388,18 +388,20 @@ investments. The cytoplasmic colour still represents the species in single-colou
 The membrane uses its own mixture, with the same individual hue shift. Neither depends on current
 turnover. Nucleated cells retain their area-based mixture.
 
-The basal membrane and both kinds of transport site count towards surface occupancy. They contribute
+The basal membrane and organic transport sites count towards surface occupancy. They contribute
 a weak blue background at the same quarter strength as the cytoplasm anchor. The membrane's coverage
 sets the width and intensity of the tinted edge. Both coverage and interior packing saturate at full
 capacity. Each mixture uses all the demand even above capacity so a late addition still has a share.
 
 At reference volume, one unit of acetogenesis and one of rhodopsin occupy 30% and 12% of the
-interior and 6% and 28% of the surface. Including the anchor and default transport sites gives
-62% cytoplasm and 48% membrane use. Acetogenesis contributes 71% of the two systems' interior
+interior and 6% and 28% of the surface. Including the anchor gives
+62% cytoplasm and 38% membrane use. Acetogenesis contributes 71% of the two systems' interior
 pigment and rhodopsin contributes 82% of their surface pigment.
 
-The two Godot 4.8 captures in `reports/lab/membrane-pigmentation/` compare the same cells in daylight
-and dark vents. The lower row uses volume 8, elongation −15, nutrient transport share 5% and half
+Earlier captures that specify a nutrient transport share predate removal of the general
+membrane reservation. The two Godot 4.8 captures in `reports/lab/membrane-pigmentation/`
+compare the same cells in daylight and dark vents. The lower row uses volume 8,
+elongation −15, nutrient transport share 5% and half
 display scale. Eleven systems at baseline expression fit without overbooking. Ten green thylakoids
 and one purple pump give thylakoids 93.0% of the two pigments' interior weight and 92.6% of their
 surface weight. `PhotosynthesisTests` also checks both extremes under overload. `WaterOpticsTests`
@@ -439,7 +441,7 @@ All 44 biological snapshots matched the membrane pigmentation build in the four 
 **After `757f62ce22`.** [CellAppearance](../../../src/microbe_stage/CellAppearance.cs) uses the
 expressed surface demand of all rhodopsin pumps divided by the cell's membrane capacity. If
 the surface is overbooked, each system gets its proportional share of the total demand,
-including the basal membrane and transport sites. The pump pigment comes from the pathway.
+including the basal membrane and organic transport sites. The pump pigment comes from the pathway.
 Purple thylakoids alone produce sheets without patches.
 
 The [membrane shader](../../../shaders/Membrane.gdshader) places the patches on the resting

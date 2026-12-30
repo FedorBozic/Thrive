@@ -191,15 +191,21 @@ remains a patch process. See [population accounting](auto_evo.md#organic-import)
 
 ## Nutrient transport
 
-Bacteria reserve 20% of protein for nutrient transport. The sites occupy 10% of the
-ancestral membrane area per unit of relative volume. Growth starts at 25% and metabolism
-at 55%. With maximum growth (40%), [organic uptake](#dissolved-organic-carbon) (15%) and
-extracellular enzymes (10%), metabolism retains 15%. Organic uptake has its own sites
-and protein cost. Both routes lose efficiency when the membrane is crowded.
+The metabolic protein share starts at 100%. Subtract [organic uptake](#dissolved-organic-carbon)
+(0–15%) and extracellular enzymes (0–10%), leaving at least 75%. For a remaining fraction
+`m`, enzyme capacity is `relative volume × m`. Multiply process speed by `√m` and apply
+the tightest cytoplasm, membrane or enzyme capacity limit. Organic transporters use
+22% of the ancestral surface per unit of relative volume at 10% expression.
+
+Ordinary solutes use the accessible membrane without a separate protein or surface
+reservation. Crowding still limits both solute and organic uptake. In live play, cells
+use their stored compounds to grow. The growth rate limit, when enabled, depends on
+body size. The protein budget adds no multiplier to that limit.
 
 In Systems → Protein allocation, ammonia and phosphate each have a seven-position
-slider from Traces to Peak. Other sets glucose, iron and hydrogen sulfide together. All three
-start in the middle. Each step from the inherited position costs 5 MP before modifiers.
+slider from Traces to Peak. Both start in the middle. Each step from the inherited
+position costs 5 MP before modifiers. Glucose, iron and hydrogen sulfide retain their
+[individual neutral curves](../experiments/established_findings.md#removing-the-shared-transporter-setting).
 For example, moving ammonia to Peak and phosphate to Traces from the middle costs 30 MP.
 Tuning leaves the protein shares and membrane occupancy unchanged. A trace specialist benefits from long
 exposure to dilute water. A peak specialist can collect a larger dose before leaving a rich
@@ -211,7 +217,8 @@ started each generation with full background and could retain AI cells in the sa
 
 [NutrientUptake](../../../src/microbe_stage/NutrientUptake.cs) uses the
 [local concentration](../integration_contracts.md#a-reference-water-sample) C in µM.
-For slider position b from −3 to 3 set t = 2^(b/3). Each solute has its own rate in bag
+For ammonia and phosphate set t = 2^(b/3) at slider position b from −3 to 3.
+For glucose, iron and hydrogen sulfide use t = 1. Each solute has its own rate in bag
 units per gameplay second, `area × efficiency × V × t × C / (C + K × t³)`. Area is relative
 to the ancestral sphere. Efficiency includes membrane absorption and surface crowding.
 The `Uptake` entries in
@@ -233,6 +240,10 @@ limit collection. Uptake preserves dilute remainders. Advection skips grid squar
 a combined density of 0.001. Unused sulfide still enters from clouds only. Hydrogen and
 the organic matter pools retain their separate models.
 
+A [laboratory comparison of capture sites](../experiments/established_findings.md#diminishing-returns-on-nutrient-capture)
+tested diminishing returns with fixed saturated throughput and a membrane cost.
+Both alternatives remain experimental.
+
 ### Collection and growth trials
 
 The [Godot tests](../../../test/microbe_stage.tests/SulfideSourceTests.cs) run absorption
@@ -249,17 +260,21 @@ dose of each nutrient. Times in seconds measure readiness to divide.
 | 11 deposits of 2 units, repeatedly revisited | 173.10 | **146.65** | 307.35 |
 
 In separate stationary controls with the same seed, the middle setting took 70.70 s at both
-the starting vent and the pond. On the generated vent map, a 0.05 s sulfide sample at
-(−20, 0, 0) favoured Traces, while one at the central outlet favoured Peak. The origin already
-overlaps the plume edge at sampling radius 3, where the middle setting beat Traces.
+the starting vent and the pond. The current vent test checks that a 0.05 s sulfide
+sample at the central outlet exceeds one at (−20, 0, 0). Changing either nutrient
+setting leaves sulfide collection unchanged at both positions. The origin already
+overlaps the plume edge at sampling radius 3.
 
 These comparisons isolate collection and growth. They omit steering, ATP expenditure,
 competition and advection. The following trials put those effects back in.
 
 ### Live foraging trials
 
-The first experiment used one shared slider. To repeat these settings, set all three sliders
-to the same position. See [independent specialisation](#independent-specialisation) for the follow-up.
+These archived trials predate removal of the Other setting for glucose, iron and
+hydrogen sulfide. The first experiment used one shared slider. The
+[independent specialisation](#independent-specialisation) trials used three. Current
+trial designs retain the recorded ammonia and phosphate settings and use neutral
+kinetics for the other solutes.
 
 **Diagnostic on `codex/granular-uptake` from `8dc0f1321`.** The headless Godot 4.8 Microbe Stage
 initialised the seed 101–103 vent and pond founders on normal difficulty with their starting
@@ -841,7 +856,7 @@ the stage's periodic update of patch sunlight within a cycle. The new driver cal
 zero on every start with the default 180 s day. Rerun all four acetogenesis
 controls on each seed under the same lighting.
 
-**Drift control.** Other tunes iron uptake as well as glucose and sulfide. After
+**Drift control.** In this experiment Other tuned iron uptake as well as glucose and sulfide. After
 observing local iron shortage, add a drifter with the swimmers' Peak ammonia,
 Traces phosphate and Peak Other. Both drifters lack the motor and receptor.
 Their maintenance is 1.20 versus 1.29 for swimmers with photoferrotrophy.

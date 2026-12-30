@@ -6,7 +6,7 @@ using SharedBase.Archive;
 /// </summary>
 public class MorphologyActionData : EditorCombinableActionData<CellType>
 {
-    public const ushort SERIALIZATION_VERSION = 7;
+    public const ushort SERIALIZATION_VERSION = 8;
 
     public MorphologyActionData(MorphologySettings previous, MorphologySettings next)
     {
@@ -37,7 +37,7 @@ public class MorphologyActionData : EditorCombinableActionData<CellType>
 
         MorphologySettings ReadShape()
         {
-            return MorphologySettings.Read(reader, version >= 2, version >= 3, version >= 4, version >= 5,
+            return MorphologySettings.Read(reader, version >= 2, version is >= 3 and < 8, version >= 4, version >= 5,
                 version >= 6, version >= 7);
         }
 

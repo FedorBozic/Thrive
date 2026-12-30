@@ -230,8 +230,10 @@ public class MicrobeEditorTests
         {
             card.InitializeDetails((Control)component.FindChild("Morphology", true, false));
             AssertThat(component.FindChild("MembraneTypes", true, false)).IsNull();
+            AssertThat(card.Details.HasNode("Morphology/Growth")).IsFalse();
+            AssertThat(card.Details.HasNode("Morphology/GrowthRow")).IsFalse();
             AssertThat(card.Details.HasNode("Morphology/Transport")).IsFalse();
-            AssertThat(card.Details.HasNode("Morphology/TransportRow/Value")).IsTrue();
+            AssertThat(card.Details.HasNode("Morphology/TransportRow")).IsFalse();
             AssertThat(card.Details.HasNode("Morphology/TransportTuning")).IsTrue();
             AssertThat(card.Details.HasNode("Morphology/OrganicRow/Organic")).IsTrue();
             AssertThat(card.Details.HasNode("Morphology/HydrolaseRow/Hydrolase")).IsTrue();
@@ -326,7 +328,7 @@ public class MicrobeEditorTests
     {
         using var fixture = new MicrobeEditorTestFixture(false);
         fixture.Invoke("InitializeMorphologyControls");
-        var mixed = new MorphologySettings { AmmoniaBias = 3, PhosphateBias = -3, OtherNutrientBias = 1 };
+        var mixed = new MorphologySettings { AmmoniaBias = 3, PhosphateBias = -3 };
         foreach (var shape in new[] { mixed, mixed with { PhosphateBias = 2 }, default })
         {
             fixture.Invoke("UpdateMorphologyControls", shape);
@@ -339,7 +341,7 @@ public class MicrobeEditorTests
     public void FormTreeUsesInheritedNeighboursAndCurrentPrices()
     {
         var selector = new BacterialFormSelector();
-        var original = new MorphologySettings(0, 0, 0, 50, 5);
+        var original = new MorphologySettings(0, 0, 0, 50, OrganicShare: 5);
         var current = original;
         try
         {

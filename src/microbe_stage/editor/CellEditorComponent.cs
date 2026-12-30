@@ -15,7 +15,7 @@ public partial class CellEditorComponent :
     HexEditorComponentBase<ICellEditorData, CombinedEditorAction, EditorAction, OrganelleTemplate, CellType>,
     ICellEditorComponent, IArchiveUpdatable
 {
-    public const ushort SERIALIZATION_VERSION = 8;
+    public const ushort SERIALIZATION_VERSION = 9;
 
     [Export]
     public bool IsMulticellularEditor;
@@ -117,16 +117,12 @@ public partial class CellEditorComponent :
     private Control morphologyPanel = null!;
 
     private BacterialFormSelector formSelector = null!;
-    private Slider growthSlider = null!;
     private TransportControl ammoniaTransport = null!;
     private TransportControl phosphateTransport = null!;
-    private TransportControl otherTransport = null!;
     private Slider organicSlider = null!;
     private Label organicValue = null!;
     private Slider hydrolaseSlider = null!;
     private Label hydrolaseValue = null!;
-    private Label growthValue = null!;
-    private Label transportValue = null!;
     private Label metabolismValue = null!;
     private Label interiorValue = null!;
     private Label surfaceValue = null!;
@@ -851,8 +847,8 @@ public partial class CellEditorComponent :
         _ = reader.ReadColor(); // Legacy colour slot
         rigidity = reader.ReadFloat();
         morphology = version >= 2 ?
-            MorphologySettings.Read(reader, version >= 3, version >= 4, version >= 5, version >= 6, version >= 7,
-                version >= 8) :
+            MorphologySettings.Read(reader, version >= 3, version is >= 4 and < 9, version >= 5, version >= 6,
+                version >= 7, version >= 8) :
             default;
         editedMicrobeOrganelles = reader.ReadObject<OrganelleLayout<OrganelleTemplate>>();
         PendingEndosymbiontPlace = reader.ReadObjectOrNull<EndosymbiontPlaceActionData>();
@@ -1912,17 +1908,13 @@ public partial class CellEditorComponent :
 
     private void InitializeMorphologyControls()
     {
-        growthSlider = morphologyPanel.GetNode<Slider>("Growth");
-        var tuning = morphologyPanel.GetNode<VBoxContainer>("TransportTuning");
-        ammoniaTransport = TransportControl.Create(tuning, growthSlider, "AMMONIA");
-        phosphateTransport = TransportControl.Create(tuning, growthSlider, "PHOSPHATE");
-        otherTransport = TransportControl.Create(tuning, growthSlider, "OTHER_COMPOUNDS");
         organicSlider = morphologyPanel.GetNode<Slider>("Organic");
+        var tuning = morphologyPanel.GetNode<VBoxContainer>("TransportTuning");
+        ammoniaTransport = TransportControl.Create(tuning, organicSlider, "AMMONIA");
+        phosphateTransport = TransportControl.Create(tuning, organicSlider, "PHOSPHATE");
         organicValue = morphologyPanel.GetNode<Label>("OrganicRow/Value");
         hydrolaseSlider = morphologyPanel.GetNode<Slider>("Hydrolase");
         hydrolaseValue = morphologyPanel.GetNode<Label>("HydrolaseRow/Value");
-        growthValue = morphologyPanel.GetNode<Label>("GrowthRow/Value");
-        transportValue = morphologyPanel.GetNode<Label>("TransportRow/Value");
         metabolismValue = morphologyPanel.GetNode<Label>("MetabolismRow/Value");
         interiorValue = morphologyPanel.GetNode<Label>("InteriorRow/Value");
         surfaceValue = morphologyPanel.GetNode<Label>("SurfaceRow/Value");
@@ -1931,11 +1923,7 @@ public partial class CellEditorComponent :
         morphologyPanel.AddChild(formSelector);
         formSelector.Initialize(CommitMorphology, PreviewMorphology, GetMorphologyPrice, FormConflict);
 
-        var sliders = new[]
-        {
-            growthSlider, ammoniaTransport.Slider, phosphateTransport.Slider, otherTransport.Slider,
-            organicSlider, hydrolaseSlider,
-        };
+        var sliders = new[] { ammoniaTransport.Slider, phosphateTransport.Slider, organicSlider, hydrolaseSlider };
 
         foreach (var slider in sliders)
         {
@@ -2092,10 +2080,8 @@ public partial class CellEditorComponent :
     {
         var shape = morphology with
         {
-            GrowthChange = (int)growthSlider.Value,
             AmmoniaBias = (int)ammoniaTransport.Slider.Value,
             PhosphateBias = (int)phosphateTransport.Slider.Value,
-            OtherNutrientBias = (int)otherTransport.Slider.Value,
             OrganicShare = (int)organicSlider.Value,
             HydrolaseShare = (int)hydrolaseSlider.Value,
         };
@@ -2166,10 +2152,8 @@ public partial class CellEditorComponent :
             label.Modulate = load > 1 ? Colors.Orange : Colors.White;
         }
 
-        growthSlider.SetValueNoSignal(value.GrowthChange);
         ammoniaTransport.Update(value.AmmoniaBias);
         phosphateTransport.Update(value.PhosphateBias);
-        otherTransport.Update(value.OtherNutrientBias);
         organicSlider.SetValueNoSignal(value.OrganicShare);
         organicValue.Text = $"{value.OrganicShare}%";
         hydrolaseSlider.Editable = value.HydrolaseLimit > 0;
@@ -2179,8 +2163,6 @@ public partial class CellEditorComponent :
         ShowLoad(interiorValue, budget.CytoplasmLoad);
         ShowLoad(surfaceValue, budget.MembraneLoad);
         ShowLoad(enzymeValue, budget.ProteinLoad);
-        growthValue.Text = $"{value.GrowthShare}%  ×{value.GrowthFactor:F2}";
-        transportValue.Text = $"{MorphologySettings.NutrientTransportShare}%  ×{budget.UptakeFactor:F2}";
         metabolismValue.Text = $"{value.MetabolismShare}%  ×{budget.MetabolismFactor:F2}";
 
         systemsPanel?.Membrane.SetVolume(value.VolumeChange);
@@ -3866,6 +3848,7 @@ public partial class CellEditorComponent :
 
             // Copy the allocation slider's theme and input settings before its signals are connected.
             var slider = (Slider)template.Duplicate();
+            slider.RemoveMeta("thrive_tooltip");
             slider.Name = nutrient;
             slider.MinValue = -NutrientUptake.MaximumBias;
             slider.MaxValue = NutrientUptake.MaximumBias;

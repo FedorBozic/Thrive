@@ -72,9 +72,10 @@ hydrogensulfide.Physical.AttomolesPerUnit`. The [dissolved source model](integra
 now converts the excess from pmol using the bag calibration and inverts the grid conversion.
 The ideal conversion test measures recoverable inventory. [Membrane transport](systems/metabolism.md#nutrient-transport)
 limits collection over time. The half-saturation concentrations, maximum rates and tradeoff
-between affinity and turnover are game parameters. The fixed 20% share for nutrient transport
-is the ancestral game setting. We assume transporter kinetics can vary independently for
-ammonia, phosphate and the other nutrients as a group at that investment. The
+between affinity and turnover are game parameters. The model treats growth machinery
+and ordinary solute transport as intrinsic cell functions. We assume transporter kinetics
+can vary independently for ammonia and phosphate without changing protein or membrane use.
+Glucose, iron and sulfide each have fixed kinetics per unit of accessible membrane. The
 [live trials](systems/metabolism.md#independent-specialisation) measure the cost of reaching
 fresh water in opening patches. [Auto-Evo](systems/auto_evo.md#bacterial-foraging) approximates
 local encounters using the live water sample volume, receptor range and plume coverage.

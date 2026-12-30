@@ -5,9 +5,141 @@ and 239 additional headless Godot runs. The new runs covered 500 Myr without Hea
 migration and settling, 1× hydrogen. The comparison included seeds 101–112 and 2401–2412 with
 51001–51024 added for open water. There were 2,629 new snapshots and 76,453 checked energy sources.
 
+## Removing the shared transporter setting
+
+On `codex/various-reconciliations` after `97f6ca21a`, start from the
+[simplified protein budget](#protein-allocation-without-growth-and-nutrient-shares).
+In a private copy, compare the original three biases with ammonia and phosphate
+alone. Remove the third bias and its price from the mutation presets, keeping the
+individual glucose, iron and sulfide curves at their middle settings. In both
+cases use clade dynamics, combined treatment, seeds 101–112 and ten generations
+in Default, PondOrigin, SunlitForager and SunlitRedox. The local results are in
+`reports/lab/uptake-investigation/`. Each of the 48 pairs had identical opening
+species and patches.
+
+Although 17.6% of the original final cell density carried the shared adjustment,
+removing it changed mean final density by −0.19% and species count by +0.10%.
+No pair changed either measure by more than 10%. The largest density change was
+9.6% in SunlitForager seed 108. Free glucose consumption matched in all pairs.
+Total iron, sulfide and DOM consumption changed by −0.01%, −0.32% and −0.14%.
+The [current implementation](../systems/metabolism.md#nutrient-transport)
+retains the two independent nutrient adjustments. Older foraging trials used
+the former third setting for iron and sulfide as well as free glucose.
+
+After removing the shared setting from the editor and simulation, build
+`b2006ea22bd5` reproduced the neutral diagnostic (`8e30cabb4484`) on seed 108
+in all four starts. Density, richness, biomass, patch occupancy, player population
+and resource totals matched at each generation from 0 to 10. The four replays
+passed the accounting checks across 4,006 sources. See `reports/lab/remove-other/`.
+
+Three additional diagnostic treatments replaced Traces and Peak with three
+equal increases above neutral at 5 MP per step. At full investment each nutrient
+reached twice the neutral rate at all concentrations before membrane crowding.
+The charge was a fraction of the cell's own surface per fully upgraded nutrient.
+Compare each row with the original three biases. The median uses the absolute
+density change within pairs. The final three columns give pooled cell shares.
+
+| Treatment | Mean density change | Median absolute change | Both at maximum | Membrane over capacity | Inherited Drift |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | — | — | — | 30.6% | 52.4% |
+| 10% each | +4.55% | 32.2% | 81.8% | 63.1% | 83.6% |
+| 20% each | −10.19% | 22.3% | 58.8% | 67.6% | 83.0% |
+| 10% each, separate offers | −3.46% | 29.9% | 60.9% | 56.0% | 85.1% |
+
+All three upgrade treatments kept mean richness within 1% of the original.
+Even the separate offers still paired individual upgrades with Drift. These
+trials cannot isolate its advantage from the mutation menu. The five treatments
+passed the accounting checks across 269,964 sources. The ten-generation results
+leave long-term evolution and live play open.
+
+## Diminishing returns on nutrient capture
+
+The following trials ran in a private build (`8eab71af362f`) after
+[removing the shared setting](#removing-the-shared-transporter-setting).
+They leave the [game's Traces and Peak sliders](../systems/metabolism.md#nutrient-transport)
+unchanged. See `reports/lab/berg-purcell/Results.md` for the methods and histories.
+
+[Berg and Purcell (1977)](https://www.sciencedirect.com/science/article/pii/S0006349577855446)
+give a capture fraction near `Ns / (Ns + πR)` for N small absorbing sites of radius s
+on a sphere of radius R. This gives diminishing returns with site count. The diffusion
+ceiling `4πDRC` is linear in concentration C, so the fractional gain alone is the same
+in dilute and rich water. With finite processing time, extra complete transporters
+can also raise saturated throughput
+([Handy and Lawley, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8390789/)).
+
+Both trials held each solute's downstream capacity fixed. Assume the starting cell
+captures half the molecules reaching the sphere and each step adds the starting
+number of capture sites. At level n from 0 to 3 the relative dilute slope is
+`F = 1 + n / (n + 2)`. The broad model replaces K by K/F. The dilute model
+diverts a fraction `(F − 1) / 9` of capacity to sites with half-saturation K/10,
+giving the neutral rate times `1 + (F − 1) / (1 + 10C/K)`. These are design
+assumptions. Each step costs 5 MP and 1/30 of the cell's surface. Four independent
+one-step mutations replace the preset combinations with Drift.
+
+We reused the 48 neutral controls above and ran 96 matched worlds to generation 10.
+All 105,729 new sources passed the accounting checks. Shares use pooled final cell
+density. The median uses the absolute percentage change in each pair.
+
+| Trial | Mean density change | Median absolute change | Mean richness change | Any upgrade | Either at maximum | Membrane over capacity |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Broad | −10.75% | 29.7% | −0.68% | 74.6% | 1.18% | 35.7% |
+| Dilute | −4.99% | 30.0% | +0.88% | 40.7% | 0.04% | 31.9% |
+
+Maximum investment was rare with the dilute curve. Final density still differed
+by more than 10% in 38 of 48 pairs. Mutation offers also changed
+against the control, so the curve alone cannot explain these differences.
+No sampled resident habitat had mean ammonia or phosphate at or below 0.1K.
+Local depletion can still expose cells to lower concentrations. At black smokers
+the estimated mean benefit of full capture at fixed crowding was 0.27% for ammonia
+and 7.47% for phosphate, weighted by opening cell density and habitat area.
+
+A separate diagnostic (`91a0ad20f057`, Default seed 101, generation 1) used the
+ancestor's body costs and ATP surplus with passive exposure. With 20% free surface,
+full investment increased predicted reproduction by 27.7% for uniform 0.8 µM ammonia
+and 34.5% for uniform 0.008 µM phosphate. Putting the same amount in 1% of the water
+gave gains below 0.6%. Starting with a full membrane turned those gains into losses
+of about 8.2%. These are single-cell forecasts with the other nutrient abundant.
+They leave evolutionary success in genuinely dilute habitats and live play open.
+
+## Protein allocation without growth and nutrient shares
+
+Compared the previous [fixed nutrient transport](#fixed-nutrient-transport) build
+(`2dbc14abe239`) with the [simplified protein budget](../systems/metabolism.md#nutrient-transport)
+on `codex/various-reconciliations` after `97f6ca21a` (`114f84621e17`). The earlier histories
+are in `reports/lab/fixed-nutrient-transport/fixed/`. The new runs and per-seed comparison
+are in `reports/lab/protein-allocation/`. Both used Godot 4.8 .NET, .NET SDK 11.0.101,
+clade dynamics, combined treatment and seeds 101–103. The 15 starting species across
+12 pairs matched in population, form, volume, systems and construction costs.
+
+Each pair gives previous → simplified. Density and richness are means at generation
+ten. Crowded counts living bacterial species exceeding membrane capacity at that point.
+DOM consumption sums withdrawals over ten generations and three seeds.
+
+| Scenario | Cells/µL | Species | Crowded | DOM consumed |
+| --- | ---: | ---: | ---: | ---: |
+| Default | 41.06 → 26.39 | 32.0 → 31.3 | 41 → 22 | 1,698.57 → 2,385.29 |
+| PondOrigin | 14.89 → 15.11 | 30.7 → 32.3 | 27 → 10 | 46.95 → 25.31 |
+| SunlitForager | 35.83 → 30.80 | 50.3 → 45.0 | 45 → 22 | 830.38 → 1,057.45 |
+| NoUptake | 18.41 → 21.22 | 22.7 → 22.7 | 25 → 20 | 0 → 0 |
+
+Removing the general membrane reservation reduced the frequency of crowding from
+485/1,577 to 264/1,539 living bacterial observations over generations 1–10. All new
+observations matched the 75–100% metabolic budget and the capacity limits. Both runs
+passed the accounting checks across 25,145 sources. Default density declined on all
+three seeds, especially seed 102 (46.95 → 14.30 cells/µL). Changing the mutation
+choices also changes subsequent lineages. These short runs cannot isolate which
+change explains that decline.
+
+In seed 101 Calibration, all 1,696 paired trials and the 216 invasion rounds matched
+after excluding the retired allocation field. High organic investment became more
+viable. In the Producer culture, a solitary strain allocating 15% to organic uptake
+finished round 24 at 111.7 cells/µL, up from zero. Under a steady particle supply
+(Snow), a solitary strain allocating 5% to uptake and 10% to hydrolases finished
+at 113.93 cells/µL, also up from zero.
+
 ## Fixed nutrient transport
 
-Compared `ac732d3b1` (lab build `e938e28fc2bf`) with [fixed 20% nutrient transport](../systems/metabolism.md#nutrient-transport)
+Compared `ac732d3b1` (lab build `e938e28fc2bf`) with the previous fixed 20% nutrient transport model
 on `codex/various-reconciliations` (`2dbc14abe239`). Used Godot 4.8 .NET, .NET SDK 11.0.101,
 combined treatment, clade dynamics and seeds 101–103. The 12 pairs had identical starting
 species. Local histories and per-seed comparisons are under `reports/lab/fixed-nutrient-transport/`.

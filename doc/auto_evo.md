@@ -419,8 +419,7 @@ multicellular organisms use a two-thirds power approximation from their size.
 
 Divide the source budget by the summed budget for the same compound plus a
 half-saturation constant (1,000 for glucose and 800 for other chemicals).
-For bacteria, divide that constant by the physiology uptake factor. Nutrient
-transport uses a fixed 20% of protein. Crowding the membrane lowers both
+For bacteria, divide that constant by the physiology uptake factor. Crowding the membrane lowers both
 maximum uptake and capture in dilute patches. Enzyme quality and affinity
 affect process throughput even when two competitors express the same quantity
 of the same enzyme. The process speed cache includes this environmental response.
@@ -1013,7 +1012,7 @@ withdrawals never debit the patch a second time.
 Bacteria with organic transporters can allocate 5 or 10 percentage points of
 protein to extracellular hydrolases. Acquisition costs 20 MP plus 1 MP per
 point. Expression reduces metabolic protein and costs 0.015 energy per point
-per unit of biomass even without particles. At least 15 percentage points
+per unit of biomass even without particles. At least 75 percentage points
 remain for metabolism. Losing all organic transport removes enzyme allocation
 as well. Older genomes begin without hydrolases.
 

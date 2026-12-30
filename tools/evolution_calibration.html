@@ -88,12 +88,11 @@ and treatments of the focal strain, including rounds after extinction. Fixed riv
 <label>Glucose deficit replaced per round<select id="renewal"><option value="0">None</option>
 <option value="8" selected>8%</option><option value="100">100%</option></select></label>
 </div>
-<div class="scroll"><table><thead><tr><th>Transport allocation</th><th>Starts rare</th>
+<div class="scroll"><table><thead><tr><th>Comparison</th><th>Starts rare</th>
 <th>Rare at 1</th><th>At 4</th><th>At 8</th><th>At 12</th><th>Resident at 12</th>
 <th>Rare strain share</th><th>Glucose at 12</th></tr></thead>
 <tbody id="invasionRows"></tbody></table></div>
-<p>Both populations compete for the same glucose. At 20% nutrient transport the strains are identical.
-Older experiments also tested 10% and 30% against the 20% reference.
+<p>Both populations compete for the same glucose. The identical pair measures the effect of starting density.
 The feed is experimental. Ordinary patches have no automatic glucose refill.</p>
 <a class="test" href="invasions.csv">Download every invasion round</a>
 </section>
@@ -259,7 +258,8 @@ function invasionTable(){
   const resident=rare?rows[11].OtherSelected:rows[11].Selected,total=n(11)+resident;
   const share=total?(100*n(11)/total).toFixed(2)+'%':'Both extinct';
   const tr=el('invasionRows').insertRow();
-  for(const v of [allocation+'%',rare?'Variant':'Reference',n(0),n(3),n(7),n(11),resident,share,rows[11].Stock.toFixed(3)])
+  const label=allocation==null?'Identical strains':allocation+'% transport';
+  for(const v of [label,rare?'Variant':'Reference',n(0),n(3),n(7),n(11),resident,share,rows[11].Stock.toFixed(3)])
    tr.insertCell().textContent=v.toLocaleString();
   tr.cells[1].className=rare?'test':'control';
   if(n(11)>25)tr.cells[5].className='test';

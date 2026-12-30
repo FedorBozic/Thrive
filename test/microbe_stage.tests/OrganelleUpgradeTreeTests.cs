@@ -101,7 +101,7 @@ public class OrganelleUpgradeTreeTests
         using var session = new Session();
         var species = SimulationCacheTestFixtures.CreateMicrobe(1, "trio", "single", "cytoplasm",
             "contractileInjector", "pilus", "flagellum");
-        species.Morphology = species.Morphology with { VolumeChange = 100, GrowthChange = 5 };
+        species.Morphology = species.Morphology with { VolumeChange = 100, OrganicShare = 5 };
         session.Owner.Cell = species;
         session.Owner.Systems = species.Organelles;
         session.Owner.FreeBuild = true;
@@ -125,7 +125,7 @@ public class OrganelleUpgradeTreeTests
         var abundance = controls.GetNode<Slider>("Controls/Abundance");
         var spread = controls.GetNode<Slider>("Controls/Spread");
         var protein = controls.GetNode<Label>("Protein/Load");
-        const float Single = 0.15f / (2 * 50 / 55.0f);
+        const float Single = 0.15f / (2 * 0.95f);
         AssertThat(protein.Text).IsEqual($"{Single:P1}");
         AssertThat(spread.Visible).IsFalse();
         session.Select("Lateral");

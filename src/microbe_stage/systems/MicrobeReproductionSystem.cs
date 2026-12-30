@@ -377,8 +377,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
         }
 
         HandleNormalMicrobeReproduction(entity, ref organelles, ref compoundStorage, ref reproductionStatus,
-            status.ConsumeReproductionCompoundsReverse, colonial,
-            definition.IsBacteria ? definition.Morphology.GrowthFactor : 1);
+            status.ConsumeReproductionCompoundsReverse, colonial);
     }
 
     /// <summary>
@@ -393,7 +392,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
     /// </remarks>
     private void HandleNormalMicrobeReproduction(in Entity entity, ref OrganelleContainer organelles,
         ref CompoundStorage storage, ref ReproductionStatus baseReproduction, bool consumeInReverseOrder,
-        bool colonial, float growthFactor)
+        bool colonial)
     {
         // Skip not initialized microbes yet
         if (organelles.Organelles == null)
@@ -401,7 +400,7 @@ public partial class MicrobeReproductionSystem : BaseSystem<World, float>
 
         var (remainingAllowedCompoundUse, remainingFreeCompounds) =
             CalculateFreeCompoundsAndLimits(gameWorld!.WorldSettings, organelles.BodySize(), false, 1,
-                reproductionDelta * growthFactor);
+                reproductionDelta);
 
         var compounds = storage.Compounds;
 

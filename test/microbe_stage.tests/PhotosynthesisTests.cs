@@ -118,7 +118,7 @@ public class PhotosynthesisTests
         AssertThat(larger.Colour).IsEqual(starter.Colour);
         AssertThat(larger.Packing).IsEqual(starter.Packing);
         AssertThat(larger.MembraneCoverage).IsEqualApprox(cell.Physiology.MembraneLoad, 0.00001f);
-        AssertThat(larger.MembraneCoverage).IsGreater(starter.MembraneCoverage);
+        AssertThat(larger.MembraneCoverage).IsLess(preview.MembraneCoverage);
         cell.Morphology = new MorphologySettings(0, 0, 0, -65);
         AssertThat(CellAppearance.Calculate(layout, cell.Morphology).Packing).IsEqual(1.0f);
     }
@@ -150,12 +150,12 @@ public class PhotosynthesisTests
         var purple = Photosynthesis.SystemColour(layout[2]);
         var mixed = CellAppearance.Calculate(layout, cell.Morphology);
 
-        // The anchor and uptake sites give a quarter-strength blue background.
+        // The cytoplasm anchor gives a quarter-strength blue background.
         var body = (clear.Colour * 0.05f + amber * 0.30f + purple * 0.12f) / 0.47f;
-        var film = (clear.Colour * 0.035f + amber * 0.06f + purple * 0.28f) / 0.375f;
+        var film = (clear.Colour * 0.01f + amber * 0.06f + purple * 0.28f) / 0.35f;
         AssertThat(mixed.Colour.IsEqualApprox(body)).IsTrue();
         AssertThat(mixed.MembraneColour.IsEqualApprox(film)).IsTrue();
-        AssertThat(mixed.MembraneCoverage).IsEqualApprox(0.48f, 0.00001f);
+        AssertThat(mixed.MembraneCoverage).IsEqualApprox(0.38f, 0.00001f);
         AssertThat(mixed.RhodopsinCoverage).IsEqualApprox(0.28f, 0.00001f);
         AssertThat(mixed.RhodopsinColour.IsEqualApprox(purple)).IsTrue();
         AssertThat(mixed.Packing).IsEqualApprox(0.42f / 0.80f, 0.00001f);
@@ -243,9 +243,9 @@ public class PhotosynthesisTests
         AssertThat(appearance.MembraneCoverage).IsEqual(1.0f);
         AssertThat(appearance.Packing).IsEqual(1.0f);
         AssertThat(appearance.Colour.IsEqualApprox(Mix(0.16f, 0.12f, 0.05f))).IsTrue();
-        AssertThat(appearance.MembraneColour.IsEqualApprox(Mix(0.35f, 0.28f, 0.035f))).IsTrue();
+        AssertThat(appearance.MembraneColour.IsEqualApprox(Mix(0.35f, 0.28f, 0.01f))).IsTrue();
 
-        float pumpShare = 0.28f * pumps / (0.35f * thylakoids + 0.28f * pumps + 0.14f);
+        float pumpShare = 0.28f * pumps / (0.35f * thylakoids + 0.28f * pumps + 0.04f);
         AssertThat(appearance.RhodopsinCoverage).IsEqualApprox(pumpShare, 0.00001f);
         AssertThat(appearance.RhodopsinColour.IsEqualApprox(Photosynthesis.SystemColour(purple))).IsTrue();
         float sheetShare = 0.16f * thylakoids / (0.16f * thylakoids + 0.12f * pumps);

@@ -1,8 +1,8 @@
 ﻿using System;
 
 /// <summary>
-///   Transport across one cell's membrane. Specialisation trades the slope at trace concentrations
-///   for the maximum rate in a plume. The same machinery handles background and cloud material.
+///   Ammonia and phosphate transport trade the slope at trace concentrations for the maximum
+///   rate in a plume. All solutes use the same kinetics for background and cloud material.
 /// </summary>
 public readonly struct NutrientUptake
 {
@@ -38,7 +38,7 @@ public readonly struct NutrientUptake
         {
             Compound.Ammonia => geometry?.AmmoniaTurnover ?? 1,
             Compound.Phosphates => geometry?.PhosphateTurnover ?? 1,
-            _ => geometry?.OtherNutrientTurnover ?? 1,
+            _ => 1,
         };
 
         return new Kinetics(capacity * turnover * curve.MaximumRate,

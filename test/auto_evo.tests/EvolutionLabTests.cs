@@ -37,9 +37,9 @@ public class EvolutionLabTests
     {
         var rows = EvolutionCalibration.RunInvasions(101);
         AssertThat(rows.Count).IsEqual(216);
-        AssertThat(rows.All(r => r.Transport == 20)).IsTrue();
-        foreach (var trace in rows.GroupBy(r => (r.Transport, r.Supply, r.Renewal, r.Rare)))
+        foreach (var trace in rows.GroupBy(r => (r.Supply, r.Renewal, r.Rare)))
         {
+            AssertThat(trace.Count()).IsEqual(12);
             var first = trace.First();
             AssertThat(first.Stock).IsEqual(first.Supply);
             AssertThat(first.Opening).IsEqual(first.Rare ? 25L : 1000L);

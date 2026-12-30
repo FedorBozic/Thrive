@@ -207,11 +207,7 @@ public class ReproductionCompoundPressure : SelectionPressure
         }
 
         // Take into account how much compound the species needs to collect
-        finalScore /= required * mildingModifier;
-
-        return species is MicrobeSpecies { IsBacteria: true } bacterium ?
-            finalScore * bacterium.Morphology.GrowthFactor :
-            finalScore;
+        return finalScore / (required * mildingModifier);
     }
 
     public override float GetEnergy(Patch patch)

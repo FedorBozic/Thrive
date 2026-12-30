@@ -2414,12 +2414,15 @@ def recovery_trials(folder, seed):
 
 def invasion_trials(folder, seed, fixed_transport):
     """Check both evolving populations and the stock carried across rounds of each reciprocal invasion."""
-    allocations = (20,) if fixed_transport else (10, 20, 30)
     continuous = (folder / "density.version").is_file()
     rows = json.loads((folder / "invasions.json").read_text(encoding="utf-8"))
+    # Earlier reports recorded either one fixed share or three experimental variants.
+    allocations = (10, 20, 30)
+    if fixed_transport:
+        allocations = (20,) if rows and "Transport" in rows[0] else (None,)
     traces = {}
     for row in rows:
-        key = tuple(row[k] for k in ("Transport", "Supply", "Renewal", "Rare"))
+        key = row.get("Transport"), row["Supply"], row["Renewal"], row["Rare"]
         transport, supply, renewal, rare = key
         history = traces.setdefault(key, [])
         stock = supply
@@ -2685,11 +2688,12 @@ def calibration_report(output, config):
     if invasions:
         totals["invasions"] = len(invasions) // 12
         text.append(f"{totals['invasions']} reciprocal invasions. Both densities respond over 12 rounds.")
-        for transport in sorted({r["Transport"] for r in invasions}):
-            group = [r for r in invasions if r["Round"] == 12 and r["Rare"] and r["Transport"] == transport]
+        for transport in dict.fromkeys(r.get("Transport") for r in invasions):
+            group = [r for r in invasions if r["Round"] == 12 and r["Rare"] and r.get("Transport") == transport]
             live = sum(r["Selected"] > 0 for r in group)
             grew = sum(r["Selected"] > 25 for r in group)
-            text.append(f"Rare {transport}% transport   {live}/{len(group)} survive   {grew} above starting density")
+            label = "Rare strain" if transport is None else f"Rare {transport}% transport"
+            text.append(f"{label}   {live}/{len(group)} survive   {grew} above starting density")
     if finals:
         text.append(f"{len(finals)} recovery trials including continuous supply controls.")
         for duration in (0, 2, 4, 6):

@@ -693,9 +693,8 @@ internal static class EvolutionCalibration
                 double selected = PopulationDynamics.Advance(opening, capacity);
                 double otherSelected = PopulationDynamics.Advance(resident, otherCapacity);
                 double consumed = source.Withdrawal((double)energy + other);
-                rows.Add(new Invasion(seed, MorphologySettings.NutrientTransportShare, supply, renewal, rare,
-                    round, stock, source.Available,
-                    consumed, opening, resident, energy, other, cost, otherCost, capacity, otherCapacity,
+                rows.Add(new Invasion(seed, supply, renewal, rare, round, stock, source.Available, consumed,
+                    opening, resident, energy, other, cost, otherCost, capacity, otherCapacity,
                     selected, otherSelected));
                 opening = selected;
                 resident = otherSelected;
@@ -1027,7 +1026,7 @@ internal static class EvolutionCalibration
         int Round, double Opening, double Killed, double Food, double Glucose, float Cost, double Capacity,
         double Selected);
 
-    internal sealed record Invasion(long Seed, int Transport, float Supply, int Renewal, bool Rare, int Round,
+    internal sealed record Invasion(long Seed, float Supply, int Renewal, bool Rare, int Round,
         float Stock, float Available, double Consumed, double Opening, double Resident, float Energy, float Other,
         float Cost, float OtherCost, double Capacity, double OtherCapacity, double Selected, double OtherSelected);
 

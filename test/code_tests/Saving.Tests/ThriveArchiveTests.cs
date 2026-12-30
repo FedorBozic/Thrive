@@ -89,9 +89,7 @@ public class ThriveArchiveTests
         manager.OnStartNewRead(reader);
         var shape = MorphologySettings.Read(reader, true);
         Assert.Equal(new MorphologySettings(40, 15, -35, 120), shape);
-        Assert.Equal(25, shape.GrowthShare);
-        Assert.Equal(20, MorphologySettings.NutrientTransportShare);
-        Assert.Equal(55, shape.MetabolismShare);
+        Assert.Equal(100, shape.MetabolismShare);
         Assert.Equal(731, reader.ReadInt32());
         manager.OnFinishRead(reader);
     }
@@ -149,7 +147,7 @@ public class ThriveArchiveTests
         using var stream = new MemoryStream();
         using var writer = new SArchiveMemoryWriter(stream, manager, false);
         manager.OnStartNewWrite(writer);
-        // Eight size and allocation fields followed by the three nutrient biases.
+        // Eight size and allocation fields followed by the three historical biases.
         for (int i = 0; i < 11; ++i)
             writer.Write(0);
 
@@ -193,8 +191,10 @@ public class ThriveArchiveTests
     [InlineData(BacterialForm.Mobius)]
     public void MorphologyActionPreservesBothShapes(BacterialForm form)
     {
-        var next = new MorphologySettings(95, 0, 60, 120, -5, OrganicShare: 15)
+        var next = new MorphologySettings(95, 0, 60, 120, OrganicShare: 15, HydrolaseShare: 5)
         {
+            AmmoniaBias = 3,
+            PhosphateBias = -2,
             Composition = MembraneComposition.HighlyReinforced,
         };
         var previous = new MorphologySettings(-15, 20, -45, -20) { Composition = MembraneComposition.Reinforced };

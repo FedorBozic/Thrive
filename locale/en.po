@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-28 03:41+0100\n"
+"POT-Creation-Date: 2026-12-30 02:05+0100\n"
 "PO-Revision-Date: 2026-12-09 12:50+0200\n"
 "Last-Translator: Henri Hyyryläinen <hhyyrylainen@revolutionarygamesstudio.com>\n"
 "Language-Team: English <https://translate.revolutionarygamesstudio.com/projects/thrive/thrive-game/en/>\n"
@@ -505,12 +505,9 @@ msgstr "Protein allocation"
 
 msgid "BACTERIAL_ALLOCATION_HELP"
 msgstr ""
-"Nutrient uptake always uses 20% of your protein. Investing more in growth helps you divide sooner and leaves less for metabolism.\n"
+"Organic uptake and extracellular enzymes use part of your protein budget. The rest goes to metabolism. Tuning ammonia and phosphate uptake costs no protein.\n"
 "\n"
-"Tune ammonia and phosphate separately. Other covers glucose, iron and hydrogen sulfide. Move left to collect traces in dilute water or right to gather more on a short swim through a rich cloud. Each step costs 5 MP. Both rates compare with the middle setting."
-
-msgid "BACTERIAL_GROWTH"
-msgstr "Cell growth"
+"Tune ammonia and phosphate separately. Move left to collect traces in dilute water or right to gather more on a short swim through a rich cloud. Each step costs 5 MP. Both rates compare with the middle setting."
 
 msgid "BACTERIAL_METABOLISM"
 msgstr "Metabolism"
@@ -537,9 +534,6 @@ msgstr "Systems"
 
 msgid "BACTERIAL_THERMOSYNTHESIS"
 msgstr "Bacterial Thermosynthesis"
-
-msgid "BACTERIAL_UPTAKE"
-msgstr "Nutrient uptake"
 
 msgid "BALANCE_DISPLAY_AT_DAY_ALWAYS"
 msgstr "Calculate as if it was day"

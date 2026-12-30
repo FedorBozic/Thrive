@@ -57,21 +57,18 @@
       "Type": "ChangeForaging",
       "Strategy": "Drift",
       "AmmoniaBias": -3,
-      "PhosphateBias": -3,
-      "OtherNutrientBias": -3
+      "PhosphateBias": -3
     },
     {
       "Type": "ChangeForaging",
       "AmmoniaBias": 3,
-      "PhosphateBias": -3,
-      "OtherNutrientBias": 3
+      "PhosphateBias": -3
     },
     {
       "Type": "ChangeForaging",
       "Strategy": "Drift",
       "AmmoniaBias": 3,
-      "PhosphateBias": -3,
-      "OtherNutrientBias": 3
+      "PhosphateBias": -3
     },
     {
       "Type": "Sequence",

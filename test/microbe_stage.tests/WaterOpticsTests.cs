@@ -1051,7 +1051,7 @@ public class WaterOpticsTests
                 var pumps = material.GetShaderParameter("rhodopsin").AsColor();
                 AssertThat(pumps.A).IsEqualApprox(patches, 0.00001f);
                 var film = material.GetShaderParameter("membranePigment").AsColor();
-                AssertThat(film.A).IsEqualApprox(0.14f + surface, 0.00001f);
+                AssertThat(film.A).IsEqualApprox(0.04f + surface, 0.00001f);
                 AssertThat(material.GetShaderParameter("wallThickness").AsSingle()).IsEqual(0.2f);
                 var wall = systems[2];
                 preview.PreviewExpression(systems, cell.Morphology, wall, 5, wall.Definition.WallThicknessSlider);
@@ -1071,7 +1071,7 @@ public class WaterOpticsTests
                 AssertThat(material.GetShaderParameter("tint").AsColor()).IsNotEqual(resting);
                 AssertThat(material.GetShaderParameter("wallThickness").AsSingle()).IsEqual(0.2f);
                 var stronger = material.GetShaderParameter("membranePigment").AsColor();
-                AssertThat(stronger.A).IsEqualApprox(0.14f + 2 * surface, 0.00001f);
+                AssertThat(stronger.A).IsEqualApprox(0.04f + 2 * surface, 0.00001f);
 
                 if (patches > 0)
                 {

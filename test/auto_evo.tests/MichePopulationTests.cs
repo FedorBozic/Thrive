@@ -219,10 +219,10 @@ public class MichePopulationTests
         AssertThat(more).IsGreater(uptake).IsLess(2 * uptake);
         AssertThat(2 * glucose.Uptake(cell, patch, cache, 2400)).IsEqual(more);
 
-        // A large cell with a double membrane is limited by exposed surface when it forms a colony.
+        // Limit collection by exposed surface using a low-permeability test membrane.
         // At equal cell counts a compact colony exposes less surface than a chain.
-        cell.MembraneType = SimulationParameters.Instance.GetMembrane("double");
-        cell.Morphology = new MorphologySettings(0, 0, 0, 700, GrowthChange: -15);
+        cell.MembraneType = new MembraneType { ResourceAbsorptionFactor = 0.5f };
+        cell.Morphology = new MorphologySettings(0, 0, 0, 700);
         cell.OnAttemptedInAutoEvo(true, false);
         cache.Clear();
         double solitary = glucose.Uptake(cell, patch, cache, 1200);

@@ -48,7 +48,6 @@ internal sealed class MutationPlan
     public string? ReceptorUpgrade { get; init; }
     public int? AmmoniaBias { get; init; }
     public int? PhosphateBias { get; init; }
-    public int? OtherNutrientBias { get; init; }
     public double Weight { get; init; } = 1;
     public bool Optional { get; init; }
     public MutationPlan[] Steps { get; init; } = [];
@@ -71,7 +70,7 @@ internal sealed class MutationPlan
             return false;
         }
 
-        bool tunesTransport = AmmoniaBias != null || PhosphateBias != null || OtherNutrientBias != null;
+        bool tunesTransport = AmmoniaBias != null || PhosphateBias != null;
         if (Type == Operation.TuneReceptor)
         {
             return System == null && Steps.Length == 0 && Strategy == null && !tunesTransport &&
@@ -87,7 +86,7 @@ internal sealed class MutationPlan
         {
             return System == null && Steps.Length == 0 && (Strategy != null || tunesTransport) &&
                 (Strategy is not { } strategy || Enum.IsDefined(strategy)) &&
-                ValidBias(AmmoniaBias) && ValidBias(PhosphateBias) && ValidBias(OtherNutrientBias);
+                ValidBias(AmmoniaBias) && ValidBias(PhosphateBias);
         }
 
         if (Strategy != null || tunesTransport)

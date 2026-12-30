@@ -287,22 +287,24 @@ public class SulfideSourceTests
     }
 
     [TestCase]
-    public void OpeningVentRewardsDifferentTransportersInOpenWaterAndAtTheOutlet()
+    public void AmmoniaAndPhosphateTuningLeaveSulfideUptakeUnchangedAtTheVent()
     {
         var game = NewWorld();
         var trace = SampleVent(-3);
         var neutral = SampleVent(0);
         var peak = SampleVent(3);
-        AssertThat(trace.Open).IsGreater(neutral.Open);
-        AssertThat(neutral.Open).IsGreater(peak.Open);
-        AssertThat(peak.Outlet).IsGreater(neutral.Outlet);
-        AssertThat(neutral.Outlet).IsGreater(trace.Outlet);
+        AssertThat(neutral.Open).IsGreater(0.0f);
+        AssertThat(neutral.Outlet).IsGreater(neutral.Open);
+        AssertThat(trace.Open).IsEqual(neutral.Open);
+        AssertThat(peak.Open).IsEqual(neutral.Open);
+        AssertThat(trace.Outlet).IsEqual(neutral.Outlet);
+        AssertThat(peak.Outlet).IsEqual(neutral.Outlet);
 
         (float Open, float Outlet) SampleVent(int bias)
         {
             using var water = new Water();
             water.Start(game.Map.CurrentPatch!, game);
-            var geometry = new BacterialGeometry(new MorphologySettings { OtherNutrientBias = bias });
+            var geometry = new BacterialGeometry(new MorphologySettings { AmmoniaBias = bias, PhosphateBias = bias });
             var outlet = water.Sources.Nearby.Single(s => s.Tile == Vector2I.Zero).Outlet;
 
             // At the origin the edge of the cell already overlaps the seeded plume.

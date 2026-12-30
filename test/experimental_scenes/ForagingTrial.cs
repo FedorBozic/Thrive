@@ -34,10 +34,7 @@ internal readonly record struct ForagingTrial(ForagingStrategy Strategy, bool Eq
             Add("chemoreceptor");
         }
 
-        cell.Morphology = cell.Morphology with
-        {
-            AmmoniaBias = Bias, PhosphateBias = -3, OtherNutrientBias = Bias,
-        };
+        cell.Morphology = cell.Morphology with { AmmoniaBias = Bias, PhosphateBias = -3 };
         cell.Foraging = Strategy;
         cell.OnEdited();
         Verify(cell);
@@ -56,8 +53,7 @@ internal readonly record struct ForagingTrial(ForagingStrategy Strategy, bool Eq
     public void Verify(MicrobeSpecies cell)
     {
         if (cell.Foraging != Strategy || ForagingRules.Effective(cell, cell.Foraging) != Strategy ||
-            cell.Morphology.AmmoniaBias != Bias || cell.Morphology.PhosphateBias != -3 ||
-            cell.Morphology.OtherNutrientBias != Bias)
+            cell.Morphology.AmmoniaBias != Bias || cell.Morphology.PhosphateBias != -3)
         {
             throw new InvalidOperationException($"Trial cell no longer matches the {Strategy} design");
         }

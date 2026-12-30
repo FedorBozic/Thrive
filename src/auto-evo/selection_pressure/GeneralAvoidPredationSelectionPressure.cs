@@ -154,18 +154,17 @@ public class GeneralAvoidPredationSelectionPressure : SelectionPressure
 
             var shape = microbe.Morphology;
             var variants = new List<Mutant>();
-            foreach (int step in new[] { -5, 5 })
-            {
-                Offer(shape with { GrowthChange = Math.Clamp(shape.GrowthChange + step, -15, 15) });
 
-                // Only clade flux scores transport at the habitat's dissolved concentrations.
-                if (allowTransportBias)
+            // Only clade flux scores transport at the habitat's dissolved concentrations.
+            if (allowTransportBias)
+            {
+                foreach (int step in new[] { -1, 1 })
                 {
-                    int ammonia = shape.AmmoniaBias + Math.Sign(step);
+                    int ammonia = shape.AmmoniaBias + step;
                     if (Math.Abs(ammonia) <= NutrientUptake.MaximumBias)
                         Offer(shape with { AmmoniaBias = ammonia });
 
-                    int phosphate = shape.PhosphateBias + Math.Sign(step);
+                    int phosphate = shape.PhosphateBias + step;
                     if (Math.Abs(phosphate) <= NutrientUptake.MaximumBias)
                         Offer(shape with { PhosphateBias = phosphate });
                 }

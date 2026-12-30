@@ -76,9 +76,9 @@ public class OrganicReservoirTests
         Assert.Equal(5, child.MutationCostTo(child with { HydrolaseShare = 10 }));
         Assert.Equal(importer.MetabolismShare - 5, child.MetabolismShare);
         Assert.Equal(parent.Geometry, child.Geometry);
-        var crowded = new MorphologySettings(0, 0, 0, GrowthChange: 15, OrganicShare: 15, HydrolaseShare: 10);
+        var crowded = new MorphologySettings(0, 0, 0, OrganicShare: 15, HydrolaseShare: 10);
         Assert.Equal(10, crowded.LimitHydrolases().HydrolaseShare);
-        Assert.Equal(15, crowded.MetabolismShare);
+        Assert.Equal(75, crowded.MetabolismShare);
     }
 
     [Fact]

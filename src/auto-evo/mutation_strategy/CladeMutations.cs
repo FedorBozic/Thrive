@@ -204,7 +204,6 @@ internal sealed class CladeMutations
         {
             AmmoniaBias = plan.AmmoniaBias ?? cell.Morphology.AmmoniaBias,
             PhosphateBias = plan.PhosphateBias ?? cell.Morphology.PhosphateBias,
-            OtherNutrientBias = plan.OtherNutrientBias ?? cell.Morphology.OtherNutrientBias,
         };
 
         // Propose the minimum activity needed for the requested swimming behaviour in the same

@@ -445,7 +445,7 @@ public class CladeFluxTests
         var world = Vent();
         var parent = world.NewMicrobeSpecies("Test", "specialist");
         parent.ApplyMutation(world.PlayerSpecies);
-        var shape = parent.Morphology with { AmmoniaBias = 3, PhosphateBias = -3, OtherNutrientBias = 1 };
+        var shape = parent.Morphology with { AmmoniaBias = 3, PhosphateBias = -3 };
         parent.Morphology = shape;
         parent.OnEdited();
 
@@ -1408,14 +1408,16 @@ public class CladeFluxTests
         var follow = plans.Single(p => p.Steps.Any(s => s.Strategy == ForagingStrategy.FollowSignal));
         var actions = Actions(world);
         AssertThat(actions.TryPlan(player, follow, 100).HasValue).IsFalse();
-        AssertThat(actions.TryPlan(player, trace, 44).HasValue).IsFalse();
-        var result = actions.TryPlan(player, trace, 45)!.Value;
+        AssertThat(actions.TryPlan(player, trace, 29).HasValue).IsFalse();
+        var result = actions.TryPlan(player, trace, 30)!.Value;
         var child = (MicrobeSpecies)result.Species;
         AssertThat(result.MP).IsEqual(0.0);
         AssertThat(child.Foraging == ForagingStrategy.Drift).IsTrue();
-        AssertThat(child.Morphology.OtherNutrientBias).IsEqual(-3);
+        AssertThat(child.Morphology.AmmoniaBias).IsEqual(-3);
+        AssertThat(child.Morphology.PhosphateBias).IsEqual(-3);
         AssertThat(player.Foraging == ForagingStrategy.Generalist).IsTrue();
-        AssertThat(player.Morphology.OtherNutrientBias).IsEqual(0);
+        AssertThat(player.Morphology.AmmoniaBias).IsEqual(0);
+        AssertThat(player.Morphology.PhosphateBias).IsEqual(0);
         AssertThat(CladeRules.Divergence(player, child)).IsEqual(0);
 
         // A locally available donor still charges the recipient for both systems.
@@ -1576,7 +1578,6 @@ public class CladeFluxTests
             AssertThat(ForagingRules.Effective(cell, cell.Foraging).ToString()).IsEqual(expected);
             AssertThat(cell.Morphology.AmmoniaBias).IsEqual(name == "trace" ? -3 : 3);
             AssertThat(cell.Morphology.PhosphateBias).IsEqual(-3);
-            AssertThat(cell.Morphology.OtherNutrientBias).IsEqual(cell.Morphology.AmmoniaBias);
             AssertThat(ForagingRules.CanSwim(cell)).IsEqual(equipped);
             AssertThat(Chemoreception.Target(cell.Organelles.Organelles) == Compound.Phosphates).IsEqual(equipped);
         }
@@ -1986,7 +1987,6 @@ public class CladeFluxTests
         AssertThat(BacterialSystemLayout.FindSpace(cell.Organelles, system)).IsTrue();
         cell.Organelles.Add(system);
         cell.Foraging = ForagingStrategy.Drift;
-        cell.Morphology = cell.Morphology with { OtherNutrientBias = -3 };
         cell.OnEdited();
         var cache = new SimulationCache(world.WorldSettings);
         var transport = new NutrientUptake(cell.MembraneType.ResourceAbsorptionFactor *
@@ -2021,7 +2021,7 @@ public class CladeFluxTests
             parent.Organelles.Add(system);
         }
 
-        parent.Morphology = parent.Morphology with { AmmoniaBias = 3, PhosphateBias = -3, OtherNutrientBias = 3 };
+        parent.Morphology = parent.Morphology with { AmmoniaBias = 3, PhosphateBias = -3 };
         parent.Foraging = ForagingStrategy.Drift;
         parent.ModifiableBehaviour.Activity = activity;
         parent.OnEdited();

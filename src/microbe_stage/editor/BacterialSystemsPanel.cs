@@ -14,7 +14,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private const int PanelGap = 12;
     private const string CytoplasmName = "cytoplasm";
 
-    private static readonly Color TransportColour = new("f5ad68");
     private static readonly Color OrganicTransportColour = new("c69aff");
 
     private readonly List<SystemRow> rows = new();
@@ -33,7 +32,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
     private readonly Button allocation = new() { Name = "ProteinAllocation" };
     private readonly Button addNew = new() { Name = "AddNew" };
     private readonly VBoxContainer gatedSystems = new();
-    private Control transport = null!;
     private Control organic = null!;
     private PanelContainer management = null!;
     private UndiscoveredOrganellesButton undiscovered = null!;
@@ -135,7 +133,6 @@ public partial class BacterialSystemsPanel : VBoxContainer
         choices.UseParentMaterial = true;
         choices.AddChild(gatedSystems);
         var shares = AddPage(budget);
-        transport = morphologyPanel.GetNode<Control>("TransportRow");
         organic = morphologyPanel.GetNode<Control>("OrganicRow");
         budget.FollowFocus = true;
         shares.AddChild(new Label
@@ -157,13 +154,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
         };
 
         // These scene controls already have the morphology action bindings for undo and save compatibility.
-        foreach (var name in new[]
-            {
-                "GrowthRow", "Growth", "TransportRow", "TransportTuning", "MetabolismRow",
-            })
-        {
-            morphologyPanel.GetNode<Control>(name).Reparent(shares, false);
-        }
+        morphologyPanel.GetNode<Control>("TransportTuning").Reparent(shares, false);
+        morphologyPanel.GetNode<Control>("MetabolismRow").Reparent(shares, false);
 
         Membrane.InitializeDetails(morphologyPanel);
         shares.AddChild(Membrane.Details);
@@ -546,11 +538,8 @@ public partial class BacterialSystemsPanel : VBoxContainer
                 new Vector3(demand.Interior, demand.Surface, demand.Enzymes));
         }
 
-        var sites = BacterialPhysiology.TransportSites(morphology);
-        Capacity.AddSource("transport", Localization.Translate("BACTERIAL_UPTAKE"), TransportColour,
-            transport, Vector3.Up * sites.Nutrients * morphology.RelativeVolume, allocation);
         Capacity.AddSource("organic", Localization.Translate("ORGANIC_TRANSPORTERS"), OrganicTransportColour,
-            organic, Vector3.Up * sites.Organics * morphology.RelativeVolume, allocation);
+            organic, Vector3.Up * BacterialPhysiology.OrganicTransportArea(morphology), allocation);
         if (morphology.StrokeProteins > 0)
         {
             Capacity.AddSource("undulation", Localization.Translate("MORPHOLOGY_UNDULATION"), new Color("64d8bc"),

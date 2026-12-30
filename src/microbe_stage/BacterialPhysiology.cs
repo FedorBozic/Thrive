@@ -42,8 +42,7 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
     internal static float CalculateMembraneLoad(MorphologySettings shape, float systemArea, out float transportArea)
     {
         // Broad organic import also requires membrane binding sites and processing proteins.
-        var sites = TransportSites(shape);
-        transportArea = (sites.Nutrients + sites.Organics) * shape.RelativeVolume;
+        transportArea = OrganicTransportArea(shape);
         float area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
         return (systemArea + transportArea) / area;
     }
@@ -51,15 +50,13 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
     internal static float CalculateProteinLoad(MorphologySettings shape, float proteins, out float metabolism)
     {
         // Enzyme supply scales with expressed protein mass.
-        metabolism = shape.MetabolismShare / 55.0f;
+        metabolism = shape.MetabolismShare / 100.0f;
         return proteins / (shape.RelativeVolume * metabolism);
     }
 
-    internal static (float Nutrients, float Organics) TransportSites(MorphologySettings shape)
+    internal static float OrganicTransportArea(MorphologySettings shape)
     {
-        // The fixed nutrient share occupies 10% of the ancestral surface per unit of volume.
-        float organic = shape.OrganicShare / 10.0f;
-        return (0.1f, 0.22f * organic);
+        return 0.22f * (shape.OrganicShare / 10.0f) * shape.RelativeVolume;
     }
 
     internal static (float Interior, float Surface, float Enzymes) SystemDemand(
@@ -146,7 +143,6 @@ public sealed class BacterialGeometry
         IonLeakage = 0.30 * shape.MembraneProperties.IonPermeability;
         AmmoniaTurnover = NutrientUptake.Turnover(shape.AmmoniaBias);
         PhosphateTurnover = NutrientUptake.Turnover(shape.PhosphateBias);
-        OtherNutrientTurnover = NutrientUptake.Turnover(shape.OtherNutrientBias);
 
         // Projected area approximates the work of propelling the body. The movement system still
         // accounts for actual thrust, direction, sprinting and individual propulsive structures.
@@ -160,7 +156,6 @@ public sealed class BacterialGeometry
     public float Swimming { get; }
     public double AmmoniaTurnover { get; }
     public double PhosphateTurnover { get; }
-    public double OtherNutrientTurnover { get; }
     public double VolumeFemtoliters => Volume * AncestralVolumeFemtoliters;
     public double SurfaceAreaSquareMicrometers => Area * (Math.PI * AncestralDiameterMicrometers *
         AncestralDiameterMicrometers);
