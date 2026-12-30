@@ -421,7 +421,7 @@
       "g": 0.96,
       "b": 0.39
     },
-    "IconPath": "res://assets/textures/gui/bevel/AminoAcids.png"
+    "IconPath": "res://assets/textures/gui/bevel/DissolvedOrganicMatter.svg"
   },
   "particulateOrganicMatter": {
     "Physical": {
@@ -439,6 +439,6 @@
       "g": 0.68,
       "b": 0.34
     },
-    "IconPath": "res://assets/textures/gui/bevel/AminoAcids.png"
+    "IconPath": "res://assets/textures/gui/bevel/ParticulateOrganicMatter.svg"
   }
 }

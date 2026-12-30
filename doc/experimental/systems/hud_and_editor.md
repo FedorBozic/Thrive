@@ -344,6 +344,11 @@ controller navigation in a campaign.
   sources in bag units. Hover for calibrated amounts and net rates where available. A recent
   average is different from the paused reaction sample. Hover the ATP maintenance row to
   compare requested costs with the amount paid. Unused production capacity is separate.
+- The [teal ring](../../../assets/textures/gui/bevel/DissolvedOrganicMatter.svg) marks DOM in
+  compound displays and the chemoreceptor choices. The
+  [linked amber rings](../../../assets/textures/gui/bevel/ParticulateOrganicMatter.svg)
+  mark POM. Both symbols represent mixtures. The Godot 4.8 comparison in
+  `reports/lab/compound-icons/` includes the 20-pixel compound row size.
 - [ProcessFactorList](../../../src/microbe_stage/gui/ProcessFactorList.cs) uses signed molecular
   rates for calibrated recipes, including theoretical gas exchanges. Light and ambient conditions
   can limit a process without being a stored molecular reserve.

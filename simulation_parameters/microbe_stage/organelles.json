@@ -1178,7 +1178,7 @@
         "Name": "DISSOLVED_ORGANIC_MATTER",
         "Description": "CHEMORECEPTOR_CLOUD_TARGET",
         "MPCost": 5,
-        "IconPath": "res://assets/textures/gui/bevel/AminoAcids.png"
+        "IconPath": "res://assets/textures/gui/bevel/DissolvedOrganicMatter.svg"
       }
     }
   },

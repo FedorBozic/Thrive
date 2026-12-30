@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="512" height="512" viewBox="0 0 256 256">
+  <circle cx="128" cy="128" r="126" fill="#80401b"/>
+  <g transform="rotate(-22 128 128)">
+    <g fill="none" stroke="#ffb752">
+      <path stroke-width="14" d="M31 149 46.5 122H77.5L93 149 77.5 176H46.5Z
+        M97 96 112.5 69H143.5L159 96 143.5 123H112.5Z
+        M163 149 178.5 122H209.5L225 149 209.5 176H178.5Z"/>
+      <path stroke-width="12" d="M77.5 122 97 96M159 96 178.5 122
+        M112.5 69 97 42M143.5 69 159 42M77.5 176 94 204M178.5 176 162 204"/>
+    </g>
+    <g fill="#ffb752">
+      <circle cx="97" cy="42" r="13"/>
+      <circle cx="159" cy="42" r="13"/>
+      <circle cx="94" cy="204" r="13"/>
+      <circle cx="162" cy="204" r="13"/>
+    </g>
+  </g>
+</svg>
