@@ -11,8 +11,8 @@ using Xunit;
 /// </summary>
 internal static class OccupancyFixture
 {
-    private static readonly BacterialOccupancy Occupancy = JsonConvert.DeserializeObject<BacterialOccupancy>(
-        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "bacterial_occupancy.json")))!;
+    private static readonly CellOccupancy Occupancy = JsonConvert.DeserializeObject<CellOccupancy>(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "cell_occupancy.json")))!;
 
     public static BacterialPhysiology ForShape(MorphologySettings shape)
     {
@@ -23,7 +23,7 @@ internal static class OccupancyFixture
 /// <summary>
 ///   Independent of the installed organelle catalogue and the Godot runtime.
 /// </summary>
-public class BacterialOccupancyTests
+public class CellOccupancyTests
 {
     [Fact]
     public void CustomOccupancyOverridesNamePlacementAndPathway()
@@ -43,7 +43,7 @@ public class BacterialOccupancyTests
         };
         var system = new OrganelleTemplate(definition, default, 0);
         var shape = new MorphologySettings { VolumeChange = 700, AmmoniaCapture = 3, OrganicShare = 5 };
-        var occupancy = new BacterialOccupancy
+        var occupancy = new CellOccupancy
         {
             MembraneAtFullNutrientCapture = 0.15f,
             MembraneAtTenPercentOrganicUptake = 0.3f,
@@ -150,7 +150,7 @@ public class BacterialOccupancyTests
             """{"Cytoplasm": 0.2, "Membrane": 0.04}"""));
         Assert.Throws<JsonSerializationException>(() => JsonConvert.DeserializeObject<OrganelleOccupancy>(
             """{"Cytoplasm": 0.2, "Membrane": 0.04, "Protein": 0.1, "ScaleWithVolume": true}"""));
-        Assert.Throws<JsonSerializationException>(() => JsonConvert.DeserializeObject<BacterialOccupancy>("{}"));
+        Assert.Throws<JsonSerializationException>(() => JsonConvert.DeserializeObject<CellOccupancy>("{}"));
     }
 
     [Theory]
@@ -162,7 +162,7 @@ public class BacterialOccupancyTests
     {
         var organelle = new OrganelleOccupancy { Cytoplasm = 0.2f, Membrane = value, Protein = 0.1f };
         Assert.Throws<InvalidRegistryDataException>(() => organelle.Check("test", new OrganelleDefinition()));
-        var cell = new BacterialOccupancy { ProteinAtFullUndulation = value };
+        var cell = new CellOccupancy { ProteinAtFullUndulation = value };
         Assert.Throws<InvalidRegistryDataException>(cell.Check);
     }
 }

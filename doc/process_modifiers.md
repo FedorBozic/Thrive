@@ -37,7 +37,7 @@ production and organic uptake have their own sections because they affect differ
 quantities. Hover over a factor to read its definition and select **Show unchanged
 factors** to include neutral responses.
 
-## Editing occupancy
+## Editing cell occupancy
 
 Set `Occupancy` on each definition in [organelles.json](../simulation_parameters/microbe_stage/organelles.json).
 Include `Cytoplasm`, `Membrane` and `Protein` even when a cost is zero. Use fractions
@@ -64,8 +64,8 @@ of that same base. The sliders' own `PerLevel` values control construction, dama
 reassembly independently. See the [injector examples](experimental/systems/metabolism.md#injector-occupancy).
 
 The three coefficients for nutrient capture, organic import and undulation live in
-[bacterial_occupancy.json](../simulation_parameters/microbe_stage/bacterial_occupancy.json).
-See the [reference values and worked examples](experimental/systems/metabolism.md#bacterial-occupancy).
+[cell_occupancy.json](../simulation_parameters/microbe_stage/cell_occupancy.json).
+See the [reference values and worked examples](experimental/systems/metabolism.md#cell-occupancy).
 
 ## Organelle sliders
 

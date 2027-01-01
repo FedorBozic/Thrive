@@ -15,11 +15,10 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         MorphologySettings shape, OrganelleTemplate? preview = null, float previewLevel = 1,
         OrganelleSlider? slider = null)
     {
-        return Calculate(SimulationParameters.Instance.BacterialOccupancy, systems, shape, preview, previewLevel,
-            slider);
+        return Calculate(SimulationParameters.Instance.CellOccupancy, systems, shape, preview, previewLevel, slider);
     }
 
-    public static BacterialPhysiology Calculate(BacterialOccupancy occupancy,
+    public static BacterialPhysiology Calculate(CellOccupancy occupancy,
         IReadOnlyList<IReadOnlyPositionedOrganelle> systems, MorphologySettings shape,
         OrganelleTemplate? preview = null, float previewLevel = 1, OrganelleSlider? slider = null)
     {

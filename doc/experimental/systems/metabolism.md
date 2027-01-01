@@ -208,7 +208,7 @@ at an [injector wound](../../../src/microbe_stage/InjectorWound.cs) and use
    [measured account](../../../src/microbe_stage/CompoundFlowAccount.cs). A theoretical gas exchange
    does not prove an atmospheric flux. See the [lab reference](../../evolution_lab.md#cell-chemistry-and-physical-units).
 
-## Bacterial occupancy
+## Cell occupancy
 
 Each system's `Occupancy` in [organelles.json](../../../simulation_parameters/microbe_stage/organelles.json)
 gives its demand at default expression, in fractions of the ancestral sphere's capacity.
@@ -217,7 +217,7 @@ up to 100%. A protein cost can also affect [maintenance](#cellular-maintenance).
 
 These are the 19 bacterial systems at reference size, before dial changes. The other
 19 definitions retain their previous weights for use in bacterial test layouts.
-Nucleated layouts bypass the bacterial limits.
+Nucleated layouts currently bypass the occupancy limits.
 
 | System | Cytoplasm | Membrane | Protein |
 | --- | ---: | ---: | ---: |
@@ -244,7 +244,7 @@ dials on [pili](#pilus-occupancy) affect the whole system.
 For [injectors](#injector-occupancy), count each collar and loaded sheath before
 applying the penetration and payload upgrades to protein.
 
-[bacterial_occupancy.json](../../../simulation_parameters/microbe_stage/bacterial_occupancy.json)
+[cell_occupancy.json](../../../simulation_parameters/microbe_stage/cell_occupancy.json)
 sets the surface fractions for [nutrient capture and DOM transport](#nutrient-transport)
 and the protein fraction for [filament motion](cellular_biology.md#flexible-filaments-and-helices)
 at full undulation (20%). The DOM and POM dials directly set their protein shares.
@@ -1217,7 +1217,7 @@ occupied sample if one exists, otherwise the first occupied sample. Time-of-day 
 leave these values unchanged. Transfer from a local donor skips these requirements.
 
 Actual fixation still needs carbon. `Innovation` identifies the machinery for pigment
-rendering and wild mutation strategies. [Occupancy](#bacterial-occupancy) sets its capacity costs.
+rendering and wild mutation strategies. [Cell occupancy](#cell-occupancy) sets its capacity costs.
 Player statistics and cell measurements remain available to upgrades and later-stage prototypes. See the
 [science review](../../organelle_review.md#thylakoid-access) and
 [acquisition rules](cellular_biology.md#organelle-acquisition).

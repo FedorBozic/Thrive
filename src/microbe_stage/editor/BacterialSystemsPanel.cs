@@ -512,7 +512,7 @@ public partial class BacterialSystemsPanel : VBoxContainer
             return;
 
         var morphology = requested ?? shape;
-        var occupancy = SimulationParameters.Instance.BacterialOccupancy;
+        var occupancy = SimulationParameters.Instance.CellOccupancy;
         Capacity.BeginUpdate(BacterialPhysiology.Calculate(occupancy, CurrentSystems, morphology, preview, level,
             slider));
         foreach (var system in CurrentSystems)

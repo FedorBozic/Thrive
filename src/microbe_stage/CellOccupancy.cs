@@ -6,7 +6,7 @@ using ThriveScriptsShared;
 ///   The two exoenzyme dials already specify percentages of protein capacity.
 /// </summary>
 [JsonObject(ItemRequired = Required.Always, MissingMemberHandling = MissingMemberHandling.Error)]
-public sealed class BacterialOccupancy
+public sealed class CellOccupancy
 {
     public float MembraneAtFullNutrientCapture { get; init; }
     public float MembraneAtTenPercentOrganicUptake { get; init; }
@@ -18,7 +18,7 @@ public sealed class BacterialOccupancy
             MembraneAtTenPercentOrganicUptake is not (>= 0 and <= 1) ||
             ProteinAtFullUndulation is not (>= 0 and <= 1))
         {
-            throw new InvalidRegistryDataException("bacterial_occupancy", nameof(BacterialOccupancy),
+            throw new InvalidRegistryDataException("cell_occupancy", nameof(CellOccupancy),
                 "Cell occupancy fractions must be between zero and one");
         }
     }

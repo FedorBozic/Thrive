@@ -347,7 +347,7 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public List<IOrganelleComponentFactory> ComponentFactories => Components.Factories;
 
     /// <summary>
-    ///   Reference loads for the three bacterial capacity rings, independent of the physical hex layout.
+    ///   Reference loads for the cell's three capacity rings, independent of the physical hex layout.
     /// </summary>
     [JsonRequired]
     public OrganelleOccupancy Occupancy { get; init; } = null!;

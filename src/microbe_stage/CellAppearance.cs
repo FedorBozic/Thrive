@@ -95,7 +95,7 @@ internal readonly record struct CellAppearance(Color Colour, float Packing, Colo
 
         // The transporter footprint is already in the load. Split its visual weight between pores
         // and enzyme heads without charging hydrolases a second time or changing pump coverage.
-        var occupancy = SimulationParameters.Instance.BacterialOccupancy;
+        var occupancy = SimulationParameters.Instance.CellOccupancy;
         float load = occupancy.CalculateMembraneLoad(shape, (float)(basalSurface + surface.Amount),
             out float transportArea);
         float sheets = thylakoids.Amount <= 0 ? 0 : (float)(thylakoids.Amount / capacity);

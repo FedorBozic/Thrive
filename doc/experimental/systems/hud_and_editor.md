@@ -245,7 +245,7 @@ At 1280×720, a seed 101 rod with four standard lateral motors previewed ten dis
 motors at 1.45× length. Membrane changed from 13.2% to 24.6% and protein from 14% to
 41%. The readings and all four sliders fit without scrolling. Apply, undo and redo
 reproduced both shares in the editor. The capture is in
-`reports/lab/bacterial-occupancy/flagellum-preview.png`.
+`reports/lab/cell-occupancy/flagellum-preview.png`.
 
 Use the choice ID as the key, including for custom upgrades. `Neighbours` defines
 adjacency. Without a graph all choices are alternatives. Optional `UnlockConditions`
@@ -396,7 +396,7 @@ controller navigation in a campaign.
   for bacteria. System coordinates are inventory addresses. Only nucleated cells and
   multicellular species have a physical layout to draw alongside the portrait.
 - [BacterialSystemsPanel](../../../src/microbe_stage/editor/BacterialSystemsPanel.cs) shares
-  [occupancy](metabolism.md#bacterial-occupancy) with the simulation. The founder with
+  [cell occupancy](metabolism.md#cell-occupancy) with the simulation. The founder with
   adhesion 1 and locomotion 2 uses 58% cytoplasm, 24.2% membrane and 46.4% protein.
   The centres round to whole percentages. Hover a segment for its share of the cell's
   capacity, even when a full circle represents more than 100%. The three charts use

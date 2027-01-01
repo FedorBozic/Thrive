@@ -20,7 +20,7 @@ public partial class TransportProteinCard : UptakeCard
         Ammonia.MaxValue = Phosphate.MaxValue = NutrientUptake.MaximumCapture;
         Ammonia.Step = Phosphate.Step = 1;
         var help = Localization.Translate("TRANSPORT_PROTEIN_TOOLTIP")
-            .FormatSafe(SimulationParameters.Instance.BacterialOccupancy.NutrientMembraneFraction(1));
+            .FormatSafe(SimulationParameters.Instance.CellOccupancy.NutrientMembraneFraction(1));
         CreateLayout(Localization.Translate("TRANSPORT_PROTEIN"), help,
             GD.Load<Texture2D>("res://assets/textures/gui/bevel/parts/TransportProteinIcon.svg"),
             new Color("66e5cf"), Ammonia, Phosphate, change);
@@ -44,7 +44,7 @@ public partial class TransportProteinCard : UptakeCard
             MorphologySettings.CaptureCost, MorphologySettings.CaptureCost);
         var rate = Localization.Translate("NUTRIENT_TRACE_RATE").FormatSafe(multiplier);
         var area = Localization.Translate("NUTRIENT_CAPTURE_MEMBRANE")
-            .FormatSafe(SimulationParameters.Instance.BacterialOccupancy.NutrientMembraneFraction(level));
+            .FormatSafe(SimulationParameters.Instance.CellOccupancy.NutrientMembraneFraction(level));
         label.ThriveTooltip = dial.ThriveTooltip = $"{price}\n{rate}    {area}";
     }
 }

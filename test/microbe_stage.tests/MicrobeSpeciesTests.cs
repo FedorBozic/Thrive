@@ -214,7 +214,7 @@ public class MicrobeSpeciesTests
     [TestCase(-65)]
     [TestCase(0)]
     [TestCase(700)]
-    public void EveryBacterialSystemUsesItsConfiguredOccupancyAcrossExpressionLevels(int volumeChange)
+    public void EverySystemUsesItsConfiguredCellOccupancyAcrossExpressionLevels(int volumeChange)
     {
         var shape = new MorphologySettings { VolumeChange = volumeChange };
         var geometry = new BacterialGeometry(shape);

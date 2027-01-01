@@ -82,7 +82,7 @@ public partial class SimulationParameters : Node
 
     public UpgradeGraph<BacterialForm> BacterialForms { get; private set; } = null!;
 
-    public BacterialOccupancy BacterialOccupancy { get; private set; } = null!;
+    public CellOccupancy CellOccupancy { get; private set; } = null!;
 
     public NameGenerator NameGenerator { get; private set; } = null!;
     public PatchMapNameGenerator PatchMapNameGenerator { get; private set; } = null!;
@@ -160,8 +160,8 @@ public partial class SimulationParameters : Node
         membranes = LoadRegistry<MembraneType>("res://simulation_parameters/microbe_stage/membranes.json");
         BacterialForms = UpgradeGraph<BacterialForm>.Load("bacterial_forms", Enum.GetValues<BacterialForm>(),
             ReadJSONFile("res://simulation_parameters/microbe_stage/bacterial_forms.json"));
-        BacterialOccupancy = LoadDirectObject<BacterialOccupancy>(
-            "res://simulation_parameters/microbe_stage/bacterial_occupancy.json");
+        CellOccupancy = LoadDirectObject<CellOccupancy>(
+            "res://simulation_parameters/microbe_stage/cell_occupancy.json");
         backgrounds = LoadRegistry<Background>("res://simulation_parameters/microbe_stage/backgrounds.json");
         bioProcesses = LoadRegistry<BioProcess>("res://simulation_parameters/microbe_stage/bio_processes.json");
         ProcessModifiers = ProcessModifierRegistry.Load(
@@ -863,7 +863,7 @@ public partial class SimulationParameters : Node
         CheckRegistryType(membranes);
         CheckRegistryType(backgrounds);
         MarineChemistry.Check();
-        BacterialOccupancy.Check();
+        CellOccupancy.Check();
         CheckRegistryType(biomes);
         CheckRegistryType(bioProcesses);
         CheckRegistryType(meteors);
