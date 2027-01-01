@@ -238,6 +238,14 @@ public class FlagellumUpgrades : IComponentSpecificUpgrades
 
     public bool CanBeReferencedInArchive => false;
 
+    // Keep the existing range, with the same length for an absent upgrade and an explicit zero.
+    // The model, protein budget and editor all use this multiple of standard filament length.
+    public static float RelativeLength(float upgrade)
+    {
+        return 1 + Math.Clamp(upgrade, Constants.FLAGELLA_MIN_UPGRADE_LENGHT, Constants.FLAGELLA_MAX_UPGRADE_LENGHT)
+            * (Constants.FLAGELLA_MAX_UPGRADE_VISUAL_LENGTH / Constants.FLAGELLA_MIN_UPGRADE_VISUAL_LENGTH);
+    }
+
     public static FlagellumUpgrades ReadFromArchive(ISArchiveReader reader, ushort version, int referenceId)
     {
         if (version is > SERIALIZATION_VERSION or <= 0)

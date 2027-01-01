@@ -15,11 +15,19 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         MorphologySettings shape, OrganelleTemplate? preview = null, float previewLevel = 1,
         OrganelleSlider? slider = null)
     {
+        return Calculate(SimulationParameters.Instance.BacterialOccupancy, systems, shape, preview, previewLevel,
+            slider);
+    }
+
+    public static BacterialPhysiology Calculate(BacterialOccupancy occupancy,
+        IReadOnlyList<IReadOnlyPositionedOrganelle> systems, MorphologySettings shape,
+        OrganelleTemplate? preview = null, float previewLevel = 1, OrganelleSlider? slider = null)
+    {
         float volume = shape.RelativeVolume;
         float cytoplasm = 0;
         float membrane = 0;
         var (transport, digestion) = OrganicProteinDemand(shape);
-        float proteins = shape.StrokeProteins + transport + digestion;
+        float proteins = occupancy.StrokeProteins(shape) + transport + digestion;
 
         for (int i = 0; i < systems.Count; ++i)
         {
@@ -30,23 +38,13 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         }
 
         float interiorLoad = cytoplasm / volume;
-        float surfaceLoad = CalculateMembraneLoad(shape, membrane, out _);
+        float surfaceLoad = occupancy.CalculateMembraneLoad(shape, membrane, out _);
         float proteinLoad = proteins / volume;
         float storage = 1 / Math.Max(1, interiorLoad);
         float coverage = 1 / Math.Max(1, surfaceLoad);
         float efficiency = Math.Min(Math.Min(storage, coverage), 1 / Math.Max(1, proteinLoad));
 
         return new BacterialPhysiology(interiorLoad, surfaceLoad, proteinLoad, storage, efficiency, coverage);
-    }
-
-    internal static float CalculateMembraneLoad(MorphologySettings shape, float systemArea, out float transportArea)
-    {
-        float area = shape.SurfaceArea / default(MorphologySettings).SurfaceArea;
-
-        // Organic processing scales with volume. Extra capture sites cover a fraction of this cell's surface.
-        transportArea = OrganicTransportArea(shape) +
-            area * NutrientUptake.MembraneFraction(shape.AmmoniaCapture + shape.PhosphateCapture);
-        return (systemArea + transportArea) / area;
     }
 
     // Both dials specify percentages of the whole cell's protein capacity. Convert to the same
@@ -57,16 +55,10 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
         return (shape.OrganicShare * perPoint, shape.HydrolaseShare * perPoint);
     }
 
-    internal static float OrganicTransportArea(MorphologySettings shape)
-    {
-        return 0.22f * (shape.OrganicShare / 10.0f) * shape.RelativeVolume;
-    }
-
     internal static (float Interior, float Surface, float Enzymes) SystemDemand(
         IReadOnlyPositionedOrganelle system, float volume, OrganelleTemplate? preview, float previewLevel,
         OrganelleSlider? slider = null)
     {
-        var demand = Demand(system.Definition, volume);
         if (system.Definition.HasPilusComponent)
         {
             var strength = PilusStrength.From(system.Definition, system.Upgrades);
@@ -82,47 +74,34 @@ public readonly record struct BacterialPhysiology(float CytoplasmLoad, float Mem
                 }
             }
 
-            return (demand.Interior, demand.Surface * strength.MembraneFactor,
-                demand.Enzymes * strength.ProteinFactor);
+            return system.Definition.Occupancy.PilusDemand(PilusUpgrades.From(system.Upgrades), strength);
         }
 
         float expression = ReferenceEquals(system, preview) ? previewLevel :
             BacterialExpression.Investment(system.Definition, system.Upgrades);
 
-        // Reserve every loaded sheath even though only one can fire. Both injector dials
-        // preview their combined protein investment across the entire installed layout.
+        // Both injector dials preview the combined protein investment across the installed layout.
         if (system.Definition.PenetrationSlider != null)
-        {
-            var layout = InjectorUpgrades.From(system.Upgrades);
-            return (demand.Interior, demand.Surface, demand.Enzymes * expression * layout.ProteinFactor);
-        }
+            return system.Definition.Occupancy.InjectorDemand(InjectorUpgrades.From(system.Upgrades), expression);
 
+        var demand = Demand(system.Definition, volume, system.Upgrades);
         return (demand.Interior * expression, demand.Surface * expression, demand.Enzymes * expression);
     }
 
-    internal static (float Interior, float Surface, float Enzymes) Demand(OrganelleDefinition definition, float volume)
+    internal static (float Interior, float Surface, float Enzymes) Demand(OrganelleDefinition definition, float volume,
+        IReadOnlyOrganelleUpgrades? upgrades = null)
     {
-        // The external wall is paid for during growth. It occupies no intracellular or membrane capacity.
-        if (definition.WallThicknessSlider != null)
-            return default;
-
-        // Granules occupy cytoplasm and require enzymes for storage and mobilisation.
-        if (definition.GlycogenCapacity > 0)
-            return (0.12f * volume, 0, 0.04f * volume);
-
-        if (definition.Innovation != PhototrophicPathway.None)
-            return (0.12f, 0.28f, 0.20f);
-
-        return definition.InternalName switch
+        var occupancy = definition.Occupancy;
+        if (definition.HasMovementComponent)
         {
-            "cytoplasm" => (0.20f * volume, 0.04f, 0.10f * volume),
-            "pilus" or "contractileInjector" => (0.08f, 0.05f, 0.05f),
-            "chemoreceptor" => (0.02f, 0.08f, 0.04f),
-            "chromatophore" or "rusticyanin" or "chemoSynthesizingProteins" or "thermosynthase" =>
-                (0.16f, 0.35f, 0.25f),
-            _ when definition.PositionedExternally => (0.08f, 0.30f, 0.05f),
-            _ => (0.30f, 0.06f, 0.25f),
-        };
+            var flagellum = upgrades?.CustomUpgradeData as FlagellumUpgrades;
+            return occupancy.FlagellarDemand(flagellum?.Distribution ?? default, flagellum?.LengthFraction ?? 0);
+        }
+
+        // Basal cytoplasm and granules occupy a share of the interior and require enzymes
+        // in proportion to volume. Their surface reservations remain fixed.
+        float scale = occupancy.ScaleCytoplasmAndProteinWithVolume ? volume : 1;
+        return (occupancy.Cytoplasm * scale, occupancy.Membrane, occupancy.Protein * scale);
     }
 }
 

@@ -19,8 +19,8 @@ public partial class InjectorUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IOr
 
     private InjectorArrangement selected;
     private bool changingPattern;
-    private float singleSiteLoad;
-    private float installedLoad;
+    private OrganelleOccupancy? occupancy;
+    private float proteinInvestment;
 
     public event Action? OnSettingsChanged;
 
@@ -43,11 +43,9 @@ public partial class InjectorUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IOr
             return;
         }
 
-        // Show only the injector's contribution to the whole cell's protein load.
-        float protein = BacterialPhysiology.Demand(organelle.Definition, geometry.Volume).Enzymes;
-        protein *= BacterialExpression.Investment(organelle.Definition, organelle.Upgrades);
-        singleSiteLoad = protein / geometry.Volume;
-        installedLoad = singleSiteLoad * InjectorUpgrades.From(organelle.Upgrades).ProteinFactor;
+        occupancy = organelle.Definition.Occupancy;
+        proteinInvestment = BacterialExpression.InjectorInvestment(organelle.Definition, organelle.Upgrades);
+        GetNode<AppendageOccupancy>("Occupancy").StartFor(organelle, geometry);
 
         var parent = (MicrobeSpecies)currentGame.GameWorld.PlayerSpecies;
         var surface = MembraneComputationHelpers.GetOrComputeMembraneShape([], parent.MembraneType, true,
@@ -73,7 +71,7 @@ public partial class InjectorUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IOr
 
     public bool ApplyChanges(ICellEditorComponent editorComponent, OrganelleUpgrades organelleUpgrades)
     {
-        // Each choice applies its draft to a clone, preserving the penetration level.
+        // Each choice applies its draft to a clone, preserving all three upgrade levels.
         return true;
     }
 
@@ -137,9 +135,11 @@ public partial class InjectorUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IOr
         GetNode<Label>("Controls/Count").Text = draft.Abundance.ToString();
         GetNode<Label>("Controls/Width").Text = $"{draft.Spread}%";
         GetNode<Label>("Controls/Angle").Text = $"{draft.Rotation:+0;-0;0}°";
-        float load = singleSiteLoad * draft.ProteinFactor;
-        GetNode<Label>("Protein/Load").Text = load == installedLoad ?
-            $"{load:P1}" : $"{installedLoad:P1} → {load:P1}";
+
+        // The tree selects the installed arrangement even when there is no bacterial preview.
+        if (occupancy != null)
+            GetNode<AppendageOccupancy>("Occupancy").Preview(occupancy.InjectorDemand(draft, proteinInvestment));
+
         preview.UpdateInjectors(draft);
     }
 }

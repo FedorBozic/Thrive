@@ -26,11 +26,6 @@ public readonly struct NutrientUptake
         return level / (level + 2.0);
     }
 
-    public static float MembraneFraction(int level)
-    {
-        return 0.10f * level / MaximumCapture;
-    }
-
     /// <summary>
     ///   Bag units per gameplay second. The provisional half-saturation concentrations are in µM
     ///   of external water. Storage and the amount of accessible water limit actual transfers.

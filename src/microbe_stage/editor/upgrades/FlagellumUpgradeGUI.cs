@@ -26,6 +26,7 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
     private FlagellarDistribution installed;
     private FlagellarArrangement selected;
     private MovementComponentFactory motor = null!;
+    private OrganelleOccupancy occupancy = null!;
     private float energyCostMultiplier;
     private bool changingPattern;
 
@@ -57,6 +58,7 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
 
         var parent = (MicrobeSpecies)currentGame.GameWorld.PlayerSpecies;
         motor = organelle.Definition.Components.Movement!;
+        occupancy = organelle.Definition.Occupancy;
         energyCostMultiplier = currentGame.GameWorld.WorldSettings.EnergyCostMultiplier;
         installed = upgrade?.Distribution ?? default;
         drafts[installed.Arrangement] = installed;
@@ -65,8 +67,15 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
         surface = MembraneComputationHelpers.GetOrComputeMembraneShape([], parent.MembraneType, true, geometry.Shape);
         preview = scene.LoadedScene.Instantiate<BacterialFlagellum>();
         preview.Configure(organelle.VisualOrigin, organelle.Upgrades);
-        GetNode<AppendagePreview>("Preview").Display(surface, preview);
+        var display = GetNode<AppendagePreview>("Preview");
+
+        // Keep the readings and all four sliders together on a 720p editor.
+        if (GetViewportRect().Size.Y < 800)
+            display.CustomMinimumSize = new Vector2(0, 156);
+
+        display.Display(surface, preview);
         GetNode<Control>("Description").Hide();
+        GetNode<AppendageOccupancy>("Occupancy").StartFor(organelle, geometry);
         inclination.Show();
         GetNode<Label>("Controls/InclinationTitle").Show();
         GetNode<Label>("Controls/Angle").Show();
@@ -188,7 +197,7 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
 
     private void OnLengthChanged(double value)
     {
-        GetNode<Label>("Controls/Length").Text = $"{BacterialFlagellum.RelativeLength((float)value):0.###}×";
+        GetNode<Label>("Controls/Length").Text = $"{FlagellumUpgrades.RelativeLength((float)value):0.###}×";
         if (preview != null)
         {
             preview.SetLength((float)value);
@@ -200,7 +209,9 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
 
     private void FitPreview()
     {
-        var drive = FlagellarDrive.Create(motor, surface!.Morphology, drafts[selected], (float)lengthSlider.Value);
+        var draft = drafts[selected];
+        float length = (float)lengthSlider.Value;
+        var drive = FlagellarDrive.Create(motor, surface!.Morphology, draft, length);
         var stats = GetNode<Label>("Performance");
         stats.Show();
         stats.Text = Localization.Translate("FLAGELLA_THRUST_PREVIEW").FormatSafe(
@@ -210,6 +221,7 @@ public partial class FlagellumUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IO
             Localization.Translate("FLAGELLA_POWER_PREVIEW").FormatSafe(drive.Steering * 100,
                 drive.RunCost * energyCostMultiplier, drive.TurnCost * energyCostMultiplier);
 
-        GetNode<AppendagePreview>("Preview").UpdateMotors(surface!, preview!, drafts[selected]);
+        GetNode<AppendageOccupancy>("Occupancy").Preview(occupancy.FlagellarDemand(draft, length));
+        GetNode<AppendagePreview>("Preview").UpdateMotors(surface!, preview!, draft);
     }
 }

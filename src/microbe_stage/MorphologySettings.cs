@@ -80,7 +80,6 @@ public readonly record struct MorphologySettings(int Elongation, int Taper, int 
     // stroke, but still pays for the motors. These factors are relative to base swimming at full input.
     public float Compliance => Math.Clamp(Flexibility, MinimumShaping, 100) * 0.01f;
     public float StrokeStrength => Form == BacterialForm.Filament ? Math.Clamp(Undulation, 0, 100) * 0.01f : 0;
-    public float StrokeProteins => 0.2f * StrokeStrength * RelativeVolume;
     public float StrokeCost => 0.75f * StrokeStrength;
     public float StrokeThrust => 0.8f * StrokeStrength * Compliance;
 

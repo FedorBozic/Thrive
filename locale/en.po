@@ -2858,7 +2858,7 @@ msgid "FLAGELLA_ABUNDANCE"
 msgstr "Abundance"
 
 msgid "FLAGELLA_ABUNDANCE_HINT"
-msgstr "More motors give diminishing returns on thrust and raise ATP use in proportion to their number."
+msgstr "Each extra motor occupies membrane space and needs protein for the motor and its filament. More motors give diminishing returns on thrust and raise ATP use in proportion to their number."
 
 msgid "FLAGELLA_AMPHILOPHOTRICHOUS"
 msgstr "Amphilophotrichous"
@@ -2927,7 +2927,7 @@ msgid "FLAGELLUM_DESCRIPTION"
 msgstr "Flagella propel the cell using [thrive:compound type=\"atp\"][/thrive:compound]. Bacteria inherit one system that controls the arrangement and length of all their flagella. In nucleated cells each flagellum pushes the cell in the direction opposite its attachment."
 
 msgid "FLAGELLUM_LENGTH_DESCRIPTION"
-msgstr "Longer flagella generate more thrust and consume more ATP."
+msgstr "Longer flagella generate more thrust and consume more ATP. In bacteria, lengthening each filament uses more protein while the motors occupy the same membrane area."
 
 msgid "FLAGELLUM_PROCESSES_DESCRIPTION"
 msgstr "Uses [thrive:compound type=\"atp\"][/thrive:compound] to increase the movement speed of the cell."
@@ -3543,7 +3543,7 @@ msgid "INIT_NEW_WORLD_TOOLTIP"
 msgstr "Create a new world"
 
 msgid "INJECTOR_ABUNDANCE_HINT"
-msgstr "More sites cover more directions and use more protein. Only one site can fire per rebuild cycle."
+msgstr "Each site uses membrane space and protein. More sites cover more directions. Only one site can fire per rebuild cycle."
 
 msgid "INJECTOR_BIPOLAR_HINT"
 msgstr "Cover both ends with equal numbers of injectors. Spread opens the two fans."
@@ -6300,7 +6300,7 @@ msgid "PIGMENT_RED_DESCRIPTION"
 msgstr "Reflects red and absorbs blue and green. Excels in blue-rich light under ice and in deeper sunlit water. Darkness still stops photosynthesis."
 
 msgid "PILI_ABUNDANCE_HINT"
-msgstr "Total number of pili on the cell. Paired arrangements divide them equally between the two sides."
+msgstr "Total number of pili on the cell. Each pilus uses membrane space and protein. Paired arrangements divide the total equally between the two sides."
 
 msgid "PILI_BIPOLAR"
 msgstr "Bipolar"
@@ -8271,7 +8271,7 @@ msgid "TRANSPORT_PROTEIN"
 msgstr "Transport Systems"
 
 msgid "TRANSPORT_PROTEIN_TOOLTIP"
-msgstr "Your cell collects both nutrients at level zero. Increase ammonia on the left or phosphate on the right to capture more in dilute water. The multipliers show the maximum gain before crowding. Each step uses 3.3% of your membrane and gives a smaller gain than the last. A crowded membrane slows uptake of all compounds."
+msgstr "Your cell collects both nutrients at level zero. Increase ammonia on the left or phosphate on the right to capture more in dilute water. The multipliers show the maximum gain before crowding. Each step uses {0:P1} of your membrane and gives a smaller gain than the last. A crowded membrane slows uptake of all compounds."
 
 msgid "TRILLION_ABBREVIATION"
 msgstr "{0} T"

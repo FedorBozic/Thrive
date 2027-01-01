@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Godot;
 
 /// <summary>
@@ -16,22 +15,15 @@ public partial class BacterialFlagellum : BacterialAppendage
     private static readonly StringName LengthParameter = new("filamentLength");
 
     internal static float MaximumReach { get; } =
-        (HookAndTip + DefaultLength * RelativeLength(Constants.FLAGELLA_MAX_UPGRADE_LENGHT)) *
+        (HookAndTip + DefaultLength * FlagellumUpgrades.RelativeLength(Constants.FLAGELLA_MAX_UPGRADE_LENGHT)) *
         Constants.DEFAULT_HEX_SIZE;
 
     internal IReadOnlyList<MeshInstance3D> Motors => Attachments;
 
-    public static float RelativeLength(float upgrade)
-    {
-        // Keep the existing range, with the same length for an absent upgrade and an explicit zero.
-        return 1 + Math.Clamp(upgrade, Constants.FLAGELLA_MIN_UPGRADE_LENGHT, Constants.FLAGELLA_MAX_UPGRADE_LENGHT)
-            * (Constants.FLAGELLA_MAX_UPGRADE_VISUAL_LENGTH / Constants.FLAGELLA_MIN_UPGRADE_VISUAL_LENGTH);
-    }
-
     public static float EditorReach(IReadOnlyOrganelleUpgrades? upgrades)
     {
         var level = (upgrades?.CustomUpgradeData as FlagellumUpgrades)?.LengthFraction ?? 0;
-        return (HookAndTip + DefaultLength * RelativeLength(level)) * Constants.DEFAULT_HEX_SIZE;
+        return (HookAndTip + DefaultLength * FlagellumUpgrades.RelativeLength(level)) * Constants.DEFAULT_HEX_SIZE;
     }
 
     public void Configure(uint origin, IReadOnlyOrganelleUpgrades? upgrades)
@@ -61,7 +53,7 @@ public partial class BacterialFlagellum : BacterialAppendage
 
     public void SetLength(float upgrade)
     {
-        float length = DefaultLength * RelativeLength(upgrade);
+        float length = DefaultLength * FlagellumUpgrades.RelativeLength(upgrade);
         Material.SetShaderParameter(LengthParameter, length);
 
         // The undeformed cylinder doesn't cover the moving tip. Include the motor, hook and full sweep.

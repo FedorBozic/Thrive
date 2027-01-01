@@ -38,6 +38,58 @@ public class ProcessModifierTests
     }
 
     [TestCase]
+    public void PilusStrengthPreviewsKeepTheInstalledFibreCount()
+    {
+        var definition = SimulationParameters.Instance.GetOrganelleType("pilus");
+        var upgrades = new OrganelleUpgrades { CustomUpgradeData = new PilusUpgrades(PilusArrangement.Bipolar, 12) };
+        var system = new OrganelleTemplate(definition, default, 0) { ModifiableUpgrades = upgrades };
+        var adhesion = definition.Sliders[PilusStrength.AdhesionId];
+        var locomotion = definition.Sliders[PilusStrength.LocomotionId];
+        var initial = BacterialPhysiology.SystemDemand(system, 1, null, 1);
+        AssertThat(initial.Surface).IsEqualApprox(0.08f, 0.000001f);
+        AssertThat(initial.Enzymes).IsEqualApprox(0.08f, 0.000001f);
+        upgrades.SetSlider(adhesion, 5);
+        var preview = BacterialPhysiology.SystemDemand(system, 1, system, 5, locomotion);
+        AssertThat(preview.Surface).IsEqualApprox(0.34f, 0.000001f);
+        AssertThat(preview.Enzymes).IsEqualApprox(0.34f, 0.000001f);
+        upgrades.SetSlider(locomotion, 5);
+        AssertThat(BacterialPhysiology.SystemDemand(system, 1, null, 1) == preview).IsTrue();
+    }
+
+    [TestCase(-65)]
+    [TestCase(0)]
+    [TestCase(700)]
+    public void AllPilusLayoutsCountTotalFibresWithoutMultiplyingStrength(int volumeChange)
+    {
+        var shape = new MorphologySettings { VolumeChange = volumeChange };
+        var body = new BacterialGeometry(shape);
+        var definition = SimulationParameters.Instance.GetOrganelleType("pilus");
+        var upgrades = new OrganelleUpgrades();
+        upgrades.SetSlider(definition.Sliders[PilusStrength.AdhesionId], 1);
+        upgrades.SetSlider(definition.Sliders[PilusStrength.LocomotionId], 2);
+        var system = new OrganelleTemplate(definition, default, 0)
+        {
+            ModifiableUpgrades = upgrades,
+            BacterialGeometry = body,
+        };
+
+        foreach (var arrangement in Enum.GetValues<PilusArrangement>())
+        {
+            var (minimum, maximum, step, _) = PilusUpgrades.Range(arrangement);
+            for (int count = minimum; count <= maximum; count += step)
+            {
+                upgrades.CustomUpgradeData = new PilusUpgrades(arrangement, count, 80, -25);
+                var budget = BacterialPhysiology.Calculate([system], shape);
+                AssertThat(budget.CytoplasmLoad).IsEqualApprox(0.08f / body.Volume, 0.000001f);
+                AssertThat(budget.MembraneLoad).IsEqualApprox((0.112f + 0.005f * count) / body.Area, 0.000001f);
+                AssertThat(budget.ProteinLoad).IsEqualApprox((0.084f + 0.005f * count) / body.Volume, 0.000001f);
+                AssertThat(BacterialExpression.Construction(system)).IsEqualApprox(1.64f, 0.000001f);
+                AssertThat(BacterialExpression.Maintenance(system)).IsEqual(0.0f);
+            }
+        }
+    }
+
+    [TestCase]
     public void ExpressionAndEfficiencyHaveSeparateCostsAndEffects()
     {
         var definition = SimulationParameters.Instance.GetOrganelleType("acetogenesis");

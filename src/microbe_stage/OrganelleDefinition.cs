@@ -89,7 +89,7 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
     public float GlycogenCapacity;
 
     /// <summary>
-    ///   Phototrophic machinery identity for physiology and mutation strategies. Discovery checks UnlockConditions.
+    ///   Phototrophic machinery identity for pigmentation and mutation strategies. Discovery checks UnlockConditions.
     /// </summary>
     public PhototrophicPathway Innovation;
 
@@ -345,6 +345,12 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
 
     [JsonIgnore]
     public List<IOrganelleComponentFactory> ComponentFactories => Components.Factories;
+
+    /// <summary>
+    ///   Reference loads for the three bacterial capacity rings, independent of the physical hex layout.
+    /// </summary>
+    [JsonRequired]
+    public OrganelleOccupancy Occupancy { get; init; } = null!;
 
     [JsonProperty(Required = Required.DisallowNull)]
     public Dictionary<string, OrganelleSlider> Sliders { get; init; } = new();
@@ -745,6 +751,8 @@ public class OrganelleDefinition : RegistryType, IPlayerReadableName
         {
             throw new InvalidRegistryDataException(name, nameof(OrganelleSlider), "Missing injector setting");
         }
+
+        Occupancy.Check(name, this);
 
         if (HasFeatureTag(OrganelleFeatureTag.Pilus) &&
             (Sliders.GetValueOrDefault(PilusStrength.AdhesionId)?.Effect != OrganelleSlider.Kind.Adhesion ||

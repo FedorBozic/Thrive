@@ -41,10 +41,6 @@ public sealed record InjectorUpgrades : IComponentSpecificUpgrades
     public bool HasSpread => Abundance > (Arrangement is InjectorArrangement.Bipolar or
         InjectorArrangement.Lateral ? 2 : 1);
 
-    // The first site includes shared machinery. Each additional loaded sheath and spike
-    // reserves another 40% of the single site's protein, including its reinforcement and payload.
-    public float ProteinFactor => 1 + 0.4f * (Abundance - 1);
-
     public ushort CurrentArchiveVersion => SERIALIZATION_VERSION;
     public ArchiveObjectType ArchiveObjectType => (ArchiveObjectType)ThriveArchiveObjectType.InjectorUpgrades;
     public bool CanBeReferencedInArchive => false;

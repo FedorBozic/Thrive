@@ -325,6 +325,9 @@ public class MicrobeEditorTests
             AssertThat(card.FindChildren("*", "BaseButton", true, false).Count).IsEqual(0);
             var icon = card.FindChildren("*", "TextureRect", true, false).OfType<TextureRect>().Single();
             AssertThat(icon.Texture.ResourcePath.GetFile()).IsEqual("TransportProteinIcon.svg");
+            var title = card.FindChildren("*", "Label", true, false).OfType<Label>()
+                .Single(l => l.Text == Localization.Translate("TRANSPORT_PROTEIN"));
+            AssertThat(title.ThriveTooltip).Contains((1.0f / 30).ToString("P1"));
 
             var mixed = new MorphologySettings { AmmoniaCapture = 3, PhosphateCapture = 1 };
             foreach (var shape in new[] { mixed, mixed with { PhosphateCapture = 2 }, default })
@@ -362,7 +365,7 @@ public class MicrobeEditorTests
             AssertThat(card.Ammonia.ThriveTooltip).Contains(Localization.Translate("NUTRIENT_TRACE_RATE")
                 .FormatSafe(1.6));
             AssertThat(card.Phosphate.ThriveTooltip).Contains(Localization.Translate("NUTRIENT_CAPTURE_MEMBRANE")
-                .FormatSafe(NutrientUptake.MembraneFraction(1)));
+                .FormatSafe(1.0f / 30));
         }
         finally
         {

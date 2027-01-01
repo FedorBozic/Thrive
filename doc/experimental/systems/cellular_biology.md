@@ -757,8 +757,13 @@ commanded turn rate before body drag. An aligned run has no steering demand.
 Running load uses the magnitude of supported movement input. Turning adds a separate
 load proportional to yaw demand, including when stationary. A single ATP withdrawal
 scales both outputs by the funded fraction. Passive movement and turning remain
-available when the motor stalls. Protein allocation, inherited coil variants and
-Auto-Evo strategies are unchanged.
+available when the motor stalls. F3 kept the original protein allocation, inherited
+coil variants and Auto-Evo strategies.
+
+**Flagellar occupancy.** The [capacity calculation](metabolism.md#flagellar-occupancy)
+now counts the actual motors and their filaments on top of the shared machinery.
+Length uses the same multiple of the standard filament in the model and in protein
+demand. Only the drive normalises count by the arrangement's default abundance.
 
 In `reports/lab/f3-flagella/`, `poses.csv` records eight live Microbe Stage rods at
 60 frames/s, volume 2.6, default length and counts. Each trial starts at rest with
@@ -827,7 +832,8 @@ Inclination (−45° to +45°) yields to membrane clearance.
 The [surface sampler](../../../src/microbe_stage/BacterialAppendageLayout.cs) uses the
 resting mesh. Dispersed pili sample along the length of rods and follow curved centrelines.
 Each root and axis also position a Jolt contact cylinder. The cylinders divide the mass
-of one system equally. Protein investment and expression count the system once.
+of one system equally. [Occupancy](metabolism.md#pilus-occupancy) counts each fibre
+and applies the two strength settings once per system.
 
 **Contact after `e8f1ef9e6`.** Pili on bacteria and nucleated cells make physical contact
 without dealing damage. A collision with a fibre alone cannot trigger engulfment or a toxin
@@ -865,10 +871,11 @@ envelope. Bending during motion and projection from every view were outside that
 
 **After `7ad0b8711`.** The ancestor starts with six straight peritrichous pili, adhesive
 strength 1 and locomotive strength 2. New pilus systems start at 0 on both dials.
-A step up costs 5 MP and a step down costs 2 MP. The bare system occupies 5% each of
-the reference protein and membrane budgets. Adhesion adds 4% protein and 1.2% membrane
-per step. Locomotion reverses the two costs. Construction materials scale with protein
-investment. Passive fibres need no extra ATP at rest.
+A step up costs 5 MP and a step down costs 2 MP. Shared machinery occupies 2% of each
+reference membrane and protein budget. Each fibre adds 0.5 percentage points to both.
+Adhesion adds 4% protein and 1.2% membrane per step. Locomotion reverses the two costs.
+Construction materials scale with the two strength settings independently of fibre
+count. Passive fibres need no extra ATP at rest.
 
 Adhesive strength 1 unlocks **R** and the pilus button. Press to stop swimming and
 attach over two simulation seconds. Press again to cancel or detach. Once attached,
@@ -930,7 +937,8 @@ interruptions remain open questions.
 A bacterium can carry one [Contractile Injector](../../../src/microbe_stage/ContractileInjector.cs)
 system. The default is a single front site. The [distribution](../../../src/microbe_stage/InjectorUpgrades.cs)
 is inherited independently of penetration. Changing it costs no additional MP. Each
-loaded sheath and spike reserves protein, even while another site is rebuilding.
+collar occupies membrane space. Each loaded sheath and spike reserves protein, even
+while another site is rebuilding.
 
 | Arrangement | Default count | Allowed total | Spread |
 | --- | --- | --- | --- |
@@ -996,11 +1004,10 @@ grows. A shortfall slows or stalls both the animation and the cooldown. Disarmin
 current rebuild finish. The loaded system uses no idle ATP. Speed leaves damage, armor
 penetration, protein demand and construction materials unchanged.
 
-Installation costs 30 MP, one ammonia and one phosphate, with fixed loads of 0.08
-cytoplasm and 0.05 membrane. The first site uses 0.05 protein and each extra site
-adds 0.02 before upgrades. At reference volume and allocation, one, six and ten
-sites with penetration and strength at zero occupy 5%, 15% and 23% of protein capacity.
-Arrangement, spread and rotation have no cost at a fixed count.
+Installation costs 30 MP, one ammonia and one phosphate. The shared machinery uses
+8% cytoplasm, 4% membrane and 3% protein at reference size. Each site adds one
+percentage point of membrane and two of protein before upgrades. Arrangement, spread
+and rotation leave [occupancy](metabolism.md#injector-occupancy) unchanged at a fixed count.
 
 Each level of penetration or payload strength adds 40% of the layout's base protein
 demand. The increases add together. Six sites use 15% of reference protein capacity

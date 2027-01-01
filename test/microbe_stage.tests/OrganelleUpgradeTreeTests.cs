@@ -115,6 +115,7 @@ public class OrganelleUpgradeTreeTests
         system.ModifiableUpgrades.SetSlider(speed, 1);
         session.Open(system);
         var controls = session.Tree.GetNode<InjectorUpgradeGUI>(Path + "InjectorUpgradeGUI");
+        AssertThat(controls.GetNode<Control>("Occupancy").Visible).IsTrue();
         var view = controls.GetNode<SubViewport>("Preview/Viewport");
         var model = view.GetNode<ContractileInjector>("ContractileInjector");
         var motor = view.GetNode<BacterialFlagellum>("BacterialFlagellum").Motors[0];
@@ -124,31 +125,49 @@ public class OrganelleUpgradeTreeTests
         AssertThat(session.Choice("Polar").Selected).IsTrue();
         var abundance = controls.GetNode<Slider>("Controls/Abundance");
         var spread = controls.GetNode<Slider>("Controls/Spread");
-        var protein = controls.GetNode<Label>("Protein/Load");
+        var membrane = controls.GetNode<Label>("Occupancy/Membrane/Load");
+        var protein = controls.GetNode<Label>("Occupancy/Protein/Load");
 
-        // The injector and the 5% DOM transporters each occupy part of the same two units of protein.
-        const float Single = 0.15f / 2;
-        AssertThat(protein.Text).IsEqual($"{Single:P1}");
+        // The readings exclude the DOM transporters and other systems on this edited body.
+        var body = new BacterialGeometry(species.Morphology);
+        var installed = species.Physiology;
+        float singleMembrane = 0.05f / body.Area;
+        float singleProtein = 0.15f / body.Volume;
+        AssertThat(membrane.Text).IsEqual($"{singleMembrane:0.0#%}");
+        AssertThat(protein.Text).IsEqual($"{singleProtein:0.0##%}");
         AssertThat(spread.Visible).IsFalse();
         session.Select("Lateral");
-        AssertThat(protein.Text).IsEqual($"{Single:P1} → {Single * 2.2f:P1}");
+        AssertThat(membrane.Text).IsEqual($"{singleMembrane:0.0#%} → {0.08f / body.Area:0.0#%}");
+        AssertThat(protein.Text).IsEqual($"{singleProtein:0.0##%} → {0.33f / body.Volume:0.0##%}");
         AssertThat(abundance.Step).IsEqual(2.0);
         abundance.Value = 6;
+        string sixMembrane = $"{singleMembrane:0.0#%} → {0.10f / body.Area:0.0#%}";
+        string sixProtein = $"{singleProtein:0.0##%} → {0.45f / body.Volume:0.0##%}";
+        AssertThat(membrane.Text).IsEqual(sixMembrane);
+        AssertThat(protein.Text).IsEqual(sixProtein);
         spread.Value = 70;
         controls.GetNode<Slider>("Controls/Inclination").Value = -15;
-        AssertThat(protein.Text).IsEqual($"{Single:P1} → {Single * 3:P1}");
+        AssertThat(membrane.Text).IsEqual(sixMembrane);
+        AssertThat(protein.Text).IsEqual(sixProtein);
         AssertThat(model.Attachments.Count).IsEqual(6);
         AssertThat(motor.Transform).IsEqual(hook);
         AssertThat(fibre.Transform).IsEqual(root);
         session.Select("RearPolar");
-        AssertThat(protein.Text).IsEqual($"{Single:P1}");
+        AssertThat(membrane.Text).IsEqual($"{singleMembrane:0.0#%}");
+        AssertThat(protein.Text).IsEqual($"{singleProtein:0.0##%}");
         AssertThat(model.Attachments.Count).IsEqual(1);
         session.Select("Lateral");
         AssertThat(abundance.Value).IsEqual(6.0);
         AssertThat(spread.Value).IsEqual(70.0);
+        AssertThat(membrane.Text).IsEqual(sixMembrane);
+        AssertThat(protein.Text).IsEqual(sixProtein);
         AssertThat(system.Upgrades!.CustomUpgradeData == null).IsTrue();
+        AssertThat(species.Physiology == installed).IsTrue();
         session.Confirm();
         AssertThat(session.Component.Edits).IsEqual(1);
+        var applied = species.Physiology;
+        AssertThat(applied.MembraneLoad - installed.MembraneLoad).IsEqualApprox(0.05f / body.Area, 0.000001f);
+        AssertThat(applied.ProteinLoad - installed.ProteinLoad).IsEqualApprox(0.30f / body.Volume, 0.000001f);
         AssertThat(penetration.Level(system.Upgrades)).IsEqual(2);
         AssertThat(strength.Level(system.Upgrades)).IsEqual(3);
         AssertThat(speed.Level(system.Upgrades)).IsEqual(1);
@@ -166,8 +185,9 @@ public class OrganelleUpgradeTreeTests
         session.Close();
         session.Open(system);
         AssertThat(session.Choice("Lateral").Selected).IsTrue();
-        var installedProtein = session.Tree.GetNode<Label>(Path + "InjectorUpgradeGUI/Protein/Load");
-        AssertThat(installedProtein.Text).IsEqual($"{Single * 3:P1}");
+        var readings = session.Tree.GetNode<AppendageOccupancy>(Path + "InjectorUpgradeGUI/Occupancy");
+        AssertThat(readings.GetNode<Label>("Membrane/Load").Text).IsEqual($"{0.10f / body.Area:0.0#%}");
+        AssertThat(readings.GetNode<Label>("Protein/Load").Text).IsEqual($"{0.45f / body.Volume:0.0##%}");
         AssertThat(session.Apply.Disabled).IsTrue();
     }
 
@@ -230,6 +250,56 @@ public class OrganelleUpgradeTreeTests
         AssertThat(session.Tree.GetNode<Slider>(Path + "/Controls/Abundance").Value).IsEqual(9.0);
         AssertThat(session.Apply.Disabled).IsTrue();
         session.Close();
+    }
+
+    [TestCase]
+    public void PilusPreviewComparesTheTotalOnBothPolesAndRetainsTheStrengthDials()
+    {
+        const string Path = "Inspector/Body/Scroll/Content/Settings/PilusUpgradeGUI";
+        using var session = new Session();
+        var shape = new MorphologySettings { VolumeChange = 700 }.ChangeForm(BacterialForm.Rod);
+        var geometry = new BacterialGeometry(shape);
+        var definition = SimulationParameters.Instance.GetOrganelleType("pilus");
+        var upgrades = new OrganelleUpgrades { CustomUpgradeData = new PilusUpgrades(PilusArrangement.Peritrichous) };
+        upgrades.SetSlider(definition.Sliders[PilusStrength.AdhesionId], 1);
+        upgrades.SetSlider(definition.Sliders[PilusStrength.LocomotionId], 2);
+        var system = new OrganelleTemplate(definition, default, 0)
+        {
+            BacterialGeometry = geometry,
+            ModifiableUpgrades = upgrades,
+        };
+
+        session.Open(system);
+        var controls = session.Tree.GetNode<PilusUpgradeGUI>(Path);
+        var membrane = controls.GetNode<Label>("Occupancy/Membrane/Load");
+        var protein = controls.GetNode<Label>("Occupancy/Protein/Load");
+        var abundance = controls.GetNode<Slider>("Controls/Abundance");
+        var installed = BacterialPhysiology.Calculate([system], shape);
+        AssertThat(controls.GetNode<Control>("Occupancy").Visible).IsTrue();
+        AssertThat(membrane.Text).IsEqual($"{installed.MembraneLoad:0.0#%}");
+        AssertThat(protein.Text).IsEqual($"{installed.ProteinLoad:0.0##%}");
+        abundance.Value = 7;
+        AssertThat(membrane.Text).IsEqual($"{installed.MembraneLoad:0.0#%} → {0.147f / geometry.Area:0.0#%}");
+        AssertThat(protein.Text).IsEqual($"{installed.ProteinLoad:0.0##%} → {0.119f / geometry.Volume:0.0##%}");
+        session.Select("Bipolar");
+        abundance.Value = 6;
+        AssertThat(membrane.Text).IsEqual($"{installed.MembraneLoad:0.0#%}");
+        AssertThat(protein.Text).IsEqual($"{installed.ProteinLoad:0.0##%}");
+        abundance.Value = 12;
+        var draftMembrane = membrane.Text;
+        var draftProtein = protein.Text;
+        controls.GetNode<Slider>("Controls/Spread").Value = 80;
+        controls.GetNode<Slider>("Controls/Inclination").Value = 20;
+        AssertThat(membrane.Text).IsEqual(draftMembrane);
+        AssertThat(protein.Text).IsEqual(draftProtein);
+        AssertThat(BacterialPhysiology.Calculate([system], shape) == installed).IsTrue();
+        session.Confirm();
+
+        var applied = BacterialPhysiology.Calculate([system], shape);
+        AssertThat(draftMembrane).IsEqual($"{installed.MembraneLoad:0.0#%} → {applied.MembraneLoad:0.0#%}");
+        AssertThat(draftProtein).IsEqual($"{installed.ProteinLoad:0.0##%} → {applied.ProteinLoad:0.0##%}");
+        AssertThat(PilusStrength.From(definition, system.Upgrades) == new PilusStrength(1, 2)).IsTrue();
+        AssertThat(PilusUpgrades.From(system.Upgrades).Abundance).IsEqual(12);
     }
 
     [TestCase]
@@ -346,9 +416,54 @@ public class OrganelleUpgradeTreeTests
         // Nucleated cells retain the animated skeleton and its original scale upgrade.
         session.Open("flagellum");
         AssertThat(session.Tree.GetNode<Control>(Path + "/Preview").Visible).IsFalse();
+        AssertThat(session.Tree.GetNode<Control>(Path + "/Occupancy").Visible).IsFalse();
         AssertThat(definition.TryGetGraphicsScene(copy.Upgrades, out var standard)).IsTrue();
         AssertThat(standard.LoadedScene.ResourcePath).IsEqual("res://assets/models/organelles/Flagellum.tscn");
         AssertThat(definition.GetUpgradesSizeModification(copy.Upgrades).Z).IsGreater(Constants.DEFAULT_HEX_SIZE);
+    }
+
+    [TestCase]
+    public void FlagellarPreviewComparesInstalledAndDraftSharesOnTheEditedBody()
+    {
+        const string Path = "Inspector/Body/Scroll/Content/Settings/FlagellumUpgradeGUI";
+        using var session = new Session();
+        var shape = new MorphologySettings { VolumeChange = 700 };
+        var definition = SimulationParameters.Instance.GetOrganelleType("flagellum");
+        var copy = new OrganelleTemplate(definition, default, 0) { BacterialGeometry = new BacterialGeometry(shape) };
+        session.Open(copy);
+        var controls = session.Tree.GetNode<FlagellumUpgradeGUI>(Path);
+        var membrane = controls.GetNode<Label>("Occupancy/Membrane/Load");
+        var protein = controls.GetNode<Label>("Occupancy/Protein/Load");
+        var length = controls.GetNode<Slider>("Controls/HSlider");
+        var installed = BacterialPhysiology.Calculate([copy], shape);
+        AssertThat(controls.GetNode<Control>("Occupancy").Visible).IsTrue();
+        AssertThat(membrane.Text).IsEqual($"{installed.MembraneLoad:0.0#%}");
+        AssertThat(protein.Text).IsEqual($"{installed.ProteinLoad:0.0##%}");
+
+        // A single slider step changes protein by 0.00625 percentage points at this volume.
+        length.Value = 0.05;
+        AssertThat(membrane.Text).IsEqual($"{installed.MembraneLoad:0.0#%}");
+        AssertThat(protein.Text).IsEqual($"{installed.ProteinLoad:0.0##%} → {0.0505f / 8:0.0##%}");
+        length.Value = 0.10;
+        AssertThat(protein.Text).IsEqual($"{installed.ProteinLoad:0.0##%} → {0.051f / 8:0.0##%}");
+        length.Value = 0;
+        session.Select("Lophotrichous");
+        AssertThat(membrane.Text).IsEqual($"{installed.MembraneLoad:0.0#%} → {0.12f / 4:0.0#%}");
+        controls.GetNode<Slider>("Controls/Abundance").Value = 6;
+        AssertThat(protein.Text).IsEqual($"{installed.ProteinLoad:0.0##%} → {0.20f / 8:0.0##%}");
+        length.Value = 3;
+        var draftMembrane = membrane.Text;
+        var draftProtein = protein.Text;
+        AssertThat(copy.Upgrades == null).IsTrue();
+        session.Confirm();
+
+        var applied = BacterialPhysiology.Calculate([copy], shape);
+        AssertThat(draftMembrane).IsEqual($"{installed.MembraneLoad:0.0#%} → {applied.MembraneLoad:0.0#%}");
+        AssertThat(draftProtein).IsEqual($"{installed.ProteinLoad:0.0##%} → {applied.ProteinLoad:0.0##%}");
+        AssertThat(applied.ProteinLoad).IsEqualApprox(0.38f / 8, 0.000001f);
+        session.Open(copy);
+        AssertThat(session.Tree.GetNode<Label>(Path + "/Occupancy/Protein/Load").Text)
+            .IsEqual($"{applied.ProteinLoad:0.0##%}");
     }
 
     [TestCase]

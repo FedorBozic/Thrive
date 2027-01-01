@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://csf2nx765is28" path="res://src/microbe_stage/editor/upgrades/PilusUpgradeGUI.cs" id="2_f2xv7"]
 [ext_resource type="LabelSettings" uid="uid://dvqx73nhtr0y2" path="res://src/gui_common/fonts/Body-Regular-Small.tres" id="3_pr3nu"]
 [ext_resource type="PackedScene" uid="uid://bujndo7sy3ip4" path="res://src/microbe_stage/editor/upgrades/AppendagePreview.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://b148inhvxegp0" path="res://src/microbe_stage/editor/upgrades/AppendageOccupancy.tscn" id="5"]
 
 [node name="PilusUpgradeGUI" type="VBoxContainer"]
 custom_minimum_size = Vector2(400, 0)
@@ -11,6 +12,9 @@ theme = ExtResource("1_5l116")
 script = ExtResource("2_f2xv7")
 
 [node name="Preview" parent="." instance=ExtResource("4")]
+layout_mode = 2
+
+[node name="Occupancy" parent="." instance=ExtResource("5")]
 layout_mode = 2
 
 [node name="Controls" type="GridContainer" parent="."]

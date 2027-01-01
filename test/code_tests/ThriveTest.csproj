@@ -27,6 +27,8 @@
     <ProjectReference Include="..\..\Thrive.csproj" />
     <None Include="..\..\simulation_parameters\microbe_stage\bacterial_forms.json"
           Link="bacterial_forms.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\simulation_parameters\microbe_stage\bacterial_occupancy.json"
+          Link="bacterial_occupancy.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\simulation_parameters\microbe_stage\compounds.json"
           Link="compounds.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\simulation_parameters\microbe_stage\process_modifiers.json"

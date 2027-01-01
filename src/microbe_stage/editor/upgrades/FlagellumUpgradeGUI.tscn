@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dg4ppclmbm0k4" path="res://src/microbe_stage/editor/upgrades/FlagellumUpgradeGUI.cs" id="2_f2xv7"]
 [ext_resource type="LabelSettings" uid="uid://dvqx73nhtr0y2" path="res://src/gui_common/fonts/Body-Regular-Small.tres" id="3_pr3nu"]
 [ext_resource type="PackedScene" uid="uid://bujndo7sy3ip4" path="res://src/microbe_stage/editor/upgrades/AppendagePreview.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://b148inhvxegp0" path="res://src/microbe_stage/editor/upgrades/AppendageOccupancy.tscn" id="5"]
 
 [node name="FlagellumUpgradeGUI" type="VBoxContainer" unique_id=462186006 node_paths=PackedStringArray("lengthSlider")]
 custom_minimum_size = Vector2(400, 0)
@@ -32,10 +33,13 @@ label_settings = ExtResource("3_pr3nu")
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="Occupancy" parent="." instance=ExtResource("5")]
+layout_mode = 2
+
 [node name="Controls" type="GridContainer" parent="."]
 layout_mode = 2
 theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 10
+theme_override_constants/v_separation = 6
 columns = 3
 
 [node name="HSliderTitle" type="Label" parent="Controls"]

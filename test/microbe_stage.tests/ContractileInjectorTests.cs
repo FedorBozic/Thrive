@@ -62,22 +62,27 @@ public class ContractileInjectorTests
                 var demand = BacterialPhysiology.SystemDemand(injector, 1, null, 1);
                 AssertThat(demand.Enzymes).IsEqualApprox(0.05f + 0.02f * (pierce + level), 0.0001f);
                 AssertThat(demand.Interior).IsEqual(0.08f);
-                AssertThat(demand.Surface).IsEqual(0.05f);
+                AssertThat(demand.Surface).IsEqualApprox(0.05f, 0.000001f);
                 AssertThat(BacterialExpression.Construction(injector)).IsEqualApprox(1 + 0.2f * pierce, 0.0001f);
                 AssertThat(BacterialExpression.SliderCost(definition, null, upgrades)).IsEqual(5.0 * (pierce + level));
             }
         }
     }
 
-    [TestCase]
-    public void EachAdditionalSiteReservesProteinAcrossAllArrangements()
+    [TestCase(-65)]
+    [TestCase(0)]
+    [TestCase(700)]
+    public void EachAdditionalSiteReservesMembraneAndProteinAcrossAllArrangements(int volumeChange)
     {
         var cell = SimulationCacheTestFixtures.CreateMicrobe(1, "carrier", "single", "cytoplasm",
             "contractileInjector");
+        cell.Morphology = cell.Morphology with { VolumeChange = volumeChange };
+        var body = new BacterialGeometry(cell.Morphology);
         var system = cell.Organelles[1];
         var penetration = system.Definition.PenetrationSlider!;
         var strength = system.Definition.PayloadStrengthSlider!;
-        var original = cell.Physiology;
+        var speed = system.Definition.ReassemblySpeedSlider!;
+        var baseline = BacterialPhysiology.Calculate([cell.Organelles[0]], cell.Morphology);
         foreach (var pattern in Enum.GetValues<InjectorArrangement>())
         {
             var (minimum, maximum, step, _) = InjectorUpgrades.Range(pattern);
@@ -89,20 +94,27 @@ public class ContractileInjectorTests
                 };
 
                 var budget = cell.Physiology;
-                float protein = 0.05f + 0.02f * (count - 1);
-                AssertThat(budget.ProteinLoad).IsEqualApprox(0.10f + protein, 0.0001f);
-                AssertThat(budget.MembraneLoad).IsEqual(original.MembraneLoad);
-                AssertThat(budget.CytoplasmLoad).IsEqual(original.CytoplasmLoad);
+                float protein = 0.03f + 0.02f * count;
+                float membrane = 0.04f + 0.01f * count;
+                AssertThat(budget.ProteinLoad).IsEqualApprox(baseline.ProteinLoad + protein / body.Volume, 0.00001f);
+                AssertThat(budget.MembraneLoad).IsEqualApprox(baseline.MembraneLoad + membrane / body.Area, 0.00001f);
+                AssertThat(budget.CytoplasmLoad).IsEqualApprox(baseline.CytoplasmLoad + 0.08f / body.Volume, 0.00001f);
                 AssertThat(BacterialExpression.Construction(system)).IsEqual(1.0f);
                 AssertThat(BacterialExpression.Maintenance(system)).IsEqual(0.0f);
 
                 CheckEdit(strength, 1, 1.4f);
                 CheckEdit(penetration, 2, 2.2f);
                 CheckEdit(strength, 3, 3.0f);
+                CheckEdit(penetration, 3, 3.4f);
+                CheckEdit(penetration, 2, 3.0f);
                 CheckEdit(strength, 0, 1.8f);
                 CheckEdit(strength, 1, 2.2f);
+                var beforeSpeed = cell.Physiology;
+                upgrades.SetSlider(speed, 3);
+                AssertThat(cell.Physiology == beforeSpeed).IsTrue();
                 var placed = new PlacedOrganelle(system.Definition, system.Position, 0, upgrades);
-                var live = BacterialPhysiology.SystemDemand(placed, 1, null, 1);
+                var live = BacterialPhysiology.SystemDemand(placed, body.Volume, null, 1);
+                AssertThat(live.Surface).IsEqualApprox(membrane, 0.000001f);
                 AssertThat(live.Enzymes).IsEqualApprox(protein * 2.2f, 0.0001f);
                 AssertThat(BacterialExpression.Construction(placed)).IsEqualApprox(1.4f, 0.0001f);
 
@@ -111,7 +123,10 @@ public class ContractileInjectorTests
                     float factor = BacterialExpression.InjectorInvestment(system.Definition, upgrades, dial, level);
                     var preview = BacterialPhysiology.Calculate(cell.Organelles.Organelles, cell.Morphology, system,
                         factor, dial);
-                    AssertThat(preview.ProteinLoad).IsEqualApprox(0.10f + protein * expected, 0.0001f);
+                    float expectedLoad = baseline.ProteinLoad + protein * expected / body.Volume;
+                    AssertThat(preview.ProteinLoad).IsEqualApprox(expectedLoad, 0.00001f);
+                    AssertThat(preview.MembraneLoad).IsEqual(budget.MembraneLoad);
+                    AssertThat(preview.CytoplasmLoad).IsEqual(budget.CytoplasmLoad);
                     upgrades.SetSlider(dial, level);
                     AssertThat(cell.Physiology == preview).IsTrue();
                 }

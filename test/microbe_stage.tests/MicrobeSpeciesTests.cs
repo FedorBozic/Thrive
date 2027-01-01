@@ -198,6 +198,62 @@ public class MicrobeSpeciesTests
     }
 
     [TestCase]
+    public void FounderOccupancyCountsEachSystemOnce()
+    {
+        var world = new GameWorld(new WorldGenerationSettings { Seed = 101 });
+        var founder = (MicrobeSpecies)world.PlayerSpecies;
+        var budget = founder.Physiology;
+
+        // Cytoplasm, acetogenesis, adhesion 1 and locomotion 2. The external wall takes no space.
+        AssertThat(budget.CytoplasmLoad).IsEqualApprox(0.58f, 0.000001f);
+        AssertThat(budget.MembraneLoad).IsEqualApprox(0.242f, 0.000001f);
+        AssertThat(budget.ProteinLoad).IsEqualApprox(0.464f, 0.000001f);
+        AssertThat(budget.MetabolismFactor).IsEqual(1.0f);
+    }
+
+    [TestCase(-65)]
+    [TestCase(0)]
+    [TestCase(700)]
+    public void EveryBacterialSystemUsesItsConfiguredOccupancyAcrossExpressionLevels(int volumeChange)
+    {
+        var shape = new MorphologySettings { VolumeChange = volumeChange };
+        var geometry = new BacterialGeometry(shape);
+        foreach (var definition in SimulationParameters.Instance.GetAllOrganelles())
+        {
+            if (definition.Unimplemented || definition.DisabledForGameplay)
+                continue;
+
+            var system = new OrganelleTemplate(definition, default, 0);
+            var occupancy = definition.Occupancy;
+            float capacity = occupancy.ScaleCytoplasmAndProteinWithVolume ? 1 : geometry.Volume;
+
+            // New appendage systems have one injector site, one pilus or one motor with a standard filament.
+            float membrane = occupancy.Membrane + occupancy.MembranePerInjectorSite +
+                occupancy.MembranePerMotor + occupancy.MembranePerPilus;
+            float protein = occupancy.Protein + occupancy.ProteinPerInjectorSite + occupancy.ProteinPerPilus +
+                occupancy.ProteinPerMotor + occupancy.ProteinPerStandardFilament;
+            var slider = definition.ExpressionSlider;
+            int maximum = slider?.Max ?? 1;
+            for (int level = slider?.Min ?? 1; level <= maximum; ++level)
+            {
+                float factor = slider?.Factor(level) ?? 1;
+                var preview = BacterialPhysiology.Calculate([system], shape, system, factor, slider);
+                if (slider != null)
+                {
+                    system.ModifiableUpgrades ??= new OrganelleUpgrades();
+                    system.ModifiableUpgrades.SetSlider(slider, level);
+                }
+
+                var actual = BacterialPhysiology.Calculate([system], shape);
+                AssertThat(actual == preview).AppendFailureMessage(definition.InternalName).IsTrue();
+                AssertThat(actual.CytoplasmLoad).IsEqualApprox(occupancy.Cytoplasm * factor / capacity, 0.000001f);
+                AssertThat(actual.MembraneLoad).IsEqualApprox(membrane * factor / geometry.Area, 0.000001f);
+                AssertThat(actual.ProteinLoad).IsEqualApprox(protein * factor / capacity, 0.000001f);
+            }
+        }
+    }
+
+    [TestCase]
     public void MembraneCrowdingRespondsToShapeAtFixedVolume()
     {
         var cell = testSpecies2.Clone(true);
@@ -375,7 +431,7 @@ public class MicrobeSpeciesTests
     }
 
     [TestCase]
-    public void FlagellarArrangementSurvivesSerializationWithoutMultiplyingSystemCosts()
+    public void FlagellarArrangementSurvivesSerializationAndChargesOnlyTheExtraMotors()
     {
         var parent = testSpecies1.Clone(true);
         var original = parent.GetVisualHashCode();
@@ -383,7 +439,11 @@ public class MicrobeSpeciesTests
         var setting = new FlagellumUpgrades(0.5f, new FlagellarDistribution(FlagellarArrangement.Lateral, 8, 70, -25));
         parent.Organelles[4].ModifiableUpgrades!.CustomUpgradeData = setting;
         AssertThat(parent.GetVisualHashCode()).IsNotEqual(original);
-        AssertThat(parent.Physiology == physiology).IsTrue();
+
+        // Seven additional motors with 1.25× filaments, sharing the same basal machinery.
+        AssertThat(parent.Physiology.CytoplasmLoad).IsEqual(physiology.CytoplasmLoad);
+        AssertThat(parent.Physiology.MembraneLoad).IsEqualApprox(physiology.MembraneLoad + 0.14f, 0.000001f);
+        AssertThat(parent.Physiology.ProteinLoad).IsEqualApprox(physiology.ProteinLoad + 0.245f, 0.000001f);
 
         using var stream = new MemoryStream();
         var writer = new SArchiveMemoryWriter(stream, archiveManager);
@@ -397,6 +457,7 @@ public class MicrobeSpeciesTests
         archiveManager.OnFinishRead(reader);
 
         AssertThat(restored!.GetVisualHashCode()).IsEqual(parent.GetVisualHashCode());
+        AssertThat(restored.Physiology == parent.Physiology).IsTrue();
         AssertThat(setting.Equals(restored.Organelles[4].Upgrades!.CustomUpgradeData)).IsTrue();
         AssertThat(setting.Equals(testSpecies1.Organelles[4].Upgrades!.CustomUpgradeData)).IsFalse();
     }

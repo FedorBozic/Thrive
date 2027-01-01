@@ -37,6 +37,36 @@ production and organic uptake have their own sections because they affect differ
 quantities. Hover over a factor to read its definition and select **Show unchanged
 factors** to include neutral responses.
 
+## Editing occupancy
+
+Set `Occupancy` on each definition in [organelles.json](../simulation_parameters/microbe_stage/organelles.json).
+Include `Cytoplasm`, `Membrane` and `Protein` even when a cost is zero. Use fractions
+from 0 to 1 at default expression. For example, `"Membrane": 0.06` reserves 6% of
+the reference sphere's surface. Set `ScaleCytoplasmAndProteinWithVolume` to true for
+costs that grow with volume. Membrane demand stays fixed as the cell grows.
+
+For flagella, the three base values cover shared machinery. Add `MembranePerMotor`
+and `ProteinPerMotor` for each motor including the first. Add `ProteinPerStandardFilament`
+times the displayed length for each filament. These three increments are absolute
+fractions of reference capacity. See the [worked examples](experimental/systems/metabolism.md#flagellar-occupancy).
+
+For pili, add `MembranePerPilus` and `ProteinPerPilus` for every fibre including the first.
+Each adhesion level adds `PilusPrimaryPerLevel` to protein and `PilusSecondaryPerLevel` to
+membrane. Locomotion swaps the two. These are absolute shares of the reference budgets
+and apply once per system. `PilusAdhesionInvestmentPerLevel` and
+`PilusLocomotionInvestmentPerLevel` control the relative investment used for construction.
+See the [pilus examples](experimental/systems/metabolism.md#pilus-occupancy).
+
+For injectors, add `MembranePerInjectorSite` and `ProteinPerInjectorSite` for every site,
+including the first. Each penetration level adds `ProteinFractionPerPenetrationLevel`
+of the layout's base protein demand. Each payload level adds `ProteinFractionPerPayloadLevel`
+of that same base. The sliders' own `PerLevel` values control construction, damage and
+reassembly independently. See the [injector examples](experimental/systems/metabolism.md#injector-occupancy).
+
+The three coefficients for nutrient capture, organic import and undulation live in
+[bacterial_occupancy.json](../simulation_parameters/microbe_stage/bacterial_occupancy.json).
+See the [reference values and worked examples](experimental/systems/metabolism.md#bacterial-occupancy).
+
 ## Organelle sliders
 
 Add a `Sliders` dictionary alongside `Processes` in [organelles.json](../simulation_parameters/microbe_stage/organelles.json).

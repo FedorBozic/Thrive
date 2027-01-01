@@ -512,7 +512,9 @@ public partial class BacterialSystemsPanel : VBoxContainer
             return;
 
         var morphology = requested ?? shape;
-        Capacity.BeginUpdate(BacterialPhysiology.Calculate(CurrentSystems, morphology, preview, level, slider));
+        var occupancy = SimulationParameters.Instance.BacterialOccupancy;
+        Capacity.BeginUpdate(BacterialPhysiology.Calculate(occupancy, CurrentSystems, morphology, preview, level,
+            slider));
         foreach (var system in CurrentSystems)
         {
             var definition = system.Definition;
@@ -533,18 +535,19 @@ public partial class BacterialSystemsPanel : VBoxContainer
 
         float area = morphology.SurfaceArea / default(MorphologySettings).SurfaceArea;
         Capacity.AddSource("ammonia", Transport.Ammonia.AccessibilityName, Transport.Ammonia.Colour,
-            Transport.Ammonia, Vector3.Up * area * NutrientUptake.MembraneFraction(morphology.AmmoniaCapture));
+            Transport.Ammonia, Vector3.Up * area * occupancy.NutrientMembraneFraction(morphology.AmmoniaCapture));
         Capacity.AddSource("phosphate", Transport.Phosphate.AccessibilityName, Transport.Phosphate.Colour,
-            Transport.Phosphate, Vector3.Up * area * NutrientUptake.MembraneFraction(morphology.PhosphateCapture));
+            Transport.Phosphate, Vector3.Up * area * occupancy.NutrientMembraneFraction(morphology.PhosphateCapture));
         var (transport, digestion) = BacterialPhysiology.OrganicProteinDemand(morphology);
         Capacity.AddSource("organic", Exoenzymes.Dissolved.AccessibilityName, Exoenzymes.Dissolved.Colour,
-            Exoenzymes.Dissolved, new Vector3(0, BacterialPhysiology.OrganicTransportArea(morphology), transport));
+            Exoenzymes.Dissolved, new Vector3(0, occupancy.OrganicTransportArea(morphology), transport));
         Capacity.AddSource("hydrolases", Exoenzymes.Particulate.AccessibilityName, Exoenzymes.Particulate.Colour,
             Exoenzymes.Particulate, Vector3.Back * digestion);
-        if (morphology.StrokeProteins > 0)
+        float stroke = occupancy.StrokeProteins(morphology);
+        if (stroke > 0)
         {
             Capacity.AddSource("undulation", Localization.Translate("MORPHOLOGY_UNDULATION"), new Color("64d8bc"),
-                Membrane, Vector3.Back * morphology.StrokeProteins);
+                Membrane, Vector3.Back * stroke);
         }
 
         Capacity.FinishUpdate(scroll);

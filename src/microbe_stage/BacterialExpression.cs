@@ -9,7 +9,7 @@ public static class BacterialExpression
     public static float Investment(OrganelleDefinition definition, IReadOnlyOrganelleUpgrades? upgrades)
     {
         if (definition.HasPilusComponent)
-            return PilusStrength.From(definition, upgrades).ProteinFactor;
+            return PilusStrength.From(definition, upgrades).Investment(definition.Occupancy);
 
         if (definition.PenetrationSlider != null)
             return InjectorInvestment(definition, upgrades);
@@ -73,8 +73,8 @@ public static class BacterialExpression
         if (definition.HasPilusComponent || definition.PenetrationSlider != null)
             return default;
 
-        // Turnover follows invested enzymes, including the cytoplasmic 0.10 per unit volume.
-        float turnover = BacterialPhysiology.Demand(definition, geometry.Volume).Enzymes *
+        // Turnover follows invested protein, including cytoplasmic enzymes and the installed flagellar layout.
+        float turnover = BacterialPhysiology.Demand(definition, geometry.Volume, upgrades).Enzymes *
             Investment(definition, upgrades);
         if (definition.InternalName != "cytoplasm")
             return new MaintenanceDemand(ProteinTurnover: turnover);
@@ -116,8 +116,8 @@ public static class BacterialExpression
         int reinforcement = preview == penetration ? level : penetration.Level(upgrades);
         int payload = preview == strength ? level : strength.Level(upgrades);
 
-        // Both dials add the same fraction of the unmodified layout's protein. The payload
-        // slider's own PerLevel is HP damage, so use the penetration setting's protein rate.
-        return (float)(1 + (reinforcement + payload) * penetration.PerLevel);
+        // Both dials add fractions of the unmodified layout's protein. The sliders' own
+        // PerLevel values control construction materials and damage independently.
+        return definition.Occupancy.InjectorProteinFactor(reinforcement, payload);
     }
 }

@@ -1,5 +1,16 @@
 ﻿{
   "pilus": {
+    "Occupancy": {
+      "Cytoplasm": 0.08,
+      "Membrane": 0.02,
+      "Protein": 0.02,
+      "MembranePerPilus": 0.005,
+      "ProteinPerPilus": 0.005,
+      "PilusPrimaryPerLevel": 0.04,
+      "PilusSecondaryPerLevel": 0.012,
+      "PilusAdhesionInvestmentPerLevel": 0.8,
+      "PilusLocomotionInvestmentPerLevel": 0.24
+    },
     "MPCost": 30,
     "AvailableFromStart": true,
     "InitialComposition": {
@@ -60,6 +71,11 @@
     "SuggestionPlacement": "Front"
   },
   "rusticyanin": {
+    "Occupancy": {
+      "Cytoplasm": 0.16,
+      "Membrane": 0.35,
+      "Protein": 0.25
+    },
     "MPCost": 45,
     "ExNovoDiscoveryChancePerMillionYears": 0.004,
     "InitialComposition": {
@@ -143,6 +159,11 @@
     "EquivalentInSpecializationTo": "ferroplast"
   },
   "nitrogenase": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 55,
     "ExNovoDiscoveryChancePerMillionYears": 0.002,
     "InitialComposition": {
@@ -207,6 +228,11 @@
     "EquivalentInSpecializationTo": "nitrogenfixingplastid"
   },
   "chemoSynthesizingProteins": {
+    "Occupancy": {
+      "Cytoplasm": 0.16,
+      "Membrane": 0.35,
+      "Protein": 0.25
+    },
     "MPCost": 45,
     "ExNovoDiscoveryChancePerMillionYears": 0.004,
     "InitialComposition": {
@@ -277,6 +303,11 @@
     "EquivalentInSpecializationTo": "chemoplast"
   },
   "oxytoxyProteins": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 55,
     "ExNovoDiscoveryChancePerMillionYears": 0.003,
     "InitialComposition": {
@@ -397,6 +428,11 @@
     "EquivalentInSpecializationTo": "oxytoxy"
   },
   "chromatophore": {
+    "Occupancy": {
+      "Cytoplasm": 0.16,
+      "Membrane": 0.35,
+      "Protein": 0.25
+    },
     "MPCost": 50,
     "ExNovoDiscoveryChancePerMillionYears": 0.001,
     "AvailableUpgrades": {
@@ -493,6 +529,11 @@
     "EquivalentInSpecializationTo": "chloroplast"
   },
   "metabolosome": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 45,
     "ExNovoDiscoveryChancePerMillionYears": 0.002,
     "InitialComposition": {
@@ -568,6 +609,11 @@
     "EquivalentInSpecializationTo": "mitochondrion"
   },
   "acetogenesis": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 50,
     "AvailableFromStart": true,
     "InitialComposition": {
@@ -630,6 +676,11 @@
     "EditorButtonOrder": 7
   },
   "hydrogenase": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 45,
     "ExNovoDiscoveryChancePerMillionYears": 0.004,
     "InitialComposition": {
@@ -697,6 +748,11 @@
     "EquivalentInSpecializationTo": "hydrogenosome"
   },
   "hydrogenosome": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 45,
     "InitialComposition": {
       "ammonia": 2,
@@ -779,6 +835,11 @@
     "EditorButtonOrder": 3
   },
   "nitrogenfixingplastid": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 50,
     "InitialComposition": {
       "ammonia": 2,
@@ -835,6 +896,11 @@
     "EditorButtonOrder": 11
   },
   "thermosynthase": {
+    "Occupancy": {
+      "Cytoplasm": 0.16,
+      "Membrane": 0.35,
+      "Protein": 0.25
+    },
     "ExcludeFromMarineSnow": true,
     "MPCost": 50,
     "ExNovoDiscoveryChancePerMillionYears": 0.002,
@@ -913,6 +979,11 @@
     "EquivalentInSpecializationTo": "thermoplast"
   },
   "chemoplast": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 45,
     "InitialComposition": {
       "ammonia": 2,
@@ -967,6 +1038,14 @@
     "EditorButtonOrder": 10
   },
   "flagellum": {
+    "Occupancy": {
+      "Cytoplasm": 0.08,
+      "Membrane": 0.06,
+      "Protein": 0.02,
+      "MembranePerMotor": 0.02,
+      "ProteinPerMotor": 0.01,
+      "ProteinPerStandardFilament": 0.02
+    },
     "MPCost": 55,
     "ExNovoDiscoveryChancePerMillionYears": 0.002,
     "InitialComposition": {
@@ -1118,6 +1197,11 @@
     "SuggestionPlacement": "Back"
   },
   "chemoreceptor": {
+    "Occupancy": {
+      "Cytoplasm": 0.02,
+      "Membrane": 0.08,
+      "Protein": 0.04
+    },
     "MPCost": 45,
     "ExNovoDiscoveryChancePerMillionYears": 0.003,
     "InitialComposition": {
@@ -1183,6 +1267,11 @@
     }
   },
   "vacuole": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 50,
     "InitialComposition": {
       "ammonia": 1,
@@ -1219,6 +1308,11 @@
     "EditorButtonOrder": 12
   },
   "mitochondrion": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 45,
     "InitialComposition": {
       "ammonia": 2,
@@ -1301,6 +1395,11 @@
     "EditorButtonOrder": 5
   },
   "oxytoxy": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 55,
     "InitialComposition": {
       "ammonia": 1,
@@ -1422,6 +1521,11 @@
     "EditorButtonOrder": 13
   },
   "bindingAgent": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 55,
     "InitialComposition": {
       "ammonia": 1,
@@ -1468,6 +1572,11 @@
     "EditorButtonOrder": 2
   },
   "chloroplast": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 50,
     "AvailableUpgrades": {
       "none": {
@@ -1567,6 +1676,12 @@
     "EditorButtonOrder": 7
   },
   "cytoplasm": {
+    "Occupancy": {
+      "Cytoplasm": 0.2,
+      "Membrane": 0.04,
+      "Protein": 0.1,
+      "ScaleCytoplasmAndProteinWithVolume": true
+    },
     "ExcludeFromMarineSnow": true,
     "MPCost": 22,
     "AvailableFromStart": true,
@@ -1606,6 +1721,11 @@
     "EditorButtonOrder": 1
   },
   "peptidoglycan": {
+    "Occupancy": {
+      "Cytoplasm": 0,
+      "Membrane": 0,
+      "Protein": 0
+    },
     "ExcludeFromMarineSnow": true,
     "MPCost": 20,
     "AvailableFromStart": true,
@@ -1647,6 +1767,11 @@
     "EditorButtonOrder": 2
   },
   "nucleus": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 70,
     "InitialComposition": {
       "ammonia": 2,
@@ -1719,6 +1844,11 @@
     "EditorButtonOrder": 1
   },
   "signalingAgent": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 45,
     "InitialComposition": {
       "ammonia": 1,
@@ -1749,6 +1879,11 @@
     "EditorButtonOrder": 15
   },
   "bioluminescentVacuole": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 40,
     "InitialComposition": {
       "ammonia": 1,
@@ -1808,6 +1943,11 @@
     "EditorButtonOrder": 16
   },
   "thermoplast": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 55,
     "InitialComposition": {
       "ammonia": 2,
@@ -1891,6 +2031,11 @@
     "LAWK": false
   },
   "cilia": {
+    "Occupancy": {
+      "Cytoplasm": 0.08,
+      "Membrane": 0.3,
+      "Protein": 0.05
+    },
     "MPCost": 40,
     "InitialComposition": {
       "ammonia": 1,
@@ -1939,6 +2084,11 @@
     }
   },
   "lysosome": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 45,
     "InitialComposition": {
       "ammonia": 1,
@@ -1987,6 +2137,11 @@
     "EditorButtonOrder": 8
   },
   "ferroplast": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 45,
     "InitialComposition": {
       "ammonia": 2,
@@ -2066,6 +2221,11 @@
     "EditorButtonOrder": 6
   },
   "melanosome": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 45,
     "InitialComposition": {
       "ammonia": 2,
@@ -2154,6 +2314,11 @@
     "EditorButtonOrder": 14
   },
   "actomyosin": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 80,
     "InitialComposition": {
       "ammonia": 7,
@@ -2222,6 +2387,11 @@
     "EditorButtonOrder": 1
   },
   "axon": {
+    "Occupancy": {
+      "Cytoplasm": 0.08,
+      "Membrane": 0.3,
+      "Protein": 0.05
+    },
     "MPCost": 100,
     "InitialComposition": {
       "ammonia": 7,
@@ -2307,6 +2477,11 @@
     "EditorButtonOrder": 2
   },
   "myofibril": {
+    "Occupancy": {
+      "Cytoplasm": 0.3,
+      "Membrane": 0.06,
+      "Protein": 0.25
+    },
     "MPCost": 50,
     "InitialComposition": {
       "ammonia": 6,
@@ -2351,6 +2526,11 @@
     "EditorButtonOrder": 1
   },
   "rhodopsin": {
+    "Occupancy": {
+      "Cytoplasm": 0.12,
+      "Membrane": 0.28,
+      "Protein": 0.2
+    },
     "MPCost": 20,
     "ExNovoDiscoveryChancePerMillionYears": 0.004,
     "AutoEvoCanPlace": false,
@@ -2420,6 +2600,11 @@
     "EditorButtonGroup": "Protein"
   },
   "sulfidePhototrophy": {
+    "Occupancy": {
+      "Cytoplasm": 0.12,
+      "Membrane": 0.28,
+      "Protein": 0.2
+    },
     "MPCost": 30,
     "ExNovoDiscoveryChancePerMillionYears": 0.002,
     "AutoEvoCanPlace": false,
@@ -2482,6 +2667,11 @@
     "EditorButtonGroup": "Protein"
   },
   "photoferrotrophy": {
+    "Occupancy": {
+      "Cytoplasm": 0.12,
+      "Membrane": 0.28,
+      "Protein": 0.2
+    },
     "MPCost": 30,
     "ExNovoDiscoveryChancePerMillionYears": 0.002,
     "AutoEvoCanPlace": false,
@@ -2548,6 +2738,15 @@
     "EditorButtonGroup": "Protein"
   },
   "contractileInjector": {
+    "Occupancy": {
+      "Cytoplasm": 0.08,
+      "Membrane": 0.04,
+      "Protein": 0.03,
+      "MembranePerInjectorSite": 0.01,
+      "ProteinPerInjectorSite": 0.02,
+      "ProteinFractionPerPenetrationLevel": 0.4,
+      "ProteinFractionPerPayloadLevel": 0.4
+    },
     "MPCost": 30,
     "AvailableFromStart": true,
     "Unique": true,
@@ -2622,6 +2821,12 @@
     "SuggestionPlacement": "Front"
   },
   "glycogenGranules": {
+    "Occupancy": {
+      "Cytoplasm": 0.12,
+      "Membrane": 0,
+      "Protein": 0.04,
+      "ScaleCytoplasmAndProteinWithVolume": true
+    },
     "MPCost": 20,
     "AvailableFromStart": true,
     "Unique": true,

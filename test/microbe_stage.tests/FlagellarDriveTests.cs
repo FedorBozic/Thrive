@@ -8,6 +8,43 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class FlagellarDriveTests
 {
+    [TestCase(-65)]
+    [TestCase(0)]
+    [TestCase(700)]
+    public void MotorSitesAndFilamentsShareOneOccupancyBudget(int volumeChange)
+    {
+        var shape = new MorphologySettings { VolumeChange = volumeChange };
+        var geometry = new BacterialGeometry(shape);
+        var definition = SimulationParameters.Instance.GetOrganelleType("flagellum");
+        var upgrades = new OrganelleUpgrades();
+        var system = new OrganelleTemplate(definition, default, 0)
+        {
+            BacterialGeometry = geometry,
+            ModifiableUpgrades = upgrades,
+        };
+
+        foreach (var pattern in Enum.GetValues<FlagellarArrangement>())
+        {
+            var (minimum, maximum, step, _) = FlagellarDistribution.Range(pattern);
+            for (int count = minimum; count <= maximum; count += step)
+            {
+                var layout = new FlagellarDistribution(pattern, count, 75, -25);
+                foreach (float length in new[] { -1.0f, 0.0f, 0.9f, 3.0f })
+                {
+                    upgrades.CustomUpgradeData = new FlagellumUpgrades(length, layout);
+                    var budget = BacterialPhysiology.Calculate([system], shape);
+                    float membrane = 0.06f + 0.02f * count;
+                    float protein = 0.02f + count * (0.01f + 0.02f * (1 + length / 2));
+                    AssertThat(budget.CytoplasmLoad).IsEqualApprox(0.08f / geometry.Volume, 0.000001f);
+                    AssertThat(budget.MembraneLoad).IsEqualApprox(membrane / geometry.Area, 0.000001f);
+                    AssertThat(budget.ProteinLoad).IsEqualApprox(protein / geometry.Volume, 0.000001f);
+                    AssertThat(BacterialExpression.Maintenance(system)).IsEqualApprox(protein, 0.000001f);
+                    AssertThat(BacterialExpression.Construction(system)).IsEqual(1.0f);
+                }
+            }
+        }
+    }
+
     [TestCase]
     public void DirectionAndSteeringAreIndependent()
     {

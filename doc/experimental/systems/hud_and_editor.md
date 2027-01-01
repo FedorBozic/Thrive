@@ -160,6 +160,16 @@ upgrade. If the cell has both flagella and pili, either preview shows both syste
 this generation's edits. Moving flagellar motors also updates nearby pilus sites in the
 preview. The companion system keeps its inherited settings.
 
+All three appendage previews share the **Membrane** and **Proteins** readings.
+The [pilus shares](metabolism.md#pilus-occupancy) use the edited cell's surface area,
+volume and strength dials. Changing the total fibre count shows installed → proposed
+percentages. An unchanged share appears once. Spread and inclination change the model
+without changing either reading.
+
+At 1280×720, changing the founder's six dispersed pili to twelve bipolar pili showed
+14.2% → 17.2% membrane and 11.4% → 14.4% protein above the sliders. Apply, Undo and
+Redo reproduced both readings and kept adhesion at 1 and locomotion at 2.
+
 **Add New** offers [Glycogen Granules](cellular_biology.md#glycogen-granules)
 as a unique structural system with the glucose icon. Check the glucose row of
 the storage tooltip for the increased total and polymer capacity.
@@ -170,9 +180,15 @@ or rear fan, both poles, lateral rows, staggered sites or an equatorial belt. Ad
 abundance, spread and rotation, then apply the distribution as one edit. All three
 appendage inspectors show the current motors, pili and injectors together. The translucent
 body exposes the sheaths inside. Each arrangement remembers its draft until closing.
-The **Proteins** row compares the installed and proposed injector shares of this cell's
-protein capacity, including penetration and payload strength. It shows a single value
-when the cost is unchanged.
+Changing the site count compares installed and proposed [injector shares](metabolism.md#injector-occupancy)
+of the edited cell's membrane and protein capacities. Both poles or flanks count
+towards the total. Protein includes penetration and payload strength. Changing spread
+or rotation alone leaves both readings unchanged.
+
+At 1280×720, changing a single front site to six lateral sites at penetration 2,
+payload 3 and speed 3 showed 5% → 10% membrane and 15% → 45% protein. Apply, Undo
+and Redo reproduced both values and preserved all three settings. The founder with
+the six-site system used 34.2% membrane and 91.4% protein in total.
 
 Three equal 120° arcs surround the injector icon. Each shows its level from 0 to 3.
 The left arc sets penetration. Each level ignores 1 AP. The right arc sets payload
@@ -219,7 +235,17 @@ use reversible edges. List each edge once. Keep every option in the tree, includ
 unaffordable choices and later generations. Hovering a dimmed node explains the missing
 parent, required form, conflicting installed upgrade, discovery condition or MP cost.
 The flagellum preview reports directional thrust, steering assistance and separate
-ATP rates for running and turning at full power.
+ATP rates for running and turning at full power. Below them, **Membrane** and
+**Proteins** show the [flagellar share](metabolism.md#flagellar-occupancy) of each
+capacity on the edited body. An arrow runs from the installed share to the proposed
+share when they differ. More motors increase both readings. Longer filaments increase
+only the protein reading. Closing without applying leaves the original shares intact.
+
+At 1280×720, a seed 101 rod with four standard lateral motors previewed ten dispersed
+motors at 1.45× length. Membrane changed from 13.2% to 24.6% and protein from 14% to
+41%. The readings and all four sliders fit without scrolling. Apply, undo and redo
+reproduced both shares in the editor. The capture is in
+`reports/lab/bacterial-occupancy/flagellum-preview.png`.
 
 Use the choice ID as the key, including for custom upgrades. `Neighbours` defines
 adjacency. Without a graph all choices are alternatives. Optional `UnlockConditions`
@@ -370,7 +396,10 @@ controller navigation in a campaign.
   for bacteria. System coordinates are inventory addresses. Only nucleated cells and
   multicellular species have a physical layout to draw alongside the portrait.
 - [BacterialSystemsPanel](../../../src/microbe_stage/editor/BacterialSystemsPanel.cs) shares
-  size-dependent demand with the simulation. The cytoplasm, membrane and protein charts use
+  [occupancy](metabolism.md#bacterial-occupancy) with the simulation. The founder with
+  adhesion 1 and locomotion 2 uses 58% cytoplasm, 24.2% membrane and 46.4% protein.
+  The centres round to whole percentages. Hover a segment for its share of the cell's
+  capacity, even when a full circle represents more than 100%. The three charts use
   each organelle's `IconColour` for its segments, independent of installation order. Transport
   and unused capacity retain their own colours. Hover cards and capacity segments in both directions.
   The cytoplasm anchor stays in place. Verify MP costs, limits and undo after changing volume.

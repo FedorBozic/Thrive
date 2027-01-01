@@ -208,6 +208,145 @@ at an [injector wound](../../../src/microbe_stage/InjectorWound.cs) and use
    [measured account](../../../src/microbe_stage/CompoundFlowAccount.cs). A theoretical gas exchange
    does not prove an atmospheric flux. See the [lab reference](../../evolution_lab.md#cell-chemistry-and-physical-units).
 
+## Bacterial occupancy
+
+Each system's `Occupancy` in [organelles.json](../../../simulation_parameters/microbe_stage/organelles.json)
+gives its demand at default expression, in fractions of the ancestral sphere's capacity.
+The three budgets are independent gameplay weights. The percentages in a row need not add
+up to 100%. A protein cost can also affect [maintenance](#cellular-maintenance).
+
+These are the 19 bacterial systems at reference size, before dial changes. The other
+19 definitions retain their previous weights for use in bacterial test layouts.
+Nucleated layouts bypass the bacterial limits.
+
+| System | Cytoplasm | Membrane | Protein |
+| --- | ---: | ---: | ---: |
+| Cytoplasm | 20% | 4% | 10% |
+| Glycogen Granules | 12% | 0% | 4% |
+| Peptidoglycan wall | 0% | 0% | 0% |
+| Acetogenesis, hydrogenase, nitrogenase, metabolosomes, toxisome | 30% | 6% | 25% |
+| Thylakoids, rusticyanin, chemosynthesizing proteins, thermosynthase | 16% | 35% | 25% |
+| Rhodopsin, sulfur phototrophy, photoferrotrophy | 12% | 28% | 20% |
+| Chemoreceptor | 2% | 8% | 4% |
+| Flagellum, one motor at standard length | 8% | 8% | 5% |
+| Pilus, one fibre at zero strength | 8% | 2.5% | 2.5% |
+| Single-site contractile injector | 8% | 5% | 5% |
+
+[BacterialPhysiology](../../../src/microbe_stage/BacterialPhysiology.cs) sums the expressed
+demands of each copy. Divide cytoplasm and protein by relative volume and membrane by
+relative surface area. For cytoplasm and granules, `ScaleCytoplasmAndProteinWithVolume`
+multiplies those two demands by volume first, keeping their shares constant. At eight times
+the volume a sphere has four times the surface. The cytoplasm anchor then uses 20%, 1%
+and 10%. The [wall](cellular_biology.md#peptidoglycan-wall) costs construction material only.
+
+Expression scales all three costs. A yield change leaves them alone. The strength
+dials on [pili](#pilus-occupancy) affect the whole system.
+For [injectors](#injector-occupancy), count each collar and loaded sheath before
+applying the penetration and payload upgrades to protein.
+
+[bacterial_occupancy.json](../../../simulation_parameters/microbe_stage/bacterial_occupancy.json)
+sets the surface fractions for [nutrient capture and DOM transport](#nutrient-transport)
+and the protein fraction for [filament motion](cellular_biology.md#flexible-filaments-and-helices)
+at full undulation (20%). The DOM and POM dials directly set their protein shares.
+Above 100%, cytoplasm limits internal storage, membrane limits uptake and the largest
+of the three loads limits metabolism. A 125% load gives a factor of 0.8.
+
+At reference size the [founder](hud_and_editor.md#system-cards) can add any one other
+bacterial system at its defaults without crowding. The highest resulting loads across
+these additions are 88% cytoplasm, 59.2% membrane and 71.4% protein. For example,
+adding a metabolosome brings cytoplasm to 88%. Adding thylakoids instead brings
+membrane to 59.2%. Both bring protein to 71.4%.
+
+**Before flagellar tuning.** The JSON migration preserved all 38 base triples from
+`48d44ead83`. Paired `Default` and `SunlitRedox` worlds
+on seed 101 matched in all 14 biological snapshots from generations 0–6, excluding
+timing, heap use and accounting row order. Of 91 species observations, 15 exceeded
+capacity, all in `SunlitRedox`. The largest protein load was 146.4%.
+
+### Flagellar occupancy
+
+The [flagellum](cellular_biology.md#inherited-bacterial-flagella) shares 8% cytoplasm,
+6% membrane and 2% protein across the system. Each motor adds 2% membrane and 1% protein.
+Each filament adds 2% protein times the length shown in the editor (0.5× to 2.5×).
+Count every motor on both poles or flanks. Arrangement, spread, inclination and coil
+appearance have no separate occupancy cost.
+
+| Motors | Membrane | Protein at 0.5× | Protein at 1× | Protein at 2.5× |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 8% | 4% | 5% | 8% |
+| 3 | 12% | 8% | 11% | 20% |
+| 6 | 18% | 14% | 20% | 38% |
+| 12 | 30% | 26% | 38% | 74% |
+
+The old flat 30% membrane reservation now applies at twelve motors. With the longest
+filaments, adding those motors to the founder brings protein to 120.4% and metabolic
+speed to 83.1%. Protein turnover uses the absolute protein demand once. Construction
+costs and the ATP rates for running and turning retain their existing rules.
+
+**Verification.** The Godot tests cover all seven arrangements at 0.35×, 1× and 8×
+volume. Repeating the two seed 101 runs above with flagellar tuning found six matching
+flagellated species observations. All six used 22 percentage points less membrane
+and the same protein. Flagellated observations rose from four to seven in `Default`
+and stayed at two in `SunlitRedox`. These counts include repeat observations of the same
+lineage. Compare swimming and crawling at equal cell size across more seeds before
+drawing conclusions about balance.
+
+### Pilus occupancy
+
+The shared system uses 8% cytoplasm, 2% membrane and 2% protein. Each pilus adds
+0.5 percentage points to both membrane and protein. Count the total across both sides
+of a paired layout. Adhesion adds 1.2 points of membrane and 4 of protein per level.
+Locomotion adds 4 points of membrane and 1.2 of protein. Charge these levels once.
+Spread, inclination and the inherited fibre profile leave the costs unchanged.
+
+| Fibres | Membrane at adhesion 1, locomotion 2 | Protein at adhesion 1, locomotion 2 |
+| ---: | ---: | ---: |
+| 1 | 11.7% | 8.9% |
+| 6 | 14.2% | 11.4% |
+| 12 | 17.2% | 14.4% |
+
+Six fibres preserve the original founder's total loads. At twelve fibres with both
+strengths at level 5, the system uses 34% of each budget. [Attachment benefits](cellular_biology.md#pilus-encrustation),
+crawl speed and construction costs still depend on the strength dials alone.
+The [upgrade preview](hud_and_editor.md#system-cards)
+divides both demands by the respective capacities of the current design.
+
+**Verification.** The Godot tests cover every allowed fibre count in all six
+arrangements at 0.35×, 1× and 8× volume. They check the two strength previews
+with the installed count and confirm that adding fibres leaves construction
+and idle maintenance unchanged.
+
+Repeating the six-generation seed 101 runs preserved the founder's 58% cytoplasm,
+24.2% membrane and 46.4% protein in both worlds. Of 43 matched observations of
+species with pili, only species 21 in generation 6 of `SunlitRedox` changed at
+two decimal places. This rod had 0.874× surface area and 0.75× volume. It saved
+2.86 points of membrane and 3.33 points of protein, consistent with the 2.5-point
+saving in both reference budgets for a new single pilus.
+
+### Injector occupancy
+
+The [contractile injector](cellular_biology.md#contractile-injector) uses 8% cytoplasm,
+4% membrane and 3% protein for shared machinery at reference size. Every site adds
+one percentage point of membrane and two of protein, including the first. Each level
+of penetration or payload strength adds 40% of the whole layout's base protein.
+Reassembly speed only affects the time and ATP needed to rebuild.
+
+| Total sites | Membrane | Base protein | Protein at penetration 2 and payload 3 | Protein at both maxima |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 5% | 5% | 15% | 17% |
+| 4 | 8% | 11% | 33% | 37.4% |
+| 6 | 10% | 15% | 45% | 51% |
+| 10 | 14% | 23% | 69% | 78.2% |
+
+The [upgrade preview](hud_and_editor.md#system-cards) divides membrane by relative
+surface area and protein by relative volume. Adding six sites at both maxima to the
+founder brings total protein to 97.4%. The seventh raises it to 104.2%, reducing
+metabolic speed to 96.0% before other modifiers.
+
+**Verification.** Godot tests cover every allowed count in the six arrangements
+at 0.35×, 1× and 8× volume. They compare both protein dial previews with applied
+edits and check that reassembly speed leaves both loads unchanged.
+
 ## Nutrient transport
 
 All bacterial systems share one protein capacity equal to relative volume. Exoenzymes
@@ -1077,8 +1216,8 @@ The editor uses the destination's long-term conditions. Its checklist shows a qu
 occupied sample if one exists, otherwise the first occupied sample. Time-of-day previews
 leave these values unchanged. Transfer from a local donor skips these requirements.
 
-Actual fixation still needs carbon. `Innovation` identifies the
-machinery for protein and membrane costs, pigment rendering and wild mutation strategies.
+Actual fixation still needs carbon. `Innovation` identifies the machinery for pigment
+rendering and wild mutation strategies. [Occupancy](#bacterial-occupancy) sets its capacity costs.
 Player statistics and cell measurements remain available to upgrades and later-stage prototypes. See the
 [science review](../../organelle_review.md#thylakoid-access) and
 [acquisition rules](cellular_biology.md#organelle-acquisition).

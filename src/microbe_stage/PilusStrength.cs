@@ -9,11 +9,6 @@ public readonly record struct PilusStrength(int Adhesion, int Locomotion)
     public const string AdhesionId = "adhesiveStrength";
     public const string LocomotionId = "locomotiveStrength";
 
-    // A level adds 4% of the reference cell's primary budget and 1.2% of the secondary budget.
-    // Basal protein and surface loads are each 5% of the reference budget.
-    public float ProteinFactor => 1 + 0.8f * Adhesion + 0.24f * Locomotion;
-    public float MembraneFactor => 1 + 0.8f * Locomotion + 0.24f * Adhesion;
-
     public static PilusStrength From(OrganelleDefinition definition, IReadOnlyOrganelleUpgrades? upgrades)
     {
         var sliders = definition.Sliders;
@@ -40,6 +35,12 @@ public readonly record struct PilusStrength(int Adhesion, int Locomotion)
     public static float CrawlCostFraction(int locomotion)
     {
         return locomotion * 0.1f;
+    }
+
+    public float Investment(OrganelleOccupancy occupancy)
+    {
+        return 1 + occupancy.PilusAdhesionInvestmentPerLevel * Adhesion +
+            occupancy.PilusLocomotionInvestmentPerLevel * Locomotion;
     }
 
     // Select a single system, including in cells with multiple individually placed pili.

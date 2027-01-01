@@ -18,6 +18,8 @@ public partial class PilusUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IOrgan
 #pragma warning restore CA2213
 
     private PilusArrangement selected;
+    private OrganelleOccupancy occupancy = null!;
+    private PilusStrength strength;
     private bool changingPattern;
 
     public event Action? OnSettingsChanged;
@@ -41,6 +43,9 @@ public partial class PilusUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IOrgan
         }
 
         var parent = (MicrobeSpecies)currentGame.GameWorld.PlayerSpecies;
+        occupancy = organelle.Definition.Occupancy;
+        strength = PilusStrength.From(organelle.Definition, organelle.Upgrades);
+        GetNode<AppendageOccupancy>("Occupancy").StartFor(organelle, geometry);
         surface = MembraneComputationHelpers.GetOrComputeMembraneShape([], parent.MembraneType, true, geometry.Shape);
         preview = scene.LoadedScene.Instantiate<BacterialPilus>();
         preview.Configure(organelle.VisualOrigin);
@@ -133,6 +138,7 @@ public partial class PilusUpgradeGUI : VBoxContainer, IOrganelleUpgrader, IOrgan
         GetNode<Label>("Controls/Count").Text = draft.Abundance.ToString();
         GetNode<Label>("Controls/Width").Text = $"{draft.Spread}%";
         GetNode<Label>("Controls/Angle").Text = $"{draft.Inclination:+0;-0;0}°";
+        GetNode<AppendageOccupancy>("Occupancy").Preview(occupancy.PilusDemand(draft, strength));
         GetNode<AppendagePreview>("Preview").UpdatePili(surface!, preview!, draft);
     }
 }
